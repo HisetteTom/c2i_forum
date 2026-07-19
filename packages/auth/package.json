@@ -1,0 +1,25 @@
+{
+  "name": "@c2i_forum/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@better-auth/expo": "catalog:",
+    "@c2i_forum/db": "workspace:*",
+    "@c2i_forum/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@c2i_forum/config": "workspace:*",
+    "typescript": "^6"
+  }
+}

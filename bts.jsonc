@@ -1,0 +1,31 @@
+// Better-T-Stack
+//
+// Website: https://www.better-t-stack.dev/
+// Stack Builder: https://www.better-t-stack.dev/new
+// Analytics: https://www.better-t-stack.dev/analytics
+// Showcase: https://www.better-t-stack.dev/showcase
+// Sponsor: https://github.com/sponsors/AmanVarshney01
+//
+// Add new addons with: bun create better-t-stack add
+// This file is safe to delete
+
+{
+  "$schema": "https://r2.better-t-stack.dev/schema.json",
+  "version": "3.36.4",
+  "createdAt": "2026-07-19T09:43:45.143Z",
+  "reproducibleCommand": "bun create better-t-stack@latest c2i_forum --frontend tanstack-router native-uniwind --backend hono --runtime bun --database postgres --orm drizzle --api none --auth better-auth --payments none --addons evlog husky oxlint vite-plus --examples none --db-setup docker --web-deploy docker --server-deploy none --git --package-manager bun --install",
+  "database": "postgres",
+  "orm": "drizzle",
+  "backend": "hono",
+  "runtime": "bun",
+  "frontend": ["tanstack-router", "native-uniwind"],
+  "addons": ["evlog", "husky", "oxlint", "vite-plus"],
+  "examples": [],
+  "auth": "better-auth",
+  "payments": "none",
+  "packageManager": "bun",
+  "dbSetup": "docker",
+  "api": "none",
+  "webDeploy": "docker",
+  "serverDeploy": "none",
+}

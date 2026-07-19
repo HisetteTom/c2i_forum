@@ -1,0 +1,3 @@
+{
+  "extends": "@c2i_forum/config/tsconfig.base.json"
+}

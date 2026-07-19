@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "scheme": "c2i_forum",
+    "userInterfaceStyle": "automatic",
+    "orientation": "default",
+    "web": {
+      "bundler": "metro"
+    },
+    "name": "c2i_forum",
+    "slug": "c2i_forum",
+    "plugins": ["expo-font"],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
