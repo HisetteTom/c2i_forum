@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { 
   Search, 
@@ -13,7 +13,9 @@ import {
   Key
 } from "lucide-react";
 import Sidebar from "@/components/sidebar";
+import CategoryManagement, { type ForumCategory } from "@/components/category-management";
 import { cn } from "@c2i_forum/ui/lib/utils";
+import { env } from "@c2i_forum/env/web";
 import {
   HudSearch,
   HudMessage,
@@ -44,7 +46,7 @@ interface Ticket {
   id: string;
   title: string;
   body: string;
-  category: "wifi" | "software" | "hardware" | "accounts";
+  category: string;
   status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
   author: string;
   authorEmail?: string;
@@ -140,12 +142,17 @@ interface NewTicketFormProps {
   onSubmit: (newTicket: Ticket) => void;
   onCancel: () => void;
   currentUserEmail: string;
+  categories: ForumCategory[];
 }
 
-function NewTicketForm({ onSubmit, onCancel, currentUserEmail }: NewTicketFormProps) {
+function NewTicketForm({ onSubmit, onCancel, currentUserEmail, categories }: NewTicketFormProps) {
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState<Ticket["category"]>("wifi");
+  const [category, setCategory] = useState<Ticket["category"]>("");
   const [body, setBody] = useState("");
+
+  useEffect(() => {
+    setCategory((current) => current || categories[0]?.slug || "");
+  }, [categories]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -167,12 +174,11 @@ function NewTicketForm({ onSubmit, onCancel, currentUserEmail }: NewTicketFormPr
     onSubmit(newTicket);
   };
 
-  const categoriesList = [
-    { id: "wifi", label: "WIFI_JUNIA", icon: HudWifi },
-    { id: "software", label: "SOFTWARE_DEV", icon: HudCpu },
-    { id: "hardware", label: "HARDWARE_LAB", icon: HudLaptop },
-    { id: "accounts", label: "ACCOUNTS_PORTAL", icon: HudKey },
-  ] as const;
+  const categoriesList = categories.map((item) => ({
+    id: item.slug,
+    label: item.name,
+    icon: HudTerminal,
+  }));
 
   return (
     <div className="flex flex-col h-full bg-card/5">
@@ -231,6 +237,11 @@ function NewTicketForm({ onSubmit, onCancel, currentUserEmail }: NewTicketFormPr
               );
             })}
           </div>
+          {categories.length === 0 && (
+            <div className="border border-dashed border-border/60 p-3 text-[10px] text-muted-foreground">
+              NO_ACTIVE_CATEGORIES_CONFIGURED
+            </div>
+          )}
         </div>
 
         {/* Body Textarea */}
@@ -253,7 +264,7 @@ function NewTicketForm({ onSubmit, onCancel, currentUserEmail }: NewTicketFormPr
           <button
             type="submit"
             className="flex-1 py-3 bg-primary text-primary-foreground font-bold hover:bg-primary/85 rounded flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer disabled:opacity-50 text-xs border border-transparent shadow-[0_0_8px_rgba(245,169,127,0.1)] font-mono"
-            disabled={!title.trim() || !body.trim()}
+            disabled={!title.trim() || !body.trim() || !category}
           >
             <HudSend className="size-3.5" />
             <span>SUBMIT_TICKET_STREAM</span>
@@ -276,6 +287,21 @@ function RouteComponent() {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [selectedTicketId, setSelectedTicketId] = useState<string>("TKT-1089");
   const [commentInput, setCommentInput] = useState<string>("");
+  const [categories, setCategories] = useState<ForumCategory[]>([]);
+  const sessionRole = (session.data?.user as { role?: string } | undefined)?.role;
+  const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
+  const activeCategories = categories.filter((category) => category.isActive);
+
+  useEffect(() => {
+    const url = new URL("/api/forum/categories", env.VITE_SERVER_URL);
+    void fetch(url, { credentials: "include" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Category request failed");
+        return (await response.json()) as { categories: ForumCategory[] };
+      })
+      .then((body) => setCategories(body.categories))
+      .catch(() => setCategories([]));
+  }, []);
   // Filter logic
   const filteredTickets = useMemo(() => {
     return tickets.filter(ticket => {
@@ -392,6 +418,8 @@ function RouteComponent() {
         setActiveNav={setActiveNav}
         activeCategory={activeCategory}
         setActiveCategory={setActiveCategory}
+        categories={activeCategories}
+        isStaff={isStaff}
       />
 
       {/* 3. Right multi-pane workspace layout */}
@@ -399,7 +427,12 @@ function RouteComponent() {
         
         {/* CENTER PANE: Search and Ticket Feed */}
         <div className="flex flex-col h-full border-r border-border overflow-hidden">
-          {activeNav === "new-ticket" ? (
+          {activeNav === "categories" && isStaff ? (
+            <CategoryManagement
+              onBack={() => setActiveNav("all-tickets")}
+              onCategoriesChange={setCategories}
+            />
+          ) : activeNav === "new-ticket" ? (
             <NewTicketForm 
               onSubmit={(newTicket) => {
                 setTickets(prev => [newTicket, ...prev]);
@@ -408,6 +441,7 @@ function RouteComponent() {
               }}
               onCancel={() => setActiveNav("all-tickets")}
               currentUserEmail={userEmail}
+              categories={activeCategories}
             />
           ) : (
             <>
