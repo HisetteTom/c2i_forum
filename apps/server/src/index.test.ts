@@ -44,7 +44,9 @@ function cookieFrom(response: Response): string {
 
 beforeEach(async () => {
   await db.execute(
-    sql.raw('TRUNCATE TABLE "category", "session", "account", "user", "verification" CASCADE'),
+    sql.raw(
+      'TRUNCATE TABLE "ticket", "category", "session", "account", "user", "verification" CASCADE',
+    ),
   );
 });
 
@@ -357,6 +359,142 @@ describe("ticket discovery", () => {
 
     expect(listResponse.status).toBe(401);
     expect(detailResponse.status).toBe(401);
+  });
+
+  test("creates a bounded OPEN Ticket in an active Category", async () => {
+    const adminCookie = await createStaffCookie();
+    await createCategory(adminCookie, "networking");
+    const studentCookie = cookieFrom(await signUp("creator@junia.com"));
+    const response = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({
+        title: "Library access point outage",
+        body: "The access point drops every five minutes.",
+        categorySlug: "networking",
+      }),
+    });
+    const body = (await response.json()) as {
+      ticket: {
+        id: string;
+        title: string;
+        body: string;
+        status: string;
+        author: { name: string; role: string; email?: string };
+        category: { slug: string };
+        createdAt: string;
+        updatedAt: string;
+      };
+    };
+
+    expect(response.status).toBe(201);
+    expect(body.ticket).toMatchObject({
+      title: "Library access point outage",
+      body: "The access point drops every five minutes.",
+      status: "OPEN",
+      author: { name: "Test Student", role: "STUDENT" },
+      category: { slug: "networking" },
+    });
+    expect(body.ticket.id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    expect(body.ticket.author).not.toHaveProperty("email");
+    expect(body.ticket.createdAt).toEqual(expect.any(String));
+    expect(body.ticket.updatedAt).toEqual(expect.any(String));
+  });
+
+  test("rejects unauthenticated, invalid, missing, archived, and immutable Ticket mutations", async () => {
+    const unauthenticatedResponse = await app.request("/api/tickets", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        title: "Unauthenticated",
+        body: "Should be rejected.",
+        categorySlug: "networking",
+      }),
+    });
+    expect(unauthenticatedResponse.status).toBe(401);
+
+    const adminCookie = await createStaffCookie();
+    await createCategory(adminCookie, "networking");
+    await createCategory(adminCookie, "archived");
+    await app.request("/api/forum/categories/archived/archive", {
+      method: "POST",
+      headers: { ...headers, cookie: adminCookie },
+    });
+    const studentCookie = cookieFrom(await signUp("validation@junia.com"));
+    const request = (payload: Record<string, unknown>) =>
+      app.request("/api/tickets", {
+        method: "POST",
+        headers: { ...headers, cookie: studentCookie },
+        body: JSON.stringify(payload),
+      });
+
+    const whitespaceTitle = await request({
+      title: "   ",
+      body: "Valid body",
+      categorySlug: "networking",
+    });
+    const longTitle = await request({
+      title: "x".repeat(161),
+      body: "Valid body",
+      categorySlug: "networking",
+    });
+    const whitespaceBody = await request({
+      title: "Valid title",
+      body: " \n\t ",
+      categorySlug: "networking",
+    });
+    const longBody = await request({
+      title: "Valid title",
+      body: "x".repeat(20_001),
+      categorySlug: "networking",
+    });
+    const missingCategory = await request({
+      title: "Valid title",
+      body: "Valid body",
+      categorySlug: "missing",
+    });
+    const archivedCategory = await request({
+      title: "Valid title",
+      body: "Valid body",
+      categorySlug: "archived",
+    });
+    const exactBoundaryResponse = await request({
+      title: "t".repeat(160),
+      body: "b".repeat(20_000),
+      categorySlug: "networking",
+    });
+    const validResponse = await request({
+      title: "Immutable request",
+      body: "Original support context.",
+      categorySlug: "networking",
+    });
+    const validBody = (await validResponse.json()) as { ticket: { id: string } };
+    const patchResponse = await app.request(`/api/tickets/${validBody.ticket.id}`, {
+      method: "PATCH",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({ title: "Changed" }),
+    });
+    const deleteResponse = await app.request(`/api/tickets/${validBody.ticket.id}`, {
+      method: "DELETE",
+      headers: { origin, cookie: studentCookie },
+    });
+    const missingCategoryBody = (await missingCategory.json()) as { error: { code: string } };
+    const archivedCategoryBody = (await archivedCategory.json()) as { error: { code: string } };
+
+    expect(whitespaceTitle.status).toBe(400);
+    expect(longTitle.status).toBe(400);
+    expect(whitespaceBody.status).toBe(400);
+    expect(longBody.status).toBe(400);
+    expect(missingCategory.status).toBe(404);
+    expect(archivedCategory.status).toBe(409);
+    expect(exactBoundaryResponse.status).toBe(201);
+    expect(missingCategoryBody.error.code).toBe("CATEGORY_NOT_FOUND");
+    expect(archivedCategoryBody.error.code).toBe("CATEGORY_INACTIVE");
+    expect(validResponse.status).toBe(201);
+    expect(patchResponse.status).toBe(404);
+    expect(deleteResponse.status).toBe(404);
   });
 
   test("lists visible tickets by meaningful activity with filters and cursor boundaries", async () => {

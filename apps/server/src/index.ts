@@ -44,6 +44,11 @@ const ticketListQuerySchema = z.object({
   mine: z.boolean().default(false),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
+const ticketCreateSchema = z.object({
+  title: z.string().trim().min(1).max(160),
+  body: z.string().trim().min(1).max(20_000),
+  categorySlug: z.string().trim().min(1).max(80),
+});
 const ticketCursorSchema = z.object({
   updatedAt: z.string().datetime(),
   id: z.string().uuid(),
@@ -563,6 +568,106 @@ app.post("/api/forum/categories/:slug/archive", async (c) => {
   return c.json({ category: serializeCategory(archived) });
 });
 
+app.post("/api/tickets", async (c) => {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    body = undefined;
+  }
+
+  const parsed = ticketCreateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      {
+        error: {
+          code: "INVALID_TICKET",
+          message: "Ticket title, body, and Category are invalid",
+        },
+      },
+      400,
+    );
+  }
+
+  const selectedCategory = await db.query.category.findFirst({
+    where: eq(category.slug, parsed.data.categorySlug),
+  });
+  if (!selectedCategory) {
+    return c.json(
+      {
+        error: {
+          code: "CATEGORY_NOT_FOUND",
+          message: "Category was not found",
+        },
+      },
+      404,
+    );
+  }
+  if (!selectedCategory.isActive) {
+    return c.json(
+      {
+        error: {
+          code: "CATEGORY_INACTIVE",
+          message: "Category is archived",
+        },
+      },
+      409,
+    );
+  }
+
+  const session = c.get("forumSession");
+  try {
+    const [created] = await db
+      .insert(ticket)
+      .values({
+        title: parsed.data.title,
+        body: parsed.data.body,
+        authorId: session.user.id,
+        categoryId: selectedCategory.id,
+      })
+      .returning();
+    if (!created) {
+      return c.json(
+        {
+          error: {
+            code: "TICKET_CREATE_FAILED",
+            message: "Ticket could not be created",
+          },
+        },
+        500,
+      );
+    }
+
+    return c.json(
+      {
+        ticket: serializeTicket({
+          ticket: created,
+          author: {
+            name: session.user.name,
+            role: session.user.role,
+          },
+          category: {
+            id: selectedCategory.id,
+            name: selectedCategory.name,
+            slug: selectedCategory.slug,
+            description: selectedCategory.description,
+          },
+        }),
+      },
+      201,
+    );
+  } catch {
+    return c.json(
+      {
+        error: {
+          code: "TICKET_CREATE_FAILED",
+          message: "Ticket could not be created",
+        },
+      },
+      500,
+    );
+  }
+});
 app.get("/api/tickets", async (c) => {
   const parsed = ticketListQuerySchema.safeParse({
     status: c.req.query("status") || undefined,

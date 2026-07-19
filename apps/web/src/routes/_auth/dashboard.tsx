@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import Sidebar from "@/components/sidebar";
 import CategoryManagement, { type ForumCategory } from "@/components/category-management";
@@ -14,6 +14,7 @@ import {
   HudCpu,
   HudLaptop,
   HudKey,
+  HudSend,
 } from "@/components/hud-icons";
 
 export const Route = createFileRoute("/_auth/dashboard")({
@@ -57,6 +58,195 @@ function formatTicketDate(value: string) {
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(value));
+}
+const ticketDraftStorageKey = "c2i-forum:new-ticket-draft";
+
+function readTicketDraft() {
+  if (typeof localStorage === "undefined") return { title: "", body: "", categorySlug: "" };
+  try {
+    const rawDraft = localStorage.getItem(ticketDraftStorageKey);
+    if (!rawDraft) return { title: "", body: "", categorySlug: "" };
+    const draft = JSON.parse(rawDraft) as {
+      title?: unknown;
+      body?: unknown;
+      categorySlug?: unknown;
+    };
+    return {
+      title: typeof draft.title === "string" ? draft.title : "",
+      body: typeof draft.body === "string" ? draft.body : "",
+      categorySlug: typeof draft.categorySlug === "string" ? draft.categorySlug : "",
+    };
+  } catch {
+    return { title: "", body: "", categorySlug: "" };
+  }
+}
+
+function NewTicketForm({
+  categories,
+  onCancel,
+  onCreated,
+}: {
+  categories: ForumCategory[];
+  onCancel: () => void;
+  onCreated: (ticketId: string) => void;
+}) {
+  const [draft, setDraft] = useState(() => readTicketDraft());
+  const [isRestored, setIsRestored] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isRestored) return;
+    localStorage.setItem(ticketDraftStorageKey, JSON.stringify(draft));
+  }, [draft, isRestored]);
+
+  useEffect(() => {
+    if (draft.categorySlug || !categories[0]) return;
+    setDraft((current) => ({ ...current, categorySlug: categories[0].slug }));
+  }, [categories, draft.categorySlug]);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const response = await fetch(new URL("/api/tickets", env.VITE_SERVER_URL), {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(draft),
+      });
+      if (!response.ok) {
+        setError(response.status === 409 ? "CATEGORY_ARCHIVED" : "TICKET_CREATE_FAILED");
+        return;
+      }
+      const body = (await response.json()) as { ticket: { id: string } };
+      localStorage.removeItem(ticketDraftStorageKey);
+      setDraft({ title: "", body: "", categorySlug: "" });
+      onCreated(body.ticket.id);
+    } catch {
+      setError("TICKET_CREATE_FAILED");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-card/5">
+      <div className="p-4 border-b border-border bg-card/10 flex items-center justify-between">
+        <span className="text-xs font-bold text-foreground tracking-wide font-mono">
+          // INITIALIZE_NEW_TICKET_SEQUENCE
+        </span>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="text-[10px] text-muted-foreground hover:text-primary transition-[border-color,color,transform] border border-border/40 hover:border-primary/40 px-2 py-0.5 rounded-xs active:scale-95 cursor-pointer font-mono"
+        >
+          [ABORT_SEQUENCE]
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div className="space-y-2">
+          <label
+            htmlFor="ticket-title"
+            className="text-[10px] text-primary/80 font-bold block font-mono"
+          >
+            // ENTER_TICKET_TITLE
+          </label>
+          <input
+            id="ticket-title"
+            required
+            maxLength={160}
+            value={draft.title}
+            onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))}
+            placeholder="Descriptive summary of the issue..."
+            className="w-full bg-black/30 border border-border/70 rounded px-3 py-2.5 outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/35 focus:border-primary/50"
+          />
+          <div className="text-right text-[9px] text-muted-foreground/60">
+            {draft.title.length}/160
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label
+            htmlFor="ticket-category"
+            className="text-[10px] text-primary/80 font-bold block font-mono"
+          >
+            // SELECT_SYSTEM_DOMAIN
+          </label>
+          <select
+            id="ticket-category"
+            required
+            value={draft.categorySlug}
+            onChange={(event) =>
+              setDraft((current) => ({ ...current, categorySlug: event.target.value }))
+            }
+            className="w-full bg-black/30 border border-border/70 rounded px-3 py-2.5 outline-none font-mono text-xs text-foreground focus:border-primary/50"
+          >
+            <option value="" disabled>
+              SELECT_ACTIVE_CATEGORY
+            </option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.slug}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          {categories.length === 0 && (
+            <div className="border border-dashed border-border/60 p-3 text-[10px] text-muted-foreground">
+              NO_ACTIVE_CATEGORIES_CONFIGURED
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <label
+            htmlFor="ticket-body"
+            className="text-[10px] text-primary/80 font-bold block font-mono"
+          >
+            // ENTER_DETAILED_LOG
+          </label>
+          <textarea
+            id="ticket-body"
+            required
+            maxLength={20_000}
+            rows={10}
+            value={draft.body}
+            onChange={(event) => setDraft((current) => ({ ...current, body: event.target.value }))}
+            placeholder="Describe steps to reproduce, errors seen, diagnostics, etc. Markdown is supported."
+            className="w-full bg-black/30 border border-border/70 rounded p-3 outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/35 resize-none leading-relaxed focus:border-primary/50"
+          />
+          <div className="text-right text-[9px] text-muted-foreground/60">
+            {draft.body.length}/20,000
+          </div>
+        </div>
+
+        {error && (
+          <div className="border border-destructive/40 bg-destructive/10 p-3 text-[10px] text-destructive font-mono">
+            // {error}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={
+            isSubmitting || !draft.title.trim() || !draft.body.trim() || !draft.categorySlug
+          }
+          className="w-full py-3 bg-primary text-primary-foreground font-bold hover:bg-primary/85 rounded flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer disabled:opacity-50 text-xs border border-transparent shadow-[0_0_8px_rgba(245,169,127,0.1)] font-mono"
+        >
+          <HudSend className="size-3.5" />
+          <span>{isSubmitting ? "TRANSMITTING_TICKET..." : "SUBMIT_TICKET_STREAM"}</span>
+        </button>
+      </form>
+    </div>
+  );
 }
 
 function RouteComponent() {
@@ -217,6 +407,15 @@ function RouteComponent() {
             <CategoryManagement
               onBack={() => setActiveNav("all-tickets")}
               onCategoriesChange={setCategories}
+            />
+          ) : activeNav === "new-ticket" ? (
+            <NewTicketForm
+              categories={activeCategories}
+              onCancel={() => setActiveNav("all-tickets")}
+              onCreated={(ticketId) => {
+                setActiveNav("all-tickets");
+                setSelectedTicketId(ticketId);
+              }}
             />
           ) : (
             <>
