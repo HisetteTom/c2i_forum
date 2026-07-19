@@ -22,6 +22,7 @@
   "devDependencies": {
     "@c2i_forum/config": "workspace:*",
     "@types/bun": "catalog:",
+    "drizzle-orm": "^0.45.2",
     "tsdown": "^0.22.3",
     "typescript": "^6"
   }

@@ -11,6 +11,7 @@
     "check-types": "vp build && tsc --noEmit"
   },
   "dependencies": {
+    "@c2i_forum/auth": "workspace:*",
     "@c2i_forum/env": "workspace:*",
     "@c2i_forum/ui": "workspace:*",
     "@hookform/resolvers": "^5.4.0",
