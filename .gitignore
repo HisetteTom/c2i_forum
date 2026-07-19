@@ -53,3 +53,9 @@ coverage
 .cache
 tmp
 temp
+
+# AI / Agent files
+AGENTS.md
+docs/agents/
+.scratch/
+.agents/
