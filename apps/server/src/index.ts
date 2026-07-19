@@ -617,15 +617,37 @@ app.post("/api/tickets", async (c) => {
 
   const session = c.get("forumSession");
   try {
-    const [created] = await db
-      .insert(ticket)
-      .values({
-        title: parsed.data.title,
-        body: parsed.data.body,
-        authorId: session.user.id,
-        categoryId: selectedCategory.id,
-      })
-      .returning();
+    const result = await db.transaction(async (tx) => {
+      const [activeCategory] = await tx
+        .update(category)
+        .set({ isActive: true })
+        .where(and(eq(category.id, selectedCategory.id), eq(category.isActive, true)))
+        .returning({ id: category.id });
+      if (!activeCategory) return { kind: "inactive" as const };
+
+      const [created] = await tx
+        .insert(ticket)
+        .values({
+          title: parsed.data.title,
+          body: parsed.data.body,
+          authorId: session.user.id,
+          categoryId: activeCategory.id,
+        })
+        .returning();
+      return { kind: "created" as const, created };
+    });
+    if (result.kind === "inactive") {
+      return c.json(
+        {
+          error: {
+            code: "CATEGORY_INACTIVE",
+            message: "Category is archived",
+          },
+        },
+        409,
+      );
+    }
+    const created = result.created;
     if (!created) {
       return c.json(
         {

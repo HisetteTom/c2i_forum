@@ -59,13 +59,19 @@ function formatTicketDate(value: string) {
     timeStyle: "short",
   }).format(new Date(value));
 }
-const ticketDraftStorageKey = "c2i-forum:new-ticket-draft";
+const ticketDraftStorageKeyPrefix = "c2i-forum:new-ticket-draft";
+type TicketDraft = {
+  title: string;
+  body: string;
+  categorySlug: string;
+};
+const emptyTicketDraft: TicketDraft = { title: "", body: "", categorySlug: "" };
 
-function readTicketDraft() {
-  if (typeof localStorage === "undefined") return { title: "", body: "", categorySlug: "" };
+function readTicketDraft(storageKey: string): TicketDraft {
+  if (typeof localStorage === "undefined") return { ...emptyTicketDraft };
   try {
-    const rawDraft = localStorage.getItem(ticketDraftStorageKey);
-    if (!rawDraft) return { title: "", body: "", categorySlug: "" };
+    const rawDraft = localStorage.getItem(storageKey);
+    if (!rawDraft) return { ...emptyTicketDraft };
     const draft = JSON.parse(rawDraft) as {
       title?: unknown;
       body?: unknown;
@@ -77,32 +83,38 @@ function readTicketDraft() {
       categorySlug: typeof draft.categorySlug === "string" ? draft.categorySlug : "",
     };
   } catch {
-    return { title: "", body: "", categorySlug: "" };
+    return { ...emptyTicketDraft };
   }
+}
+
+function ticketDraftStorageKey(userId: string) {
+  return `${ticketDraftStorageKeyPrefix}:${userId}`;
 }
 
 function NewTicketForm({
   categories,
+  draftStorageKey,
   onCancel,
   onCreated,
 }: {
   categories: ForumCategory[];
+  draftStorageKey: string;
   onCancel: () => void;
   onCreated: (ticketId: string) => void;
 }) {
-  const [draft, setDraft] = useState(() => readTicketDraft());
-  const [isRestored, setIsRestored] = useState(false);
+  const [draft, setDraft] = useState(() => readTicketDraft(draftStorageKey));
+  const [canPersistDraft, setCanPersistDraft] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setIsRestored(true);
+    setCanPersistDraft(true);
   }, []);
 
   useEffect(() => {
-    if (!isRestored) return;
-    localStorage.setItem(ticketDraftStorageKey, JSON.stringify(draft));
-  }, [draft, isRestored]);
+    if (!canPersistDraft) return;
+    localStorage.setItem(draftStorageKey, JSON.stringify(draft));
+  }, [draft, draftStorageKey, canPersistDraft]);
 
   useEffect(() => {
     if (draft.categorySlug || !categories[0]) return;
@@ -127,8 +139,8 @@ function NewTicketForm({
         return;
       }
       const body = (await response.json()) as { ticket: { id: string } };
-      localStorage.removeItem(ticketDraftStorageKey);
-      setDraft({ title: "", body: "", categorySlug: "" });
+      localStorage.removeItem(draftStorageKey);
+      setDraft({ ...emptyTicketDraft });
       onCreated(body.ticket.id);
     } catch {
       setError("TICKET_CREATE_FAILED");
@@ -411,9 +423,13 @@ function RouteComponent() {
           ) : activeNav === "new-ticket" ? (
             <NewTicketForm
               categories={activeCategories}
+              draftStorageKey={ticketDraftStorageKey(session.data?.user.id ?? "anonymous")}
               onCancel={() => setActiveNav("all-tickets")}
               onCreated={(ticketId) => {
                 setActiveNav("all-tickets");
+                setActiveCategory(null);
+                setSearchQuery("");
+                setStatusFilter("ALL");
                 setSelectedTicketId(ticketId);
               }}
             />
