@@ -1,13 +1,15 @@
 import { auth, type AuthSession } from "@c2i_forum/auth";
 import { isJuniaEmail } from "@c2i_forum/auth/policy";
 import { db } from "@c2i_forum/db";
+import { ticket, ticketStatusValues } from "@c2i_forum/db/schema/ticket";
 import { category } from "@c2i_forum/db/schema/category";
 import { user } from "@c2i_forum/db/schema/auth";
 import { env } from "@c2i_forum/env/server";
-import { asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, lt, ne, or, sql } from "drizzle-orm";
 import { initLogger } from "evlog";
 import { createAuthMiddleware, type BetterAuthInstance } from "evlog/better-auth";
 import { evlog, type EvlogVariables } from "evlog/hono";
+import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { z } from "zod";
@@ -32,6 +34,87 @@ const categoryUpdateSchema = z
     description: z.string().trim().max(500).nullable().optional(),
   })
   .refine((value) => value.name !== undefined || value.description !== undefined);
+
+const ticketStatusSchema = z.enum(ticketStatusValues);
+const ticketListQuerySchema = z.object({
+  status: ticketStatusSchema.optional(),
+  category: z.string().trim().min(1).max(80).optional(),
+  search: z.string().trim().max(200).optional(),
+  cursor: z.string().min(1).optional(),
+  mine: z.boolean().default(false),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+const ticketCursorSchema = z.object({
+  updatedAt: z.string().datetime(),
+  id: z.string().uuid(),
+});
+
+type TicketRecord = typeof ticket.$inferSelect;
+
+function encodeTicketCursor(record: Pick<TicketRecord, "updatedAt" | "id">) {
+  return btoa(JSON.stringify({ updatedAt: record.updatedAt.toISOString(), id: record.id }))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/=+$/, "");
+}
+
+function decodeTicketCursor(value: string) {
+  try {
+    const padded = value
+      .replaceAll("-", "+")
+      .replaceAll("_", "/")
+      .padEnd(Math.ceil(value.length / 4) * 4, "=");
+    const parsed = ticketCursorSchema.safeParse(JSON.parse(atob(padded)));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+function serializeTicket(record: {
+  ticket: TicketRecord;
+  author: { name: string; role: string };
+  category: { id: string; name: string; slug: string; description: string | null };
+}) {
+  return {
+    id: record.ticket.id,
+    title: record.ticket.title,
+    body: record.ticket.body,
+    status: record.ticket.status,
+    createdAt: record.ticket.createdAt,
+    updatedAt: record.ticket.updatedAt,
+    author: record.author,
+    category: record.category,
+    images: [],
+    contentReferences: [],
+    comments: [],
+    repliesCount: 0,
+  };
+}
+
+const ticketSelection = {
+  ticket: {
+    id: ticket.id,
+    title: ticket.title,
+    body: ticket.body,
+    authorId: ticket.authorId,
+    categoryId: ticket.categoryId,
+    status: ticket.status,
+    isVisible: ticket.isVisible,
+    createdAt: ticket.createdAt,
+    updatedAt: ticket.updatedAt,
+  },
+  author: {
+    name: user.name,
+    role: user.role,
+  },
+  category: {
+    id: category.id,
+    name: category.name,
+    slug: category.slug,
+    description: category.description,
+  },
+};
 
 type CategoryRecord = typeof category.$inferSelect;
 
@@ -58,6 +141,26 @@ type AppVariables = EvlogVariables["Variables"] & {
 };
 
 const app = new Hono<{ Variables: AppVariables }>();
+const requireForumSession: MiddlewareHandler<{ Variables: AppVariables }> = async (c, next) => {
+  const session = await auth.api.getSession({
+    headers: c.req.raw.headers,
+  });
+
+  if (!session) {
+    return c.json(
+      {
+        error: {
+          code: "UNAUTHORIZED",
+          message: "Authentication required",
+        },
+      },
+      401,
+    );
+  }
+
+  c.set("forumSession", session);
+  await next();
+};
 
 app.use(evlog());
 app.use("*", async (c, next) => {
@@ -168,26 +271,10 @@ app.post("/api/bootstrap/admin", async (c) => {
 
   return c.json({ admin }, 200);
 });
-app.use("/api/forum/*", async (c, next) => {
-  const session = await auth.api.getSession({
-    headers: c.req.raw.headers,
-  });
 
-  if (!session) {
-    return c.json(
-      {
-        error: {
-          code: "UNAUTHORIZED",
-          message: "Authentication required",
-        },
-      },
-      401,
-    );
-  }
-
-  c.set("forumSession", session);
-  await next();
-});
+app.use("/api/forum/*", requireForumSession);
+app.use("/api/tickets", requireForumSession);
+app.use("/api/tickets/*", requireForumSession);
 
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
@@ -476,6 +563,118 @@ app.post("/api/forum/categories/:slug/archive", async (c) => {
   return c.json({ category: serializeCategory(archived) });
 });
 
+app.get("/api/tickets", async (c) => {
+  const parsed = ticketListQuerySchema.safeParse({
+    status: c.req.query("status") || undefined,
+    category: c.req.query("category") || undefined,
+    search: c.req.query("search") || undefined,
+    mine: c.req.query("mine") === "true",
+    cursor: c.req.query("cursor") || undefined,
+    limit: c.req.query("limit") || undefined,
+  });
+  if (!parsed.success) {
+    return c.json(
+      {
+        error: {
+          code: "INVALID_TICKET_QUERY",
+          message: "Ticket filters are invalid",
+        },
+      },
+      400,
+    );
+  }
+
+  const cursor = parsed.data.cursor ? decodeTicketCursor(parsed.data.cursor) : null;
+  if (parsed.data.cursor && !cursor) {
+    return c.json(
+      {
+        error: {
+          code: "INVALID_CURSOR",
+          message: "Ticket cursor is invalid",
+        },
+      },
+      400,
+    );
+  }
+
+  const conditions = [
+    eq(ticket.isVisible, true),
+    parsed.data.status ? eq(ticket.status, parsed.data.status) : ne(ticket.status, "CLOSED"),
+  ];
+  if (parsed.data.mine) {
+    conditions.push(eq(ticket.authorId, c.get("forumSession").user.id));
+  }
+  if (parsed.data.category) {
+    conditions.push(eq(category.slug, parsed.data.category));
+  }
+  if (parsed.data.search) {
+    const search = `%${parsed.data.search}%`;
+    conditions.push(or(ilike(ticket.title, search), ilike(ticket.body, search))!);
+  }
+  if (cursor) {
+    conditions.push(
+      or(
+        lt(ticket.updatedAt, new Date(cursor.updatedAt)),
+        and(eq(ticket.updatedAt, new Date(cursor.updatedAt)), lt(ticket.id, cursor.id)),
+      )!,
+    );
+  }
+
+  const rows = await db
+    .select(ticketSelection)
+    .from(ticket)
+    .innerJoin(user, eq(ticket.authorId, user.id))
+    .innerJoin(category, eq(ticket.categoryId, category.id))
+    .where(and(...conditions))
+    .orderBy(desc(ticket.updatedAt), desc(ticket.id))
+    .limit(parsed.data.limit + 1);
+
+  const hasNextPage = rows.length > parsed.data.limit;
+  if (hasNextPage) rows.pop();
+  const last = rows.at(-1);
+
+  return c.json({
+    tickets: rows.map(serializeTicket),
+    nextCursor: hasNextPage && last ? encodeTicketCursor(last.ticket) : null,
+  });
+});
+
+app.get("/api/tickets/:id", async (c) => {
+  const id = c.req.param("id");
+  if (!z.string().uuid().safeParse(id).success) {
+    return c.json(
+      {
+        error: {
+          code: "INVALID_TICKET_ID",
+          message: "Ticket identifier is invalid",
+        },
+      },
+      400,
+    );
+  }
+
+  const [row] = await db
+    .select(ticketSelection)
+    .from(ticket)
+    .innerJoin(user, eq(ticket.authorId, user.id))
+    .innerJoin(category, eq(ticket.categoryId, category.id))
+    .where(and(eq(ticket.id, id), eq(ticket.isVisible, true)))
+    .limit(1);
+
+  if (!row) {
+    return c.json(
+      {
+        error: {
+          code: "TICKET_NOT_FOUND",
+          message: "Ticket was not found",
+        },
+      },
+      404,
+    );
+  }
+
+  return c.json({ ticket: serializeTicket(row) });
+});
 app.get("/", (c) => {
   return c.text("OK");
 });

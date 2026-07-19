@@ -15,6 +15,13 @@
       "when": 1784475720382,
       "tag": "0001_open_sentinel",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784478307888,
+      "tag": "0002_silent_meteorite",
+      "breakpoints": true
     }
   ]
 }

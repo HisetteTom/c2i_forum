@@ -1,0 +1,36 @@
+import { boolean, index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+import { category } from "./category";
+import { user } from "./auth";
+
+export const ticketStatusValues = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const;
+export type TicketStatus = (typeof ticketStatusValues)[number];
+export const ticketStatus = pgEnum("ticket_status", ticketStatusValues);
+
+export const ticket = pgTable(
+  "ticket",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => category.id, { onDelete: "restrict" }),
+    status: ticketStatus("status").default("OPEN").notNull(),
+    isVisible: boolean("is_visible").default(true).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("ticket_activity_idx").on(table.updatedAt, table.id),
+    index("ticket_status_activity_idx").on(table.status, table.updatedAt, table.id),
+    index("ticket_category_activity_idx").on(table.categoryId, table.updatedAt, table.id),
+    index("ticket_visibility_idx").on(table.isVisible),
+  ],
+);

@@ -1,17 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { 
-  Search, 
-  MessageSquare, 
-  User, 
-  Clock, 
-  Terminal,
-  Send,
-  Wifi,
-  Cpu,
-  Laptop,
-  Key
-} from "lucide-react";
 import Sidebar from "@/components/sidebar";
 import CategoryManagement, { type ForumCategory } from "@/components/category-management";
 import { cn } from "@c2i_forum/ui/lib/utils";
@@ -22,11 +10,10 @@ import {
   HudUser,
   HudClock,
   HudTerminal,
-  HudSend,
   HudWifi,
   HudCpu,
   HudLaptop,
-  HudKey
+  HudKey,
 } from "@/components/hud-icons";
 
 export const Route = createFileRoute("/_auth/dashboard")({
@@ -35,8 +22,7 @@ export const Route = createFileRoute("/_auth/dashboard")({
 
 interface Comment {
   id: string;
-  author: string;
-  authorEmail?: string;
+  author: { name: string; role: string };
   body: string;
   createdAt: string;
   isTechnician: boolean;
@@ -46,324 +32,123 @@ interface Ticket {
   id: string;
   title: string;
   body: string;
-  category: string;
+  category: {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+  };
   status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
-  author: string;
-  authorEmail?: string;
-  assigned: string;
+  author: { name: string; role: string };
   repliesCount: number;
   createdAt: string;
+  updatedAt: string;
   comments: Comment[];
+  images: unknown[];
+  contentReferences: unknown[];
 }
 
-const INITIAL_TICKETS: Ticket[] = [
-  {
-    id: "TKT-1089",
-    title: "WiFi connection drops constantly on library 2nd floor",
-    body: "Signal level seems high, but the connection times out every 5-10 minutes on macOS Sequoia. Already tried renewing DHCP lease and forgetting network. Other students around the wood tables are experiencing the same issue. Possible AP overload?",
-    category: "wifi",
-    status: "OPEN",
-    author: "Alex Bernard",
-    authorEmail: "a.bernard@student.junia.com",
-    assigned: "UNASSIGNED",
-    repliesCount: 2,
-    createdAt: "10m ago",
-    comments: [
-      {
-        id: "c1",
-        author: "Marie Legrand",
-        authorEmail: "m.legrand@student.junia.com",
-        body: "Same here on Windows 11. It connects but says 'No Internet' after a few minutes.",
-        createdAt: "5m ago",
-        isTechnician: false
-      },
-      {
-        id: "c2",
-        author: "C2I Monitor",
-        body: "Automated alert: AP-LIB-02 shows high channel utilization (92% on 5GHz).",
-        createdAt: "2m ago",
-        isTechnician: true
-      }
-    ]
-  },
-  {
-    id: "TKT-1084",
-    title: "Matlab license activation failure - Error -9",
-    body: "Trying to launch Matlab on my student laptop but getting 'License Manager Error -9'. The campus activation key we received in the student email back in September seems expired or invalid. Need updated activation file.",
-    category: "software",
-    status: "IN_PROGRESS",
-    author: "Julien Martin",
-    authorEmail: "j.martin@student.junia.com",
-    assigned: "c2i_tech_01",
-    repliesCount: 1,
-    createdAt: "2h ago",
-    comments: [
-      {
-        id: "c3",
-        author: "C2I Technician 01",
-        body: "Looking into this. It seems the central Junia license portal is under maintenance. I will verify if we can issue a temporary stand-alone license file.",
-        createdAt: "1h ago",
-        isTechnician: true
-      }
-    ]
-  },
-  {
-    id: "TKT-1065",
-    title: "Unable to synchronize Junia portal account credentials",
-    body: "Password change on the main Junia website was successful, but I cannot access my school email or MS Teams. It says 'Wrong password'. It seems the Active Directory synchronization is stuck for my account.",
-    category: "accounts",
-    status: "RESOLVED",
-    author: "Marie Legrand",
-    authorEmail: "m.legrand@student.junia.com",
-    assigned: "c2i_tech_02",
-    repliesCount: 2,
-    createdAt: "1d ago",
-    comments: [
-      {
-        id: "c4",
-        author: "C2I Technician 02",
-        body: "Triggered a manual synchronization on your account object. Could you test logging in again in 5 minutes?",
-        createdAt: "18h ago",
-        isTechnician: true
-      },
-      {
-        id: "c5",
-        author: "Marie Legrand",
-        authorEmail: "m.legrand@student.junia.com",
-        body: "Confirming it works now! Thanks for the quick fix.",
-        createdAt: "17h ago",
-        isTechnician: false
-      }
-    ]
-  }
-];
-
-interface NewTicketFormProps {
-  onSubmit: (newTicket: Ticket) => void;
-  onCancel: () => void;
-  currentUserEmail: string;
-  categories: ForumCategory[];
+function compactTicketId(id: string) {
+  return `TKT-${id.slice(0, 8).toUpperCase()}`;
 }
 
-function NewTicketForm({ onSubmit, onCancel, currentUserEmail, categories }: NewTicketFormProps) {
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState<Ticket["category"]>("");
-  const [body, setBody] = useState("");
-
-  useEffect(() => {
-    setCategory((current) => current || categories[0]?.slug || "");
-  }, [categories]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim() || !body.trim()) return;
-
-    const newTicket: Ticket = {
-      id: `TKT-${Math.floor(1000 + Math.random() * 9000)}`,
-      title: title.trim(),
-      body: body.trim(),
-      category,
-      status: "OPEN",
-      author: "You",
-      authorEmail: currentUserEmail,
-      assigned: "UNASSIGNED",
-      repliesCount: 0,
-      createdAt: "Just now",
-      comments: []
-    };
-    onSubmit(newTicket);
-  };
-
-  const categoriesList = categories.map((item) => ({
-    id: item.slug,
-    label: item.name,
-    icon: HudTerminal,
-  }));
-
-  return (
-    <div className="flex flex-col h-full bg-card/5">
-      {/* Form Header */}
-      <div className="p-4 border-b border-border bg-card/10 flex items-center justify-between">
-        <span className="text-xs font-bold text-foreground tracking-wide font-mono">// INITIALIZE_NEW_TICKET_SEQUENCE</span>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="text-[10px] text-muted-foreground hover:text-primary transition-[border-color,color,transform] border border-border/40 hover:border-primary/40 px-2 py-0.5 rounded-xs active:scale-95 cursor-pointer font-mono"
-        >
-          [ABORT_SEQUENCE]
-        </button>
-      </div>
-
-      {/* Form Body */}
-      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
-        {/* Title input */}
-        <div className="space-y-2">
-          <label className="text-[10px] text-primary/80 font-bold block font-mono">// ENTER_TICKET_TITLE</label>
-          <div className="relative flex items-center bg-black/30 border border-border/70 rounded px-3 py-2.5 focus-within:border-primary/50 focus-within:shadow-[0_0_8px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow]">
-            <span className="text-primary font-bold mr-2 text-xs font-mono">&gt;</span>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-              placeholder="Descriptive summary of the issue..."
-              className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/35"
-            />
-          </div>
-        </div>
-
-        {/* Category Select Grid */}
-        <div className="space-y-2">
-          <label className="text-[10px] text-primary/80 font-bold block font-mono">// SELECT_SYSTEM_DOMAIN</label>
-          <div className="grid grid-cols-2 gap-2">
-            {categoriesList.map(cat => {
-              const Icon = cat.icon;
-              const isSelected = category === cat.id;
-              return (
-                <button
-                  type="button"
-                  key={cat.id}
-                  onClick={() => setCategory(cat.id)}
-                  className={cn(
-                    "flex items-center gap-2.5 px-3 py-2.5 border rounded-xs font-mono text-xs transition-[border-color,background-color,color,transform,box-shadow] duration-150 active:scale-[0.96] text-left cursor-pointer",
-                    isSelected
-                      ? "bg-primary/10 border-primary text-primary shadow-[0_0_8px_rgba(245,169,127,0.12)] font-semibold"
-                      : "border-border/60 hover:border-border text-muted-foreground hover:text-foreground bg-black/10"
-                  )}
-                >
-                  <Icon className="size-4" />
-                  <span>{cat.label}</span>
-                </button>
-              );
-            })}
-          </div>
-          {categories.length === 0 && (
-            <div className="border border-dashed border-border/60 p-3 text-[10px] text-muted-foreground">
-              NO_ACTIVE_CATEGORIES_CONFIGURED
-            </div>
-          )}
-        </div>
-
-        {/* Body Textarea */}
-        <div className="space-y-2">
-          <label className="text-[10px] text-primary/80 font-bold block font-mono">// ENTER_DETAILED_LOG</label>
-          <div className="relative bg-black/30 border border-border/70 rounded p-3 focus-within:border-primary/50 focus-within:shadow-[0_0_8px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow]">
-            <textarea
-              required
-              rows={6}
-              value={body}
-              onChange={e => setBody(e.target.value)}
-              placeholder="Describe steps to reproduce, errors seen, diagnostics, etc."
-              className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/35 resize-none leading-relaxed"
-            />
-          </div>
-        </div>
-
-        {/* Form Actions */}
-        <div className="flex gap-3 pt-2">
-          <button
-            type="submit"
-            className="flex-1 py-3 bg-primary text-primary-foreground font-bold hover:bg-primary/85 rounded flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer disabled:opacity-50 text-xs border border-transparent shadow-[0_0_8px_rgba(245,169,127,0.1)] font-mono"
-            disabled={!title.trim() || !body.trim() || !category}
-          >
-            <HudSend className="size-3.5" />
-            <span>SUBMIT_TICKET_STREAM</span>
-          </button>
-        </div>
-      </form>
-    </div>
-  );
+function formatTicketDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date(value));
 }
 
 function RouteComponent() {
   const { session } = Route.useRouteContext();
-  const userEmail = session.data?.user.email || "anonymous@student.junia.com";
-  const userName = session.data?.user.name || "Anonymous Student";
-
-  const [tickets, setTickets] = useState<Ticket[]>(INITIAL_TICKETS);
-  const [activeNav, setActiveNav] = useState<string>("all-tickets");
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [selectedTicketId, setSelectedTicketId] = useState<string>("TKT-1089");
-  const [commentInput, setCommentInput] = useState<string>("");
-  const [categories, setCategories] = useState<ForumCategory[]>([]);
   const sessionRole = (session.data?.user as { role?: string } | undefined)?.role;
   const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+  const [activeNav, setActiveNav] = useState<string>("all-tickets");
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [categories, setCategories] = useState<ForumCategory[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const activeCategories = categories.filter((category) => category.isActive);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const url = new URL("/api/tickets", env.VITE_SERVER_URL);
+    if (activeNav === "archives") {
+      url.searchParams.set("status", "CLOSED");
+    } else if (statusFilter !== "ALL") {
+      url.searchParams.set("status", statusFilter);
+    }
+    if (activeNav === "my-tickets") url.searchParams.set("mine", "true");
+    if (activeCategory) url.searchParams.set("category", activeCategory);
+    if (searchQuery.trim()) url.searchParams.set("search", searchQuery.trim());
+
+    setIsLoading(true);
+    setError(null);
+    void fetch(url, { credentials: "include", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Ticket request failed");
+        const body = (await response.json()) as { tickets: Ticket[] };
+        return body.tickets;
+      })
+      .then((nextTickets) => {
+        setTickets(nextTickets);
+        setSelectedTicketId((current) =>
+          current && nextTickets.some((ticket) => ticket.id === current)
+            ? current
+            : (nextTickets[0]?.id ?? null),
+        );
+      })
+      .catch((requestError: unknown) => {
+        if (requestError instanceof DOMException && requestError.name === "AbortError") return;
+        setTickets([]);
+        setSelectedTicketId(null);
+        setError("TICKET_FEED_UNAVAILABLE");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [activeNav, activeCategory, searchQuery, statusFilter]);
 
   useEffect(() => {
     const url = new URL("/api/forum/categories", env.VITE_SERVER_URL);
     void fetch(url, { credentials: "include" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Category request failed");
-        return (await response.json()) as { categories: ForumCategory[] };
+        const body = (await response.json()) as { categories: ForumCategory[] };
+        return body.categories;
       })
-      .then((body) => setCategories(body.categories))
+      .then(setCategories)
       .catch(() => setCategories([]));
   }, []);
-  // Filter logic
-  const filteredTickets = useMemo(() => {
-    return tickets.filter(ticket => {
-      // 1. Core nav filter
-      if (activeNav === "my-tickets" && (ticket.authorEmail ?? ticket.author) !== userEmail) {
-        return false;
-      }
-      
-      // 2. Category filter
-      if (activeCategory && ticket.category !== activeCategory) {
-        return false;
-      }
 
-      // 3. Status filter
-      if (statusFilter !== "ALL" && ticket.status !== statusFilter) {
-        return false;
-      }
-
-      // 4. Search query
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
-        const matchesId = ticket.id.toLowerCase().includes(query);
-        const matchesTitle = ticket.title.toLowerCase().includes(query);
-        const matchesBody = ticket.body.toLowerCase().includes(query);
-        return matchesId || matchesTitle || matchesBody;
-      }
-
-      return true;
-    });
-  }, [tickets, activeNav, activeCategory, statusFilter, searchQuery, userEmail]);
-
-  // Selected ticket
-  const selectedTicket = useMemo(() => {
-    return tickets.find(t => t.id === selectedTicketId) || tickets[0] || null;
-  }, [tickets, selectedTicketId]);
-
-  // Add comment
-  const handleAddComment = (e: React.FormEvent) => {
-    if (!commentInput.trim() || !selectedTicket) return;
-
-    const newComment: Comment = {
-      id: `c_${Date.now()}`,
-      author: "You",
-      body: commentInput.trim(),
-      createdAt: "Just now",
-      isTechnician: false,
-    };
-
-    setTickets(prev =>
-      prev.map(t => {
-        if (t.id === selectedTicket.id) {
-          return {
-            ...t,
-            repliesCount: t.repliesCount + 1,
-            comments: [...t.comments, newComment],
-          };
-        }
-        return t;
+  useEffect(() => {
+    if (!selectedTicketId) {
+      setSelectedTicket(null);
+      return;
+    }
+    const controller = new AbortController();
+    const url = new URL(`/api/tickets/${selectedTicketId}`, env.VITE_SERVER_URL);
+    void fetch(url, { credentials: "include", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Ticket detail request failed");
+        const body = (await response.json()) as { ticket: Ticket };
+        return body.ticket;
       })
-    );
-    setCommentInput("");
-  };
+      .then(setSelectedTicket)
+      .catch((requestError: unknown) => {
+        if (requestError instanceof DOMException && requestError.name === "AbortError") return;
+        setSelectedTicket(null);
+      });
+
+    return () => controller.abort();
+  }, [selectedTicketId]);
 
   const getStatusBadge = (status: Ticket["status"]) => {
     switch (status) {
@@ -395,7 +180,7 @@ function RouteComponent() {
   };
 
   const getCategoryIcon = (category: Ticket["category"]) => {
-    switch (category) {
+    switch (category.slug) {
       case "wifi":
         return <HudWifi className="size-3.5 text-[#7dc4e4]" />;
       case "software":
@@ -404,6 +189,8 @@ function RouteComponent() {
         return <HudLaptop className="size-3.5 text-[#ee99a0]" />;
       case "accounts":
         return <HudKey className="size-3.5 text-[#eed49f]" />;
+      default:
+        return <HudTerminal className="size-3.5 text-muted-foreground" />;
     }
   };
 
@@ -413,7 +200,7 @@ function RouteComponent() {
       <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:24px_24px]" />
 
       {/* 2. Left sidebar panel */}
-      <Sidebar 
+      <Sidebar
         activeNav={activeNav}
         setActiveNav={setActiveNav}
         activeCategory={activeCategory}
@@ -424,7 +211,6 @@ function RouteComponent() {
 
       {/* 3. Right multi-pane workspace layout */}
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_420px] h-full overflow-hidden relative z-10">
-        
         {/* CENTER PANE: Search and Ticket Feed */}
         <div className="flex flex-col h-full border-r border-border overflow-hidden">
           {activeNav === "categories" && isStaff ? (
@@ -432,27 +218,20 @@ function RouteComponent() {
               onBack={() => setActiveNav("all-tickets")}
               onCategoriesChange={setCategories}
             />
-          ) : activeNav === "new-ticket" ? (
-            <NewTicketForm 
-              onSubmit={(newTicket) => {
-                setTickets(prev => [newTicket, ...prev]);
-                setSelectedTicketId(newTicket.id);
-                setActiveNav("all-tickets");
-              }}
-              onCancel={() => setActiveNav("all-tickets")}
-              currentUserEmail={userEmail}
-              categories={activeCategories}
-            />
           ) : (
             <>
               {/* Header Panel Control Area */}
               <div className="p-4 border-b border-border bg-card/15 flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <div className="text-xs text-muted-foreground tracking-wide font-bold">
-                    // DATABASE_INSPECT: <span className="text-primary">{filteredTickets.length}</span> TICKETS_FOUND
+                    // DATABASE_INSPECT: <span className="text-primary">{tickets.length}</span>{" "}
+                    TICKETS_FOUND
                   </div>
                   <div className="flex gap-1.5 text-[10px]">
-                    {["ALL", "OPEN", "IN_PROGRESS", "RESOLVED"].map(filter => (
+                    {(activeNav === "archives"
+                      ? ["CLOSED"]
+                      : ["ALL", "OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"]
+                    ).map((filter) => (
                       <button
                         key={filter}
                         onClick={() => setStatusFilter(filter)}
@@ -460,7 +239,7 @@ function RouteComponent() {
                           "px-2 py-1 border rounded-xs transition-[border-color,background-color,color,transform,box-shadow] duration-150 active:scale-[0.96]",
                           statusFilter === filter
                             ? "bg-primary/10 border-primary text-primary font-bold shadow-[0_0_6px_rgba(245,169,127,0.1)]"
-                            : "border-border/60 hover:border-border text-muted-foreground hover:text-foreground"
+                            : "border-border/60 hover:border-border text-muted-foreground hover:text-foreground",
                         )}
                       >
                         {filter}
@@ -475,7 +254,7 @@ function RouteComponent() {
                   <input
                     type="text"
                     value={searchQuery}
-                    onChange={e => setSearchQuery(e.target.value)}
+                    onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="search by id, title or content..."
                     className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/45"
                   />
@@ -485,8 +264,19 @@ function RouteComponent() {
 
               {/* Ticket Listing Feed */}
               <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
-                {filteredTickets.length > 0 ? (
-                  filteredTickets.map(ticket => {
+                {isLoading ? (
+                  <div className="h-full flex items-center justify-center p-8 border border-dashed border-border/40 rounded text-center">
+                    <HudTerminal className="size-8 text-primary/60 mb-3 animate-pulse" />
+                    <span className="text-xs font-bold text-muted-foreground">
+                      // QUERYING_TICKET_INDEX
+                    </span>
+                  </div>
+                ) : error ? (
+                  <div className="h-full flex items-center justify-center p-8 border border-dashed border-destructive/40 rounded text-center">
+                    <span className="text-xs font-bold text-destructive">// {error}</span>
+                  </div>
+                ) : tickets.length > 0 ? (
+                  tickets.map((ticket) => {
                     const isSelected = selectedTicketId === ticket.id;
                     return (
                       <div
@@ -496,7 +286,7 @@ function RouteComponent() {
                           "p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-[border-color,background-color,transform,box-shadow] duration-200 active:scale-[0.985] group",
                           isSelected
                             ? "border-primary/70 bg-primary/[0.03] shadow-[0_0_12px_rgba(245,169,127,0.08)]"
-                            : "border-border/60 hover:border-primary/40 hover:bg-muted/15"
+                            : "border-border/60 hover:border-primary/40 hover:bg-muted/15",
                         )}
                       >
                         {/* Concentric Border Detail/Crosshairs */}
@@ -510,17 +300,22 @@ function RouteComponent() {
                         <div className="flex items-start justify-between gap-3 mb-2">
                           <div className="flex items-center gap-2">
                             {getCategoryIcon(ticket.category)}
-                            <span className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors duration-150">
-                              {ticket.id}
+                            <span
+                              className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors duration-150"
+                              title={ticket.id}
+                            >
+                              {compactTicketId(ticket.id)}
                             </span>
                           </div>
                           {getStatusBadge(ticket.status)}
                         </div>
 
-                        <h3 className={cn(
-                          "text-xs font-bold leading-tight mb-2 tracking-tight",
-                          isSelected ? "text-primary" : "text-foreground"
-                        )}>
+                        <h3
+                          className={cn(
+                            "text-xs font-bold leading-tight mb-2 tracking-tight",
+                            isSelected ? "text-primary" : "text-foreground",
+                          )}
+                        >
                           {ticket.title}
                         </h3>
 
@@ -531,7 +326,7 @@ function RouteComponent() {
                         <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground/80 font-mono">
                           <div className="flex items-center gap-1.5 truncate max-w-[200px]">
                             <HudUser className="size-3 text-muted-foreground/50 shrink-0" />
-                            <span className="truncate">{ticket.author}</span>
+                            <span className="truncate">{ticket.author.name}</span>
                           </div>
                           <div className="flex items-center gap-3 shrink-0">
                             <div className="flex items-center gap-1">
@@ -540,7 +335,7 @@ function RouteComponent() {
                             </div>
                             <div className="flex items-center gap-1">
                               <HudClock className="size-3 text-muted-foreground/50" />
-                              <span>{ticket.createdAt}</span>
+                              <span>{formatTicketDate(ticket.updatedAt)}</span>
                             </div>
                           </div>
                         </div>
@@ -550,8 +345,12 @@ function RouteComponent() {
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center p-8 border border-dashed border-border/40 rounded text-center">
                     <HudTerminal className="size-8 text-muted-foreground/40 mb-3 animate-pulse" />
-                    <span className="text-xs font-bold text-muted-foreground">// NO_RECORDS_MATCH_THE_QUERY</span>
-                    <span className="text-[10px] text-muted-foreground/60 mt-1">Try refining search parameters</span>
+                    <span className="text-xs font-bold text-muted-foreground">
+                      // NO_RECORDS_MATCH_THE_QUERY
+                    </span>
+                    <span className="text-[10px] text-muted-foreground/60 mt-1">
+                      Try refining search parameters
+                    </span>
                   </div>
                 )}
               </div>
@@ -563,20 +362,18 @@ function RouteComponent() {
         <div className="hidden xl:flex flex-col h-full overflow-hidden bg-card/5">
           {selectedTicket ? (
             <div className="flex flex-col h-full overflow-hidden">
-              
               {/* Telemetry Header */}
               <div className="p-4 border-b border-border bg-card/10 flex items-center justify-between">
                 <div className="text-xs font-bold text-foreground">
                   // INSPECT_CORE: <span className="text-primary">{selectedTicket.id}</span>
                 </div>
                 <div className="text-[10px] text-muted-foreground font-mono">
-                  [NODE: {selectedTicket.category.toUpperCase()}]
+                  [NODE: {selectedTicket.category.slug.toUpperCase()}]
                 </div>
               </div>
 
               {/* Inspector Content */}
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                
                 {/* Meta details dashboard */}
                 <div className="p-3 border border-border bg-black/20 rounded font-mono text-[10px] space-y-1.5 relative">
                   <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-border" />
@@ -586,17 +383,15 @@ function RouteComponent() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground/60">SENDER:</span>
-                    <span className="text-foreground truncate max-w-[240px]">{selectedTicket.author}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground/60">ASSIGNEE:</span>
-                    <span className={selectedTicket.assigned === "UNASSIGNED" ? "text-primary/75" : "text-[#a6da95]"}>
-                      [{selectedTicket.assigned}]
+                    <span className="text-foreground truncate max-w-[240px]">
+                      {selectedTicket.author.name}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground/60">TIMESTAMP:</span>
-                    <span className="text-foreground">{selectedTicket.createdAt}</span>
+                    <span className="text-foreground">
+                      {formatTicketDate(selectedTicket.createdAt)}
+                    </span>
                   </div>
                 </div>
 
@@ -614,19 +409,21 @@ function RouteComponent() {
                 <div className="space-y-3">
                   <div className="text-[10px] font-bold text-muted-foreground tracking-wide border-b border-border/40 pb-1 flex items-center justify-between">
                     <span>// COMMENT_LOGS ({selectedTicket.comments.length})</span>
-                    <span className="text-[8px] text-muted-foreground/60">[TUNNEL_ESTABLISHED]</span>
+                    <span className="text-[8px] text-muted-foreground/60">
+                      [TUNNEL_ESTABLISHED]
+                    </span>
                   </div>
 
                   <div className="space-y-3">
                     {selectedTicket.comments.length > 0 ? (
-                      selectedTicket.comments.map(comment => (
+                      selectedTicket.comments.map((comment) => (
                         <div
                           key={comment.id}
                           className={cn(
                             "p-3 rounded border text-[11px] leading-relaxed font-sans",
                             comment.isTechnician
                               ? "bg-primary/[0.02] border-primary/30 ml-4 relative"
-                              : "bg-black/10 border-border/50 mr-4"
+                              : "bg-black/10 border-border/50 mr-4",
                           )}
                         >
                           {comment.isTechnician && (
@@ -636,10 +433,10 @@ function RouteComponent() {
                           )}
                           <div className="flex items-center gap-1.5 font-mono text-[9px] text-muted-foreground mb-1.5">
                             <span className="font-semibold text-foreground truncate max-w-[150px]">
-                              {comment.author}
+                              {comment.author.name}
                             </span>
                             <span>•</span>
-                            <span>{comment.createdAt}</span>
+                            <span>{formatTicketDate(comment.createdAt)}</span>
                           </div>
                           <div className="text-foreground font-sans">{comment.body}</div>
                         </div>
@@ -652,29 +449,6 @@ function RouteComponent() {
                   </div>
                 </div>
               </div>
-
-              {/* Add Comment Input Console */}
-              <div className="p-4 border-t border-border bg-card/15">
-                <form onSubmit={handleAddComment} className="flex gap-2">
-                  <div className="flex-1 relative flex items-center bg-black/40 border border-border/60 rounded px-2.5 py-1.5 focus-within:border-primary/50 transition-colors">
-                    <input
-                      type="text"
-                      value={commentInput}
-                      onChange={e => setCommentInput(e.target.value)}
-                      placeholder="Input message stream..."
-                      className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/35 py-0.5"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="px-3 bg-primary text-primary-foreground hover:bg-primary/85 rounded flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer disabled:opacity-50"
-                    disabled={!commentInput.trim()}
-                  >
-                    <HudSend className="size-3.5" />
-                  </button>
-                </form>
-              </div>
-
             </div>
           ) : (
             <div className="h-full flex items-center justify-center p-6 text-center">
@@ -684,7 +458,6 @@ function RouteComponent() {
             </div>
           )}
         </div>
-
       </div>
     </div>
   );
