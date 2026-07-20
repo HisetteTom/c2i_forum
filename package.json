@@ -68,9 +68,9 @@
     "vite": "npm:@voidzero-dev/vite-plus-core@0.2.2"
   },
   "lint-staged": {
-    "*": [
-      "oxlint",
-      "oxfmt --write"
+    "*.{js,jsx,ts,tsx,json,jsonc}": [
+      "oxlint --no-error-on-unmatched-pattern",
+      "oxfmt --write --no-error-on-unmatched-pattern"
     ]
   },
   "packageManager": "bun@1.3.14"
