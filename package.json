@@ -46,6 +46,8 @@
     "docker:up": "docker compose up -d --build",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
+    "loc": "bunx sloc apps/ --exclude \"node_modules|dist|build|\\.next|\\.expo\"",
+    "loc:file": "bunx cloc apps/ --exclude-dir=node_modules,dist,build,.next,.expo --timeout 0 --by-file",
     "prepare": "husky"
   },
   "dependencies": {
