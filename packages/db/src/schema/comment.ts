@@ -1,4 +1,5 @@
-import { boolean, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
 import { ticket } from "./ticket";
@@ -22,5 +23,10 @@ export const comment = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [index("comment_ticket_activity_idx").on(table.ticketId, table.createdAt, table.id)],
+  (table) => [
+    index("comment_ticket_activity_idx").on(table.ticketId, table.createdAt, table.id),
+    uniqueIndex("comment_one_solution_per_ticket_idx")
+      .on(table.ticketId)
+      .where(sql`is_solution = true`),
+  ],
 );

@@ -1355,6 +1355,9 @@ app.post("/api/tickets/:id/comments", async (c) => {
   }
   const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
   const result = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${ticketId} FOR UPDATE`,
+    );
     const [current] = await tx
       .select({
         id: ticket.id,
@@ -1707,6 +1710,9 @@ app.post("/api/tickets/:id/status", async (c) => {
   }
 
   const result = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${ticketId} FOR UPDATE`,
+    );
     const [current] = await tx
       .select({ id: ticket.id, status: ticket.status, isVisible: ticket.isVisible })
       .from(ticket)

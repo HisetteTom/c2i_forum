@@ -872,6 +872,47 @@ describe("ticket discovery", () => {
     });
     expect(closedCommentResponse.status).toBe(409);
   });
+  test("serializes concurrent staff replies into one initial status transition", async () => {
+    const adminCookie = await createStaffCookie();
+    await createCategory(adminCookie, "concurrency");
+    const studentCookie = cookieFrom(await signUp("concurrency-student@junia.com"));
+    const ticketResponse = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({
+        title: "Concurrent replies",
+        body: "The issue needs coordinated investigation.",
+        categorySlug: "concurrency",
+      }),
+    });
+    const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
+    expect(ticketResponse.status).toBe(201);
+
+    const [firstReply, secondReply] = await Promise.all(
+      ["First technician reply.", "Second technician reply."].map((body) =>
+        app.request(`/api/tickets/${ticketBody.ticket.id}/comments`, {
+          method: "POST",
+          headers: { ...headers, cookie: adminCookie },
+          body: JSON.stringify({ body }),
+        }),
+      ),
+    );
+    if (!firstReply || !secondReply) throw new Error("Expected two concurrent replies");
+
+    expect(firstReply.status).toBe(201);
+    expect(secondReply.status).toBe(201);
+    const historyResponse = await app.request(
+      `/api/tickets/${ticketBody.ticket.id}/status-history`,
+      { headers: { origin, cookie: adminCookie } },
+    );
+    const historyBody = (await historyResponse.json()) as {
+      history: Array<{ fromStatus: string | null; toStatus: string }>;
+    };
+    expect(historyResponse.status).toBe(200);
+    expect(historyBody.history).toEqual([
+      expect.objectContaining({ fromStatus: "OPEN", toStatus: "IN_PROGRESS" }),
+    ]);
+  });
   test("enforces comment ownership, redaction, status boundaries, and solution replacement", async () => {
     const adminCookie = await createStaffCookie();
     await createCategory(adminCookie, "lifecycle");
