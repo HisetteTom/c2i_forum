@@ -127,6 +127,7 @@ type SerializedComment = {
   body: string;
   isSolution: boolean;
   isRedacted: boolean;
+  isAuthor: boolean;
   createdAt: Date;
   updatedAt: Date;
   author: { name: string; role: string };
@@ -141,16 +142,17 @@ type SerializedImage = {
   originalName: string;
   expiresIn: number;
 };
-
 function serializeComment(record: {
   comment: CommentRecord;
   author: { name: string; role: string };
+  isAuthor?: boolean;
 }): SerializedComment {
   return {
     id: record.comment.id,
     body: record.comment.isRedacted ? "[REDACTED]" : record.comment.body,
     isSolution: record.comment.isSolution,
     isRedacted: record.comment.isRedacted,
+    isAuthor: record.isAuthor ?? false,
     createdAt: record.comment.createdAt,
     updatedAt: record.comment.updatedAt,
     author: record.author,
@@ -284,7 +286,7 @@ async function findAttachedCommentImages(commentId: string) {
   return serialized.filter((value): value is SerializedImage => value !== null);
 }
 
-async function findVisibleTicket(id: string) {
+async function findVisibleTicket(id: string, viewerId: string) {
   const [row] = await db
     .select(ticketSelection)
     .from(ticket)
@@ -306,7 +308,7 @@ async function findVisibleTicket(id: string) {
     ...row,
     comments: await Promise.all(
       comments.map(async (record) => ({
-        ...serializeComment(record),
+        ...serializeComment({ ...record, isAuthor: record.comment.authorId === viewerId }),
         images: record.comment.isRedacted ? [] : await findAttachedCommentImages(record.comment.id),
       })),
     ),
@@ -1426,6 +1428,7 @@ app.post("/api/tickets/:id/comments", async (c) => {
       comment: serializeComment({
         comment: result.comment,
         author: { name: session.user.name, role: session.user.role },
+        isAuthor: true,
       }),
       ticket: { id: ticketId, status: result.status },
     },
@@ -1517,6 +1520,7 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
     }
     if (currentTicket.status === "CLOSED") return { kind: "closed" as const };
     if (currentComment.authorId !== session.user.id) return { kind: "forbidden" as const };
+    if (currentComment.isRedacted) return { kind: "redacted" as const };
     if (currentComment.isSolution) return { kind: "solution-protected" as const };
     const detachCondition =
       imageReferences.ids.length > 0 ? notInArray(image.id, imageReferences.ids) : undefined;
@@ -1563,6 +1567,12 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
       409,
     );
   }
+  if (result.kind === "redacted") {
+    return c.json(
+      { error: { code: "COMMENT_REDACTED", message: "Redacted Comments cannot be edited" } },
+      409,
+    );
+  }
   if (result.kind === "solution-protected") {
     return c.json(
       { error: { code: "SOLUTION_PROTECTED", message: "Clear the solution before editing it" } },
@@ -1580,6 +1590,7 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
     comment: serializeComment({
       comment: result.comment,
       author: { name: session.user.name, role: session.user.role },
+      isAuthor: true,
     }),
   });
 });
@@ -1614,6 +1625,7 @@ app.delete("/api/tickets/:id/comments/:commentId", async (c) => {
     }
     if (currentTicket.status === "CLOSED") return { kind: "closed" as const };
     if (currentComment.authorId !== session.user.id) return { kind: "forbidden" as const };
+    if (currentComment.isRedacted) return { kind: "redacted" as const };
     if (currentComment.isSolution) return { kind: "solution-protected" as const };
 
     const [redacted] = await tx
@@ -1637,6 +1649,12 @@ app.delete("/api/tickets/:id/comments/:commentId", async (c) => {
       409,
     );
   }
+  if (result.kind === "redacted") {
+    return c.json(
+      { error: { code: "COMMENT_REDACTED", message: "Redacted Comments cannot be deleted" } },
+      409,
+    );
+  }
   if (result.kind === "solution-protected") {
     return c.json(
       { error: { code: "SOLUTION_PROTECTED", message: "Clear the solution before deleting it" } },
@@ -1654,6 +1672,7 @@ app.delete("/api/tickets/:id/comments/:commentId", async (c) => {
     comment: serializeComment({
       comment: result.comment,
       author: { name: session.user.name, role: session.user.role },
+      isAuthor: true,
     }),
   });
 });
@@ -1811,7 +1830,7 @@ app.post("/api/tickets/:id/solution", async (c) => {
       .limit(1);
     if (!current || !current.isVisible) return { kind: "not-found" as const };
     if (current.authorId !== session.user.id) return { kind: "forbidden" as const };
-    if (current.status !== "OPEN" && current.status !== "IN_PROGRESS") {
+    if (current.status === "CLOSED") {
       return { kind: "inactive" as const };
     }
 
@@ -1822,6 +1841,15 @@ app.post("/api/tickets/:id/solution", async (c) => {
       .limit(1);
     if (!target) return { kind: "comment-not-found" as const };
     if (target.isRedacted) return { kind: "comment-redacted" as const };
+
+    if (current.status === "RESOLVED") {
+      const [activeSolution] = await tx
+        .select({ id: comment.id })
+        .from(comment)
+        .where(and(eq(comment.ticketId, ticketId), eq(comment.isSolution, true)))
+        .limit(1);
+      if (!activeSolution) return { kind: "inactive" as const };
+    }
 
     const now = new Date();
     await tx
@@ -1839,12 +1867,14 @@ app.post("/api/tickets/:id/solution", async (c) => {
       .where(and(eq(ticket.id, ticketId), eq(ticket.status, current.status)))
       .returning({ id: ticket.id, status: ticket.status, updatedAt: ticket.updatedAt });
     if (!solution || !updatedTicket) return { kind: "failed" as const };
-    await tx.insert(ticketStatusHistory).values({
-      ticketId,
-      fromStatus: current.status,
-      toStatus: "RESOLVED",
-      changedById: session.user.id,
-    });
+    if (current.status !== "RESOLVED") {
+      await tx.insert(ticketStatusHistory).values({
+        ticketId,
+        fromStatus: current.status,
+        toStatus: "RESOLVED",
+        changedById: session.user.id,
+      });
+    }
     return { kind: "updated" as const, ticket: updatedTicket };
   });
 
@@ -1901,7 +1931,7 @@ app.delete("/api/tickets/:id/solution", async (c) => {
       .limit(1);
     if (!current || !current.isVisible) return { kind: "not-found" as const };
     if (current.authorId !== session.user.id) return { kind: "forbidden" as const };
-    if (current.status !== "OPEN" && current.status !== "IN_PROGRESS") {
+    if (current.status === "CLOSED") {
       return { kind: "inactive" as const };
     }
     const now = new Date();
@@ -2029,7 +2059,7 @@ app.get("/api/tickets/:id", async (c) => {
     );
   }
 
-  const row = await findVisibleTicket(id);
+  const row = await findVisibleTicket(id, c.get("forumSession").user.id);
 
   if (!row) {
     return c.json(

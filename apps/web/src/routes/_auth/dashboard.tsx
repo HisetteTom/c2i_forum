@@ -31,6 +31,7 @@ interface Comment {
   updatedAt: string;
   isSolution: boolean;
   isRedacted: boolean;
+  isAuthor: boolean;
   images?: Array<{ id: string; url: string }>;
 }
 interface StatusHistoryEntry {
@@ -374,6 +375,8 @@ function RouteComponent() {
     RESOLVED: ["CLOSED", "OPEN", "IN_PROGRESS"],
     CLOSED: ["OPEN", "IN_PROGRESS"],
   };
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [editingCommentBody, setEditingCommentBody] = useState("");
   const activeCategories = categories.filter((category) => category.isActive);
 
   const loadMoreTickets = async () => {
@@ -559,7 +562,7 @@ function RouteComponent() {
   };
 
   const runTicketAction = async (path: string, init?: RequestInit) => {
-    if (!selectedTicket) return;
+    if (!selectedTicket) return false;
     setActionError(null);
     try {
       const response = await fetch(new URL(path, env.VITE_SERVER_URL), {
@@ -569,8 +572,26 @@ function RouteComponent() {
       });
       if (!response.ok) throw new Error("TICKET_ACTION_FAILED");
       await refreshTicket(selectedTicket.id);
+      return true;
     } catch {
       setActionError("TICKET_ACTION_FAILED");
+      return false;
+    }
+  };
+
+  const handleCommentEditSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedTicket || !editingCommentId || !editingCommentBody.trim()) return;
+    const updated = await runTicketAction(
+      `/api/tickets/${selectedTicket.id}/comments/${editingCommentId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ body: editingCommentBody }),
+      },
+    );
+    if (updated) {
+      setEditingCommentId(null);
+      setEditingCommentBody("");
     }
   };
 
@@ -950,22 +971,20 @@ function RouteComponent() {
                           {comment.isSolution && (
                             <div className="mb-2 flex items-center justify-between border border-[#a6da95]/30 bg-[#a6da95]/5 px-2 py-1 font-mono text-[9px] text-[#a6da95]">
                               <span>[SOLUTION_CONFIRMED]</span>
-                              {selectedTicket.isAuthor &&
-                                (selectedTicket.status === "OPEN" ||
-                                  selectedTicket.status === "IN_PROGRESS") && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      void runTicketAction(
-                                        `/api/tickets/${selectedTicket.id}/solution`,
-                                        { method: "DELETE" },
-                                      )
-                                    }
-                                    className="text-[8px] hover:text-foreground"
-                                  >
-                                    CLEAR
-                                  </button>
-                                )}
+                              {selectedTicket.isAuthor && selectedTicket.status !== "CLOSED" && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void runTicketAction(
+                                      `/api/tickets/${selectedTicket.id}/solution`,
+                                      { method: "DELETE" },
+                                    )
+                                  }
+                                  className="text-[8px] hover:text-foreground"
+                                >
+                                  CLEAR
+                                </button>
+                              )}
                             </div>
                           )}
                           <div className="flex items-center gap-1.5 font-mono text-[9px] text-muted-foreground mb-1.5">
@@ -982,6 +1001,68 @@ function RouteComponent() {
                               (comment.images ?? []).map((image) => [image.id, image.url]),
                             )}
                           />
+                          {editingCommentId === comment.id ? (
+                            <form
+                              onSubmit={handleCommentEditSubmit}
+                              className="mt-3 space-y-2 border-t border-border/30 pt-2"
+                            >
+                              <textarea
+                                value={editingCommentBody}
+                                onChange={(event) => setEditingCommentBody(event.target.value)}
+                                rows={3}
+                                className="w-full resize-y border border-border/60 bg-black/30 p-2 font-mono text-[10px] text-foreground outline-none focus:border-primary/50"
+                              />
+                              <div className="flex gap-2">
+                                <button
+                                  type="submit"
+                                  disabled={!editingCommentBody.trim()}
+                                  className="border border-primary/50 px-2 py-1 font-mono text-[8px] text-primary disabled:opacity-50"
+                                >
+                                  SAVE_EDIT
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingCommentId(null);
+                                    setEditingCommentBody("");
+                                  }}
+                                  className="border border-border/60 px-2 py-1 font-mono text-[8px] text-muted-foreground"
+                                >
+                                  CANCEL
+                                </button>
+                              </div>
+                            </form>
+                          ) : (
+                            comment.isAuthor &&
+                            selectedTicket.status !== "CLOSED" &&
+                            !comment.isSolution &&
+                            !comment.isRedacted && (
+                              <div className="mt-2 flex gap-2 font-mono text-[8px]">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingCommentId(comment.id);
+                                    setEditingCommentBody(comment.body);
+                                  }}
+                                  className="border border-border/60 px-2 py-1 text-muted-foreground hover:border-primary/50 hover:text-primary"
+                                >
+                                  EDIT
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void runTicketAction(
+                                      `/api/tickets/${selectedTicket.id}/comments/${comment.id}`,
+                                      { method: "DELETE" },
+                                    )
+                                  }
+                                  className="border border-destructive/40 px-2 py-1 text-destructive hover:bg-destructive/10"
+                                >
+                                  REDACT
+                                </button>
+                              </div>
+                            )
+                          )}
                           {selectedTicket.isAuthor &&
                             (selectedTicket.status === "OPEN" ||
                               selectedTicket.status === "IN_PROGRESS") &&
