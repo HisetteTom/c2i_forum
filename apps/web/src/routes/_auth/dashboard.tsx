@@ -26,7 +26,9 @@ interface Comment {
   author: { name: string; role: string };
   body: string;
   createdAt: string;
-  isTechnician: boolean;
+  updatedAt: string;
+  isSolution: boolean;
+  isRedacted: boolean;
 }
 
 interface Ticket {
@@ -41,6 +43,7 @@ interface Ticket {
   };
   status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
   author: { name: string; role: string };
+  isAuthor?: boolean;
   repliesCount: number;
   createdAt: string;
   updatedAt: string;
@@ -260,9 +263,9 @@ function NewTicketForm({
     </div>
   );
 }
-
 function RouteComponent() {
   const { session } = Route.useRouteContext();
+
   const sessionRole = (session.data?.user as { role?: string } | undefined)?.role;
   const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -275,6 +278,15 @@ function RouteComponent() {
   const [categories, setCategories] = useState<ForumCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [replyBody, setReplyBody] = useState("");
+  const [isReplying, setIsReplying] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const availableStatusTransitions: Record<Ticket["status"], Ticket["status"][]> = {
+    OPEN: ["IN_PROGRESS"],
+    IN_PROGRESS: ["RESOLVED"],
+    RESOLVED: ["CLOSED", "OPEN", "IN_PROGRESS"],
+    CLOSED: ["OPEN", "IN_PROGRESS"],
+  };
   const activeCategories = categories.filter((category) => category.isActive);
 
   useEffect(() => {
@@ -351,6 +363,68 @@ function RouteComponent() {
 
     return () => controller.abort();
   }, [selectedTicketId]);
+
+  const refreshTicket = async (ticketId: string) => {
+    const response = await fetch(new URL(`/api/tickets/${ticketId}`, env.VITE_SERVER_URL), {
+      credentials: "include",
+    });
+    if (!response.ok) throw new Error("Ticket detail request failed");
+    const body = (await response.json()) as { ticket: Ticket };
+    setSelectedTicket(body.ticket);
+    setTickets((current) =>
+      current.map((ticket) =>
+        ticket.id === ticketId
+          ? {
+              ...ticket,
+              status: body.ticket.status,
+              updatedAt: body.ticket.updatedAt,
+              repliesCount: body.ticket.repliesCount,
+            }
+          : ticket,
+      ),
+    );
+  };
+
+  const handleReplySubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedTicket || !replyBody.trim() || isReplying) return;
+    setIsReplying(true);
+    setActionError(null);
+    try {
+      const response = await fetch(
+        new URL(`/api/tickets/${selectedTicket.id}/comments`, env.VITE_SERVER_URL),
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ body: replyBody }),
+        },
+      );
+      if (!response.ok) throw new Error("COMMENT_CREATE_FAILED");
+      setReplyBody("");
+      await refreshTicket(selectedTicket.id);
+    } catch {
+      setActionError("COMMENT_CREATE_FAILED");
+    } finally {
+      setIsReplying(false);
+    }
+  };
+
+  const runTicketAction = async (path: string, init?: RequestInit) => {
+    if (!selectedTicket) return;
+    setActionError(null);
+    try {
+      const response = await fetch(new URL(path, env.VITE_SERVER_URL), {
+        ...init,
+        credentials: "include",
+        headers: { "content-type": "application/json", ...init?.headers },
+      });
+      if (!response.ok) throw new Error("TICKET_ACTION_FAILED");
+      await refreshTicket(selectedTicket.id);
+    } catch {
+      setActionError("TICKET_ACTION_FAILED");
+    }
+  };
 
   const getStatusBadge = (status: Ticket["status"]) => {
     switch (status) {
@@ -609,6 +683,39 @@ function RouteComponent() {
                     </span>
                   </div>
                 </div>
+                <div className="flex items-center justify-between border border-border/60 bg-black/20 rounded p-3 font-mono text-[10px]">
+                  <span className="text-muted-foreground/60">STATUS:</span>
+                  <div className="flex items-center gap-2">
+                    {getStatusBadge(selectedTicket.status)}
+                    {isStaff && (
+                      <select
+                        aria-label="Change ticket status"
+                        value=""
+                        onChange={(event) =>
+                          void runTicketAction(`/api/tickets/${selectedTicket.id}/status`, {
+                            method: "POST",
+                            body: JSON.stringify({ status: event.target.value }),
+                          })
+                        }
+                        className="border border-border/60 bg-black/40 px-1.5 py-1 text-[9px] text-foreground"
+                      >
+                        <option value="" disabled>
+                          TRANSITION
+                        </option>
+                        {availableStatusTransitions[selectedTicket.status].map((status) => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                </div>
+                {actionError && (
+                  <div className="border border-destructive/40 bg-destructive/10 p-2 text-[10px] text-destructive font-mono">
+                    // {actionError}
+                  </div>
+                )}
 
                 {/* Ticket Title & Body */}
                 <div className="space-y-2">
@@ -636,14 +743,34 @@ function RouteComponent() {
                           key={comment.id}
                           className={cn(
                             "p-3 rounded border text-[11px] leading-relaxed font-sans",
-                            comment.isTechnician
+                            comment.author.role === "TECHNICIAN" || comment.author.role === "ADMIN"
                               ? "bg-primary/[0.02] border-primary/30 ml-4 relative"
                               : "bg-black/10 border-border/50 mr-4",
                           )}
                         >
-                          {comment.isTechnician && (
+                          {(comment.author.role === "TECHNICIAN" ||
+                            comment.author.role === "ADMIN") && (
                             <div className="absolute top-2 right-2 flex items-center gap-1 font-mono text-[8px] text-[#a6da95] font-bold border border-[#a6da95]/30 px-1 py-0.5 rounded-xs">
                               [TECH]
+                            </div>
+                          )}
+                          {comment.isSolution && (
+                            <div className="mb-2 flex items-center justify-between border border-[#a6da95]/30 bg-[#a6da95]/5 px-2 py-1 font-mono text-[9px] text-[#a6da95]">
+                              <span>[SOLUTION_CONFIRMED]</span>
+                              {selectedTicket.isAuthor && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void runTicketAction(
+                                      `/api/tickets/${selectedTicket.id}/solution`,
+                                      { method: "DELETE" },
+                                    )
+                                  }
+                                  className="text-[8px] hover:text-foreground"
+                                >
+                                  CLEAR
+                                </button>
+                              )}
                             </div>
                           )}
                           <div className="flex items-center gap-1.5 font-mono text-[9px] text-muted-foreground mb-1.5">
@@ -653,7 +780,35 @@ function RouteComponent() {
                             <span>•</span>
                             <span>{formatTicketDate(comment.createdAt)}</span>
                           </div>
-                          <div className="text-foreground font-sans">{comment.body}</div>
+                          <div
+                            className={cn(
+                              "text-foreground font-sans",
+                              comment.isRedacted && "italic text-muted-foreground",
+                            )}
+                          >
+                            {comment.body}
+                          </div>
+                          {selectedTicket.isAuthor &&
+                            (selectedTicket.status === "OPEN" ||
+                              selectedTicket.status === "IN_PROGRESS") &&
+                            !comment.isSolution &&
+                            !comment.isRedacted && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void runTicketAction(
+                                    `/api/tickets/${selectedTicket.id}/solution`,
+                                    {
+                                      method: "POST",
+                                      body: JSON.stringify({ commentId: comment.id }),
+                                    },
+                                  )
+                                }
+                                className="mt-2 border border-[#a6da95]/30 px-2 py-1 font-mono text-[8px] text-[#a6da95] hover:bg-[#a6da95]/10"
+                              >
+                                MARK_AS_SOLUTION
+                              </button>
+                            )}
                         </div>
                       ))
                     ) : (
@@ -663,6 +818,39 @@ function RouteComponent() {
                     )}
                   </div>
                 </div>
+                {selectedTicket.status === "CLOSED" ? (
+                  <div className="border border-dashed border-border/40 p-3 text-center font-mono text-[10px] text-muted-foreground">
+                    // CLOSED_TICKET_READ_ONLY
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleReplySubmit}
+                    className="space-y-2 border-t border-border/40 pt-3"
+                  >
+                    <label
+                      htmlFor="ticket-reply"
+                      className="text-[10px] font-mono font-bold text-primary/80"
+                    >
+                      // TRANSMIT_REPLY
+                    </label>
+                    <textarea
+                      id="ticket-reply"
+                      value={replyBody}
+                      maxLength={20_000}
+                      onChange={(event) => setReplyBody(event.target.value)}
+                      placeholder="Add a response to this support thread..."
+                      rows={4}
+                      className="w-full resize-none rounded border border-border/60 bg-black/20 p-2 text-xs text-foreground outline-none focus:border-primary/50"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isReplying || !replyBody.trim()}
+                      className="w-full border border-primary/50 bg-primary/10 px-3 py-2 font-mono text-[10px] font-bold text-primary hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isReplying ? "TRANSMITTING..." : "SEND_REPLY"}
+                    </button>
+                  </form>
+                )}
               </div>
             </div>
           ) : (

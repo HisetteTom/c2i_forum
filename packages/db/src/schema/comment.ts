@@ -1,0 +1,26 @@
+import { boolean, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+import { user } from "./auth";
+import { ticket } from "./ticket";
+
+export const comment = pgTable(
+  "comment",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ticketId: uuid("ticket_id")
+      .notNull()
+      .references(() => ticket.id, { onDelete: "cascade" }),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    body: text("body").notNull(),
+    isSolution: boolean("is_solution").default(false).notNull(),
+    isRedacted: boolean("is_redacted").default(false).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [index("comment_ticket_activity_idx").on(table.ticketId, table.createdAt, table.id)],
+);

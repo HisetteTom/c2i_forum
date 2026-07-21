@@ -1,7 +1,9 @@
 import { auth, type AuthSession } from "@c2i_forum/auth";
 import { isJuniaEmail } from "@c2i_forum/auth/policy";
 import { db } from "@c2i_forum/db";
-import { ticket, ticketStatusValues } from "@c2i_forum/db/schema/ticket";
+import { ticket, ticketStatusValues, type TicketStatus } from "@c2i_forum/db/schema/ticket";
+import { comment } from "@c2i_forum/db/schema/comment";
+import { ticketStatusHistory } from "@c2i_forum/db/schema/ticket-status-history";
 import { category } from "@c2i_forum/db/schema/category";
 import { user } from "@c2i_forum/db/schema/auth";
 import { env } from "@c2i_forum/env/server";
@@ -49,12 +51,53 @@ const ticketCreateSchema = z.object({
   body: z.string().trim().min(1).max(20_000),
   categorySlug: z.string().trim().min(1).max(80),
 });
+const commentCreateSchema = z.object({
+  body: z.string().trim().min(1).max(20_000),
+});
+const commentUpdateSchema = commentCreateSchema;
+const solutionSchema = z.object({
+  commentId: z.string().uuid(),
+});
+const statusChangeSchema = z.object({
+  status: ticketStatusSchema,
+});
+const allowedStatusTransitions: Record<TicketStatus, readonly TicketStatus[]> = {
+  OPEN: ["IN_PROGRESS"],
+  IN_PROGRESS: ["RESOLVED"],
+  RESOLVED: ["CLOSED", "OPEN", "IN_PROGRESS"],
+  CLOSED: ["OPEN", "IN_PROGRESS"],
+};
 const ticketCursorSchema = z.object({
   updatedAt: z.string().datetime(),
   id: z.string().uuid(),
 });
 
 type TicketRecord = typeof ticket.$inferSelect;
+type CommentRecord = typeof comment.$inferSelect;
+type SerializedComment = {
+  id: string;
+  body: string;
+  isSolution: boolean;
+  isRedacted: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  author: { name: string; role: string };
+};
+
+function serializeComment(record: {
+  comment: CommentRecord;
+  author: { name: string; role: string };
+}): SerializedComment {
+  return {
+    id: record.comment.id,
+    body: record.comment.isRedacted ? "[REDACTED]" : record.comment.body,
+    isSolution: record.comment.isSolution,
+    isRedacted: record.comment.isRedacted,
+    createdAt: record.comment.createdAt,
+    updatedAt: record.comment.updatedAt,
+    author: record.author,
+  };
+}
 
 function encodeTicketCursor(record: Pick<TicketRecord, "updatedAt" | "id">) {
   return btoa(JSON.stringify({ updatedAt: record.updatedAt.toISOString(), id: record.id }))
@@ -80,6 +123,9 @@ function serializeTicket(record: {
   ticket: TicketRecord;
   author: { name: string; role: string };
   category: { id: string; name: string; slug: string; description: string | null };
+  comments?: SerializedComment[];
+  isAuthor?: boolean;
+  repliesCount?: number;
 }) {
   return {
     id: record.ticket.id,
@@ -89,11 +135,12 @@ function serializeTicket(record: {
     createdAt: record.ticket.createdAt,
     updatedAt: record.ticket.updatedAt,
     author: record.author,
+    isAuthor: record.isAuthor ?? false,
     category: record.category,
     images: [],
     contentReferences: [],
-    comments: [],
-    repliesCount: 0,
+    comments: record.comments ?? [],
+    repliesCount: record.repliesCount ?? record.comments?.length ?? 0,
   };
 }
 
@@ -119,7 +166,51 @@ const ticketSelection = {
     slug: category.slug,
     description: category.description,
   },
+  repliesCount: sql<number>`(
+    SELECT count(*)::int
+    FROM ${comment}
+    WHERE ${comment.ticketId} = ${ticket.id}
+  )`,
 };
+const commentSelection = {
+  comment: {
+    id: comment.id,
+    ticketId: comment.ticketId,
+    authorId: comment.authorId,
+    body: comment.body,
+    isSolution: comment.isSolution,
+    isRedacted: comment.isRedacted,
+    createdAt: comment.createdAt,
+    updatedAt: comment.updatedAt,
+  },
+  author: {
+    name: user.name,
+    role: user.role,
+  },
+};
+async function findVisibleTicket(id: string) {
+  const [row] = await db
+    .select(ticketSelection)
+    .from(ticket)
+    .innerJoin(user, eq(ticket.authorId, user.id))
+    .innerJoin(category, eq(ticket.categoryId, category.id))
+    .where(and(eq(ticket.id, id), eq(ticket.isVisible, true)))
+    .limit(1);
+
+  if (!row) return null;
+
+  const comments = await db
+    .select(commentSelection)
+    .from(comment)
+    .innerJoin(user, eq(comment.authorId, user.id))
+    .where(eq(comment.ticketId, id))
+    .orderBy(asc(comment.createdAt), asc(comment.id));
+
+  return {
+    ...row,
+    comments: comments.map(serializeComment),
+  };
+}
 
 type CategoryRecord = typeof category.$inferSelect;
 
@@ -690,6 +781,483 @@ app.post("/api/tickets", async (c) => {
     );
   }
 });
+app.post("/api/tickets/:id/comments", async (c) => {
+  const ticketId = c.req.param("id");
+  if (!z.string().uuid().safeParse(ticketId).success) {
+    return c.json(
+      { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
+      400,
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    body = undefined;
+  }
+  const parsed = commentCreateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: { code: "INVALID_COMMENT", message: "Comment body is invalid" } }, 400);
+  }
+
+  const session = c.get("forumSession");
+  const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
+  const result = await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select({
+        id: ticket.id,
+        status: ticket.status,
+        isVisible: ticket.isVisible,
+      })
+      .from(ticket)
+      .where(eq(ticket.id, ticketId))
+      .limit(1);
+    if (!current || !current.isVisible) return { kind: "not-found" as const };
+    if (current.status === "CLOSED") return { kind: "closed" as const };
+
+    const [created] = await tx
+      .insert(comment)
+      .values({ ticketId, authorId: session.user.id, body: parsed.data.body })
+      .returning();
+    if (!created) return { kind: "failed" as const };
+
+    const now = new Date();
+    const nextStatus = current.status === "OPEN" && isStaff ? "IN_PROGRESS" : current.status;
+    await tx
+      .update(ticket)
+      .set({ status: nextStatus, updatedAt: now })
+      .where(eq(ticket.id, ticketId));
+    if (nextStatus !== current.status) {
+      await tx.insert(ticketStatusHistory).values({
+        ticketId,
+        fromStatus: current.status,
+        toStatus: nextStatus,
+        changedById: session.user.id,
+      });
+    }
+    return { kind: "created" as const, comment: created, status: nextStatus };
+  });
+
+  if (result.kind === "not-found") {
+    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
+  }
+  if (result.kind === "closed") {
+    return c.json(
+      { error: { code: "TICKET_CLOSED", message: "Closed Tickets are read-only" } },
+      409,
+    );
+  }
+  if (result.kind === "failed") {
+    return c.json(
+      { error: { code: "COMMENT_CREATE_FAILED", message: "Comment could not be created" } },
+      500,
+    );
+  }
+
+  return c.json(
+    {
+      comment: serializeComment({
+        comment: result.comment,
+        author: { name: session.user.name, role: session.user.role },
+      }),
+      ticket: { id: ticketId, status: result.status },
+    },
+    201,
+  );
+});
+
+app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
+  const ticketId = c.req.param("id");
+  const commentId = c.req.param("commentId");
+  if (
+    !z.string().uuid().safeParse(ticketId).success ||
+    !z.string().uuid().safeParse(commentId).success
+  ) {
+    return c.json(
+      { error: { code: "INVALID_COMMENT_ID", message: "Comment identifier is invalid" } },
+      400,
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    body = undefined;
+  }
+  const parsed = commentUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: { code: "INVALID_COMMENT", message: "Comment body is invalid" } }, 400);
+  }
+
+  const session = c.get("forumSession");
+  const result = await db.transaction(async (tx) => {
+    const [currentTicket] = await tx
+      .select({ status: ticket.status, isVisible: ticket.isVisible })
+      .from(ticket)
+      .where(eq(ticket.id, ticketId))
+      .limit(1);
+    const [currentComment] = await tx
+      .select()
+      .from(comment)
+      .where(and(eq(comment.id, commentId), eq(comment.ticketId, ticketId)))
+      .limit(1);
+    if (!currentTicket || !currentTicket.isVisible || !currentComment) {
+      return { kind: "not-found" as const };
+    }
+    if (currentTicket.status === "CLOSED") return { kind: "closed" as const };
+    if (currentComment.authorId !== session.user.id) return { kind: "forbidden" as const };
+    if (currentComment.isSolution) return { kind: "solution-protected" as const };
+
+    const [updated] = await tx
+      .update(comment)
+      .set({ body: parsed.data.body, updatedAt: new Date() })
+      .where(eq(comment.id, commentId))
+      .returning();
+    await tx.update(ticket).set({ updatedAt: new Date() }).where(eq(ticket.id, ticketId));
+    return updated ? { kind: "updated" as const, comment: updated } : { kind: "failed" as const };
+  });
+
+  if (result.kind === "not-found") {
+    return c.json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment was not found" } }, 404);
+  }
+  if (result.kind === "forbidden") {
+    return c.json({ error: { code: "FORBIDDEN", message: "Comment ownership required" } }, 403);
+  }
+  if (result.kind === "closed") {
+    return c.json(
+      { error: { code: "TICKET_CLOSED", message: "Closed Tickets are read-only" } },
+      409,
+    );
+  }
+  if (result.kind === "solution-protected") {
+    return c.json(
+      { error: { code: "SOLUTION_PROTECTED", message: "Clear the solution before editing it" } },
+      409,
+    );
+  }
+  if (result.kind === "failed") {
+    return c.json(
+      { error: { code: "COMMENT_UPDATE_FAILED", message: "Comment could not be updated" } },
+      500,
+    );
+  }
+
+  return c.json({
+    comment: serializeComment({
+      comment: result.comment,
+      author: { name: session.user.name, role: session.user.role },
+    }),
+  });
+});
+
+app.delete("/api/tickets/:id/comments/:commentId", async (c) => {
+  const ticketId = c.req.param("id");
+  const commentId = c.req.param("commentId");
+  if (
+    !z.string().uuid().safeParse(ticketId).success ||
+    !z.string().uuid().safeParse(commentId).success
+  ) {
+    return c.json(
+      { error: { code: "INVALID_COMMENT_ID", message: "Comment identifier is invalid" } },
+      400,
+    );
+  }
+
+  const session = c.get("forumSession");
+  const result = await db.transaction(async (tx) => {
+    const [currentTicket] = await tx
+      .select({ status: ticket.status, isVisible: ticket.isVisible })
+      .from(ticket)
+      .where(eq(ticket.id, ticketId))
+      .limit(1);
+    const [currentComment] = await tx
+      .select()
+      .from(comment)
+      .where(and(eq(comment.id, commentId), eq(comment.ticketId, ticketId)))
+      .limit(1);
+    if (!currentTicket || !currentTicket.isVisible || !currentComment) {
+      return { kind: "not-found" as const };
+    }
+    if (currentTicket.status === "CLOSED") return { kind: "closed" as const };
+    if (currentComment.authorId !== session.user.id) return { kind: "forbidden" as const };
+    if (currentComment.isSolution) return { kind: "solution-protected" as const };
+
+    const [redacted] = await tx
+      .update(comment)
+      .set({ body: "[REDACTED]", isRedacted: true, updatedAt: new Date() })
+      .where(eq(comment.id, commentId))
+      .returning();
+    await tx.update(ticket).set({ updatedAt: new Date() }).where(eq(ticket.id, ticketId));
+    return redacted ? { kind: "deleted" as const, comment: redacted } : { kind: "failed" as const };
+  });
+
+  if (result.kind === "not-found") {
+    return c.json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment was not found" } }, 404);
+  }
+  if (result.kind === "forbidden") {
+    return c.json({ error: { code: "FORBIDDEN", message: "Comment ownership required" } }, 403);
+  }
+  if (result.kind === "closed") {
+    return c.json(
+      { error: { code: "TICKET_CLOSED", message: "Closed Tickets are read-only" } },
+      409,
+    );
+  }
+  if (result.kind === "solution-protected") {
+    return c.json(
+      { error: { code: "SOLUTION_PROTECTED", message: "Clear the solution before deleting it" } },
+      409,
+    );
+  }
+  if (result.kind === "failed") {
+    return c.json(
+      { error: { code: "COMMENT_DELETE_FAILED", message: "Comment could not be deleted" } },
+      500,
+    );
+  }
+
+  return c.json({
+    comment: serializeComment({
+      comment: result.comment,
+      author: { name: session.user.name, role: session.user.role },
+    }),
+  });
+});
+app.post("/api/tickets/:id/status", async (c) => {
+  const ticketId = c.req.param("id");
+  if (!z.string().uuid().safeParse(ticketId).success) {
+    return c.json(
+      { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
+      400,
+    );
+  }
+  const session = c.get("forumSession");
+  if (session.user.role !== "ADMIN" && session.user.role !== "TECHNICIAN") {
+    return c.json({ error: { code: "FORBIDDEN", message: "Staff access required" } }, 403);
+  }
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    body = undefined;
+  }
+  const parsed = statusChangeSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: { code: "INVALID_STATUS", message: "Ticket status is invalid" } }, 400);
+  }
+
+  const result = await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select({ id: ticket.id, status: ticket.status, isVisible: ticket.isVisible })
+      .from(ticket)
+      .where(eq(ticket.id, ticketId))
+      .limit(1);
+    if (!current || !current.isVisible) return { kind: "not-found" as const };
+    if (current.status === parsed.data.status) return { kind: "unchanged" as const };
+    if (!allowedStatusTransitions[current.status].includes(parsed.data.status)) {
+      return { kind: "invalid-transition" as const };
+    }
+
+    const now = new Date();
+    const [updated] = await tx
+      .update(ticket)
+      .set({ status: parsed.data.status, updatedAt: now })
+      .where(and(eq(ticket.id, ticketId), eq(ticket.status, current.status)))
+      .returning({ id: ticket.id, status: ticket.status, updatedAt: ticket.updatedAt });
+    if (!updated) return { kind: "failed" as const };
+    await tx.insert(ticketStatusHistory).values({
+      ticketId,
+      fromStatus: current.status,
+      toStatus: parsed.data.status,
+      changedById: session.user.id,
+    });
+    return { kind: "updated" as const, ticket: updated };
+  });
+
+  if (result.kind === "not-found") {
+    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
+  }
+  if (result.kind === "unchanged") {
+    return c.json(
+      { error: { code: "STATUS_UNCHANGED", message: "Ticket already has that status" } },
+      409,
+    );
+  }
+  if (result.kind === "invalid-transition") {
+    return c.json(
+      { error: { code: "INVALID_STATUS_TRANSITION", message: "Status transition is not allowed" } },
+      409,
+    );
+  }
+  if (result.kind === "failed") {
+    return c.json(
+      { error: { code: "STATUS_UPDATE_FAILED", message: "Ticket status could not be updated" } },
+      500,
+    );
+  }
+
+  return c.json({ ticket: result.ticket });
+});
+
+app.post("/api/tickets/:id/solution", async (c) => {
+  const ticketId = c.req.param("id");
+  if (!z.string().uuid().safeParse(ticketId).success) {
+    return c.json(
+      { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
+      400,
+    );
+  }
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    body = undefined;
+  }
+  const parsed = solutionSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      { error: { code: "INVALID_SOLUTION", message: "A valid Comment is required" } },
+      400,
+    );
+  }
+
+  const session = c.get("forumSession");
+  const result = await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select({
+        id: ticket.id,
+        authorId: ticket.authorId,
+        status: ticket.status,
+        isVisible: ticket.isVisible,
+      })
+      .from(ticket)
+      .where(eq(ticket.id, ticketId))
+      .limit(1);
+    if (!current || !current.isVisible) return { kind: "not-found" as const };
+    if (current.authorId !== session.user.id) return { kind: "forbidden" as const };
+    if (current.status !== "OPEN" && current.status !== "IN_PROGRESS") {
+      return { kind: "inactive" as const };
+    }
+
+    const [target] = await tx
+      .select()
+      .from(comment)
+      .where(and(eq(comment.id, parsed.data.commentId), eq(comment.ticketId, ticketId)))
+      .limit(1);
+    if (!target) return { kind: "comment-not-found" as const };
+    if (target.isRedacted) return { kind: "comment-redacted" as const };
+
+    const now = new Date();
+    await tx
+      .update(comment)
+      .set({ isSolution: false, updatedAt: now })
+      .where(and(eq(comment.ticketId, ticketId), eq(comment.isSolution, true)));
+    const [solution] = await tx
+      .update(comment)
+      .set({ isSolution: true, updatedAt: now })
+      .where(eq(comment.id, target.id))
+      .returning();
+    const [updatedTicket] = await tx
+      .update(ticket)
+      .set({ status: "RESOLVED", updatedAt: now })
+      .where(and(eq(ticket.id, ticketId), eq(ticket.status, current.status)))
+      .returning({ id: ticket.id, status: ticket.status, updatedAt: ticket.updatedAt });
+    if (!solution || !updatedTicket) return { kind: "failed" as const };
+    await tx.insert(ticketStatusHistory).values({
+      ticketId,
+      fromStatus: current.status,
+      toStatus: "RESOLVED",
+      changedById: session.user.id,
+    });
+    return { kind: "updated" as const, ticket: updatedTicket };
+  });
+
+  if (result.kind === "not-found") {
+    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
+  }
+  if (result.kind === "forbidden") {
+    return c.json({ error: { code: "FORBIDDEN", message: "Ticket ownership required" } }, 403);
+  }
+  if (result.kind === "inactive") {
+    return c.json(
+      { error: { code: "SOLUTION_NOT_ALLOWED", message: "Ticket is not active" } },
+      409,
+    );
+  }
+  if (result.kind === "comment-not-found") {
+    return c.json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment was not found" } }, 404);
+  }
+  if (result.kind === "comment-redacted") {
+    return c.json(
+      { error: { code: "COMMENT_REDACTED", message: "Redacted Comments cannot be solutions" } },
+      409,
+    );
+  }
+  if (result.kind === "failed") {
+    return c.json(
+      { error: { code: "SOLUTION_UPDATE_FAILED", message: "Solution could not be recorded" } },
+      500,
+    );
+  }
+
+  return c.json({ ticket: result.ticket });
+});
+
+app.delete("/api/tickets/:id/solution", async (c) => {
+  const ticketId = c.req.param("id");
+  if (!z.string().uuid().safeParse(ticketId).success) {
+    return c.json(
+      { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
+      400,
+    );
+  }
+  const session = c.get("forumSession");
+  const result = await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select({
+        id: ticket.id,
+        authorId: ticket.authorId,
+        status: ticket.status,
+        isVisible: ticket.isVisible,
+      })
+      .from(ticket)
+      .where(eq(ticket.id, ticketId))
+      .limit(1);
+    if (!current || !current.isVisible) return { kind: "not-found" as const };
+    if (current.authorId !== session.user.id) return { kind: "forbidden" as const };
+
+    const now = new Date();
+    await tx
+      .update(comment)
+      .set({ isSolution: false, updatedAt: now })
+      .where(and(eq(comment.ticketId, ticketId), eq(comment.isSolution, true)));
+    const [updatedTicket] = await tx
+      .update(ticket)
+      .set({ updatedAt: now })
+      .where(eq(ticket.id, ticketId))
+      .returning({ id: ticket.id, status: ticket.status, updatedAt: ticket.updatedAt });
+    return updatedTicket
+      ? { kind: "cleared" as const, ticket: updatedTicket }
+      : { kind: "failed" as const };
+  });
+
+  if (result.kind === "not-found") {
+    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
+  }
+  if (result.kind === "forbidden") {
+    return c.json({ error: { code: "FORBIDDEN", message: "Ticket ownership required" } }, 403);
+  }
+  if (result.kind === "failed") {
+    return c.json(
+      { error: { code: "SOLUTION_CLEAR_FAILED", message: "Solution could not be cleared" } },
+      500,
+    );
+  }
+  return c.json({ ticket: result.ticket });
+});
 app.get("/api/tickets", async (c) => {
   const parsed = ticketListQuerySchema.safeParse({
     status: c.req.query("status") || undefined,
@@ -780,13 +1348,7 @@ app.get("/api/tickets/:id", async (c) => {
     );
   }
 
-  const [row] = await db
-    .select(ticketSelection)
-    .from(ticket)
-    .innerJoin(user, eq(ticket.authorId, user.id))
-    .innerJoin(category, eq(ticket.categoryId, category.id))
-    .where(and(eq(ticket.id, id), eq(ticket.isVisible, true)))
-    .limit(1);
+  const row = await findVisibleTicket(id);
 
   if (!row) {
     return c.json(
@@ -800,7 +1362,12 @@ app.get("/api/tickets/:id", async (c) => {
     );
   }
 
-  return c.json({ ticket: serializeTicket(row) });
+  return c.json({
+    ticket: serializeTicket({
+      ...row,
+      isAuthor: row.ticket.authorId === c.get("forumSession").user.id,
+    }),
+  });
 });
 app.get("/", (c) => {
   return c.text("OK");

@@ -45,7 +45,7 @@ function cookieFrom(response: Response): string {
 beforeEach(async () => {
   await db.execute(
     sql.raw(
-      'TRUNCATE TABLE "ticket", "category", "session", "account", "user", "verification" CASCADE',
+      'TRUNCATE TABLE "comment", "ticket", "category", "session", "account", "user", "verification" CASCADE',
     ),
   );
 });
@@ -640,5 +640,81 @@ describe("ticket discovery", () => {
       comments: [],
     });
     expect(body.ticket.author).not.toHaveProperty("email");
+  });
+  test("supports comments, staff response transitions, solutions, and closed boundaries", async () => {
+    const adminCookie = await createStaffCookie();
+    await createCategory(adminCookie, "networking");
+    const studentCookie = cookieFrom(await signUp("discussion-student@junia.com"));
+    const ticketResponse = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({
+        title: "Discussion ticket",
+        body: "The campus network is unavailable.",
+        categorySlug: "networking",
+      }),
+    });
+    const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
+    const ticketId = ticketBody.ticket.id;
+
+    const studentCommentResponse = await app.request(`/api/tickets/${ticketId}/comments`, {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({ body: "The outage started this morning." }),
+    });
+    const studentCommentBody = (await studentCommentResponse.json()) as {
+      comment: { id: string };
+    };
+    expect(studentCommentResponse.status).toBe(201);
+
+    const staffCommentResponse = await app.request(`/api/tickets/${ticketId}/comments`, {
+      method: "POST",
+      headers: { ...headers, cookie: adminCookie },
+      body: JSON.stringify({ body: "I am investigating the access point." }),
+    });
+    const staffCommentBody = (await staffCommentResponse.json()) as {
+      comment: { id: string };
+      ticket: { status: string };
+    };
+    expect(staffCommentResponse.status).toBe(201);
+    expect(staffCommentBody.ticket.status).toBe("IN_PROGRESS");
+
+    const solutionResponse = await app.request(`/api/tickets/${ticketId}/solution`, {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({ commentId: studentCommentBody.comment.id }),
+    });
+    expect(solutionResponse.status).toBe(200);
+    const solutionBody = (await solutionResponse.json()) as { ticket: { status: string } };
+    expect(solutionBody.ticket.status).toBe("RESOLVED");
+
+    const detailResponse = await app.request(`/api/tickets/${ticketId}`, {
+      headers: { origin, cookie: studentCookie },
+    });
+    const detailBody = (await detailResponse.json()) as {
+      ticket: {
+        comments: Array<{ id: string; isSolution: boolean }>;
+        repliesCount: number;
+      };
+    };
+    expect(detailBody.ticket.repliesCount).toBe(2);
+    expect(detailBody.ticket.comments).toEqual([
+      expect.objectContaining({ id: studentCommentBody.comment.id, isSolution: true }),
+      expect.objectContaining({ id: staffCommentBody.comment.id, isSolution: false }),
+    ]);
+
+    const closeResponse = await app.request(`/api/tickets/${ticketId}/status`, {
+      method: "POST",
+      headers: { ...headers, cookie: adminCookie },
+      body: JSON.stringify({ status: "CLOSED" }),
+    });
+    expect(closeResponse.status).toBe(200);
+
+    const closedCommentResponse = await app.request(`/api/tickets/${ticketId}/comments`, {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({ body: "A follow-up after closure." }),
+    });
+    expect(closedCommentResponse.status).toBe(409);
   });
 });
