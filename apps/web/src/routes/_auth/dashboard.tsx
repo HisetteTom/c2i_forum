@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import Sidebar from "@/components/sidebar";
 import CategoryManagement, { type ForumCategory } from "@/components/category-management";
+import { AdminUserManagement } from "@/components/admin-user-management";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import { env } from "@c2i_forum/env/web";
 import {
@@ -31,6 +32,13 @@ interface Comment {
   isSolution: boolean;
   isRedacted: boolean;
   images?: Array<{ id: string; url: string }>;
+}
+interface StatusHistoryEntry {
+  id: string;
+  fromStatus: Ticket["status"] | null;
+  toStatus: Ticket["status"];
+  createdAt: string;
+  changedBy: { id: string; name: string; role: string };
 }
 
 interface Ticket {
@@ -94,6 +102,12 @@ function formatTicketDate(value: string) {
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(value));
+}
+function getAuditLabels() {
+  const language = typeof navigator === "undefined" ? "en" : navigator.language.toLowerCase();
+  return language.startsWith("fr")
+    ? { title: "// HISTORIQUE_DES_STATUTS", created: "CRÉÉ" }
+    : { title: "// STATUS_AUDIT_TRAIL", created: "CREATED" };
 }
 const ticketDraftStorageKeyPrefix = "c2i-forum:new-ticket-draft";
 type TicketDraft = {
@@ -347,6 +361,7 @@ function RouteComponent() {
   const ticketQueryKey = [activeNav, activeCategory ?? "", searchQuery.trim(), statusFilter].join(
     "\u0000",
   );
+  const [statusHistory, setStatusHistory] = useState<StatusHistoryEntry[]>([]);
   const ticketQueryGenerationRef = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [paginationError, setPaginationError] = useState<string | null>(null);
@@ -453,35 +468,57 @@ function RouteComponent() {
       .catch(() => setCategories([]));
   }, []);
 
+  const loadStatusHistory = async (ticketId: string, signal?: AbortSignal) => {
+    if (!isStaff) return [];
+    const response = await fetch(
+      new URL(`/api/tickets/${ticketId}/status-history`, env.VITE_SERVER_URL),
+      { credentials: "include", signal },
+    );
+    if (!response.ok) throw new Error("Status history request failed");
+    const body = (await response.json()) as { history: StatusHistoryEntry[] };
+    return body.history;
+  };
+
   useEffect(() => {
     if (!selectedTicketId) {
       setSelectedTicket(null);
+      setStatusHistory([]);
       return;
     }
     const controller = new AbortController();
-    const url = new URL(`/api/tickets/${selectedTicketId}`, env.VITE_SERVER_URL);
-    void fetch(url, { credentials: "include", signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Ticket detail request failed");
-        const body = (await response.json()) as { ticket: Ticket };
-        return body.ticket;
+    const ticketRequest = fetch(new URL(`/api/tickets/${selectedTicketId}`, env.VITE_SERVER_URL), {
+      credentials: "include",
+      signal: controller.signal,
+    }).then(async (response) => {
+      if (!response.ok) throw new Error("Ticket detail request failed");
+      const body = (await response.json()) as { ticket: Ticket };
+      return body.ticket;
+    });
+    void Promise.all([ticketRequest, loadStatusHistory(selectedTicketId, controller.signal)])
+      .then(([ticket, history]) => {
+        setSelectedTicket(ticket);
+        setStatusHistory(history);
       })
-      .then(setSelectedTicket)
       .catch((requestError: unknown) => {
         if (requestError instanceof DOMException && requestError.name === "AbortError") return;
         setSelectedTicket(null);
+        setStatusHistory([]);
       });
 
     return () => controller.abort();
-  }, [selectedTicketId]);
+  }, [selectedTicketId, isStaff]);
 
   const refreshTicket = async (ticketId: string) => {
-    const response = await fetch(new URL(`/api/tickets/${ticketId}`, env.VITE_SERVER_URL), {
-      credentials: "include",
-    });
+    const [response, history] = await Promise.all([
+      fetch(new URL(`/api/tickets/${ticketId}`, env.VITE_SERVER_URL), {
+        credentials: "include",
+      }),
+      loadStatusHistory(ticketId),
+    ]);
     if (!response.ok) throw new Error("Ticket detail request failed");
     const body = (await response.json()) as { ticket: Ticket };
     setSelectedTicket(body.ticket);
+    setStatusHistory(history);
     setTickets((current) =>
       current.map((ticket) =>
         ticket.id === ticketId
@@ -584,6 +621,7 @@ function RouteComponent() {
   const selectedImageUrls = Object.fromEntries(
     (selectedTicket?.images ?? []).map((image) => [image.id, image.url]),
   );
+  const auditLabels = getAuditLabels();
   return (
     <div className="grid grid-cols-[260px_1fr] h-full overflow-hidden bg-background relative text-foreground font-mono">
       {/* 1. Cyberpunk blueprint background overlay */}
@@ -597,13 +635,16 @@ function RouteComponent() {
         setActiveCategory={setActiveCategory}
         categories={activeCategories}
         isStaff={isStaff}
+        isAdmin={sessionRole === "ADMIN"}
       />
 
       {/* 3. Right multi-pane workspace layout */}
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_420px] h-full overflow-hidden relative z-10">
         {/* CENTER PANE: Search and Ticket Feed */}
         <div className="flex flex-col h-full border-r border-border overflow-hidden">
-          {activeNav === "categories" && isStaff ? (
+          {activeNav === "user-management" && sessionRole === "ADMIN" ? (
+            <AdminUserManagement onBack={() => setActiveNav("all-tickets")} />
+          ) : activeNav === "categories" && isStaff ? (
             <CategoryManagement
               onBack={() => setActiveNav("all-tickets")}
               onCategoriesChange={setCategories}
@@ -845,6 +886,27 @@ function RouteComponent() {
                 {actionError && (
                   <div className="border border-destructive/40 bg-destructive/10 p-2 text-[10px] text-destructive font-mono">
                     // {actionError}
+                  </div>
+                )}
+                {isStaff && statusHistory.length > 0 && (
+                  <div className="space-y-2 border border-border/60 bg-black/15 p-3 font-mono text-[9px]">
+                    <div className="border-b border-border/40 pb-1 font-bold text-muted-foreground">
+                      {auditLabels.title}
+                    </div>
+                    {statusHistory.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="grid grid-cols-[1fr_auto] gap-2 text-muted-foreground"
+                      >
+                        <span>
+                          {entry.fromStatus ?? auditLabels.created} → {entry.toStatus} //{" "}
+                          {entry.changedBy.name}
+                        </span>
+                        <time dateTime={entry.createdAt} className="text-muted-foreground/60">
+                          {formatTicketDate(entry.createdAt)}
+                        </time>
+                      </div>
+                    ))}
                   </div>
                 )}
 

@@ -6,7 +6,7 @@ import { comment } from "@c2i_forum/db/schema/comment";
 import { ticketStatusHistory } from "@c2i_forum/db/schema/ticket-status-history";
 import { category } from "@c2i_forum/db/schema/category";
 import { image } from "@c2i_forum/db/schema/image";
-import { user } from "@c2i_forum/db/schema/auth";
+import { user, userRoleValues } from "@c2i_forum/db/schema/auth";
 import { env } from "@c2i_forum/env/server";
 import {
   and,
@@ -100,6 +100,9 @@ const imageAuthorizeSchema = z.object({
   size: z.number().int().min(1).max(MAX_IMAGE_BYTES),
 });
 const commentUpdateSchema = commentCreateSchema;
+const roleUpdateSchema = z.object({
+  role: z.enum(userRoleValues),
+});
 const solutionSchema = z.object({
   commentId: z.string().uuid(),
 });
@@ -353,7 +356,36 @@ const requireForumSession: MiddlewareHandler<{ Variables: AppVariables }> = asyn
     );
   }
 
-  c.set("forumSession", session);
+  const [currentUser] = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    })
+    .from(user)
+    .where(eq(user.id, session.user.id))
+    .limit(1);
+
+  if (!currentUser) {
+    return c.json(
+      {
+        error: {
+          code: "UNAUTHORIZED",
+          message: "Authentication required",
+        },
+      },
+      401,
+    );
+  }
+
+  c.set("forumSession", {
+    ...session,
+    user: {
+      ...session.user,
+      ...currentUser,
+    },
+  });
   await next();
 };
 
@@ -698,6 +730,8 @@ app.post("/api/bootstrap/admin", async (c) => {
 app.use("/api/forum/*", requireForumSession);
 app.use("/api/tickets", requireForumSession);
 app.use("/api/tickets/*", requireForumSession);
+app.use("/api/admin", requireForumSession);
+app.use("/api/admin/*", requireForumSession);
 
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
@@ -715,6 +749,115 @@ app.get("/api/forum/session", (c) => {
       expiresAt: session.session.expiresAt,
     },
   });
+});
+app.get("/api/admin/users", async (c) => {
+  if (c.get("forumSession").user.role !== "ADMIN") {
+    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+  }
+
+  const users = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    })
+    .from(user)
+    .orderBy(asc(user.name), asc(user.email), asc(user.id));
+
+  return c.json({ users });
+});
+
+app.patch("/api/admin/users/:id/role", async (c) => {
+  if (c.get("forumSession").user.role !== "ADMIN") {
+    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+  }
+
+  const userId = c.req.param("id");
+  if (!userId.trim()) {
+    return c.json(
+      { error: { code: "INVALID_USER_ID", message: "User identifier is invalid" } },
+      400,
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    body = undefined;
+  }
+  const parsed = roleUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: { code: "INVALID_ROLE", message: "User role is invalid" } }, 400);
+  }
+
+  const result = await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(22062027)`);
+    const [target] = await tx
+      .select({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      })
+      .from(user)
+      .where(eq(user.id, userId))
+      .limit(1);
+
+    if (!target) return { kind: "not-found" as const };
+    if (target.role === parsed.data.role) return { kind: "unchanged" as const };
+
+    if (target.role === "ADMIN" && parsed.data.role !== "ADMIN") {
+      const [adminCount] = await tx
+        .select({ count: count() })
+        .from(user)
+        .where(eq(user.role, "ADMIN"));
+      if (Number(adminCount?.count ?? 0) <= 1) return { kind: "final-admin" as const };
+    }
+
+    const [updated] = await tx
+      .update(user)
+      .set({ role: parsed.data.role, updatedAt: new Date() })
+      .where(eq(user.id, userId))
+      .returning({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      });
+    return updated ? { kind: "updated" as const, user: updated } : { kind: "failed" as const };
+  });
+
+  if (result.kind === "not-found") {
+    return c.json({ error: { code: "USER_NOT_FOUND", message: "User was not found" } }, 404);
+  }
+  if (result.kind === "unchanged") {
+    return c.json(
+      { error: { code: "ROLE_UNCHANGED", message: "User already has that role" } },
+      409,
+    );
+  }
+  if (result.kind === "final-admin") {
+    return c.json(
+      { error: { code: "FINAL_ADMIN_PROTECTED", message: "The final Admin cannot be demoted" } },
+      409,
+    );
+  }
+  if (result.kind === "failed") {
+    return c.json(
+      { error: { code: "ROLE_UPDATE_FAILED", message: "User role could not be updated" } },
+      500,
+    );
+  }
+
+  return c.json({ user: result.user });
 });
 app.get("/api/forum/categories", async (c) => {
   const session = c.get("forumSession");
@@ -1591,6 +1734,47 @@ app.post("/api/tickets/:id/status", async (c) => {
   return c.json({ ticket: result.ticket });
 });
 
+app.get("/api/tickets/:id/status-history", async (c) => {
+  const ticketId = c.req.param("id");
+  if (!z.string().uuid().safeParse(ticketId).success) {
+    return c.json(
+      { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
+      400,
+    );
+  }
+  const session = c.get("forumSession");
+  if (session.user.role !== "ADMIN" && session.user.role !== "TECHNICIAN") {
+    return c.json({ error: { code: "FORBIDDEN", message: "Staff access required" } }, 403);
+  }
+
+  const [currentTicket] = await db
+    .select({ id: ticket.id })
+    .from(ticket)
+    .where(eq(ticket.id, ticketId))
+    .limit(1);
+  if (!currentTicket) {
+    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
+  }
+
+  const rows = await db
+    .select({
+      id: ticketStatusHistory.id,
+      fromStatus: ticketStatusHistory.fromStatus,
+      toStatus: ticketStatusHistory.toStatus,
+      createdAt: ticketStatusHistory.createdAt,
+      changedBy: {
+        id: user.id,
+        name: user.name,
+        role: user.role,
+      },
+    })
+    .from(ticketStatusHistory)
+    .innerJoin(user, eq(ticketStatusHistory.changedById, user.id))
+    .where(eq(ticketStatusHistory.ticketId, ticketId))
+    .orderBy(asc(ticketStatusHistory.createdAt), asc(ticketStatusHistory.id));
+
+  return c.json({ history: rows });
+});
 app.post("/api/tickets/:id/solution", async (c) => {
   const ticketId = c.req.param("id");
   if (!z.string().uuid().safeParse(ticketId).success) {

@@ -10,6 +10,7 @@ interface SidebarProps {
   setActiveCategory?: (category: string | null) => void;
   categories?: ForumCategory[];
   isStaff?: boolean;
+  isAdmin?: boolean;
 }
 
 export default function Sidebar({
@@ -19,6 +20,7 @@ export default function Sidebar({
   setActiveCategory,
   categories = [],
   isStaff = false,
+  isAdmin = false,
 }: SidebarProps) {
   const [logs, setLogs] = useState<string[]>([
     "SYS_INIT: OK",
@@ -48,6 +50,11 @@ export default function Sidebar({
     return () => clearInterval(interval);
   }, []);
 
+  const userAccessLabel =
+    typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("fr")
+      ? "ACCÈS_UTILISATEURS"
+      : "USER_ACCESS";
+
   const navItems = [
     { id: "all-tickets", label: "ALL_TICKETS", code: "01", icon: HudTicket },
     { id: "my-tickets", label: "MY_TICKETS", code: "02", icon: HudUser },
@@ -55,6 +62,9 @@ export default function Sidebar({
     { id: "archives", label: "ARCHIVES", code: "04", icon: HudArchives },
     ...(isStaff
       ? [{ id: "categories", label: "CATEGORIES", code: "05", icon: HudShieldCheck }]
+      : []),
+    ...(isAdmin
+      ? [{ id: "user-management", label: userAccessLabel, code: "06", icon: HudShieldCheck }]
       : []),
   ];
 
