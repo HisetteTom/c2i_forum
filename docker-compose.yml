@@ -39,5 +39,27 @@ services:
       retries: 5
     restart: unless-stopped
 
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: c2i_forum-rustfs
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-rustfsadminsecret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - c2i_forum_rustfs_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+
 volumes:
   c2i_forum_postgres_data:
+  c2i_forum_rustfs_data:

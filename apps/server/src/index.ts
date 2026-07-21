@@ -5,9 +5,25 @@ import { ticket, ticketStatusValues, type TicketStatus } from "@c2i_forum/db/sch
 import { comment } from "@c2i_forum/db/schema/comment";
 import { ticketStatusHistory } from "@c2i_forum/db/schema/ticket-status-history";
 import { category } from "@c2i_forum/db/schema/category";
+import { image } from "@c2i_forum/db/schema/image";
 import { user } from "@c2i_forum/db/schema/auth";
 import { env } from "@c2i_forum/env/server";
-import { and, asc, count, desc, eq, ilike, lt, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  ilike,
+  inArray,
+  isNull,
+  lt,
+  ne,
+  notInArray,
+  or,
+  sql,
+} from "drizzle-orm";
 import { initLogger } from "evlog";
 import { createAuthMiddleware, type BetterAuthInstance } from "evlog/better-auth";
 import { evlog, type EvlogVariables } from "evlog/hono";
@@ -15,6 +31,17 @@ import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { z } from "zod";
+import {
+  extractImageReferences,
+  getImageStorage,
+  IMAGE_URL_TTL_SECONDS,
+  imageObjectKey,
+  isAllowedImageType,
+  MAX_IMAGE_BYTES,
+  MAX_IMAGES_PER_CONTENT,
+  QUARANTINE_TTL_MS,
+  validateAndSanitizeImage,
+} from "./images";
 
 initLogger({
   env: { service: "c2i_forum-server" },
@@ -36,7 +63,6 @@ const categoryUpdateSchema = z
     description: z.string().trim().max(500).nullable().optional(),
   })
   .refine((value) => value.name !== undefined || value.description !== undefined);
-
 const ticketStatusSchema = z.enum(ticketStatusValues);
 const ticketListQuerySchema = z.object({
   status: ticketStatusSchema.optional(),
@@ -46,8 +72,7 @@ const ticketListQuerySchema = z.object({
   mine: z.boolean().default(false),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
-const unsafeMarkdownPattern =
-  /<\s*\/?\s*[a-z][^>]*>|!\[[^\]]*\]\([^)]*\)|\[[^\]]*\]\(\s*(?:javascript|data):/i;
+const unsafeMarkdownPattern = /<\s*\/?\s*[a-z][^>]*>|\[[^\]]*\]\(\s*(?:javascript|data):/i;
 const markdownBodySchema = z
   .string()
   .trim()
@@ -55,6 +80,9 @@ const markdownBodySchema = z
   .max(20_000)
   .refine((value) => !unsafeMarkdownPattern.test(value), {
     message: "Unsafe Markdown is not allowed",
+  })
+  .refine((value) => extractImageReferences(value).error === null, {
+    message: "External image URLs are not allowed",
   });
 const ticketCreateSchema = z.object({
   title: z.string().trim().min(1).max(160),
@@ -63,6 +91,13 @@ const ticketCreateSchema = z.object({
 });
 const commentCreateSchema = z.object({
   body: markdownBodySchema,
+});
+const imageAuthorizeSchema = z.object({
+  fileName: z.string().trim().min(1).max(255),
+  contentType: z.string().trim().refine(isAllowedImageType, {
+    message: "Image type is not allowed",
+  }),
+  size: z.number().int().min(1).max(MAX_IMAGE_BYTES),
 });
 const commentUpdateSchema = commentCreateSchema;
 const solutionSchema = z.object({
@@ -92,6 +127,16 @@ type SerializedComment = {
   createdAt: Date;
   updatedAt: Date;
   author: { name: string; role: string };
+  images: SerializedImage[];
+};
+type SerializedImage = {
+  id: string;
+  url: string;
+  mimeType: string;
+  width: number;
+  height: number;
+  originalName: string;
+  expiresIn: number;
 };
 
 function serializeComment(record: {
@@ -106,6 +151,7 @@ function serializeComment(record: {
     createdAt: record.comment.createdAt,
     updatedAt: record.comment.updatedAt,
     author: record.author,
+    images: [],
   };
 }
 
@@ -134,6 +180,7 @@ function serializeTicket(record: {
   author: { name: string; role: string };
   category: { id: string; name: string; slug: string; description: string | null };
   comments?: SerializedComment[];
+  images?: SerializedImage[];
   isAuthor?: boolean;
   repliesCount?: number;
 }) {
@@ -147,8 +194,8 @@ function serializeTicket(record: {
     author: record.author,
     isAuthor: record.isAuthor ?? false,
     category: record.category,
-    images: [],
-    contentReferences: [],
+    images: record.images ?? [],
+    contentReferences: record.images?.map((item) => item.id) ?? [],
     comments: record.comments ?? [],
     repliesCount: record.repliesCount ?? record.comments?.length ?? 0,
   };
@@ -198,6 +245,42 @@ const commentSelection = {
     role: user.role,
   },
 };
+async function serializeImage(record: typeof image.$inferSelect): Promise<SerializedImage | null> {
+  if (record.width === null || record.height === null) return null;
+  return {
+    id: record.id,
+    url: await getImageStorage().createDownloadUrl(record.objectKey),
+    mimeType: record.mimeType,
+    width: record.width,
+    height: record.height,
+    originalName: record.originalName,
+    expiresIn: IMAGE_URL_TTL_SECONDS,
+  };
+}
+
+async function findAttachedTicketImages(ticketId: string) {
+  const rows = await db
+    .select()
+    .from(image)
+    .where(
+      and(eq(image.ticketId, ticketId), eq(image.status, "ATTACHED"), eq(image.isVisible, true)),
+    )
+    .orderBy(asc(image.createdAt), asc(image.id));
+  const serialized = await Promise.all(rows.map(serializeImage));
+  return serialized.filter((value): value is SerializedImage => value !== null);
+}
+async function findAttachedCommentImages(commentId: string) {
+  const rows = await db
+    .select()
+    .from(image)
+    .where(
+      and(eq(image.commentId, commentId), eq(image.status, "ATTACHED"), eq(image.isVisible, true)),
+    )
+    .orderBy(asc(image.createdAt), asc(image.id));
+  const serialized = await Promise.all(rows.map(serializeImage));
+  return serialized.filter((value): value is SerializedImage => value !== null);
+}
+
 async function findVisibleTicket(id: string) {
   const [row] = await db
     .select(ticketSelection)
@@ -218,7 +301,13 @@ async function findVisibleTicket(id: string) {
 
   return {
     ...row,
-    comments: comments.map(serializeComment),
+    comments: await Promise.all(
+      comments.map(async (record) => ({
+        ...serializeComment(record),
+        images: record.comment.isRedacted ? [] : await findAttachedCommentImages(record.comment.id),
+      })),
+    ),
+    images: await findAttachedTicketImages(id),
   };
 }
 
@@ -283,6 +372,234 @@ app.use(
     credentials: true,
   }),
 );
+app.use("/api/images", requireForumSession);
+app.use("/api/images/*", requireForumSession);
+async function getOwnedImageReferences(ids: string[], uploaderId: string) {
+  if (ids.length === 0) return { rows: [], error: null as string | null };
+  const rows = await db
+    .select()
+    .from(image)
+    .where(
+      and(
+        inArray(image.id, ids),
+        eq(image.uploaderId, uploaderId),
+        eq(image.status, "QUARANTINED"),
+        eq(image.isVisible, true),
+        gt(image.expiresAt, new Date()),
+        isNull(image.ticketId),
+        isNull(image.commentId),
+      ),
+    );
+  if (rows.length !== ids.length) {
+    return { rows: [], error: "Images are missing, expired, or owned by another user" };
+  }
+  if (rows.some((row) => row.width === null || row.height === null)) {
+    return { rows: [], error: "Images must finish processing before attachment" };
+  }
+  return { rows, error: null as string | null };
+}
+
+async function cleanupQuarantinedImages(now = new Date()) {
+  const rows = await db
+    .select({ id: image.id, objectKey: image.objectKey })
+    .from(image)
+    .where(and(eq(image.status, "QUARANTINED"), lt(image.expiresAt, now)));
+  if (rows.length === 0) return 0;
+  const storage = getImageStorage();
+  await Promise.all(rows.map((row) => storage.delete(row.objectKey)));
+  await db.delete(image).where(
+    inArray(
+      image.id,
+      rows.map((row) => row.id),
+    ),
+  );
+  return rows.length;
+}
+if (env.NODE_ENV === "production") {
+  setInterval(
+    () => {
+      void cleanupQuarantinedImages().catch((error: unknown) => {
+        console.error("IMAGE_CLEANUP_ERROR", error);
+      });
+    },
+    60 * 60 * 1000,
+  );
+}
+
+app.post("/api/images/authorize", async (c) => {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    body = undefined;
+  }
+  const parsed = imageAuthorizeSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: { code: "INVALID_IMAGE", message: "Image metadata is invalid" } }, 400);
+  }
+
+  const session = c.get("forumSession");
+  const id = crypto.randomUUID();
+  const objectKey = imageObjectKey(id);
+  const expiresAt = new Date(Date.now() + QUARANTINE_TTL_MS);
+  try {
+    await db.insert(image).values({
+      id,
+      uploaderId: session.user.id,
+      objectKey,
+      originalName: parsed.data.fileName,
+      mimeType: parsed.data.contentType,
+      size: parsed.data.size,
+      expiresAt,
+    });
+    const uploadUrl = await getImageStorage().createUploadUrl(
+      objectKey,
+      parsed.data.contentType,
+      parsed.data.size,
+    );
+    return c.json(
+      {
+        image: {
+          id,
+          status: "QUARANTINED",
+          objectKey,
+          expiresAt,
+          maxSize: MAX_IMAGE_BYTES,
+        },
+        upload: {
+          url: uploadUrl,
+          method: "PUT",
+          headers: { "content-type": parsed.data.contentType },
+          expiresIn: 15 * 60,
+        },
+      },
+      201,
+    );
+  } catch {
+    await db.delete(image).where(eq(image.id, id));
+    return c.json(
+      { error: { code: "IMAGE_STORAGE_UNAVAILABLE", message: "Image upload is unavailable" } },
+      503,
+    );
+  }
+});
+
+app.post("/api/images/:id/complete", async (c) => {
+  const id = c.req.param("id");
+  if (!z.string().uuid().safeParse(id).success) {
+    return c.json(
+      { error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" } },
+      400,
+    );
+  }
+  const session = c.get("forumSession");
+  const [record] = await db
+    .select()
+    .from(image)
+    .where(and(eq(image.id, id), eq(image.uploaderId, session.user.id)));
+  if (!record || record.status !== "QUARANTINED" || record.expiresAt <= new Date()) {
+    return c.json(
+      { error: { code: "IMAGE_NOT_FOUND", message: "Image upload was not found" } },
+      404,
+    );
+  }
+
+  try {
+    const storage = getImageStorage();
+    const head = await storage.head(record.objectKey);
+    if (head.contentLength > MAX_IMAGE_BYTES || head.contentLength !== record.size) {
+      throw new Error("Image object size does not match authorization");
+    }
+    const object = await storage.get(record.objectKey);
+    const sanitized = await validateAndSanitizeImage(object, record.mimeType);
+    await storage.put(record.objectKey, {
+      body: sanitized.body,
+      contentType: sanitized.contentType,
+      contentLength: sanitized.body.byteLength,
+    });
+    const [completed] = await db
+      .update(image)
+      .set({
+        size: sanitized.body.byteLength,
+        width: sanitized.width,
+        height: sanitized.height,
+      })
+      .where(eq(image.id, id))
+      .returning();
+    return c.json({
+      image: completed
+        ? {
+            id: completed.id,
+            status: completed.status,
+            mimeType: completed.mimeType,
+            size: completed.size,
+            width: completed.width,
+            height: completed.height,
+          }
+        : null,
+    });
+  } catch {
+    await getImageStorage()
+      .delete(record.objectKey)
+      .catch(() => undefined);
+    await db.delete(image).where(eq(image.id, id));
+    return c.json(
+      { error: { code: "INVALID_IMAGE_CONTENT", message: "Image content could not be accepted" } },
+      400,
+    );
+  }
+});
+
+app.get("/api/images/:id/url", async (c) => {
+  const id = c.req.param("id");
+  if (!z.string().uuid().safeParse(id).success) {
+    return c.json(
+      { error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" } },
+      400,
+    );
+  }
+  const [record] = await db
+    .select()
+    .from(image)
+    .where(and(eq(image.id, id), eq(image.status, "ATTACHED"), eq(image.isVisible, true)));
+  if (!record) {
+    return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
+  }
+  if (record.ticketId) {
+    const [parent] = await db
+      .select({ isVisible: ticket.isVisible })
+      .from(ticket)
+      .where(eq(ticket.id, record.ticketId));
+    if (!parent?.isVisible) {
+      return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
+    }
+  }
+  if (record.commentId) {
+    const [parent] = await db
+      .select({ isRedacted: comment.isRedacted, ticketVisible: ticket.isVisible })
+      .from(comment)
+      .innerJoin(ticket, eq(comment.ticketId, ticket.id))
+      .where(eq(comment.id, record.commentId));
+    if (!parent || parent.isRedacted || !parent.ticketVisible) {
+      return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
+    }
+  }
+  return c.json({
+    url: await getImageStorage().createDownloadUrl(record.objectKey),
+    expiresIn: IMAGE_URL_TTL_SECONDS,
+  });
+});
+
+app.post("/api/internal/images/cleanup", async (c) => {
+  const expectedToken = env.ADMIN_BOOTSTRAP_TOKEN ?? env.BETTER_AUTH_SECRET;
+  if (c.req.header("x-bootstrap-token") !== expectedToken) {
+    return c.json(
+      { error: { code: "BOOTSTRAP_TOKEN_INVALID", message: "Cleanup authorization failed" } },
+      401,
+    );
+  }
+  return c.json({ deleted: await cleanupQuarantinedImages() });
+});
 app.post("/api/bootstrap/admin", async (c) => {
   const expectedToken = env.ADMIN_BOOTSTRAP_TOKEN ?? env.BETTER_AUTH_SECRET;
   if (c.req.header("x-bootstrap-token") !== expectedToken) {
@@ -717,6 +1034,31 @@ app.post("/api/tickets", async (c) => {
   }
 
   const session = c.get("forumSession");
+  const imageReferences = extractImageReferences(parsed.data.body);
+  if (imageReferences.error) {
+    return c.json(
+      { error: { code: "INVALID_IMAGE_REFERENCE", message: imageReferences.error } },
+      400,
+    );
+  }
+  if (imageReferences.ids.length > MAX_IMAGES_PER_CONTENT) {
+    return c.json(
+      {
+        error: {
+          code: "IMAGE_LIMIT_EXCEEDED",
+          message: "A Ticket may contain at most five Images",
+        },
+      },
+      400,
+    );
+  }
+  const ownedImages = await getOwnedImageReferences(
+    imageReferences.ids,
+    c.get("forumSession").user.id,
+  );
+  if (ownedImages.error) {
+    return c.json({ error: { code: "INVALID_IMAGE_REFERENCE", message: ownedImages.error } }, 400);
+  }
   try {
     const result = await db.transaction(async (tx) => {
       const [activeCategory] = await tx
@@ -735,6 +1077,24 @@ app.post("/api/tickets", async (c) => {
           categoryId: activeCategory.id,
         })
         .returning();
+      if (!created) throw new Error("Ticket insert returned no row");
+      if (imageReferences.ids.length > 0) {
+        await tx
+          .update(image)
+          .set({
+            ticketId: created.id,
+            status: "ATTACHED",
+            attachedAt: new Date(),
+          })
+          .where(
+            and(
+              inArray(image.id, imageReferences.ids),
+              eq(image.uploaderId, session.user.id),
+              isNull(image.ticketId),
+              isNull(image.commentId),
+            ),
+          );
+      }
       return { kind: "created" as const, created };
     });
     if (result.kind === "inactive") {
@@ -812,6 +1172,31 @@ app.post("/api/tickets/:id/comments", async (c) => {
   }
 
   const session = c.get("forumSession");
+  const imageReferences = extractImageReferences(parsed.data.body);
+  if (imageReferences.error) {
+    return c.json(
+      { error: { code: "INVALID_IMAGE_REFERENCE", message: imageReferences.error } },
+      400,
+    );
+  }
+  if (imageReferences.ids.length > MAX_IMAGES_PER_CONTENT) {
+    return c.json(
+      {
+        error: {
+          code: "IMAGE_LIMIT_EXCEEDED",
+          message: "A Comment may contain at most five Images",
+        },
+      },
+      400,
+    );
+  }
+  const ownedImages = await getOwnedImageReferences(
+    imageReferences.ids,
+    c.get("forumSession").user.id,
+  );
+  if (ownedImages.error) {
+    return c.json({ error: { code: "INVALID_IMAGE_REFERENCE", message: ownedImages.error } }, 400);
+  }
   const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
   const result = await db.transaction(async (tx) => {
     const [current] = await tx
@@ -831,6 +1216,23 @@ app.post("/api/tickets/:id/comments", async (c) => {
       .values({ ticketId, authorId: session.user.id, body: parsed.data.body })
       .returning();
     if (!created) return { kind: "failed" as const };
+    if (imageReferences.ids.length > 0) {
+      await tx
+        .update(image)
+        .set({
+          commentId: created.id,
+          status: "ATTACHED",
+          attachedAt: new Date(),
+        })
+        .where(
+          and(
+            inArray(image.id, imageReferences.ids),
+            eq(image.uploaderId, session.user.id),
+            isNull(image.ticketId),
+            isNull(image.commentId),
+          ),
+        );
+    }
 
     const now = new Date();
     const nextStatus = current.status === "OPEN" && isStaff ? "IN_PROGRESS" : current.status;
@@ -902,6 +1304,49 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
   }
 
   const session = c.get("forumSession");
+  const imageReferences = extractImageReferences(parsed.data.body);
+  if (imageReferences.error) {
+    return c.json(
+      { error: { code: "INVALID_IMAGE_REFERENCE", message: imageReferences.error } },
+      400,
+    );
+  }
+  if (imageReferences.ids.length > MAX_IMAGES_PER_CONTENT) {
+    return c.json(
+      {
+        error: {
+          code: "IMAGE_LIMIT_EXCEEDED",
+          message: "A Comment may contain at most five Images",
+        },
+      },
+      400,
+    );
+  }
+  const referencedImages = await db
+    .select()
+    .from(image)
+    .where(
+      and(
+        inArray(image.id, imageReferences.ids),
+        eq(image.uploaderId, session.user.id),
+        eq(image.isVisible, true),
+        or(
+          and(
+            eq(image.status, "QUARANTINED"),
+            isNull(image.ticketId),
+            gt(image.expiresAt, new Date()),
+            isNull(image.commentId),
+          ),
+          and(eq(image.status, "ATTACHED"), eq(image.commentId, commentId)),
+        ),
+      ),
+    );
+  if (referencedImages.length !== imageReferences.ids.length) {
+    return c.json(
+      { error: { code: "INVALID_IMAGE_REFERENCE", message: "Image reference is invalid" } },
+      400,
+    );
+  }
   const result = await db.transaction(async (tx) => {
     const [currentTicket] = await tx
       .select({ status: ticket.status, isVisible: ticket.isVisible })
@@ -919,6 +1364,29 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
     if (currentTicket.status === "CLOSED") return { kind: "closed" as const };
     if (currentComment.authorId !== session.user.id) return { kind: "forbidden" as const };
     if (currentComment.isSolution) return { kind: "solution-protected" as const };
+    const detachCondition =
+      imageReferences.ids.length > 0 ? notInArray(image.id, imageReferences.ids) : undefined;
+    await tx
+      .update(image)
+      .set({
+        commentId: null,
+        status: "QUARANTINED",
+        attachedAt: null,
+        expiresAt: new Date(Date.now() + QUARANTINE_TTL_MS),
+      })
+      .where(and(eq(image.commentId, commentId), ...(detachCondition ? [detachCondition] : [])));
+    if (imageReferences.ids.length > 0) {
+      await tx
+        .update(image)
+        .set({ commentId, status: "ATTACHED", attachedAt: new Date() })
+        .where(
+          and(
+            inArray(image.id, imageReferences.ids),
+            eq(image.uploaderId, session.user.id),
+            or(isNull(image.ticketId), eq(image.commentId, commentId)),
+          ),
+        );
+    }
 
     const [updated] = await tx
       .update(comment)

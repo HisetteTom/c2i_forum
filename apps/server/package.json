@@ -10,6 +10,8 @@
     "start": "bun run dist/index.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1091.0",
+    "@aws-sdk/s3-request-presigner": "^3.1091.0",
     "@c2i_forum/auth": "workspace:*",
     "@c2i_forum/db": "workspace:*",
     "@c2i_forum/env": "workspace:*",
@@ -17,6 +19,7 @@
     "dotenv": "catalog:",
     "evlog": "^2.19.2",
     "hono": "^4.12.27",
+    "sharp": "^0.35.3",
     "zod": "catalog:"
   },
   "devDependencies": {

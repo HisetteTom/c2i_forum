@@ -30,6 +30,7 @@ interface Comment {
   updatedAt: string;
   isSolution: boolean;
   isRedacted: boolean;
+  images?: Array<{ id: string; url: string }>;
 }
 
 interface Ticket {
@@ -49,8 +50,8 @@ interface Ticket {
   createdAt: string;
   updatedAt: string;
   comments: Comment[];
-  images: unknown[];
-  contentReferences: unknown[];
+  images: Array<{ id: string; url: string; mimeType: string; width: number; height: number }>;
+  contentReferences: string[];
 }
 
 function compactTicketId(id: string) {
@@ -93,6 +94,38 @@ function readTicketDraft(storageKey: string): TicketDraft {
 
 function ticketDraftStorageKey(userId: string) {
   return `${ticketDraftStorageKeyPrefix}:${userId}`;
+}
+const maxImageBytes = 10 * 1024 * 1024;
+
+async function uploadForumImage(file: File) {
+  if (file.size > maxImageBytes) throw new Error("IMAGE_TOO_LARGE");
+  const authorizationResponse = await fetch(new URL("/api/images/authorize", env.VITE_SERVER_URL), {
+    method: "POST",
+    credentials: "include",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      fileName: file.name,
+      contentType: file.type,
+      size: file.size,
+    }),
+  });
+  if (!authorizationResponse.ok) throw new Error("IMAGE_AUTHORIZE_FAILED");
+  const authorization = (await authorizationResponse.json()) as {
+    image: { id: string };
+    upload: { url: string; method: "PUT"; headers: Record<string, string> };
+  };
+  const uploadResponse = await fetch(authorization.upload.url, {
+    method: authorization.upload.method,
+    headers: authorization.upload.headers,
+    body: file,
+  });
+  if (!uploadResponse.ok) throw new Error("IMAGE_UPLOAD_FAILED");
+  const completionResponse = await fetch(
+    new URL(`/api/images/${authorization.image.id}/complete`, env.VITE_SERVER_URL),
+    { method: "POST", credentials: "include" },
+  );
+  if (!completionResponse.ok) throw new Error("IMAGE_VALIDATE_FAILED");
+  return `attachment://${authorization.image.id}`;
 }
 
 function NewTicketForm({
@@ -235,6 +268,8 @@ function NewTicketForm({
             onChange={(body) => setDraft((current) => ({ ...current, body }))}
             placeholder="Describe steps to reproduce, errors seen, diagnostics, etc."
             disabled={isSubmitting}
+            uploadImage={uploadForumImage}
+            onUploadError={setError}
             minHeight="min-h-56"
           />
           <div className="text-right text-[9px] text-muted-foreground/60">
@@ -469,6 +504,9 @@ function RouteComponent() {
     }
   };
 
+  const selectedImageUrls = Object.fromEntries(
+    (selectedTicket?.images ?? []).map((image) => [image.id, image.url]),
+  );
   return (
     <div className="grid grid-cols-[260px_1fr] h-full overflow-hidden bg-background relative text-foreground font-mono">
       {/* 1. Cyberpunk blueprint background overlay */}
@@ -722,7 +760,7 @@ function RouteComponent() {
                     {selectedTicket.title}
                   </h2>
                   <div className="rounded border border-border/60 bg-card/20 p-3.5">
-                    <MarkdownViewer value={selectedTicket.body} />
+                    <MarkdownViewer value={selectedTicket.body} imageUrls={selectedImageUrls} />
                   </div>
                 </div>
 
@@ -782,6 +820,9 @@ function RouteComponent() {
                           <MarkdownViewer
                             value={comment.body}
                             className={comment.isRedacted ? "italic text-muted-foreground" : ""}
+                            imageUrls={Object.fromEntries(
+                              (comment.images ?? []).map((image) => [image.id, image.url]),
+                            )}
                           />
                           {selectedTicket.isAuthor &&
                             (selectedTicket.status === "OPEN" ||
@@ -834,6 +875,8 @@ function RouteComponent() {
                       onChange={setReplyBody}
                       placeholder="Add a response to this support thread..."
                       disabled={isReplying}
+                      uploadImage={uploadForumImage}
+                      onUploadError={setActionError}
                       minHeight="min-h-28"
                     />
                     <button
