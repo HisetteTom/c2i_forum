@@ -401,7 +401,7 @@ app.use(
   "/*",
   cors({
     origin: env.CORS_ORIGIN,
-    allowMethods: ["GET", "POST", "PATCH", "OPTIONS"],
+    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
     credentials: true,
   }),
@@ -1841,6 +1841,16 @@ app.post("/api/tickets/:id/solution", async (c) => {
       .limit(1);
     if (!target) return { kind: "comment-not-found" as const };
     if (target.isRedacted) return { kind: "comment-redacted" as const };
+    if (current.status === "RESOLVED") {
+      const [activeSolution] = await tx
+        .select({ id: comment.id })
+        .from(comment)
+        .where(and(eq(comment.ticketId, ticketId), eq(comment.isSolution, true)))
+        .limit(1);
+      if (!activeSolution) return { kind: "inactive" as const };
+    } else if (current.status !== "OPEN" && current.status !== "IN_PROGRESS") {
+      return { kind: "inactive" as const };
+    }
 
     const now = new Date();
     await tx

@@ -642,6 +642,7 @@ function RouteComponent() {
   const selectedImageUrls = Object.fromEntries(
     (selectedTicket?.images ?? []).map((image) => [image.id, image.url]),
   );
+  const hasActiveSolution = selectedTicket?.comments.some((comment) => comment.isSolution) ?? false;
   const auditLabels = getAuditLabels();
   return (
     <div className="grid grid-cols-[260px_1fr] h-full overflow-hidden bg-background relative text-foreground font-mono">
@@ -1064,7 +1065,9 @@ function RouteComponent() {
                             )
                           )}
                           {selectedTicket.isAuthor &&
-                            selectedTicket.status !== "CLOSED" &&
+                            (selectedTicket.status === "OPEN" ||
+                              selectedTicket.status === "IN_PROGRESS" ||
+                              (selectedTicket.status === "RESOLVED" && hasActiveSolution)) &&
                             !comment.isSolution &&
                             !comment.isRedacted && (
                               <button
