@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import Sidebar from "@/components/sidebar";
 import CategoryManagement, { type ForumCategory } from "@/components/category-management";
@@ -52,6 +52,37 @@ interface Ticket {
   comments: Comment[];
   images: Array<{ id: string; url: string; mimeType: string; width: number; height: number }>;
   contentReferences: string[];
+}
+
+type TicketListResponse = {
+  tickets: Ticket[];
+  nextCursor: string | null;
+};
+
+function buildTicketListUrl({
+  activeNav,
+  activeCategory,
+  searchQuery,
+  statusFilter,
+  cursor,
+}: {
+  activeNav: string;
+  activeCategory: string | null;
+  searchQuery: string;
+  statusFilter: string;
+  cursor?: string;
+}) {
+  const url = new URL("/api/tickets", env.VITE_SERVER_URL);
+  if (activeNav === "archives") {
+    url.searchParams.set("status", "CLOSED");
+  } else if (statusFilter !== "ALL") {
+    url.searchParams.set("status", statusFilter);
+  }
+  if (activeNav === "my-tickets") url.searchParams.set("mine", "true");
+  if (activeCategory) url.searchParams.set("category", activeCategory);
+  if (searchQuery.trim()) url.searchParams.set("search", searchQuery.trim());
+  if (cursor) url.searchParams.set("cursor", cursor);
+  return url;
 }
 
 function compactTicketId(id: string) {
@@ -311,7 +342,14 @@ function RouteComponent() {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [categories, setCategories] = useState<ForumCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const ticketQueryKey = [activeNav, activeCategory ?? "", searchQuery.trim(), statusFilter].join(
+    "\u0000",
+  );
+  const ticketQueryGenerationRef = useRef(0);
   const [error, setError] = useState<string | null>(null);
+  const [paginationError, setPaginationError] = useState<string | null>(null);
   const [replyBody, setReplyBody] = useState("");
   const [isReplying, setIsReplying] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -323,46 +361,85 @@ function RouteComponent() {
   };
   const activeCategories = categories.filter((category) => category.isActive);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const url = new URL("/api/tickets", env.VITE_SERVER_URL);
-    if (activeNav === "archives") {
-      url.searchParams.set("status", "CLOSED");
-    } else if (statusFilter !== "ALL") {
-      url.searchParams.set("status", statusFilter);
+  const loadMoreTickets = async () => {
+    if (!nextCursor || isLoadingMore) return;
+
+    const queryGeneration = ticketQueryGenerationRef.current;
+    setIsLoadingMore(true);
+    setPaginationError(null);
+    try {
+      const response = await fetch(
+        buildTicketListUrl({
+          activeNav,
+          activeCategory,
+          searchQuery,
+          statusFilter,
+          cursor: nextCursor,
+        }),
+        { credentials: "include" },
+      );
+      if (!response.ok) throw new Error("Ticket request failed");
+      const body = (await response.json()) as TicketListResponse;
+      if (ticketQueryGenerationRef.current !== queryGeneration) return;
+      setTickets((current) => [...current, ...body.tickets]);
+      setNextCursor(body.nextCursor);
+    } catch {
+      if (ticketQueryGenerationRef.current === queryGeneration) {
+        setPaginationError("NEXT_PAGE_UNAVAILABLE");
+      }
+    } finally {
+      if (ticketQueryGenerationRef.current === queryGeneration) {
+        setIsLoadingMore(false);
+      }
     }
-    if (activeNav === "my-tickets") url.searchParams.set("mine", "true");
-    if (activeCategory) url.searchParams.set("category", activeCategory);
-    if (searchQuery.trim()) url.searchParams.set("search", searchQuery.trim());
+  };
+  useEffect(() => {
+    const queryGeneration = ticketQueryGenerationRef.current + 1;
+    ticketQueryGenerationRef.current = queryGeneration;
+    const controller = new AbortController();
+    const url = buildTicketListUrl({
+      activeNav,
+      activeCategory,
+      searchQuery,
+      statusFilter,
+    });
 
     setIsLoading(true);
     setError(null);
+    setPaginationError(null);
+    setNextCursor(null);
+    setIsLoadingMore(false);
     void fetch(url, { credentials: "include", signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Ticket request failed");
-        const body = (await response.json()) as { tickets: Ticket[] };
-        return body.tickets;
+        return (await response.json()) as TicketListResponse;
       })
-      .then((nextTickets) => {
-        setTickets(nextTickets);
+      .then((body) => {
+        if (ticketQueryGenerationRef.current !== queryGeneration) return;
+        setTickets(body.tickets);
+        setNextCursor(body.nextCursor);
         setSelectedTicketId((current) =>
-          current && nextTickets.some((ticket) => ticket.id === current)
+          current && body.tickets.some((ticket) => ticket.id === current)
             ? current
-            : (nextTickets[0]?.id ?? null),
+            : (body.tickets[0]?.id ?? null),
         );
       })
       .catch((requestError: unknown) => {
         if (requestError instanceof DOMException && requestError.name === "AbortError") return;
+        if (ticketQueryGenerationRef.current !== queryGeneration) return;
         setTickets([]);
+        setNextCursor(null);
         setSelectedTicketId(null);
         setError("TICKET_FEED_UNAVAILABLE");
       })
       .finally(() => {
-        if (!controller.signal.aborted) setIsLoading(false);
+        if (!controller.signal.aborted && ticketQueryGenerationRef.current === queryGeneration) {
+          setIsLoading(false);
+        }
       });
 
     return () => controller.abort();
-  }, [activeNav, activeCategory, searchQuery, statusFilter]);
+  }, [activeNav, activeCategory, searchQuery, statusFilter, ticketQueryKey]);
 
   useEffect(() => {
     const url = new URL("/api/forum/categories", env.VITE_SERVER_URL);
@@ -602,72 +679,89 @@ function RouteComponent() {
                     <span className="text-xs font-bold text-destructive">// {error}</span>
                   </div>
                 ) : tickets.length > 0 ? (
-                  tickets.map((ticket) => {
-                    const isSelected = selectedTicketId === ticket.id;
-                    return (
-                      <div
-                        key={ticket.id}
-                        onClick={() => setSelectedTicketId(ticket.id)}
-                        className={cn(
-                          "p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-[border-color,background-color,transform,box-shadow] duration-200 active:scale-[0.985] group",
-                          isSelected
-                            ? "border-primary/70 bg-primary/[0.03] shadow-[0_0_12px_rgba(245,169,127,0.08)]"
-                            : "border-border/60 hover:border-primary/40 hover:bg-muted/15",
-                        )}
-                      >
-                        {/* Concentric Border Detail/Crosshairs */}
-                        {isSelected && (
-                          <>
-                            <div className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-primary" />
-                            <div className="absolute bottom-0 left-0 w-1.5 h-1.5 border-b border-l border-primary" />
-                          </>
-                        )}
-
-                        <div className="flex items-start justify-between gap-3 mb-2">
-                          <div className="flex items-center gap-2">
-                            {getCategoryIcon(ticket.category)}
-                            <span
-                              className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors duration-150"
-                              title={ticket.id}
-                            >
-                              {compactTicketId(ticket.id)}
-                            </span>
-                          </div>
-                          {getStatusBadge(ticket.status)}
-                        </div>
-
-                        <h3
+                  <>
+                    {tickets.map((ticket) => {
+                      const isSelected = selectedTicketId === ticket.id;
+                      return (
+                        <div
+                          key={ticket.id}
+                          onClick={() => setSelectedTicketId(ticket.id)}
                           className={cn(
-                            "text-xs font-bold leading-tight mb-2 tracking-tight",
-                            isSelected ? "text-primary" : "text-foreground",
+                            "p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-[border-color,background-color,transform,box-shadow] duration-200 active:scale-[0.985] group",
+                            isSelected
+                              ? "border-primary/70 bg-primary/[0.03] shadow-[0_0_12px_rgba(245,169,127,0.08)]"
+                              : "border-border/60 hover:border-primary/40 hover:bg-muted/15",
                           )}
                         >
-                          {ticket.title}
-                        </h3>
+                          {/* Concentric Border Detail/Crosshairs */}
+                          {isSelected && (
+                            <>
+                              <div className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-primary" />
+                              <div className="absolute bottom-0 left-0 w-1.5 h-1.5 border-b border-l border-primary" />
+                            </>
+                          )}
 
-                        <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3">
-                          {ticket.body}
-                        </p>
-
-                        <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground/80 font-mono">
-                          <div className="flex items-center gap-1.5 truncate max-w-[200px]">
-                            <HudUser className="size-3 text-muted-foreground/50 shrink-0" />
-                            <span className="truncate">{ticket.author.name}</span>
-                          </div>
-                          <div className="flex items-center gap-3 shrink-0">
-                            <div className="flex items-center gap-1">
-                              <HudMessage className="size-3 text-muted-foreground/50" />
-                              <span className="tabular-nums">{ticket.repliesCount}</span>
+                          <div className="flex items-start justify-between gap-3 mb-2">
+                            <div className="flex items-center gap-2">
+                              {getCategoryIcon(ticket.category)}
+                              <span
+                                className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors duration-150"
+                                title={ticket.id}
+                              >
+                                {compactTicketId(ticket.id)}
+                              </span>
                             </div>
-                            <div className="flex items-center gap-1">
-                              <HudClock className="size-3 text-muted-foreground/50" />
-                              <span>{formatTicketDate(ticket.updatedAt)}</span>
+                            {getStatusBadge(ticket.status)}
+                          </div>
+
+                          <h3
+                            className={cn(
+                              "text-xs font-bold leading-tight mb-2 tracking-tight",
+                              isSelected ? "text-primary" : "text-foreground",
+                            )}
+                          >
+                            {ticket.title}
+                          </h3>
+
+                          <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3">
+                            {ticket.body}
+                          </p>
+
+                          <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground/80 font-mono">
+                            <div className="flex items-center gap-1.5 truncate max-w-[200px]">
+                              <HudUser className="size-3 text-muted-foreground/50 shrink-0" />
+                              <span className="truncate">{ticket.author.name}</span>
+                            </div>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <div className="flex items-center gap-1">
+                                <HudMessage className="size-3 text-muted-foreground/50" />
+                                <span className="tabular-nums">{ticket.repliesCount}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <HudClock className="size-3 text-muted-foreground/50" />
+                                <span>{formatTicketDate(ticket.updatedAt)}</span>
+                              </div>
                             </div>
                           </div>
                         </div>
+                      );
+                    })}
+                    {paginationError && (
+                      <div className="border border-destructive/30 bg-destructive/5 px-3 py-2 text-[10px] font-mono text-destructive">
+                        // {paginationError}
                       </div>
-                    );
-                  })
+                    )}
+                    {nextCursor && (
+                      <button
+                        type="button"
+                        onClick={() => void loadMoreTickets()}
+                        disabled={isLoadingMore}
+                        className="w-full border border-border/60 bg-card/10 px-3 py-2 font-mono text-[10px] font-bold text-primary transition-[border-color,background-color,transform] duration-150 hover:border-primary/50 hover:bg-primary/10 active:scale-[0.96] disabled:cursor-wait disabled:opacity-60"
+                      >
+                        {isLoadingMore ? "QUERYING_NEXT_PAGE..." : "LOAD_MORE_RECORDS"}
+                      </button>
+                    )}
+                  </>
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center p-8 border border-dashed border-border/40 rounded text-center">
                     <HudTerminal className="size-8 text-muted-foreground/40 mb-3 animate-pulse" />
