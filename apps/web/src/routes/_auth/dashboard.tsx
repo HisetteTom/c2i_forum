@@ -1007,11 +1007,15 @@ function RouteComponent() {
                               onSubmit={handleCommentEditSubmit}
                               className="mt-3 space-y-2 border-t border-border/30 pt-2"
                             >
-                              <textarea
+                              <MarkdownEditor
+                                id={`edit-comment-${comment.id}`}
                                 value={editingCommentBody}
-                                onChange={(event) => setEditingCommentBody(event.target.value)}
-                                rows={3}
-                                className="w-full resize-y border border-border/60 bg-black/30 p-2 font-mono text-[10px] text-foreground outline-none focus:border-primary/50"
+                                onChange={setEditingCommentBody}
+                                placeholder="Correct this Markdown response..."
+                                disabled={false}
+                                uploadImage={uploadForumImage}
+                                onUploadError={setActionError}
+                                minHeight="min-h-24"
                               />
                               <div className="flex gap-2">
                                 <button
