@@ -64,7 +64,10 @@ export default function Sidebar({
       ? [{ id: "categories", label: "CATEGORIES", code: "05", icon: HudShieldCheck }]
       : []),
     ...(isAdmin
-      ? [{ id: "user-management", label: userAccessLabel, code: "06", icon: HudShieldCheck }]
+      ? [
+          { id: "moderation", label: "MODERATION", code: "06", icon: HudShieldCheck },
+          { id: "user-management", label: userAccessLabel, code: "07", icon: HudShieldCheck },
+        ]
       : []),
   ];
 

@@ -50,6 +50,13 @@
       "when": 1784662857654,
       "tag": "0006_wealthy_senator_kelly",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1784663958657,
+      "tag": "0007_whole_harrier",
+      "breakpoints": true
     }
   ]
 }

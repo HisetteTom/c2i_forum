@@ -18,6 +18,7 @@ import {
   HudSend,
 } from "@/components/hud-icons";
 import { MarkdownEditor, MarkdownViewer } from "@/components/markdown-editor";
+import { ModerationQueue } from "@/components/moderation-queue";
 
 export const Route = createFileRoute("/_auth/dashboard")({
   component: RouteComponent,
@@ -28,6 +29,8 @@ interface Comment {
   author: { name: string; role: string };
   body: string;
   createdAt: string;
+  moderationStatus?: string;
+  moderationMessage?: string | null;
   updatedAt: string;
   isSolution: boolean;
   isRedacted: boolean;
@@ -56,6 +59,8 @@ interface Ticket {
   author: { name: string; role: string };
   isAuthor?: boolean;
   repliesCount: number;
+  moderationStatus?: string;
+  moderationMessage?: string | null;
   createdAt: string;
   updatedAt: string;
   comments: Comment[];
@@ -671,6 +676,8 @@ function RouteComponent() {
               onBack={() => setActiveNav("all-tickets")}
               onCategoriesChange={setCategories}
             />
+          ) : activeNav === "moderation" && sessionRole === "ADMIN" ? (
+            <ModerationQueue onBack={() => setActiveNav("all-tickets")} />
           ) : activeNav === "new-ticket" ? (
             <NewTicketForm
               categories={activeCategories}
@@ -931,6 +938,11 @@ function RouteComponent() {
                     ))}
                   </div>
                 )}
+                {selectedTicket.moderationMessage && (
+                  <div className="border border-primary/40 bg-primary/5 p-2 font-mono text-[10px] text-primary">
+                    // {selectedTicket.moderationMessage}
+                  </div>
+                )}
 
                 {/* Ticket Title & Body */}
                 <div className="space-y-2">
@@ -1002,6 +1014,11 @@ function RouteComponent() {
                               (comment.images ?? []).map((image) => [image.id, image.url]),
                             )}
                           />
+                          {comment.moderationMessage && (
+                            <div className="mt-2 border border-primary/40 bg-primary/5 p-2 font-mono text-[9px] text-primary">
+                              // {comment.moderationMessage}
+                            </div>
+                          )}
                           {editingCommentId === comment.id ? (
                             <form
                               onSubmit={handleCommentEditSubmit}

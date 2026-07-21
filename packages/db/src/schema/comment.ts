@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
 import { boolean, index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
+import { moderationStatus, ticket } from "./ticket";
 import { user } from "./auth";
-import { ticket } from "./ticket";
 
 export const comment = pgTable(
   "comment",
@@ -16,6 +16,8 @@ export const comment = pgTable(
       .references(() => user.id, { onDelete: "restrict" }),
     body: text("body").notNull(),
     isSolution: boolean("is_solution").default(false).notNull(),
+    moderationStatus: moderationStatus("moderation_status").default("APPROVED").notNull(),
+    moderationMessage: text("moderation_message"),
     isRedacted: boolean("is_redacted").default(false).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")

@@ -6,7 +6,9 @@ import { user } from "./auth";
 export const ticketStatusValues = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const;
 export type TicketStatus = (typeof ticketStatusValues)[number];
 export const ticketStatus = pgEnum("ticket_status", ticketStatusValues);
-
+export const moderationStatusValues = ["APPROVED", "PENDING", "REJECTED", "REMOVED"] as const;
+export type ModerationStatus = (typeof moderationStatusValues)[number];
+export const moderationStatus = pgEnum("moderation_status", moderationStatusValues);
 export const ticket = pgTable(
   "ticket",
   {
@@ -20,6 +22,8 @@ export const ticket = pgTable(
       .notNull()
       .references(() => category.id, { onDelete: "restrict" }),
     status: ticketStatus("status").default("OPEN").notNull(),
+    moderationStatus: moderationStatus("moderation_status").default("APPROVED").notNull(),
+    moderationMessage: text("moderation_message"),
     isVisible: boolean("is_visible").default(true).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")

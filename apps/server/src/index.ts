@@ -7,6 +7,8 @@ import { ticketStatusHistory } from "@c2i_forum/db/schema/ticket-status-history"
 import { category } from "@c2i_forum/db/schema/category";
 import { image } from "@c2i_forum/db/schema/image";
 import { user, userRoleValues } from "@c2i_forum/db/schema/auth";
+import { moderationAudit } from "@c2i_forum/db/schema/moderation-audit";
+import { report, reportReasonValues } from "@c2i_forum/db/schema/report";
 import { env } from "@c2i_forum/env/server";
 import {
   and,
@@ -84,6 +86,22 @@ const markdownBodySchema = z
   .refine((value) => extractImageReferences(value).error === null, {
     message: "External image URLs are not allowed",
   });
+const moderationHoldTerms = ["bitch", "fuck", "shit", "merde", "connard", "pute"] as const;
+function normalizeModerationText(value: string) {
+  return value
+    .normalize("NFKD")
+    .replace(/\p{Mark}/gu, "")
+    .toLowerCase();
+}
+function shouldHoldContent(value: string) {
+  const normalized = normalizeModerationText(value);
+  return moderationHoldTerms.some((term) =>
+    new RegExp(`(?:^|[^a-z])${term}(?:$|[^a-z])`).test(normalized),
+  );
+}
+const reportRateWindowMs = 60_000;
+const reportRateLimit = 10;
+const reportRateLedger = new Map<string, { startedAt: number; count: number }>();
 const ticketCreateSchema = z.object({
   title: z.string().trim().min(1).max(160),
   body: markdownBodySchema,
@@ -99,6 +117,22 @@ const imageAuthorizeSchema = z.object({
   }),
   size: z.number().int().min(1).max(MAX_IMAGE_BYTES),
 });
+const reportReasonSchema = z.enum(reportReasonValues);
+const reportCreateSchema = z
+  .object({
+    ticketId: z.string().uuid().optional(),
+    commentId: z.string().uuid().optional(),
+    reason: reportReasonSchema,
+    detail: z.string().trim().max(2_000).nullable().optional(),
+  })
+  .refine((value) => Boolean(value.ticketId) !== Boolean(value.commentId), {
+    message: "Exactly one report target is required",
+  });
+const moderationDecisionSchema = z.object({
+  decision: z.enum(["APPROVED", "REJECTED", "REMOVED"] as const),
+  reason: z.string().trim().max(500).nullable().optional(),
+});
+const reportResolutionSchema = moderationDecisionSchema;
 const commentUpdateSchema = commentCreateSchema;
 const roleUpdateSchema = z.object({
   role: z.enum(userRoleValues),
@@ -126,6 +160,8 @@ type SerializedComment = {
   id: string;
   body: string;
   isSolution: boolean;
+  moderationStatus: string;
+  moderationMessage: string | null;
   isRedacted: boolean;
   isAuthor: boolean;
   createdAt: Date;
@@ -150,6 +186,8 @@ function serializeComment(record: {
   return {
     id: record.comment.id,
     body: record.comment.isRedacted ? "[REDACTED]" : record.comment.body,
+    moderationStatus: record.comment.moderationStatus,
+    moderationMessage: record.comment.moderationMessage,
     isSolution: record.comment.isSolution,
     isRedacted: record.comment.isRedacted,
     isAuthor: record.isAuthor ?? false,
@@ -194,6 +232,8 @@ function serializeTicket(record: {
     title: record.ticket.title,
     body: record.ticket.body,
     status: record.ticket.status,
+    moderationMessage: record.ticket.moderationMessage,
+    moderationStatus: record.ticket.moderationStatus,
     createdAt: record.ticket.createdAt,
     updatedAt: record.ticket.updatedAt,
     author: record.author,
@@ -215,6 +255,8 @@ const ticketSelection = {
     categoryId: ticket.categoryId,
     status: ticket.status,
     isVisible: ticket.isVisible,
+    moderationStatus: ticket.moderationStatus,
+    moderationMessage: ticket.moderationMessage,
     createdAt: ticket.createdAt,
     updatedAt: ticket.updatedAt,
   },
@@ -241,6 +283,8 @@ const commentSelection = {
     authorId: comment.authorId,
     body: comment.body,
     isSolution: comment.isSolution,
+    moderationStatus: comment.moderationStatus,
+    moderationMessage: comment.moderationMessage,
     isRedacted: comment.isRedacted,
     createdAt: comment.createdAt,
     updatedAt: comment.updatedAt,
@@ -285,14 +329,42 @@ async function findAttachedCommentImages(commentId: string) {
   const serialized = await Promise.all(rows.map(serializeImage));
   return serialized.filter((value): value is SerializedImage => value !== null);
 }
+async function revokeAttachedImages(parent: "ticketId" | "commentId", parentId: string) {
+  const rows = await db
+    .select({ id: image.id, objectKey: image.objectKey })
+    .from(image)
+    .where(and(eq(image[parent], parentId), eq(image.status, "ATTACHED")));
+  if (rows.length === 0) return;
+  await Promise.all(rows.map((row) => getImageStorage().delete(row.objectKey)));
+  await db
+    .update(image)
+    .set({ isVisible: false })
+    .where(
+      inArray(
+        image.id,
+        rows.map((row) => row.id),
+      ),
+    );
+}
 
-async function findVisibleTicket(id: string, viewerId: string) {
+async function findVisibleTicket(id: string, viewerId: string, viewerRole: string) {
+  const isAdmin = viewerRole === "ADMIN";
   const [row] = await db
     .select(ticketSelection)
     .from(ticket)
     .innerJoin(user, eq(ticket.authorId, user.id))
     .innerJoin(category, eq(ticket.categoryId, category.id))
-    .where(and(eq(ticket.id, id), eq(ticket.isVisible, true)))
+    .where(
+      and(
+        eq(ticket.id, id),
+        isAdmin
+          ? or(eq(ticket.isVisible, true), ne(ticket.moderationStatus, "APPROVED"))
+          : or(
+              and(eq(ticket.isVisible, true), eq(ticket.moderationStatus, "APPROVED")),
+              eq(ticket.authorId, viewerId),
+            ),
+      ),
+    )
     .limit(1);
 
   if (!row) return null;
@@ -301,7 +373,18 @@ async function findVisibleTicket(id: string, viewerId: string) {
     .select(commentSelection)
     .from(comment)
     .innerJoin(user, eq(comment.authorId, user.id))
-    .where(eq(comment.ticketId, id))
+    .where(
+      and(
+        eq(comment.ticketId, id),
+        isAdmin
+          ? sql`true`
+          : or(
+              eq(comment.moderationStatus, "APPROVED"),
+              eq(comment.authorId, viewerId),
+              eq(comment.isRedacted, true),
+            ),
+      ),
+    )
     .orderBy(asc(comment.createdAt), asc(comment.id));
 
   return {
@@ -390,6 +473,35 @@ const requireForumSession: MiddlewareHandler<{ Variables: AppVariables }> = asyn
   });
   await next();
 };
+function isStaffRole(role: string) {
+  return role === "ADMIN" || role === "TECHNICIAN";
+}
+
+function isAdminRole(role: string) {
+  return role === "ADMIN";
+}
+
+function serializeReport(record: {
+  report: typeof report.$inferSelect;
+  reporter: { name: string; role: string };
+  resolver?: { name: string; role: string } | null;
+}) {
+  return {
+    id: record.report.id,
+    target: record.report.ticketId
+      ? { type: "TICKET" as const, id: record.report.ticketId }
+      : { type: "COMMENT" as const, id: record.report.commentId },
+    reason: record.report.reason,
+    detail: record.report.detail,
+    status: record.report.status,
+    resolution: record.report.resolution,
+    reporter: record.reporter,
+    resolver: record.resolver ?? null,
+    createdAt: record.report.createdAt,
+    updatedAt: record.report.updatedAt,
+    resolvedAt: record.report.resolvedAt,
+  };
+}
 
 app.use(evlog());
 app.use("*", async (c, next) => {
@@ -599,22 +711,40 @@ app.get("/api/images/:id/url", async (c) => {
   if (!record) {
     return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
   }
+  const viewer = c.get("forumSession").user;
+  const canViewModerated = viewer.role === "ADMIN" || record.uploaderId === viewer.id;
   if (record.ticketId) {
     const [parent] = await db
-      .select({ isVisible: ticket.isVisible })
+      .select({
+        isVisible: ticket.isVisible,
+        moderationStatus: ticket.moderationStatus,
+      })
       .from(ticket)
       .where(eq(ticket.id, record.ticketId));
-    if (!parent?.isVisible) {
+    if (
+      !parent ||
+      !parent.isVisible ||
+      (parent.moderationStatus !== "APPROVED" && !canViewModerated)
+    ) {
       return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
     }
   }
   if (record.commentId) {
     const [parent] = await db
-      .select({ isRedacted: comment.isRedacted, ticketVisible: ticket.isVisible })
+      .select({
+        isRedacted: comment.isRedacted,
+        moderationStatus: comment.moderationStatus,
+        ticketVisible: ticket.isVisible,
+      })
       .from(comment)
       .innerJoin(ticket, eq(comment.ticketId, ticket.id))
       .where(eq(comment.id, record.commentId));
-    if (!parent || parent.isRedacted || !parent.ticketVisible) {
+    if (
+      !parent ||
+      parent.isRedacted ||
+      !parent.ticketVisible ||
+      (parent.moderationStatus !== "APPROVED" && !canViewModerated)
+    ) {
       return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
     }
   }
@@ -1131,6 +1261,400 @@ app.post("/api/forum/categories/:slug/archive", async (c) => {
   return c.json({ category: serializeCategory(archived) });
 });
 
+app.post("/api/forum/reports", async (c) => {
+  const session = c.get("forumSession");
+  if (!isStaffRole(session.user.role)) {
+    return c.json({ error: { code: "FORBIDDEN", message: "Staff access required" } }, 403);
+  }
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    body = undefined;
+  }
+  const parsed = reportCreateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      {
+        error: { code: "INVALID_REPORT", message: "Report target, reason, and detail are invalid" },
+      },
+      400,
+    );
+  }
+  const targetKey = `${parsed.data.ticketId ? "TICKET" : "COMMENT"}:${parsed.data.ticketId ?? parsed.data.commentId}`;
+  const rateKey = `${session.user.id}:${targetKey}`;
+  const now = Date.now();
+  const rate = reportRateLedger.get(rateKey);
+  if (!rate || now - rate.startedAt >= reportRateWindowMs) {
+    reportRateLedger.set(rateKey, { startedAt: now, count: 1 });
+  } else if (rate.count >= reportRateLimit) {
+    return c.json(
+      { error: { code: "RATE_LIMITED", message: "Report submission rate limit reached" } },
+      429,
+    );
+  } else {
+    rate.count += 1;
+  }
+  const duplicate = await db.query.report.findFirst({
+    where: and(
+      eq(report.reporterId, session.user.id),
+      parsed.data.ticketId
+        ? eq(report.ticketId, parsed.data.ticketId)
+        : eq(report.commentId, parsed.data.commentId!),
+      eq(report.status, "OPEN"),
+    ),
+  });
+  if (duplicate) {
+    return c.json(
+      {
+        error: {
+          code: "DUPLICATE_REPORT",
+          message: "An open report already exists for this target",
+        },
+      },
+      409,
+    );
+  }
+  const targetExists = parsed.data.ticketId
+    ? await db.query.ticket.findFirst({ where: eq(ticket.id, parsed.data.ticketId) })
+    : await db.query.comment.findFirst({ where: eq(comment.id, parsed.data.commentId!) });
+  if (!targetExists) {
+    return c.json(
+      { error: { code: "REPORT_TARGET_NOT_FOUND", message: "Report target was not found" } },
+      404,
+    );
+  }
+  if (parsed.data.commentId) {
+    const targetComment = await db.query.comment.findFirst({
+      where: eq(comment.id, parsed.data.commentId),
+    });
+    if (!targetComment) {
+      return c.json(
+        { error: { code: "REPORT_TARGET_NOT_FOUND", message: "Report target was not found" } },
+        404,
+      );
+    }
+  }
+  const [created] = await db
+    .insert(report)
+    .values({
+      reporterId: session.user.id,
+      ticketId: parsed.data.ticketId ?? null,
+      commentId: parsed.data.commentId ?? null,
+      reason: parsed.data.reason,
+      detail: parsed.data.detail ?? null,
+    })
+    .returning();
+  if (!created) {
+    return c.json(
+      { error: { code: "REPORT_CREATE_FAILED", message: "Report could not be created" } },
+      500,
+    );
+  }
+  return c.json(
+    {
+      report: serializeReport({
+        report: created,
+        reporter: { name: session.user.name, role: session.user.role },
+      }),
+    },
+    201,
+  );
+});
+
+app.get("/api/admin/moderation", async (c) => {
+  const session = c.get("forumSession");
+  if (!isAdminRole(session.user.role)) {
+    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+  }
+  const [pendingTickets, pendingComments, openReports] = await Promise.all([
+    db
+      .select(ticketSelection)
+      .from(ticket)
+      .innerJoin(user, eq(ticket.authorId, user.id))
+      .innerJoin(category, eq(ticket.categoryId, category.id))
+      .where(eq(ticket.moderationStatus, "PENDING"))
+      .orderBy(asc(ticket.createdAt), asc(ticket.id)),
+    db
+      .select(commentSelection)
+      .from(comment)
+      .innerJoin(user, eq(comment.authorId, user.id))
+      .where(eq(comment.moderationStatus, "PENDING"))
+      .orderBy(asc(comment.createdAt), asc(comment.id)),
+    db
+      .select({
+        report,
+        reporter: { name: user.name, role: user.role },
+      })
+      .from(report)
+      .innerJoin(user, eq(report.reporterId, user.id))
+      .where(eq(report.status, "OPEN"))
+      .orderBy(asc(report.createdAt), asc(report.id)),
+  ]);
+  const reports = await Promise.all(
+    openReports.map(async (record) => {
+      const targetPreview = record.report.ticketId
+        ? await db
+            .select({ title: ticket.title, body: ticket.body })
+            .from(ticket)
+            .where(eq(ticket.id, record.report.ticketId))
+            .then((rows) => rows[0] ?? null)
+        : await db
+            .select({ body: comment.body })
+            .from(comment)
+            .where(eq(comment.id, record.report.commentId!))
+            .then((rows) => rows[0] ?? null);
+      return { ...serializeReport(record), targetPreview };
+    }),
+  );
+  return c.json({
+    tickets: pendingTickets.map((record) => serializeTicket(record)),
+    comments: pendingComments.map((record) =>
+      serializeComment({ ...record, isAuthor: record.comment.authorId === session.user.id }),
+    ),
+    reports,
+  });
+});
+
+app.get("/api/admin/moderation/audit", async (c) => {
+  const session = c.get("forumSession");
+  if (!isAdminRole(session.user.role)) {
+    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+  }
+  const rows = await db
+    .select({
+      audit: moderationAudit,
+      actor: { id: user.id, name: user.name, role: user.role },
+    })
+    .from(moderationAudit)
+    .innerJoin(user, eq(moderationAudit.actorId, user.id))
+    .orderBy(desc(moderationAudit.createdAt), desc(moderationAudit.id))
+    .limit(200);
+  return c.json({
+    audit: rows.map(({ audit, actor }) => ({
+      ...audit,
+      actor,
+    })),
+  });
+});
+
+app.post("/api/admin/moderation/:targetType/:id/decision", async (c) => {
+  const session = c.get("forumSession");
+  if (!isAdminRole(session.user.role)) {
+    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+  }
+  const targetType = c.req.param("targetType").toUpperCase();
+  const targetId = c.req.param("id");
+  if (
+    !["TICKET", "COMMENT"].includes(targetType) ||
+    !z.string().uuid().safeParse(targetId).success
+  ) {
+    return c.json(
+      { error: { code: "INVALID_MODERATION_TARGET", message: "Moderation target is invalid" } },
+      400,
+    );
+  }
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    body = undefined;
+  }
+  const parsed = moderationDecisionSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      { error: { code: "INVALID_MODERATION_DECISION", message: "Moderation decision is invalid" } },
+      400,
+    );
+  }
+  const decision = parsed.data.decision;
+  const isApproved = decision === "APPROVED";
+  const status =
+    decision === "APPROVED" ? "APPROVED" : decision === "REJECTED" ? "REJECTED" : "REMOVED";
+  const action =
+    decision === "APPROVED"
+      ? "APPROVED"
+      : decision === "REJECTED"
+        ? "REJECTED"
+        : targetType === "TICKET"
+          ? "SOFT_HIDDEN"
+          : "SOFT_REMOVED";
+  const moderationMessage =
+    decision === "REJECTED" ? "Content was rejected by moderation policy." : null;
+  const result = await db.transaction(async (tx) => {
+    if (targetType === "TICKET") {
+      const [updated] = await tx
+        .update(ticket)
+        .set({
+          moderationStatus: status,
+          moderationMessage,
+          isVisible: isApproved,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(ticket.id, targetId), eq(ticket.moderationStatus, "PENDING")))
+        .returning();
+      if (!updated) return null;
+      await tx.update(image).set({ isVisible: isApproved }).where(eq(image.ticketId, targetId));
+      await tx.insert(moderationAudit).values({
+        targetType: "TICKET",
+        targetId,
+        action,
+        actorId: session.user.id,
+        reason: parsed.data.reason ?? moderationMessage,
+      });
+      return { type: "TICKET" as const, updated };
+    }
+    const [updated] = await tx
+      .update(comment)
+      .set({
+        moderationStatus: status,
+        moderationMessage,
+        isRedacted: decision === "REMOVED",
+        updatedAt: new Date(),
+      })
+      .where(and(eq(comment.id, targetId), eq(comment.moderationStatus, "PENDING")))
+      .returning();
+    if (!updated) return null;
+    await tx.update(image).set({ isVisible: isApproved }).where(eq(image.commentId, targetId));
+    await tx
+      .update(ticket)
+      .set({ updatedAt: new Date() })
+      .where(
+        eq(
+          ticket.id,
+          sql`(SELECT ${comment.ticketId} FROM ${comment} WHERE ${comment.id} = ${targetId})`,
+        ),
+      );
+    await tx.insert(moderationAudit).values({
+      targetType: "COMMENT",
+      targetId,
+      action,
+      actorId: session.user.id,
+      reason: parsed.data.reason ?? moderationMessage,
+    });
+    return { type: "COMMENT" as const, updated };
+  });
+  if (!result) {
+    return c.json(
+      {
+        error: { code: "MODERATION_TARGET_NOT_FOUND", message: "Moderation target was not found" },
+      },
+      404,
+    );
+  }
+  if (!isApproved) {
+    await revokeAttachedImages(targetType === "TICKET" ? "ticketId" : "commentId", targetId);
+  }
+  return c.json({ decision, target: { type: result.type, id: targetId } });
+});
+
+app.patch("/api/admin/reports/:id", async (c) => {
+  const session = c.get("forumSession");
+  if (!isAdminRole(session.user.role)) {
+    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+  }
+  const reportId = c.req.param("id");
+  if (!z.string().uuid().safeParse(reportId).success) {
+    return c.json(
+      { error: { code: "INVALID_REPORT_ID", message: "Report identifier is invalid" } },
+      400,
+    );
+  }
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    body = undefined;
+  }
+  const parsed = reportResolutionSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      { error: { code: "INVALID_REPORT_RESOLUTION", message: "Report resolution is invalid" } },
+      400,
+    );
+  }
+  const existing = await db.query.report.findFirst({ where: eq(report.id, reportId) });
+  if (!existing) {
+    return c.json({ error: { code: "REPORT_NOT_FOUND", message: "Report was not found" } }, 404);
+  }
+  const shouldModerateTarget = parsed.data.decision !== "REJECTED";
+  const moderationStatus = parsed.data.decision === "APPROVED" ? "APPROVED" : "REMOVED";
+  const result = await db.transaction(async (tx) => {
+    if (shouldModerateTarget && existing.ticketId) {
+      await tx
+        .update(ticket)
+        .set({
+          moderationStatus,
+          moderationMessage: null,
+          isVisible: parsed.data.decision === "APPROVED",
+          updatedAt: new Date(),
+        })
+        .where(eq(ticket.id, existing.ticketId));
+      await tx
+        .update(image)
+        .set({ isVisible: parsed.data.decision === "APPROVED" })
+        .where(eq(image.ticketId, existing.ticketId));
+    } else if (shouldModerateTarget && existing.commentId) {
+      await tx
+        .update(comment)
+        .set({
+          moderationStatus,
+          moderationMessage: null,
+          isRedacted: parsed.data.decision === "REMOVED",
+          updatedAt: new Date(),
+        })
+        .where(eq(comment.id, existing.commentId));
+      await tx
+        .update(ticket)
+        .set({ updatedAt: new Date() })
+        .where(
+          eq(
+            ticket.id,
+            sql`(SELECT ${comment.ticketId} FROM ${comment} WHERE ${comment.id} = ${existing.commentId})`,
+          ),
+        );
+      await tx
+        .update(image)
+        .set({ isVisible: parsed.data.decision === "APPROVED" })
+        .where(eq(image.commentId, existing.commentId));
+    }
+    const [updated] = await tx
+      .update(report)
+      .set({
+        status: parsed.data.decision === "REJECTED" ? "REJECTED" : "RESOLVED",
+        resolution: parsed.data.reason ?? parsed.data.decision,
+        resolvedById: session.user.id,
+        resolvedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(report.id, reportId))
+      .returning();
+    const targetId = existing.ticketId ?? existing.commentId;
+    if (targetId && shouldModerateTarget) {
+      await tx.insert(moderationAudit).values({
+        targetType: existing.ticketId ? "TICKET" : "COMMENT",
+        targetId,
+        action:
+          parsed.data.decision === "APPROVED"
+            ? "APPROVED"
+            : existing.ticketId
+              ? "SOFT_HIDDEN"
+              : "SOFT_REMOVED",
+        actorId: session.user.id,
+        reason: parsed.data.reason ?? null,
+      });
+    }
+    return updated ? { updated, targetId, shouldRevoke: parsed.data.decision === "REMOVED" } : null;
+  });
+  if (!result) {
+    return c.json({ error: { code: "REPORT_NOT_FOUND", message: "Report was not found" } }, 404);
+  }
+  if (result.shouldRevoke && result.targetId) {
+    await revokeAttachedImages(existing.ticketId ? "ticketId" : "commentId", result.targetId);
+  }
+  return c.json({ report: result.updated });
+});
+
 app.post("/api/tickets", async (c) => {
   let body: unknown;
   try {
@@ -1215,6 +1739,7 @@ app.post("/api/tickets", async (c) => {
   if (ownedImages.error) {
     return c.json({ error: { code: "INVALID_IMAGE_REFERENCE", message: ownedImages.error } }, 400);
   }
+  const isHeld = shouldHoldContent(`${parsed.data.title}\n${parsed.data.body}`);
   try {
     const result = await db.transaction(async (tx) => {
       const [activeCategory] = await tx
@@ -1231,6 +1756,8 @@ app.post("/api/tickets", async (c) => {
           body: parsed.data.body,
           authorId: session.user.id,
           categoryId: activeCategory.id,
+          moderationStatus: isHeld ? "PENDING" : "APPROVED",
+          moderationMessage: isHeld ? "Content is pending moderation review." : null,
         })
         .returning();
       if (!created) throw new Error("Ticket insert returned no row");
@@ -1241,6 +1768,7 @@ app.post("/api/tickets", async (c) => {
             ticketId: created.id,
             status: "ATTACHED",
             attachedAt: new Date(),
+            isVisible: !isHeld,
           })
           .where(
             and(
@@ -1250,6 +1778,15 @@ app.post("/api/tickets", async (c) => {
               isNull(image.commentId),
             ),
           );
+      }
+      if (isHeld) {
+        await tx.insert(moderationAudit).values({
+          targetType: "TICKET",
+          targetId: created.id,
+          action: "HELD",
+          actorId: session.user.id,
+          reason: "Automated policy review",
+        });
       }
       return { kind: "created" as const, created };
     });
@@ -1346,6 +1883,7 @@ app.post("/api/tickets/:id/comments", async (c) => {
       400,
     );
   }
+  const isHeld = shouldHoldContent(parsed.data.body);
   const ownedImages = await getOwnedImageReferences(
     imageReferences.ids,
     c.get("forumSession").user.id,
@@ -1372,7 +1910,13 @@ app.post("/api/tickets/:id/comments", async (c) => {
 
     const [created] = await tx
       .insert(comment)
-      .values({ ticketId, authorId: session.user.id, body: parsed.data.body })
+      .values({
+        ticketId,
+        authorId: session.user.id,
+        body: parsed.data.body,
+        moderationStatus: isHeld ? "PENDING" : "APPROVED",
+        moderationMessage: isHeld ? "Content is pending moderation review." : null,
+      })
       .returning();
     if (!created) return { kind: "failed" as const };
     if (imageReferences.ids.length > 0) {
@@ -1380,6 +1924,7 @@ app.post("/api/tickets/:id/comments", async (c) => {
         .update(image)
         .set({
           commentId: created.id,
+          isVisible: !isHeld,
           status: "ATTACHED",
           attachedAt: new Date(),
         })
@@ -1392,9 +1937,19 @@ app.post("/api/tickets/:id/comments", async (c) => {
           ),
         );
     }
+    if (isHeld) {
+      await tx.insert(moderationAudit).values({
+        targetType: "COMMENT",
+        targetId: created.id,
+        action: "HELD",
+        actorId: session.user.id,
+        reason: "Automated policy review",
+      });
+    }
 
     const now = new Date();
-    const nextStatus = current.status === "OPEN" && isStaff ? "IN_PROGRESS" : current.status;
+    const nextStatus =
+      current.status === "OPEN" && isStaff && !isHeld ? "IN_PROGRESS" : current.status;
     await tx
       .update(ticket)
       .set({ status: nextStatus, updatedAt: now })
@@ -1911,12 +2466,6 @@ app.post("/api/tickets/:id/solution", async (c) => {
   }
   if (result.kind === "comment-redacted") {
     return c.json(
-      { error: { code: "COMMENT_REDACTED", message: "Redacted Comments cannot be solutions" } },
-      409,
-    );
-  }
-  if (result.kind === "failed") {
-    return c.json(
       { error: { code: "SOLUTION_UPDATE_FAILED", message: "Solution could not be recorded" } },
       500,
     );
@@ -2022,8 +2571,14 @@ app.get("/api/tickets", async (c) => {
     );
   }
 
+  const viewer = c.get("forumSession").user;
   const conditions = [
-    eq(ticket.isVisible, true),
+    viewer.role === "ADMIN"
+      ? or(eq(ticket.isVisible, true), ne(ticket.moderationStatus, "APPROVED"))
+      : or(
+          and(eq(ticket.isVisible, true), eq(ticket.moderationStatus, "APPROVED")),
+          eq(ticket.authorId, viewer.id),
+        ),
     parsed.data.status ? eq(ticket.status, parsed.data.status) : ne(ticket.status, "CLOSED"),
   ];
   if (parsed.data.mine) {
@@ -2078,7 +2633,8 @@ app.get("/api/tickets/:id", async (c) => {
     );
   }
 
-  const row = await findVisibleTicket(id, c.get("forumSession").user.id);
+  const viewer = c.get("forumSession").user;
+  const row = await findVisibleTicket(id, viewer.id, viewer.role);
 
   if (!row) {
     return c.json(
