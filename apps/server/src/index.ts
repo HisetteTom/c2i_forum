@@ -1505,6 +1505,9 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
     );
   }
   const result = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${ticketId} FOR UPDATE`,
+    );
     const [currentTicket] = await tx
       .select({ status: ticket.status, isVisible: ticket.isVisible })
       .from(ticket)
@@ -1610,6 +1613,9 @@ app.delete("/api/tickets/:id/comments/:commentId", async (c) => {
 
   const session = c.get("forumSession");
   const result = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${ticketId} FOR UPDATE`,
+    );
     const [currentTicket] = await tx
       .select({ status: ticket.status, isVisible: ticket.isVisible })
       .from(ticket)
@@ -1818,6 +1824,9 @@ app.post("/api/tickets/:id/solution", async (c) => {
 
   const session = c.get("forumSession");
   const result = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${ticketId} FOR UPDATE`,
+    );
     const [current] = await tx
       .select({
         id: ticket.id,
@@ -1920,6 +1929,9 @@ app.delete("/api/tickets/:id/solution", async (c) => {
   }
   const session = c.get("forumSession");
   const result = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${ticketId} FOR UPDATE`,
+    );
     const [current] = await tx
       .select({
         id: ticket.id,
