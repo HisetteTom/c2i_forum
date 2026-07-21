@@ -1009,6 +1009,18 @@ describe("ticket discovery", () => {
     expect((await clearResponse.json()) as { ticket: { status: string } }).toMatchObject({
       ticket: { status: "RESOLVED" },
     });
+    const replaceAfterClearResponse = await app.request(`/api/tickets/${ticketId}/solution`, {
+      method: "POST",
+      headers: { ...headers, cookie: authorCookie },
+      body: JSON.stringify({ commentId: solutionComment.comment.id }),
+    });
+    expect(replaceAfterClearResponse.status).toBe(200);
+
+    const clearAgainResponse = await app.request(`/api/tickets/${ticketId}/solution`, {
+      method: "DELETE",
+      headers: { origin, cookie: authorCookie },
+    });
+    expect(clearAgainResponse.status).toBe(200);
 
     const clearedEditResponse = await app.request(
       `/api/tickets/${ticketId}/comments/${followUp.comment.id}`,

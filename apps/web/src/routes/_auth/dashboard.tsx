@@ -1064,8 +1064,7 @@ function RouteComponent() {
                             )
                           )}
                           {selectedTicket.isAuthor &&
-                            (selectedTicket.status === "OPEN" ||
-                              selectedTicket.status === "IN_PROGRESS") &&
+                            selectedTicket.status !== "CLOSED" &&
                             !comment.isSolution &&
                             !comment.isRedacted && (
                               <button
@@ -1081,7 +1080,9 @@ function RouteComponent() {
                                 }
                                 className="mt-2 border border-[#a6da95]/30 px-2 py-1 font-mono text-[8px] text-[#a6da95] hover:bg-[#a6da95]/10"
                               >
-                                MARK_AS_SOLUTION
+                                {selectedTicket.status === "RESOLVED"
+                                  ? "REPLACE_SOLUTION"
+                                  : "MARK_AS_SOLUTION"}
                               </button>
                             )}
                         </div>
