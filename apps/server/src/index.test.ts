@@ -860,6 +860,11 @@ describe("ticket discovery", () => {
     });
     expect(closeResponse.status).toBe(200);
 
+    const clearClosedSolutionResponse = await app.request(`/api/tickets/${ticketId}/solution`, {
+      method: "DELETE",
+      headers: { origin, cookie: studentCookie },
+    });
+    expect(clearClosedSolutionResponse.status).toBe(409);
     const closedCommentResponse = await app.request(`/api/tickets/${ticketId}/comments`, {
       method: "POST",
       headers: { ...headers, cookie: studentCookie },

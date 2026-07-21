@@ -888,20 +888,22 @@ function RouteComponent() {
                           {comment.isSolution && (
                             <div className="mb-2 flex items-center justify-between border border-[#a6da95]/30 bg-[#a6da95]/5 px-2 py-1 font-mono text-[9px] text-[#a6da95]">
                               <span>[SOLUTION_CONFIRMED]</span>
-                              {selectedTicket.isAuthor && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    void runTicketAction(
-                                      `/api/tickets/${selectedTicket.id}/solution`,
-                                      { method: "DELETE" },
-                                    )
-                                  }
-                                  className="text-[8px] hover:text-foreground"
-                                >
-                                  CLEAR
-                                </button>
-                              )}
+                              {selectedTicket.isAuthor &&
+                                (selectedTicket.status === "OPEN" ||
+                                  selectedTicket.status === "IN_PROGRESS") && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void runTicketAction(
+                                        `/api/tickets/${selectedTicket.id}/solution`,
+                                        { method: "DELETE" },
+                                      )
+                                    }
+                                    className="text-[8px] hover:text-foreground"
+                                  >
+                                    CLEAR
+                                  </button>
+                                )}
                             </div>
                           )}
                           <div className="flex items-center gap-1.5 font-mono text-[9px] text-muted-foreground mb-1.5">

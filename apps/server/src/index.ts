@@ -1717,7 +1717,9 @@ app.delete("/api/tickets/:id/solution", async (c) => {
       .limit(1);
     if (!current || !current.isVisible) return { kind: "not-found" as const };
     if (current.authorId !== session.user.id) return { kind: "forbidden" as const };
-
+    if (current.status !== "OPEN" && current.status !== "IN_PROGRESS") {
+      return { kind: "inactive" as const };
+    }
     const now = new Date();
     await tx
       .update(comment)
@@ -1738,6 +1740,12 @@ app.delete("/api/tickets/:id/solution", async (c) => {
   }
   if (result.kind === "forbidden") {
     return c.json({ error: { code: "FORBIDDEN", message: "Ticket ownership required" } }, 403);
+  }
+  if (result.kind === "inactive") {
+    return c.json(
+      { error: { code: "SOLUTION_NOT_ALLOWED", message: "Ticket is not active" } },
+      409,
+    );
   }
   if (result.kind === "failed") {
     return c.json(

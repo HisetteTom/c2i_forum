@@ -51,7 +51,7 @@ export function MarkdownEditor({
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class: `tiptap ${minHeight} w-full rounded border border-border/70 bg-black/30 p-3 font-sans text-xs leading-relaxed text-foreground outline-none focus-within:border-primary/50`,
+        class: `tiptap ${minHeight} w-full rounded border border-border/70 bg-black/30 p-3 font-mono text-xs leading-relaxed text-foreground outline-none focus-within:border-primary/50`,
         "aria-label": placeholder,
         "data-placeholder": placeholder,
         ...(id ? { id } : {}),
@@ -137,7 +137,7 @@ export function MarkdownViewer({
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class: `tiptap ${className} font-sans text-xs leading-relaxed text-foreground`,
+        class: `tiptap ${className} font-mono text-xs leading-relaxed text-foreground`,
       },
     },
   });
