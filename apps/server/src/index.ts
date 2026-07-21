@@ -1006,6 +1006,17 @@ app.post("/api/tickets", async (c) => {
       400,
     );
   }
+  if (!categorySlugPattern.test(parsed.data.categorySlug)) {
+    return c.json(
+      {
+        error: {
+          code: "INVALID_CATEGORY",
+          message: "Category slug must use lowercase letters, numbers, and hyphens",
+        },
+      },
+      400,
+    );
+  }
 
   const selectedCategory = await db.query.category.findFirst({
     where: eq(category.slug, parsed.data.categorySlug),

@@ -457,6 +457,11 @@ describe("ticket discovery", () => {
       body: "Valid body",
       categorySlug: "missing",
     });
+    const invalidCategorySlug = await request({
+      title: "Valid title",
+      body: "Valid body",
+      categorySlug: "Network Support",
+    });
     const archivedCategory = await request({
       title: "Valid title",
       body: "Valid body",
@@ -484,6 +489,10 @@ describe("ticket discovery", () => {
     });
     const missingCategoryBody = (await missingCategory.json()) as { error: { code: string } };
     const archivedCategoryBody = (await archivedCategory.json()) as { error: { code: string } };
+    const invalidCategoryBody = (await invalidCategorySlug.json()) as { error: { code: string } };
+
+    expect(invalidCategorySlug.status).toBe(400);
+    expect(invalidCategoryBody.error.code).toBe("INVALID_CATEGORY");
 
     expect(whitespaceTitle.status).toBe(400);
     expect(longTitle.status).toBe(400);
