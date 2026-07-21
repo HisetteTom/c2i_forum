@@ -16,6 +16,7 @@ import {
   HudKey,
   HudSend,
 } from "@/components/hud-icons";
+import { MarkdownEditor, MarkdownViewer } from "@/components/markdown-editor";
 
 export const Route = createFileRoute("/_auth/dashboard")({
   component: RouteComponent,
@@ -228,15 +229,13 @@ function NewTicketForm({
           >
             // ENTER_DETAILED_LOG
           </label>
-          <textarea
+          <MarkdownEditor
             id="ticket-body"
-            required
-            maxLength={20_000}
-            rows={10}
             value={draft.body}
-            onChange={(event) => setDraft((current) => ({ ...current, body: event.target.value }))}
-            placeholder="Describe steps to reproduce, errors seen, diagnostics, etc. Markdown is supported."
-            className="w-full bg-black/30 border border-border/70 rounded p-3 outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/35 resize-none leading-relaxed focus:border-primary/50"
+            onChange={(body) => setDraft((current) => ({ ...current, body }))}
+            placeholder="Describe steps to reproduce, errors seen, diagnostics, etc."
+            disabled={isSubmitting}
+            minHeight="min-h-56"
           />
           <div className="text-right text-[9px] text-muted-foreground/60">
             {draft.body.length}/20,000
@@ -722,8 +721,8 @@ function RouteComponent() {
                   <h2 className="text-xs font-bold leading-tight text-foreground border-l-2 border-primary pl-2.5">
                     {selectedTicket.title}
                   </h2>
-                  <div className="p-3.5 border border-border/60 bg-card/20 rounded leading-relaxed text-xs text-foreground font-sans">
-                    {selectedTicket.body}
+                  <div className="rounded border border-border/60 bg-card/20 p-3.5">
+                    <MarkdownViewer value={selectedTicket.body} />
                   </div>
                 </div>
 
@@ -780,14 +779,10 @@ function RouteComponent() {
                             <span>•</span>
                             <span>{formatTicketDate(comment.createdAt)}</span>
                           </div>
-                          <div
-                            className={cn(
-                              "text-foreground font-sans",
-                              comment.isRedacted && "italic text-muted-foreground",
-                            )}
-                          >
-                            {comment.body}
-                          </div>
+                          <MarkdownViewer
+                            value={comment.body}
+                            className={comment.isRedacted ? "italic text-muted-foreground" : ""}
+                          />
                           {selectedTicket.isAuthor &&
                             (selectedTicket.status === "OPEN" ||
                               selectedTicket.status === "IN_PROGRESS") &&
@@ -833,14 +828,13 @@ function RouteComponent() {
                     >
                       // TRANSMIT_REPLY
                     </label>
-                    <textarea
+                    <MarkdownEditor
                       id="ticket-reply"
                       value={replyBody}
-                      maxLength={20_000}
-                      onChange={(event) => setReplyBody(event.target.value)}
+                      onChange={setReplyBody}
                       placeholder="Add a response to this support thread..."
-                      rows={4}
-                      className="w-full resize-none rounded border border-border/60 bg-black/20 p-2 text-xs text-foreground outline-none focus:border-primary/50"
+                      disabled={isReplying}
+                      minHeight="min-h-28"
                     />
                     <button
                       type="submit"

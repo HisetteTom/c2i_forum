@@ -717,4 +717,42 @@ describe("ticket discovery", () => {
     });
     expect(closedCommentResponse.status).toBe(409);
   });
+  test("rejects unsafe Markdown independently at the API boundary", async () => {
+    const adminCookie = await createStaffCookie();
+    await createCategory(adminCookie, "networking");
+    const studentCookie = cookieFrom(await signUp("markdown-student@junia.com"));
+
+    const unsafeTicketResponse = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({
+        title: "Unsafe Markdown",
+        body: "<script>alert('xss')</script>",
+        categorySlug: "networking",
+      }),
+    });
+    expect(unsafeTicketResponse.status).toBe(400);
+
+    const ticketResponse = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({
+        title: "Safe Markdown",
+        body: "**Bold diagnostic details**\n\nUse data: center for alignment.",
+        categorySlug: "networking",
+      }),
+    });
+    const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
+    const unsafeCommentResponse = await app.request(
+      `/api/tickets/${ticketBody.ticket.id}/comments`,
+      {
+        method: "POST",
+        headers: { ...headers, cookie: studentCookie },
+        body: JSON.stringify({ body: "![external image](https://evil.example/x.png)" }),
+      },
+    );
+
+    expect(ticketResponse.status).toBe(201);
+    expect(unsafeCommentResponse.status).toBe(400);
+  });
 });

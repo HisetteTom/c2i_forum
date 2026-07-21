@@ -1,1 +1,68 @@
 @import "@c2i_forum/ui/globals.css";
+
+.tiptap {
+  white-space: pre-wrap;
+}
+
+.tiptap:empty::before {
+  color: hsl(var(--muted-foreground) / 0.45);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.tiptap h1,
+.tiptap h2,
+.tiptap h3 {
+  color: hsl(var(--primary));
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.tiptap h1 {
+  font-size: 1.125rem;
+}
+
+.tiptap h2 {
+  font-size: 1rem;
+}
+
+.tiptap h3 {
+  font-size: 0.875rem;
+}
+
+.tiptap ul,
+.tiptap ol {
+  padding-left: 1.25rem;
+}
+
+.tiptap ul {
+  list-style: disc;
+}
+
+.tiptap ol {
+  list-style: decimal;
+}
+
+.tiptap blockquote {
+  border-left: 2px solid hsl(var(--primary) / 0.5);
+  color: hsl(var(--muted-foreground));
+  padding-left: 0.75rem;
+}
+
+.tiptap code {
+  border: 1px solid hsl(var(--border) / 0.6);
+  background: rgb(0 0 0 / 0.25);
+  padding: 0.1rem 0.25rem;
+}
+
+.tiptap pre {
+  overflow-x: auto;
+  border: 1px solid hsl(var(--border) / 0.6);
+  background: rgb(0 0 0 / 0.35);
+  padding: 0.75rem;
+}
+
+.tiptap a {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+}

@@ -46,13 +46,23 @@ const ticketListQuerySchema = z.object({
   mine: z.boolean().default(false),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
+const unsafeMarkdownPattern =
+  /<\s*\/?\s*[a-z][^>]*>|!\[[^\]]*\]\([^)]*\)|\[[^\]]*\]\(\s*(?:javascript|data):/i;
+const markdownBodySchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(20_000)
+  .refine((value) => !unsafeMarkdownPattern.test(value), {
+    message: "Unsafe Markdown is not allowed",
+  });
 const ticketCreateSchema = z.object({
   title: z.string().trim().min(1).max(160),
-  body: z.string().trim().min(1).max(20_000),
+  body: markdownBodySchema,
   categorySlug: z.string().trim().min(1).max(80),
 });
 const commentCreateSchema = z.object({
-  body: z.string().trim().min(1).max(20_000),
+  body: markdownBodySchema,
 });
 const commentUpdateSchema = commentCreateSchema;
 const solutionSchema = z.object({
