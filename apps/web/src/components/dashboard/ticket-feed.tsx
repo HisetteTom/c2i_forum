@@ -137,12 +137,15 @@ export function TicketFeed({
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div className="flex items-center gap-2">
                       {getCategoryIcon(ticket.category)}
-                      <span
-                        className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors duration-150"
-                        title={ticket.id}
-                      >
-                        {compactTicketId(ticket.id)}
-                      </span>
+                      <div className="flex items-center gap-1">
+                        <span className="text-primary font-bold text-[10px] font-mono">#</span>
+                        <span
+                          className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors duration-150"
+                          title={ticket.id}
+                        >
+                          {compactTicketId(ticket.id)}
+                        </span>
+                      </div>
                     </div>
                     {getStatusBadge(t(`status.${ticket.status}`))}
                   </div>
