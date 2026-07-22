@@ -60,12 +60,12 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
                 {isFr ? "Rejoignez notre serveur communautaire :" : "Join our community server:"}
               </p>
               <a
-                href="https://discord.gg/junia-c2i"
+                href="https://discord.gg/YaXYUHtxH4"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-block text-xs font-bold text-primary hover:underline"
               >
-                discord.gg/junia-c2i
+                discord.gg/YaXYUHtxH4
               </a>
             </div>
 
@@ -81,12 +81,12 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
                   : "Follow our updates & announcements:"}
               </p>
               <a
-                href="https://instagram.com/c2i_junia"
+                href="https://instagram.com/c2i.junia"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-block text-xs font-bold text-primary hover:underline"
               >
-                @c2i_junia
+                @c2i.junia
               </a>
             </div>
 
