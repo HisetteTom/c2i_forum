@@ -4,12 +4,7 @@ import { comment } from "@c2i_forum/db/schema/comment";
 import { report } from "@c2i_forum/db/schema/report";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { and, eq } from "drizzle-orm";
-import {
-  reportCreateSchema,
-  reportRateLimit,
-  reportRateLedger,
-  reportRateWindowMs,
-} from "../schemas";
+import { reportCreateSchema } from "../schemas";
 import { isStaffRole, serializeReport } from "../session";
 
 app.post("/api/forum/reports", async (c) => {
@@ -31,20 +26,6 @@ app.post("/api/forum/reports", async (c) => {
       },
       400,
     );
-  }
-  const targetKey = `${parsed.data.ticketId ? "TICKET" : "COMMENT"}:${parsed.data.ticketId ?? parsed.data.commentId}`;
-  const rateKey = `${session.user.id}:${targetKey}`;
-  const now = Date.now();
-  const rate = reportRateLedger.get(rateKey);
-  if (!rate || now - rate.startedAt >= reportRateWindowMs) {
-    reportRateLedger.set(rateKey, { startedAt: now, count: 1 });
-  } else if (rate.count >= reportRateLimit) {
-    return c.json(
-      { error: { code: "RATE_LIMITED", message: "Report submission rate limit reached" } },
-      429,
-    );
-  } else {
-    rate.count += 1;
   }
   const duplicate = await db.query.report.findFirst({
     where: and(

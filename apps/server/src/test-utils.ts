@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 export { db, sql, ticket };
 import { setImageStorageForTests } from "./images";
+import { resetAbuseProtection } from "./server/abuse-protection";
 import app from "./index";
 
 export const origin = "http://localhost:3001";
@@ -26,6 +27,7 @@ export function cookieFrom(response: Response): string {
 }
 
 export async function resetDatabase() {
+  resetAbuseProtection();
   setImageStorageForTests();
   await db.execute(
     sql.raw(

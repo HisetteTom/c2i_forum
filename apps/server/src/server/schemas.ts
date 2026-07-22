@@ -4,6 +4,8 @@ import { ticketStatusValues, type TicketStatus } from "@c2i_forum/db/schema/tick
 import { userRoleValues } from "@c2i_forum/db/schema/auth";
 import { z } from "zod";
 
+export { moderationHoldTerms, normalizeModerationText, shouldHoldContent } from "./abuse-config";
+
 export const categorySlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const categoryCreateSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -38,22 +40,6 @@ export const markdownBodySchema = z
   .refine((value) => extractImageReferences(value).error === null, {
     message: "External image URLs are not allowed",
   });
-export const moderationHoldTerms = ["bitch", "fuck", "shit", "merde", "connard", "pute"] as const;
-export function normalizeModerationText(value: string) {
-  return value
-    .normalize("NFKD")
-    .replace(/\p{Mark}/gu, "")
-    .toLowerCase();
-}
-export function shouldHoldContent(value: string) {
-  const normalized = normalizeModerationText(value);
-  return moderationHoldTerms.some((term) =>
-    new RegExp(`(?:^|[^a-z])${term}(?:$|[^a-z])`).test(normalized),
-  );
-}
-export const reportRateWindowMs = 60_000;
-export const reportRateLimit = 10;
-export const reportRateLedger = new Map<string, { startedAt: number; count: number }>();
 export const ticketCreateSchema = z.object({
   title: z.string().trim().min(1).max(160),
   body: markdownBodySchema,

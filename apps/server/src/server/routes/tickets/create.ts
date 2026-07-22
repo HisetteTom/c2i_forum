@@ -4,7 +4,7 @@ import { moderationAudit } from "@c2i_forum/db/schema/moderation-audit";
 import { category } from "@c2i_forum/db/schema/category";
 import { image } from "@c2i_forum/db/schema/image";
 import { ticket } from "@c2i_forum/db/schema/ticket";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { getOwnedImageReferences } from "../../image-service";
 import { categorySlugPattern, shouldHoldContent, ticketCreateSchema } from "../../schemas";
 import { extractImageReferences, MAX_IMAGES_PER_CONTENT } from "../../../images";
@@ -69,6 +69,21 @@ app.post("/api/tickets", async (c) => {
   }
 
   const session = c.get("forumSession");
+  const duplicate = await db.query.ticket.findFirst({
+    where: and(
+      eq(ticket.authorId, session.user.id),
+      eq(ticket.categoryId, selectedCategory.id),
+      eq(ticket.title, parsed.data.title),
+      eq(ticket.body, parsed.data.body),
+      gt(ticket.createdAt, new Date(Date.now() - 10 * 60 * 1000)),
+    ),
+  });
+  if (duplicate) {
+    return c.json(
+      { error: { code: "DUPLICATE_SUBMISSION", message: "Duplicate submission detected" } },
+      409,
+    );
+  }
   const imageReferences = extractImageReferences(parsed.data.body);
   if (imageReferences.error) {
     return c.json(

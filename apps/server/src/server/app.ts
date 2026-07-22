@@ -8,6 +8,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { requireForumSession, type AppVariables } from "./session";
 import { cleanupQuarantinedImages } from "./image-service";
+import { abuseProtection } from "./abuse-protection";
 
 initLogger({ env: { service: "c2i_forum-server" } });
 const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
@@ -36,6 +37,12 @@ app.use("/api/tickets", requireForumSession);
 app.use("/api/tickets/*", requireForumSession);
 app.use("/api/admin", requireForumSession);
 app.use("/api/admin/*", requireForumSession);
+app.use("/api/auth/sign-up/email", abuseProtection("signUp"));
+app.use("/api/auth/sign-in/email", abuseProtection("signIn"));
+app.use("/api/tickets", abuseProtection("ticketCreate"));
+app.use("/api/tickets/:id/comments", abuseProtection("commentCreate"));
+app.use("/api/images/authorize", abuseProtection("imageAuthorize"));
+app.use("/api/forum/reports", abuseProtection("reportCreate"));
 if (env.NODE_ENV === "production") {
   setInterval(
     () => {

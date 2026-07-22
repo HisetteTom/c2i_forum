@@ -5,7 +5,7 @@ import { ticketStatusHistory } from "@c2i_forum/db/schema/ticket-status-history"
 import { comment } from "@c2i_forum/db/schema/comment";
 import { image } from "@c2i_forum/db/schema/image";
 import { ticket } from "@c2i_forum/db/schema/ticket";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getOwnedImageReferences } from "../../image-service";
 import { commentCreateSchema, shouldHoldContent } from "../../schemas";
@@ -33,6 +33,20 @@ app.post("/api/tickets/:id/comments", async (c) => {
   }
 
   const session = c.get("forumSession");
+  const duplicate = await db.query.comment.findFirst({
+    where: and(
+      eq(comment.ticketId, ticketId),
+      eq(comment.authorId, session.user.id),
+      eq(comment.body, parsed.data.body),
+      gt(comment.createdAt, new Date(Date.now() - 10 * 60 * 1000)),
+    ),
+  });
+  if (duplicate) {
+    return c.json(
+      { error: { code: "DUPLICATE_SUBMISSION", message: "Duplicate submission detected" } },
+      409,
+    );
+  }
   const imageReferences = extractImageReferences(parsed.data.body);
   if (imageReferences.error) {
     return c.json(
@@ -68,12 +82,19 @@ app.post("/api/tickets/:id/comments", async (c) => {
       .select({
         id: ticket.id,
         status: ticket.status,
+        authorId: ticket.authorId,
+        moderationStatus: ticket.moderationStatus,
         isVisible: ticket.isVisible,
       })
       .from(ticket)
       .where(eq(ticket.id, ticketId))
       .limit(1);
     if (!current || !current.isVisible) return { kind: "not-found" as const };
+    const canViewPending =
+      current.moderationStatus === "APPROVED" ||
+      current.authorId === session.user.id ||
+      session.user.role === "ADMIN";
+    if (!canViewPending) return { kind: "not-found" as const };
     if (current.status === "CLOSED") return { kind: "closed" as const };
 
     const [created] = await tx
