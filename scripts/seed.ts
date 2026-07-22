@@ -10,19 +10,19 @@ process.env.BETTER_AUTH_SECRET =
 process.env.BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
 process.env.CORS_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:3001";
 
-import { auth } from "../packages/auth/src/index";
-import { db } from "../packages/db/src/index";
-import { category } from "../packages/db/src/schema/category";
-import { user } from "../packages/db/src/schema/auth";
-import { eq, sql } from "drizzle-orm";
-
 async function seed() {
+  const { db } = await import("../packages/db/src/index");
+  const { auth } = await import("../packages/auth/src/index");
+  const { category } = await import("../packages/db/src/schema/category");
+  const { user } = await import("../packages/db/src/schema/auth");
+  const { eq, sql } = await import("drizzle-orm");
+
   console.log("\x1b[36m%s\x1b[0m", "[SEED] Clearing database...");
 
   // Clear all database tables in cascade order
   await db.execute(
     sql.raw(
-      'TRUNCATE TABLE "moderation_audit", "report", "forum_image", "comment", "ticket_status_history", "ticket", "category", "session", "account", "verification", "user" CASCADE',
+      'TRUNCATE TABLE "moderation_audit", "report", "image", "comment", "ticket_status_history", "ticket", "category", "session", "account", "verification", "user" CASCADE',
     ),
   );
 
