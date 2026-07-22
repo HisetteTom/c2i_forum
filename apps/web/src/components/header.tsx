@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { useI18n } from "@/lib/i18n";
+import { useTelemetry } from "@/lib/telemetry";
 import { ModeToggle } from "./mode-toggle";
 import UserMenu from "./user-menu";
 
@@ -23,10 +24,12 @@ export function C2ILogo() {
 
 export default function Header() {
   const { language, t, toggleLanguage } = useI18n();
+  const { isOnline, dbConnected, latencyMs } = useTelemetry();
   const links = [
-    { to: "/", label: t("common.home"), code: "01" },
-    { to: "/dashboard", label: t("common.dashboard"), code: "02" },
-  ] as const;
+    { to: "/dashboard", search: { nav: "all-tickets" }, label: t("common.dashboard"), code: "01" },
+    { to: "/dashboard", search: { nav: "about-us" }, label: t("nav.aboutUs"), code: "02" },
+    { to: "/dashboard", search: { nav: "legal-notice" }, label: t("nav.legalNotice"), code: "03" },
+  ];
 
   return (
     <div className="border-b border-border bg-card/45 backdrop-blur-md">
@@ -37,19 +40,28 @@ export default function Header() {
             <C2ILogo />
           </Link>
           <div className="hidden md:flex items-center gap-2 font-mono text-xs text-muted-foreground border-l border-border/60 pl-6">
-            <span className="inline-block w-2 h-2 rounded-full bg-[#a6da95] animate-pulse" />
-            <span>[SYS: ONLINE // USER_DB: CONNECTED // LATENCY: 14ms]</span>
+            <span
+              className={`inline-block w-2 h-2 rounded-full animate-pulse ${
+                isOnline && dbConnected ? "bg-[#a6da95]" : "bg-[#ed8796]"
+              }`}
+            />
+            <span>
+              [SYS: {isOnline ? "ONLINE" : "OFFLINE"} // DB:{" "}
+              {dbConnected ? "CONNECTED" : "DISCONNECTED"} // LATENCY:{" "}
+              {latencyMs !== null ? `${latencyMs}ms` : "---"}]
+            </span>
           </div>
         </div>
 
         {/* Center/Right Side: Navigation and User Actions */}
         <div className="flex items-center gap-6">
           <nav className="flex gap-4 font-mono text-sm">
-            {links.map(({ to, label, code }) => {
+            {links.map(({ to, search, label, code }) => {
               return (
                 <Link
-                  key={to}
+                  key={code}
                   to={to}
+                  search={search}
                   className="relative px-3 py-1.5 border border-transparent hover:border-primary/30 rounded-sm hover:text-primary transition-[border-color,color,transform] active:scale-[0.96] text-muted-foreground"
                   activeProps={{
                     className:

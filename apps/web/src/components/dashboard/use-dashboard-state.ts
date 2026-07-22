@@ -1,17 +1,28 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
+import { logTelemetry } from "@/lib/telemetry";
 import type { ForumCategory } from "@/components/category-management";
+import { Route } from "@/routes/_auth/dashboard";
 import { buildTicketListUrl } from "./api";
 import type { StatusHistoryEntry, Ticket, TicketListResponse } from "./types";
 
 export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
   const { t } = useI18n();
+  const routeSearch = Route.useSearch();
+  const searchNav = routeSearch?.nav;
   const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
-  const [activeNav, setActiveNav] = useState<string>("all-tickets");
+  const [activeNav, setActiveNav] = useState<string>(() => searchNav || "all-tickets");
+
+  useEffect(() => {
+    if (searchNav && searchNav !== activeNav) {
+      setActiveNav(searchNav);
+      setSelectedTicketId(null);
+    }
+  }, [searchNav]);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -59,6 +70,7 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
       if (!response.ok) throw new Error("Ticket request failed");
       const body = (await response.json()) as TicketListResponse;
       if (ticketQueryGenerationRef.current !== queryGeneration) return;
+      logTelemetry(`TICKETS: FETCH_NEXT (${body.tickets.length} items)`);
       setTickets((current) => [...current, ...body.tickets]);
       setNextCursor(body.nextCursor);
     } catch {
@@ -94,12 +106,11 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
       })
       .then((body) => {
         if (ticketQueryGenerationRef.current !== queryGeneration) return;
+        logTelemetry(`QUERY: ${activeNav.toUpperCase()} (${body.tickets.length} records)`);
         setTickets(body.tickets);
         setNextCursor(body.nextCursor);
         setSelectedTicketId((current) =>
-          current && body.tickets.some((ticket) => ticket.id === current)
-            ? current
-            : (body.tickets[0]?.id ?? null),
+          current && body.tickets.some((ticket) => ticket.id === current) ? current : null,
         );
       })
       .catch((requestError: unknown) => {
