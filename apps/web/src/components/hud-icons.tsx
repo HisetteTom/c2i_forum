@@ -5,15 +5,20 @@ import {
   Clock,
   Cpu,
   Desktop,
+  Folders,
   Hash,
   Key,
+  LockKey,
   MagnifyingGlass,
   PaperPlaneRight,
   Plus,
+  Scales,
   ShieldCheck,
+  ShieldWarning,
   Terminal,
   TerminalWindow,
   User,
+  UsersThree,
   WifiHigh,
 } from "@phosphor-icons/react";
 import { cn } from "@c2i_forum/ui/lib/utils";
@@ -70,6 +75,26 @@ export function HudClock({ className, weight = "bold", ...props }: IconProps) {
 
 export function HudShieldCheck({ className, weight = "bold", ...props }: IconProps) {
   return <ShieldCheck className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
+export function HudFolders({ className, weight = "bold", ...props }: IconProps) {
+  return <Folders className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
+export function HudShieldWarning({ className, weight = "bold", ...props }: IconProps) {
+  return <ShieldWarning className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
+export function HudUsersGroup({ className, weight = "bold", ...props }: IconProps) {
+  return <UsersThree className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
+export function HudScale({ className, weight = "bold", ...props }: IconProps) {
+  return <Scales className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
+export function HudLockKey({ className, weight = "bold", ...props }: IconProps) {
+  return <LockKey className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
 }
 
 export function HudSearch({ className, weight = "bold", ...props }: IconProps) {

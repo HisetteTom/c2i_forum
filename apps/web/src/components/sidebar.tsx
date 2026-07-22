@@ -1,5 +1,15 @@
 import { cn } from "@c2i_forum/ui/lib/utils";
-import { HudArchives, HudPlus, HudShieldCheck, HudTerminal, HudTicket, HudUser } from "./hud-icons";
+import {
+  HudArchives,
+  HudFolders,
+  HudPlus,
+  HudScale,
+  HudShieldWarning,
+  HudTerminal,
+  HudTicket,
+  HudUser,
+  HudUsersGroup,
+} from "./hud-icons";
 import type { ForumCategory } from "./category-management";
 import { useI18n } from "@/lib/i18n";
 import { useTelemetry, logTelemetry } from "@/lib/telemetry";
@@ -32,21 +42,21 @@ export default function Sidebar({
     { id: "new-ticket", label: t("nav.newTicket"), code: "03", icon: HudPlus },
     { id: "archives", label: t("nav.archives"), code: "04", icon: HudArchives },
     { id: "about-us", label: t("nav.aboutUs"), code: "08", icon: HudUser },
-    { id: "legal-notice", label: t("nav.legalNotice"), code: "09", icon: HudShieldCheck },
+    { id: "legal-notice", label: t("nav.legalNotice"), code: "09", icon: HudScale },
   ];
 
   const adminItems = [
     ...(isStaff
-      ? [{ id: "categories", label: t("nav.categories"), code: "05", icon: HudShieldCheck }]
+      ? [{ id: "categories", label: t("nav.categories"), code: "05", icon: HudFolders }]
       : []),
     ...(isAdmin
       ? [
-          { id: "moderation", label: t("nav.moderation"), code: "06", icon: HudShieldCheck },
+          { id: "moderation", label: t("nav.moderation"), code: "06", icon: HudShieldWarning },
           {
             id: "user-management",
             label: t("nav.userManagement"),
             code: "07",
-            icon: HudShieldCheck,
+            icon: HudUsersGroup,
           },
         ]
       : []),

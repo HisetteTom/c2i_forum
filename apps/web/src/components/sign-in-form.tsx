@@ -12,7 +12,7 @@ import { authClient } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
 import Loader from "./loader";
 import { C2ILogo } from "./header";
-import { HudShieldCheck } from "./hud-icons";
+import { HudLockKey } from "./hud-icons";
 
 export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) {
   const navigate = useNavigate({
@@ -200,7 +200,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
                   </span>
                 ) : (
                   <span className="flex items-center gap-1.5">
-                    <HudShieldCheck className="size-3.5" />
+                    <HudLockKey className="size-3.5" />
                     <span>{t("auth.establishConnection")}</span>
                   </span>
                 )}
