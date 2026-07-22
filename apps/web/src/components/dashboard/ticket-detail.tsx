@@ -84,7 +84,7 @@ export function TicketDetail({
           {/* Inspector Content */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {/* Meta details dashboard */}
-            <div className="p-3 border border-border bg-black/20 rounded font-mono text-[10px] space-y-1.5 relative">
+            <div className="p-3 border border-border bg-card/60 dark:bg-black/20 rounded font-mono text-[10px] space-y-1.5 relative">
               <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-border" />
               <div className="flex justify-between">
                 <span className="text-muted-foreground font-semibold">{t("detail.ticketId")}</span>

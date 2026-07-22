@@ -56,8 +56,9 @@
 }
 
 .tiptap code {
-  border: 1px solid hsl(var(--border) / 0.6);
-  background: rgb(0 0 0 / 0.3);
+  border: 1px solid var(--border);
+  background: var(--muted);
+  color: var(--foreground);
   padding: 0.15rem 0.35rem;
   border-radius: 0.2rem;
   font-family: var(--font-mono);
@@ -65,8 +66,8 @@
 
 .tiptap pre {
   overflow-x: auto;
-  border: 1px solid hsl(var(--border) / 0.7);
-  background: rgb(0 0 0 / 0.4);
+  border: 1px solid var(--border);
+  background: var(--muted);
   padding: 0.75rem 1rem;
   border-radius: 0.25rem;
   margin: 0.5rem 0;
@@ -76,7 +77,7 @@
   border: none;
   background: transparent;
   padding: 0;
-  color: #f5a97f;
+  color: var(--primary);
   border-radius: 0;
 }
 

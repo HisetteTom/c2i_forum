@@ -105,7 +105,7 @@ export default function Sidebar({
           <HudTerminal className="size-3.5" />
           <span>{t("nav.consoleTelemetry")}</span>
         </div>
-        <div className="p-2.5 rounded bg-black/40 border border-border/30 font-mono text-[10px] text-muted-foreground leading-normal space-y-1 select-text">
+        <div className="p-2.5 rounded bg-card/60 dark:bg-black/40 border border-border/30 font-mono text-[10px] text-muted-foreground leading-normal space-y-1 select-text">
           {logs.slice(0, 4).map((log, idx) => (
             <div key={idx} className="truncate">
               <span className="text-primary font-bold mr-1">&gt;</span>
@@ -153,7 +153,7 @@ export default function Sidebar({
               </button>
             )}
           </div>
-          <div className="relative flex items-center bg-black/40 border border-border/70 rounded px-2.5 py-1.5 focus-within:border-primary/50 transition-[border-color]">
+          <div className="relative flex items-center bg-card border border-border/70 rounded px-2.5 py-1.5 focus-within:border-primary/50 transition-[border-color]">
             <HudFolders className="size-3.5 text-primary/80 mr-2 shrink-0" />
             <select
               value={activeCategory ?? ""}
