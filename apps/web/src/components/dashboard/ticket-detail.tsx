@@ -3,17 +3,12 @@ import type { FormEvent } from "react";
 import { formatTicketDate, uploadForumImage } from "./api";
 import type { StatusHistoryEntry, Ticket } from "./types";
 import { CommentThread } from "./comment-thread";
+import { useI18n } from "@/lib/i18n";
 
-function getStatusBadge(status: Ticket["status"]) {
-  const labels = {
-    OPEN: "[OPEN]",
-    IN_PROGRESS: "[IN_PROGRESS]",
-    RESOLVED: "[RESOLVED]",
-    CLOSED: "[CLOSED]",
-  };
+function getStatusBadge(label: string) {
   return (
     <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold border border-border/30">
-      {labels[status]}
+      [{label}]
     </span>
   );
 }
@@ -55,6 +50,7 @@ export function TicketDetail({
   isReplying: boolean;
   handleReplySubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
+  const { language, t, error: translateError } = useI18n();
   const selectedImageUrls = Object.fromEntries(
     (selectedTicket?.images ?? []).map((image) => [image.id, image.url]),
   );
@@ -65,10 +61,10 @@ export function TicketDetail({
           {/* Telemetry Header */}
           <div className="p-4 border-b border-border bg-card/10 flex items-center justify-between">
             <div className="text-xs font-bold text-foreground">
-              // INSPECT_CORE: <span className="text-primary">{selectedTicket.id}</span>
+              {t("detail.inspectCore")} <span className="text-primary">{selectedTicket.id}</span>
             </div>
             <div className="text-[10px] text-muted-foreground font-mono">
-              [NODE: {selectedTicket.category.slug.toUpperCase()}]
+              {t("detail.node", { category: selectedTicket.category.slug.toUpperCase() })}
             </div>
           </div>
 
@@ -78,29 +74,29 @@ export function TicketDetail({
             <div className="p-3 border border-border bg-black/20 rounded font-mono text-[10px] space-y-1.5 relative">
               <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-border" />
               <div className="flex justify-between">
-                <span className="text-muted-foreground/60">TICKET_ID:</span>
+                <span className="text-muted-foreground/60">{t("detail.ticketId")}</span>
                 <span className="text-foreground font-bold">{selectedTicket.id}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground/60">SENDER:</span>
+                <span className="text-muted-foreground/60">{t("detail.sender")}</span>
                 <span className="text-foreground truncate max-w-[240px]">
                   {selectedTicket.author.name}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground/60">TIMESTAMP:</span>
+                <span className="text-muted-foreground/60">{t("detail.timestamp")}</span>
                 <span className="text-foreground">
-                  {formatTicketDate(selectedTicket.createdAt)}
+                  {formatTicketDate(selectedTicket.createdAt, language)}
                 </span>
               </div>
             </div>
             <div className="flex items-center justify-between border border-border/60 bg-black/20 rounded p-3 font-mono text-[10px]">
-              <span className="text-muted-foreground/60">STATUS:</span>
+              <span className="text-muted-foreground/60">{t("detail.status")}</span>
               <div className="flex items-center gap-2">
-                {getStatusBadge(selectedTicket.status)}
+                {getStatusBadge(t(`status.${selectedTicket.status}`))}
                 {isStaff && (
                   <select
-                    aria-label="Change ticket status"
+                    aria-label={t("detail.status")}
                     value=""
                     onChange={(event) =>
                       void runTicketAction(`/api/tickets/${selectedTicket.id}/status`, {
@@ -111,11 +107,11 @@ export function TicketDetail({
                     className="border border-border/60 bg-black/40 px-1.5 py-1 text-[9px] text-foreground"
                   >
                     <option value="" disabled>
-                      TRANSITION
+                      {t("detail.transition")}
                     </option>
                     {availableStatusTransitions[selectedTicket.status].map((status) => (
                       <option key={status} value={status}>
-                        {status}
+                        {t(`status.${status}`)}
                       </option>
                     ))}
                   </select>
@@ -124,7 +120,7 @@ export function TicketDetail({
             </div>
             {actionError && (
               <div className="border border-destructive/40 bg-destructive/10 p-2 text-[10px] text-destructive font-mono">
-                // {actionError}
+                // {translateError(actionError) || actionError}
               </div>
             )}
             {isStaff && statusHistory.length > 0 && (
@@ -138,11 +134,11 @@ export function TicketDetail({
                     className="grid grid-cols-[1fr_auto] gap-2 text-muted-foreground"
                   >
                     <span>
-                      {entry.fromStatus ?? auditLabels.created} → {entry.toStatus} //{" "}
-                      {entry.changedBy.name}
+                      {entry.fromStatus ? t(`status.${entry.fromStatus}`) : auditLabels.created} →{" "}
+                      {t(`status.${entry.toStatus}`)} // {entry.changedBy.name}
                     </span>
                     <time dateTime={entry.createdAt} className="text-muted-foreground/60">
-                      {formatTicketDate(entry.createdAt)}
+                      {formatTicketDate(entry.createdAt, language)}
                     </time>
                   </div>
                 ))}
@@ -150,7 +146,7 @@ export function TicketDetail({
             )}
             {selectedTicket.moderationMessage && (
               <div className="border border-primary/40 bg-primary/5 p-2 font-mono text-[10px] text-primary">
-                // {selectedTicket.moderationMessage}
+                // {t("detail.moderationPending")}
               </div>
             )}
 
@@ -176,7 +172,7 @@ export function TicketDetail({
             />
             {selectedTicket.status === "CLOSED" ? (
               <div className="border border-dashed border-border/40 p-3 text-center font-mono text-[10px] text-muted-foreground">
-                // CLOSED_TICKET_READ_ONLY
+                {t("detail.closedReadonly")}
               </div>
             ) : (
               <form
@@ -187,13 +183,13 @@ export function TicketDetail({
                   htmlFor="ticket-reply"
                   className="text-[10px] font-mono font-bold text-primary/80"
                 >
-                  // TRANSMIT_REPLY
+                  {t("detail.transmitReply")}
                 </label>
                 <MarkdownEditor
                   id="ticket-reply"
                   value={replyBody}
                   onChange={setReplyBody}
-                  placeholder="Add a response to this support thread..."
+                  placeholder={t("detail.replyPlaceholder")}
                   disabled={isReplying}
                   uploadImage={uploadForumImage}
                   onUploadError={setActionError}
@@ -204,7 +200,7 @@ export function TicketDetail({
                   disabled={isReplying || !replyBody.trim()}
                   className="w-full border border-primary/50 bg-primary/10 px-3 py-2 font-mono text-[10px] font-bold text-primary hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {isReplying ? "TRANSMITTING..." : "SEND_REPLY"}
+                  {isReplying ? t("detail.transmitting") : t("detail.sendReply")}
                 </button>
               </form>
             )}
@@ -212,9 +208,7 @@ export function TicketDetail({
         </div>
       ) : (
         <div className="h-full flex items-center justify-center p-6 text-center">
-          <div className="text-muted-foreground/50 font-mono text-xs">
-            // SELECT_ACTIVE_NODE_TO_INSPECT
-          </div>
+          <div className="text-muted-foreground/50 font-mono text-xs">{t("detail.selectNode")}</div>
         </div>
       )}
     </div>

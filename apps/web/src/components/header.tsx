@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { useI18n } from "@/lib/i18n";
 import { ModeToggle } from "./mode-toggle";
 import UserMenu from "./user-menu";
 
@@ -21,9 +22,10 @@ export function C2ILogo() {
 }
 
 export default function Header() {
+  const { language, t, toggleLanguage } = useI18n();
   const links = [
-    { to: "/", label: "HOME", code: "01" },
-    { to: "/dashboard", label: "DASHBOARD", code: "02" },
+    { to: "/", label: t("common.home"), code: "01" },
+    { to: "/dashboard", label: t("common.dashboard"), code: "02" },
   ] as const;
 
   return (
@@ -61,6 +63,15 @@ export default function Header() {
             })}
           </nav>
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              aria-label={t("common.switchLanguage")}
+              title={t("common.switchLanguage")}
+              className="min-h-10 min-w-10 border border-border/60 px-2 font-mono text-[10px] font-bold text-muted-foreground transition-[border-color,color,transform] hover:border-primary/50 hover:text-primary active:scale-[0.96]"
+            >
+              {language === "en" ? "FR" : "EN"}
+            </button>
             <ModeToggle />
             <UserMenu />
           </div>

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { env } from "@c2i_forum/env/web";
+import { useI18n } from "@/lib/i18n";
 import type { ForumCategory } from "@/components/category-management";
-import { buildTicketListUrl, getAuditLabels } from "./api";
+import { buildTicketListUrl } from "./api";
 import type { StatusHistoryEntry, Ticket, TicketListResponse } from "./types";
 
 export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
+  const { t } = useI18n();
   const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
@@ -252,7 +254,10 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
       setEditingCommentBody("");
     }
   };
-  const auditLabels = getAuditLabels();
+  const auditLabels = {
+    title: t("detail.auditTitle"),
+    created: t("common.created"),
+  };
   return {
     tickets,
     selectedTicketId,

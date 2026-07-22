@@ -2,6 +2,7 @@ import { MarkdownEditor, MarkdownViewer } from "@/components/markdown-editor";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import { formatTicketDate, uploadForumImage } from "./api";
 import type { Ticket } from "./types";
+import { useI18n } from "@/lib/i18n";
 
 export function CommentThread({
   selectedTicket,
@@ -22,14 +23,15 @@ export function CommentThread({
   setEditingCommentBody: (body: string) => void;
   setActionError: (value: string | null) => void;
 }) {
+  const { language, t } = useI18n();
   const hasActiveSolution = selectedTicket.comments.some((comment) => comment.isSolution);
   return (
     <>
       {/* Response Log Feed */}
       <div className="space-y-3">
         <div className="text-[10px] font-bold text-muted-foreground tracking-wide border-b border-border/40 pb-1 flex items-center justify-between">
-          <span>// COMMENT_LOGS ({selectedTicket.comments.length})</span>
-          <span className="text-[8px] text-muted-foreground/60">[TUNNEL_ESTABLISHED]</span>
+          <span>{t("comments.logs", { count: selectedTicket.comments.length })}</span>
+          <span className="text-[8px] text-muted-foreground/60">{t("comments.tunnel")}</span>
         </div>
 
         <div className="space-y-3">
@@ -46,12 +48,12 @@ export function CommentThread({
               >
                 {(comment.author.role === "TECHNICIAN" || comment.author.role === "ADMIN") && (
                   <div className="absolute top-2 right-2 flex items-center gap-1 font-mono text-[8px] text-[#a6da95] font-bold border border-[#a6da95]/30 px-1 py-0.5 rounded-xs">
-                    [TECH]
+                    {t("comments.tech")}
                   </div>
                 )}
                 {comment.isSolution && (
                   <div className="mb-2 flex items-center justify-between border border-[#a6da95]/30 bg-[#a6da95]/5 px-2 py-1 font-mono text-[9px] text-[#a6da95]">
-                    <span>[SOLUTION_CONFIRMED]</span>
+                    <span>{t("comments.solution")}</span>
                     {selectedTicket.isAuthor && selectedTicket.status !== "CLOSED" && (
                       <button
                         type="button"
@@ -62,7 +64,7 @@ export function CommentThread({
                         }
                         className="text-[8px] hover:text-foreground"
                       >
-                        CLEAR
+                        {t("comments.clear")}
                       </button>
                     )}
                   </div>
@@ -72,7 +74,7 @@ export function CommentThread({
                     {comment.author.name}
                   </span>
                   <span>•</span>
-                  <span>{formatTicketDate(comment.createdAt)}</span>
+                  <span>{formatTicketDate(comment.createdAt, language)}</span>
                 </div>
                 <MarkdownViewer
                   value={comment.body}
@@ -83,7 +85,7 @@ export function CommentThread({
                 />
                 {comment.moderationMessage && (
                   <div className="mt-2 border border-primary/40 bg-primary/5 p-2 font-mono text-[9px] text-primary">
-                    // {comment.moderationMessage}
+                    // {t("detail.moderationPending")}
                   </div>
                 )}
                 {editingCommentId === comment.id ? (
@@ -95,7 +97,7 @@ export function CommentThread({
                       id={`edit-comment-${comment.id}`}
                       value={editingCommentBody}
                       onChange={setEditingCommentBody}
-                      placeholder="Correct this Markdown response..."
+                      placeholder={t("comments.editPlaceholder")}
                       disabled={false}
                       uploadImage={uploadForumImage}
                       onUploadError={setActionError}
@@ -107,7 +109,7 @@ export function CommentThread({
                         disabled={!editingCommentBody.trim()}
                         className="border border-primary/50 px-2 py-1 font-mono text-[8px] text-primary disabled:opacity-50"
                       >
-                        SAVE_EDIT
+                        {t("comments.saveEdit")}
                       </button>
                       <button
                         type="button"
@@ -117,7 +119,7 @@ export function CommentThread({
                         }}
                         className="border border-border/60 px-2 py-1 font-mono text-[8px] text-muted-foreground"
                       >
-                        CANCEL
+                        {t("common.cancel")}
                       </button>
                     </div>
                   </form>
@@ -135,7 +137,7 @@ export function CommentThread({
                         }}
                         className="border border-border/60 px-2 py-1 text-muted-foreground hover:border-primary/50 hover:text-primary"
                       >
-                        EDIT
+                        {t("common.edit")}
                       </button>
                       <button
                         type="button"
@@ -147,7 +149,7 @@ export function CommentThread({
                         }
                         className="border border-destructive/40 px-2 py-1 text-destructive hover:bg-destructive/10"
                       >
-                        REDACT
+                        {t("comments.redact")}
                       </button>
                     </div>
                   )
@@ -169,15 +171,15 @@ export function CommentThread({
                       className="mt-2 border border-[#a6da95]/30 px-2 py-1 font-mono text-[8px] text-[#a6da95] hover:bg-[#a6da95]/10"
                     >
                       {selectedTicket.status === "RESOLVED"
-                        ? "REPLACE_SOLUTION"
-                        : "MARK_AS_SOLUTION"}
+                        ? t("comments.replaceSolution")
+                        : t("comments.markSolution")}
                     </button>
                   )}
               </div>
             ))
           ) : (
             <div className="p-4 border border-dashed border-border/30 rounded text-center font-mono text-[10px] text-muted-foreground/60">
-              No responses logged on this pipeline
+              {t("comments.empty")}
             </div>
           )}
         </div>

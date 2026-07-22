@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import { HudArchives, HudPlus, HudShieldCheck, HudTerminal, HudTicket, HudUser } from "./hud-icons";
 import type { ForumCategory } from "./category-management";
+import { useI18n } from "@/lib/i18n";
 
 interface SidebarProps {
   activeNav?: string;
@@ -22,6 +23,7 @@ export default function Sidebar({
   isStaff = false,
   isAdmin = false,
 }: SidebarProps) {
+  const { t } = useI18n();
   const [logs, setLogs] = useState<string[]>([
     "SYS_INIT: OK",
     "CONN: SECURE_TUNNEL",
@@ -50,23 +52,23 @@ export default function Sidebar({
     return () => clearInterval(interval);
   }, []);
 
-  const userAccessLabel =
-    typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("fr")
-      ? "ACCÈS_UTILISATEURS"
-      : "USER_ACCESS";
-
   const navItems = [
-    { id: "all-tickets", label: "ALL_TICKETS", code: "01", icon: HudTicket },
-    { id: "my-tickets", label: "MY_TICKETS", code: "02", icon: HudUser },
-    { id: "new-ticket", label: "NEW_TICKET", code: "03", icon: HudPlus },
-    { id: "archives", label: "ARCHIVES", code: "04", icon: HudArchives },
+    { id: "all-tickets", label: t("nav.allTickets"), code: "01", icon: HudTicket },
+    { id: "my-tickets", label: t("nav.myTickets"), code: "02", icon: HudUser },
+    { id: "new-ticket", label: t("nav.newTicket"), code: "03", icon: HudPlus },
+    { id: "archives", label: t("nav.archives"), code: "04", icon: HudArchives },
     ...(isStaff
-      ? [{ id: "categories", label: "CATEGORIES", code: "05", icon: HudShieldCheck }]
+      ? [{ id: "categories", label: t("nav.categories"), code: "05", icon: HudShieldCheck }]
       : []),
     ...(isAdmin
       ? [
-          { id: "moderation", label: "MODERATION", code: "06", icon: HudShieldCheck },
-          { id: "user-management", label: userAccessLabel, code: "07", icon: HudShieldCheck },
+          { id: "moderation", label: t("nav.moderation"), code: "06", icon: HudShieldCheck },
+          {
+            id: "user-management",
+            label: t("nav.userManagement"),
+            code: "07",
+            icon: HudShieldCheck,
+          },
         ]
       : []),
   ];
@@ -77,7 +79,7 @@ export default function Sidebar({
       <div className="p-4 border-b border-border/60">
         <div className="flex items-center gap-2 font-mono text-xs font-semibold text-primary/80 mb-2">
           <HudTerminal className="size-3.5" />
-          <span>CONSOLE_TELEMETRY</span>
+          <span>{t("nav.consoleTelemetry")}</span>
         </div>
         <div className="p-2.5 rounded bg-black/40 border border-border/30 font-mono text-[10px] text-muted-foreground leading-normal space-y-1 select-text">
           {logs.map((log, idx) => (
@@ -93,7 +95,7 @@ export default function Sidebar({
       <div className="flex-1 overflow-y-auto p-4 space-y-6">
         <div className="space-y-1.5">
           <span className="block font-mono text-[10px] text-muted-foreground/60 px-2 font-bold tracking-wider">
-            // CORE_SYSTEM
+            {t("nav.coreSystem")}
           </span>
           <nav className="space-y-1">
             {navItems.map((item) => {
@@ -132,14 +134,14 @@ export default function Sidebar({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between px-2">
             <span className="font-mono text-[10px] text-muted-foreground/60 font-bold tracking-wider">
-              // CATEGORIES
+              {t("nav.categories")}
             </span>
             {activeCategory && (
               <button
                 onClick={() => setActiveCategory?.(null)}
                 className="font-mono text-[9px] text-primary hover:underline cursor-pointer active:scale-95"
               >
-                [RESET]
+                {t("nav.reset")}
               </button>
             )}
           </div>
@@ -169,7 +171,7 @@ export default function Sidebar({
                         : "border-border/40 bg-black/20 text-muted-foreground",
                     )}
                   >
-                    {cat.isActive ? "LIVE" : "ARCHIVED"}
+                    {cat.isActive ? t("common.active") : t("common.archived")}
                   </span>
                 </button>
               );
@@ -187,21 +189,21 @@ export default function Sidebar({
 
           <div className="flex items-center gap-2 mb-2 font-mono text-[10px] text-primary/80 font-bold">
             <HudShieldCheck className="size-3.5 text-[#a6da95]" />
-            <span>SECURE_CONNECTION</span>
+            <span>{t("nav.secureConnection")}</span>
           </div>
 
           <div className="space-y-1 font-mono text-[10px] text-muted-foreground">
             <div className="truncate">
-              <span className="text-muted-foreground/60 mr-1">USER:</span>
+              <span className="text-muted-foreground/60 mr-1">{t("nav.user")}</span>
               <span className="text-foreground font-semibold">anonymous@student.junia.com</span>
             </div>
             <div>
-              <span className="text-muted-foreground/60 mr-1">ROLE:</span>
-              <span className="text-[#b7bdf8] font-semibold">[STUDENT]</span>
+              <span className="text-muted-foreground/60 mr-1">{t("nav.role")}</span>
+              <span className="text-[#b7bdf8] font-semibold">{t("nav.roleStudent")}</span>
             </div>
             <div>
-              <span className="text-muted-foreground/60 mr-1">NODE:</span>
-              <span className="text-foreground">isen_nord_gate_3</span>
+              <span className="text-muted-foreground/60 mr-1">{t("nav.node")}</span>
+              <span className="text-foreground">{t("nav.nodeName")}</span>
             </div>
           </div>
         </div>

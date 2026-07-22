@@ -9,15 +9,17 @@ import z from "zod";
 import { isJuniaEmail } from "@c2i_forum/auth/policy";
 
 import { authClient } from "@/lib/auth-client";
+import { useI18n } from "@/lib/i18n";
 import Loader from "./loader";
 import { C2ILogo } from "./header";
-import { HudShieldCheck, HudUser, HudKey } from "./hud-icons";
+import { HudShieldCheck } from "./hud-icons";
 
 export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () => void }) {
   const navigate = useNavigate({
     from: "/",
   });
   const { isPending } = authClient.useSession();
+  const { t } = useI18n();
   const [fakeConsoleLog, setFakeConsoleLog] = useState<string[]>([]);
   const [signingUp, setSigningUp] = useState(false);
 
@@ -30,10 +32,10 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
     onSubmit: async ({ value }) => {
       setSigningUp(true);
       setFakeConsoleLog([
-        "CONNECTING TO AUTH_DAEMON...",
-        "VERIFYING REGISTRATION DOMAIN POLICY...",
-        "GENERATING UNIQUE USER KEY PAIR...",
-        "WRITING OBJECT META TO DATABASE..."
+        t("auth.signupConnect"),
+        t("auth.signupVerify"),
+        t("auth.signupKey"),
+        t("auth.signupWrite"),
       ]);
 
       setTimeout(async () => {
@@ -49,27 +51,30 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                 navigate({
                   to: "/dashboard",
                 });
-                toast.success("User Node Successfully Authenticated");
+                toast.success(t("auth.signUpGranted"));
               },
-              onError: (error) => {
+              onError: () => {
                 setSigningUp(false);
-                setFakeConsoleLog(prev => [...prev, `[ERR] ${error.error.message || "Registration Denied"}`]);
-                toast.error(error.error.message || error.error.statusText);
+                setFakeConsoleLog((prev) => [...prev, `[ERR] ${t("auth.registrationDenied")}`]);
+                toast.error(t("auth.registrationDenied"));
               },
             },
           );
-        } catch (err) {
+        } catch {
           setSigningUp(false);
         }
       }, 1200);
     },
     validators: {
       onSubmit: z.object({
-        name: z.string().min(2, "Name must be at least 2 characters"),
-        email: z.string().email("Invalid identity address").refine(isJuniaEmail, {
-          message: "Authorization restricted to @*junia.com domains",
-        }),
-        password: z.string().min(8, "Access key must contain >= 8 symbols"),
+        name: z.string().min(2, t("validation.name")),
+        email: z
+          .string()
+          .email(t("validation.invalidEmail"))
+          .refine(isJuniaEmail, {
+            message: t("validation.juniaDomain"),
+          }),
+        password: z.string().min(8, t("validation.password")),
       }),
     },
   });
@@ -96,8 +101,12 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
         </div>
 
         <div className="mb-6 text-center">
-          <h1 className="text-xs font-bold tracking-widest text-primary">// REGISTRATION: INITIALIZE_NEW_NODE</h1>
-          <span className="text-[9px] text-muted-foreground/60 block mt-1">ENROLLING USER OBJECT // ENFORCING JUNIA.COM DOMAIN</span>
+          <h1 className="text-xs font-bold tracking-widest text-primary">
+            {t("auth.signupTitle")}
+          </h1>
+          <span className="text-[9px] text-muted-foreground/60 block mt-1">
+            {t("auth.signupSubtitle")}
+          </span>
         </div>
 
         <form
@@ -112,8 +121,11 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
             <form.Field name="name">
               {(field) => (
                 <div className="space-y-1.5">
-                  <Label htmlFor={field.name} className="text-[10px] text-primary/80 font-bold block">
-                    [01] ENTER_USERNAME
+                  <Label
+                    htmlFor={field.name}
+                    className="text-[10px] text-primary/80 font-bold block"
+                  >
+                    [01] {t("auth.username")}
                   </Label>
                   <div className="relative flex items-center bg-black/40 border border-border rounded px-3 py-2 focus-within:border-primary/50 transition-[border-color]">
                     <span className="text-primary mr-1.5 text-xs font-bold">&gt;</span>
@@ -123,7 +135,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
-                      placeholder="Jean Dupont"
+                      placeholder={t("auth.namePlaceholder")}
                       className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/25"
                     />
                   </div>
@@ -141,8 +153,11 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
             <form.Field name="email">
               {(field) => (
                 <div className="space-y-1.5">
-                  <Label htmlFor={field.name} className="text-[10px] text-primary/80 font-bold block">
-                    [02] ENTER_IDENTITY_EMAIL
+                  <Label
+                    htmlFor={field.name}
+                    className="text-[10px] text-primary/80 font-bold block"
+                  >
+                    [02] {t("auth.identityEmail")}
                   </Label>
                   <div className="relative flex items-center bg-black/40 border border-border rounded px-3 py-2 focus-within:border-primary/50 transition-[border-color]">
                     <span className="text-primary mr-1.5 text-xs font-bold">&gt;</span>
@@ -153,7 +168,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
-                      placeholder="username@student.junia.com"
+                      placeholder={t("auth.emailPlaceholder")}
                       className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/25"
                     />
                   </div>
@@ -171,8 +186,11 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
             <form.Field name="password">
               {(field) => (
                 <div className="space-y-1.5">
-                  <Label htmlFor={field.name} className="text-[10px] text-primary/80 font-bold block">
-                    [03] ENTER_ACCESS_KEY
+                  <Label
+                    htmlFor={field.name}
+                    className="text-[10px] text-primary/80 font-bold block"
+                  >
+                    [03] {t("auth.accessKey")}
                   </Label>
                   <div className="relative flex items-center bg-black/40 border border-border rounded px-3 py-2 focus-within:border-primary/50 transition-[border-color]">
                     <span className="text-primary mr-1.5 text-xs font-bold">&gt;</span>
@@ -220,12 +238,12 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
               >
                 {isSubmitting || signingUp ? (
                   <span className="flex items-center gap-1.5">
-                    <span className="animate-pulse">REGISTERING_OBJECT_DAEMON...</span>
+                    <span className="animate-pulse">{t("auth.registeringObject")}</span>
                   </span>
                 ) : (
                   <span className="flex items-center gap-1.5">
                     <HudShieldCheck className="size-3.5" />
-                    <span>CREATE_SECURE_TUNNEL</span>
+                    <span>{t("auth.createTunnel")}</span>
                   </span>
                 )}
               </Button>
@@ -234,12 +252,14 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
         </form>
 
         <div className="mt-6 pt-4 border-t border-border/40 text-center flex flex-col items-center gap-1">
-          <span className="text-[10px] text-muted-foreground/60">// RETURNING OPERATOR?</span>
+          <span className="text-[10px] text-muted-foreground/60">
+            {t("auth.returningOperator")}
+          </span>
           <button
             onClick={onSwitchToSignIn}
             className="text-[11px] text-primary hover:underline cursor-pointer active:scale-95 transition-transform duration-100 font-bold"
           >
-            [AUTHORIZE_EXISTING_NODE_TUNNEL]
+            {t("auth.authorizeExisting")}
           </button>
         </div>
       </div>

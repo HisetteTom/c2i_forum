@@ -12,17 +12,12 @@ import {
 import { cn } from "@c2i_forum/ui/lib/utils";
 import { compactTicketId, formatTicketDate } from "./api";
 import type { Ticket } from "./types";
+import { useI18n } from "@/lib/i18n";
 
-function getStatusBadge(status: Ticket["status"]) {
-  const labels = {
-    OPEN: "[OPEN]",
-    IN_PROGRESS: "[IN_PROGRESS]",
-    RESOLVED: "[RESOLVED]",
-    CLOSED: "[CLOSED]",
-  };
+function getStatusBadge(label: string) {
   return (
     <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold border border-border/30">
-      {labels[status]}
+      [{label}]
     </span>
   );
 }
@@ -63,13 +58,13 @@ export function TicketFeed({
   isLoadingMore: boolean;
   onLoadMore: () => void;
 }) {
+  const { language, t, error: translateError } = useI18n();
   return (
     <>
       <div className="p-4 border-b border-border bg-card/15 flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="text-xs text-muted-foreground tracking-wide font-bold">
-            // DATABASE_INSPECT: <span className="text-primary">{tickets.length}</span>{" "}
-            TICKETS_FOUND
+            {t("feed.databaseInspect", { count: tickets.length })}
           </div>
           <div className="flex gap-1.5 text-[10px]">
             {["ALL", "OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"].map((filter) => (
@@ -83,7 +78,7 @@ export function TicketFeed({
                     : "border-border/60 hover:border-border text-muted-foreground hover:text-foreground",
                 )}
               >
-                {filter}
+                {t(`status.${filter}`)}
               </button>
             ))}
           </div>
@@ -91,12 +86,12 @@ export function TicketFeed({
 
         {/* Input Search Console */}
         <div className="relative flex items-center bg-black/30 border border-border/70 rounded px-3 py-2 focus-within:border-primary/50 focus-within:shadow-[0_0_8px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow]">
-          <span className="text-primary font-bold mr-2 text-xs">$ QUERY:</span>
+          <span className="text-primary font-bold mr-2 text-xs">{t("feed.queryLabel")}</span>
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="search by id, title or content..."
+            placeholder={t("feed.searchPlaceholder")}
             className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/45"
           />
           <HudSearch className="size-3.5 text-muted-foreground/60" />
@@ -108,13 +103,13 @@ export function TicketFeed({
         {isLoading ? (
           <div className="h-full flex items-center justify-center p-8 border border-dashed border-border/40 rounded text-center">
             <HudTerminal className="size-8 text-primary/60 mb-3 animate-pulse" />
-            <span className="text-xs font-bold text-muted-foreground">
-              // QUERYING_TICKET_INDEX
-            </span>
+            <span className="text-xs font-bold text-muted-foreground">{t("feed.querying")}</span>
           </div>
         ) : error ? (
           <div className="h-full flex items-center justify-center p-8 border border-dashed border-destructive/40 rounded text-center">
-            <span className="text-xs font-bold text-destructive">// {error}</span>
+            <span className="text-xs font-bold text-destructive">
+              // {translateError(error) || t("feed.unavailable")}
+            </span>
           </div>
         ) : tickets.length > 0 ? (
           <>
@@ -149,7 +144,7 @@ export function TicketFeed({
                         {compactTicketId(ticket.id)}
                       </span>
                     </div>
-                    {getStatusBadge(ticket.status)}
+                    {getStatusBadge(t(`status.${ticket.status}`))}
                   </div>
 
                   <h3
@@ -177,7 +172,7 @@ export function TicketFeed({
                       </div>
                       <div className="flex items-center gap-1">
                         <HudClock className="size-3 text-muted-foreground/50" />
-                        <span>{formatTicketDate(ticket.updatedAt)}</span>
+                        <span>{formatTicketDate(ticket.updatedAt, language)}</span>
                       </div>
                     </div>
                   </div>
@@ -186,7 +181,7 @@ export function TicketFeed({
             })}
             {paginationError && (
               <div className="border border-destructive/30 bg-destructive/5 px-3 py-2 text-[10px] font-mono text-destructive">
-                // {paginationError}
+                // {translateError(paginationError) || t("feed.nextUnavailable")}
               </div>
             )}
             {nextCursor && (
@@ -196,19 +191,15 @@ export function TicketFeed({
                 disabled={isLoadingMore}
                 className="w-full border border-border/60 bg-card/10 px-3 py-2 font-mono text-[10px] font-bold text-primary transition-[border-color,background-color,transform] duration-150 hover:border-primary/50 hover:bg-primary/10 active:scale-[0.96] disabled:cursor-wait disabled:opacity-60"
               >
-                {isLoadingMore ? "QUERYING_NEXT_PAGE..." : "LOAD_MORE_RECORDS"}
+                {isLoadingMore ? t("feed.queryingNext") : t("feed.loadMore")}
               </button>
             )}
           </>
         ) : (
           <div className="h-full flex flex-col items-center justify-center p-8 border border-dashed border-border/40 rounded text-center">
             <HudTerminal className="size-8 text-muted-foreground/40 mb-3 animate-pulse" />
-            <span className="text-xs font-bold text-muted-foreground">
-              // NO_RECORDS_MATCH_THE_QUERY
-            </span>
-            <span className="text-[10px] text-muted-foreground/60 mt-1">
-              Try refining search parameters
-            </span>
+            <span className="text-xs font-bold text-muted-foreground">{t("feed.noRecords")}</span>
+            <span className="text-[10px] text-muted-foreground/60 mt-1">{t("feed.refine")}</span>
           </div>
         )}
       </div>

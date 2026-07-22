@@ -1,4 +1,5 @@
 import { env } from "@c2i_forum/env/web";
+import type { Language } from "@/lib/i18n";
 
 export function buildTicketListUrl({
   activeNav,
@@ -30,17 +31,11 @@ export function compactTicketId(id: string) {
   return `TKT-${id.slice(0, 8).toUpperCase()}`;
 }
 
-export function formatTicketDate(value: string) {
-  return new Intl.DateTimeFormat(undefined, {
+export function formatTicketDate(value: string, language: Language = "en") {
+  return new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-GB", {
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(value));
-}
-export function getAuditLabels() {
-  const language = typeof navigator === "undefined" ? "en" : navigator.language.toLowerCase();
-  return language.startsWith("fr")
-    ? { title: "// HISTORIQUE_DES_STATUTS", created: "CRÉÉ" }
-    : { title: "// STATUS_AUDIT_TRAIL", created: "CREATED" };
 }
 export const ticketDraftStorageKeyPrefix = "c2i-forum:new-ticket-draft";
 type TicketDraft = {

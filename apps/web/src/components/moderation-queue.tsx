@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { env } from "@c2i_forum/env/web";
+import { useI18n } from "@/lib/i18n";
 import { HudShieldCheck } from "./hud-icons";
 
 type ModerationItem = {
@@ -32,6 +33,7 @@ type AuditEntry = {
 };
 
 export function ModerationQueue({ onBack }: { onBack: () => void }) {
+  const { t, language } = useI18n();
   const [queue, setQueue] = useState<Queue>({ tickets: [], comments: [], reports: [] });
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -95,28 +97,35 @@ export function ModerationQueue({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex h-full flex-col bg-card/5">
       <div className="flex items-center justify-between border-b border-border bg-card/10 p-4">
-        <span className="font-mono text-xs font-bold text-foreground">// MODERATION_QUEUE</span>
+        <span className="font-mono text-xs font-bold text-foreground">{t("moderation.title")}</span>
         <button
           type="button"
           onClick={onBack}
           className="border border-border/60 px-2 py-1 font-mono text-[9px] text-muted-foreground hover:border-primary/50 hover:text-primary"
         >
-          [BACK_TO_FORUM]
+          {t("common.backToForum")}
         </button>
       </div>
       <div className="flex-1 space-y-5 overflow-y-auto p-5">
         {loading ? (
           <div className="border border-dashed border-border/50 p-6 text-center font-mono text-xs text-muted-foreground">
-            // LOADING_REVIEW_QUEUE
+            {t("moderation.loading")}
           </div>
         ) : error ? (
           <div className="border border-destructive/40 bg-destructive/10 p-3 font-mono text-xs text-destructive">
-            // {error}
+            //{" "}
+            {error === "MODERATION_QUEUE_UNAVAILABLE"
+              ? t("moderation.error")
+              : error === "MODERATION_DECISION_FAILED"
+                ? t("moderation.decisionError")
+                : t("moderation.reportError")}
           </div>
         ) : (
           <>
             <section className="space-y-2">
-              <h2 className="font-mono text-[10px] font-bold text-primary">// HELD_CONTENT</h2>
+              <h2 className="font-mono text-[10px] font-bold text-primary">
+                {t("moderation.held")}
+              </h2>
               {[
                 ...queue.tickets.map((item) => ({ ...item, targetType: "TICKET" as const })),
                 ...queue.comments.map((item) => ({ ...item, targetType: "COMMENT" as const })),
@@ -127,14 +136,18 @@ export function ModerationQueue({ onBack }: { onBack: () => void }) {
                 >
                   <div className="mb-2 flex items-center justify-between gap-2 text-muted-foreground">
                     <span>
-                      [{item.targetType}] {item.author.name} // {item.author.role}
+                      [
+                      {item.targetType === "TICKET"
+                        ? t("moderation.ticket")
+                        : t("moderation.comment")}
+                      ] {item.author.name} // {t(`role.${item.author.role}`)}
                     </span>
                     <span className="text-primary">{item.id.slice(0, 8)}</span>
                   </div>
                   {item.title && <div className="mb-1 font-bold text-foreground">{item.title}</div>}
                   <div className="whitespace-pre-wrap text-muted-foreground">{item.body}</div>
                   {item.moderationMessage && (
-                    <div className="mt-2 text-warning">{item.moderationMessage}</div>
+                    <div className="mt-2 text-warning">{t("detail.moderationPending")}</div>
                   )}
                   <div className="mt-3 flex gap-2">
                     <button
@@ -142,42 +155,50 @@ export function ModerationQueue({ onBack }: { onBack: () => void }) {
                       onClick={() => void decide(item.targetType, item.id, "APPROVED")}
                       className="border border-[#a6da95]/40 px-2 py-1 text-[#a6da95] hover:bg-[#a6da95]/10"
                     >
-                      APPROVE
+                      {t("common.approve")}
                     </button>
                     <button
                       type="button"
                       onClick={() => void decide(item.targetType, item.id, "REJECTED")}
                       className="border border-primary/40 px-2 py-1 text-primary hover:bg-primary/10"
                     >
-                      REJECT
+                      {t("common.reject")}
                     </button>
                     <button
                       type="button"
                       onClick={() => void decide(item.targetType, item.id, "REMOVED")}
                       className="border border-destructive/40 px-2 py-1 text-destructive hover:bg-destructive/10"
                     >
-                      {item.targetType === "TICKET" ? "HIDE" : "REMOVE"}
+                      {item.targetType === "TICKET" ? t("moderation.hide") : t("moderation.remove")}
                     </button>
                   </div>
                 </div>
               ))}
               {queue.tickets.length === 0 && queue.comments.length === 0 && (
                 <div className="border border-dashed border-border/40 p-3 font-mono text-[10px] text-muted-foreground">
-                  NO_HELD_CONTENT
+                  {t("moderation.emptyHeld")}
                 </div>
               )}
             </section>
             <section className="space-y-2">
-              <h2 className="font-mono text-[10px] font-bold text-primary">// OPEN_REPORTS</h2>
+              <h2 className="font-mono text-[10px] font-bold text-primary">
+                {t("moderation.reports")}
+              </h2>
               {queue.reports.map((item) => (
                 <div
                   key={item.id}
                   className="border border-border/60 bg-black/15 p-3 font-mono text-[10px]"
                 >
                   <div className="text-muted-foreground">
-                    [{item.target.type}] {item.target.id.slice(0, 8)} // {item.reason}
+                    [
+                    {item.target.type === "TICKET"
+                      ? t("moderation.ticket")
+                      : t("moderation.comment")}
+                    ] {item.target.id.slice(0, 8)} // {t(`report.${item.reason}`)}
                   </div>
-                  <div className="mt-1 text-foreground">REPORTER: {item.reporter.name}</div>
+                  <div className="mt-1 text-foreground">
+                    {t("moderation.reporter")} {item.reporter.name}
+                  </div>
                   {item.detail && (
                     <div className="mt-1 whitespace-pre-wrap text-muted-foreground">
                       {item.detail}
@@ -197,34 +218,34 @@ export function ModerationQueue({ onBack }: { onBack: () => void }) {
                       onClick={() => void resolveReport(item.id, "APPROVED")}
                       className="border border-[#a6da95]/40 px-2 py-1 text-[#a6da95]"
                     >
-                      APPROVE
+                      {t("common.approve")}
                     </button>
                     <button
                       type="button"
                       onClick={() => void resolveReport(item.id, "REJECTED")}
                       className="border border-primary/40 px-2 py-1 text-primary"
                     >
-                      REJECT
+                      {t("common.reject")}
                     </button>
                     <button
                       type="button"
                       onClick={() => void resolveReport(item.id, "REMOVED")}
                       className="border border-destructive/40 px-2 py-1 text-destructive"
                     >
-                      REMOVE
+                      {t("common.remove")}
                     </button>
                   </div>
                 </div>
               ))}
               {queue.reports.length === 0 && (
                 <div className="border border-dashed border-border/40 p-3 font-mono text-[10px] text-muted-foreground">
-                  NO_OPEN_REPORTS
+                  {t("moderation.emptyReports")}
                 </div>
               )}
             </section>
             <section className="space-y-2">
               <h2 className="flex items-center gap-1 font-mono text-[10px] font-bold text-primary">
-                <HudShieldCheck className="size-3" /> // MODERATION_AUDIT
+                <HudShieldCheck className="size-3" /> {t("moderation.audit")}
               </h2>
               {audit.slice(0, 20).map((item) => (
                 <div
@@ -232,10 +253,17 @@ export function ModerationQueue({ onBack }: { onBack: () => void }) {
                   className="grid grid-cols-[1fr_auto] gap-3 border-b border-border/30 py-1 font-mono text-[9px] text-muted-foreground"
                 >
                   <span>
-                    {item.action} [{item.targetType}] {item.targetId.slice(0, 8)} //{" "}
-                    {item.actor.name}
+                    {t(`moderation.audit.${item.action}`)} [
+                    {item.targetType === "TICKET"
+                      ? t("moderation.ticket")
+                      : t("moderation.comment")}
+                    ] {item.targetId.slice(0, 8)} // {item.actor.name}
                   </span>
-                  <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time>
+                  <time dateTime={item.createdAt}>
+                    {new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-GB").format(
+                      new Date(item.createdAt),
+                    )}
+                  </time>
                 </div>
               ))}
             </section>

@@ -3,6 +3,7 @@ import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/r
 import Image from "@tiptap/extension-image";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
+import { useI18n } from "@/lib/i18n";
 
 const maxImageBytes = 10 * 1024 * 1024;
 const maxImagesPerContent = 5;
@@ -118,11 +119,13 @@ type ToolbarState = {
 
 type ToolbarCommand = {
   label: string;
+  ariaLabel?: string;
   stateKey: keyof ToolbarState;
   run: (editor: Editor) => boolean;
 };
 
 function MarkdownToolbar({ editor, disabled }: { editor: Editor | null; disabled: boolean }) {
+  const { t } = useI18n();
   const state = useEditorState({
     editor,
     selector: ({ editor: currentEditor }): ToolbarState | null =>
@@ -151,22 +154,26 @@ function MarkdownToolbar({ editor, disabled }: { editor: Editor | null; disabled
           run: (currentEditor) => currentEditor.chain().focus().toggleItalic().run(),
         },
         {
-          label: "CODE",
+          label: t("editor.codeButton"),
+          ariaLabel: t("editor.code"),
           stateKey: "code",
           run: (currentEditor) => currentEditor.chain().focus().toggleCode().run(),
         },
         {
-          label: "QUOTE",
+          label: t("editor.quoteButton"),
+          ariaLabel: t("editor.quote"),
           stateKey: "quote",
           run: (currentEditor) => currentEditor.chain().focus().toggleBlockquote().run(),
         },
         {
-          label: "• LIST",
+          label: t("editor.bulletListButton"),
+          ariaLabel: t("editor.bulletList"),
           stateKey: "bulletList",
           run: (currentEditor) => currentEditor.chain().focus().toggleBulletList().run(),
         },
         {
-          label: "1. LIST",
+          label: t("editor.orderedListButton"),
+          ariaLabel: t("editor.orderedList"),
           stateKey: "orderedList",
           run: (currentEditor) => currentEditor.chain().focus().toggleOrderedList().run(),
         },
@@ -175,7 +182,7 @@ function MarkdownToolbar({ editor, disabled }: { editor: Editor | null; disabled
 
   return (
     <div
-      aria-label="Markdown formatting"
+      aria-label={t("editor.formatting")}
       className="flex flex-wrap items-center gap-1 border-x border-b border-border/60 bg-black/20 px-1.5 py-1.5 font-mono"
       data-editor-toolbar
       role="toolbar"
@@ -187,7 +194,7 @@ function MarkdownToolbar({ editor, disabled }: { editor: Editor | null; disabled
             key={command.label}
             type="button"
             disabled={disabled || !editor}
-            aria-label={`Toggle ${command.label.toLowerCase()}`}
+            aria-label={t("editor.toggle", { format: command.ariaLabel ?? command.label })}
             aria-pressed={active}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
@@ -222,6 +229,7 @@ export function MarkdownEditor({
   uploadImage?: (file: File) => Promise<string>;
   onUploadError?: (message: string) => void;
 }) {
+  const { t } = useI18n();
   const [isUploading, setIsUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const editor = useEditor({
@@ -298,7 +306,7 @@ export function MarkdownEditor({
             onClick={() => inputRef.current?.click()}
             className="min-h-10 border border-border/60 px-2 py-1 font-mono text-[9px] text-muted-foreground transition-[border-color,color,transform] duration-150 active:scale-[0.96] hover:border-primary/50 hover:text-primary disabled:opacity-50"
           >
-            {isUploading ? "VALIDATING_IMAGE..." : "ATTACH_IMAGE"}
+            {isUploading ? t("editor.validatingImage") : t("editor.attachImage")}
           </button>
           <input
             ref={inputRef}

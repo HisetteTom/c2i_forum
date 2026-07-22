@@ -4,6 +4,7 @@ import { MarkdownEditor } from "@/components/markdown-editor";
 import type { ForumCategory } from "@/components/category-management";
 import { env } from "@c2i_forum/env/web";
 import { emptyTicketDraft, readTicketDraft, uploadForumImage } from "./api";
+import { useI18n } from "@/lib/i18n";
 
 export function NewTicketForm({
   categories,
@@ -16,6 +17,7 @@ export function NewTicketForm({
   onCancel: () => void;
   onCreated: (ticketId: string) => void;
 }) {
+  const { t, error: translateError } = useI18n();
   const [draft, setDraft] = useState(() => readTicketDraft(draftStorageKey));
   const [canPersistDraft, setCanPersistDraft] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,14 +69,14 @@ export function NewTicketForm({
     <div className="flex flex-col h-full bg-card/5">
       <div className="p-4 border-b border-border bg-card/10 flex items-center justify-between">
         <span className="text-xs font-bold text-foreground tracking-wide font-mono">
-          // INITIALIZE_NEW_TICKET_SEQUENCE
+          {t("newTicket.title")}
         </span>
         <button
           type="button"
           onClick={onCancel}
           className="text-[10px] text-muted-foreground hover:text-primary transition-[border-color,color,transform] border border-border/40 hover:border-primary/40 px-2 py-0.5 rounded-xs active:scale-95 cursor-pointer font-mono"
         >
-          [ABORT_SEQUENCE]
+          {t("newTicket.abort")}
         </button>
       </div>
 
@@ -84,7 +86,7 @@ export function NewTicketForm({
             htmlFor="ticket-title"
             className="text-[10px] text-primary/80 font-bold block font-mono"
           >
-            // ENTER_TICKET_TITLE
+            {t("newTicket.enterTitle")}
           </label>
           <input
             id="ticket-title"
@@ -92,7 +94,7 @@ export function NewTicketForm({
             maxLength={160}
             value={draft.title}
             onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))}
-            placeholder="Descriptive summary of the issue..."
+            placeholder={t("newTicket.titlePlaceholder")}
             className="w-full bg-black/30 border border-border/70 rounded px-3 py-2.5 outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/35 focus:border-primary/50"
           />
           <div className="text-right text-[9px] text-muted-foreground/60">
@@ -105,7 +107,7 @@ export function NewTicketForm({
             htmlFor="ticket-category"
             className="text-[10px] text-primary/80 font-bold block font-mono"
           >
-            // SELECT_SYSTEM_DOMAIN
+            {t("newTicket.selectDomain")}
           </label>
           <select
             id="ticket-category"
@@ -117,7 +119,7 @@ export function NewTicketForm({
             className="w-full bg-black/30 border border-border/70 rounded px-3 py-2.5 outline-none font-mono text-xs text-foreground focus:border-primary/50"
           >
             <option value="" disabled>
-              SELECT_ACTIVE_CATEGORY
+              {t("newTicket.selectCategory")}
             </option>
             {categories.map((category) => (
               <option key={category.id} value={category.slug}>
@@ -127,7 +129,7 @@ export function NewTicketForm({
           </select>
           {categories.length === 0 && (
             <div className="border border-dashed border-border/60 p-3 text-[10px] text-muted-foreground">
-              NO_ACTIVE_CATEGORIES_CONFIGURED
+              {t("newTicket.noCategories")}
             </div>
           )}
         </div>
@@ -137,13 +139,13 @@ export function NewTicketForm({
             htmlFor="ticket-body"
             className="text-[10px] text-primary/80 font-bold block font-mono"
           >
-            // ENTER_DETAILED_LOG
+            {t("newTicket.enterBody")}
           </label>
           <MarkdownEditor
             id="ticket-body"
             value={draft.body}
             onChange={(body) => setDraft((current) => ({ ...current, body }))}
-            placeholder="Describe steps to reproduce, errors seen, diagnostics, etc."
+            placeholder={t("newTicket.bodyPlaceholder")}
             disabled={isSubmitting}
             uploadImage={uploadForumImage}
             onUploadError={setError}
@@ -156,7 +158,7 @@ export function NewTicketForm({
 
         {error && (
           <div className="border border-destructive/40 bg-destructive/10 p-3 text-[10px] text-destructive font-mono">
-            // {error}
+            // {translateError(error) || error}
           </div>
         )}
 
@@ -168,7 +170,7 @@ export function NewTicketForm({
           className="w-full py-3 bg-primary text-primary-foreground font-bold hover:bg-primary/85 rounded flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer disabled:opacity-50 text-xs border border-transparent shadow-[0_0_8px_rgba(245,169,127,0.1)] font-mono"
         >
           <HudSend className="size-3.5" />
-          <span>{isSubmitting ? "TRANSMITTING_TICKET..." : "SUBMIT_TICKET_STREAM"}</span>
+          <span>{isSubmitting ? t("newTicket.transmitting") : t("newTicket.submit")}</span>
         </button>
       </form>
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { env } from "@c2i_forum/env/web";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@c2i_forum/ui/lib/utils";
 
 import { HudArchives, HudPlus, HudTerminal } from "./hud-icons";
@@ -32,6 +33,7 @@ export default function CategoryManagement({
   onBack: () => void;
   onCategoriesChange?: (categories: ForumCategory[]) => void;
 }) {
+  const { t } = useI18n();
   const [categories, setCategories] = useState<ForumCategory[]>([]);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -108,42 +110,45 @@ export default function CategoryManagement({
       <div className="flex items-center justify-between border-b border-border bg-card/10 p-4">
         <div className="flex items-center gap-2 text-xs font-bold text-primary">
           <HudTerminal className="size-3.5" />
-          CATEGORY_TAXONOMY_CONTROL
+          {t("category.title")}
         </div>
         <button
           type="button"
           onClick={onBack}
           className="border border-border/50 px-2 py-1 text-[10px] text-muted-foreground hover:border-primary hover:text-primary"
         >
-          [BACK_TO_FEED]
+          {t("common.backToFeed")}
         </button>
       </div>
 
       <div className="grid flex-1 gap-4 overflow-y-auto p-5 xl:grid-cols-[minmax(280px,360px)_1fr]">
-        <form onSubmit={createCategory} className="h-fit space-y-3 border border-border/60 bg-black/20 p-4">
+        <form
+          onSubmit={createCategory}
+          className="h-fit space-y-3 border border-border/60 bg-black/20 p-4"
+        >
           <div className="flex items-center gap-2 text-[10px] font-bold text-primary">
             <HudPlus className="size-3" />
-            CREATE_CATEGORY
+            {t("category.createTitle")}
           </div>
           <input
             required
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Display name"
+            placeholder={t("category.namePlaceholder")}
             className="w-full border border-border/60 bg-black/30 px-3 py-2 text-xs outline-none focus:border-primary"
           />
           <input
             required
             value={slug}
             onChange={(event) => setSlug(event.target.value)}
-            placeholder="stable-slug"
+            placeholder={t("category.slugPlaceholder")}
             pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
             className="w-full border border-border/60 bg-black/30 px-3 py-2 text-xs outline-none focus:border-primary"
           />
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="Optional scope description"
+            placeholder={t("category.descriptionPlaceholder")}
             rows={4}
             className="w-full resize-none border border-border/60 bg-black/30 px-3 py-2 text-xs outline-none focus:border-primary"
           />
@@ -152,17 +157,27 @@ export default function CategoryManagement({
             className="flex w-full items-center justify-center gap-2 bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/85"
           >
             <HudTerminal className="size-3.5" />
-            CREATE
+            {t("common.create")}
           </button>
         </form>
 
         <div className="space-y-3">
-          <div className="text-[10px] font-bold tracking-wide text-muted-foreground">// RUNTIME_CATEGORIES</div>
-          {message && <div className="border border-destructive/50 p-3 text-xs text-destructive">{message}</div>}
+          <div className="text-[10px] font-bold tracking-wide text-muted-foreground">
+            {t("category.runtime")}
+          </div>
+          {message && (
+            <div className="border border-destructive/50 p-3 text-xs text-destructive">
+              {t("category.error")}
+            </div>
+          )}
           {loading ? (
-            <div className="border border-border/60 p-4 text-xs text-muted-foreground">LOADING_TAXONOMY...</div>
+            <div className="border border-border/60 p-4 text-xs text-muted-foreground">
+              {t("category.loading")}
+            </div>
           ) : categories.length === 0 ? (
-            <div className="border border-dashed border-border/60 p-4 text-xs text-muted-foreground">NO_CATEGORIES_CONFIGURED</div>
+            <div className="border border-dashed border-border/60 p-4 text-xs text-muted-foreground">
+              {t("category.empty")}
+            </div>
           ) : (
             categories.map((category) => (
               <div
@@ -184,7 +199,9 @@ export default function CategoryManagement({
                     }
                     className="min-w-0 flex-1 border border-transparent bg-transparent px-1 text-sm font-bold outline-none focus:border-primary"
                   />
-                  <span className="text-[10px] text-muted-foreground">{category.isActive ? "ACTIVE" : "ARCHIVED"}</span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {category.isActive ? t("common.active") : t("common.archived")}
+                  </span>
                 </div>
                 <div className="text-[10px] text-primary/70">/{category.slug}</div>
                 <textarea
@@ -192,7 +209,9 @@ export default function CategoryManagement({
                   onChange={(event) =>
                     setCategories((current) =>
                       current.map((item) =>
-                        item.id === category.id ? { ...item, description: event.target.value } : item,
+                        item.id === category.id
+                          ? { ...item, description: event.target.value }
+                          : item,
                       ),
                     )
                   }
@@ -205,7 +224,7 @@ export default function CategoryManagement({
                     onClick={() => void updateCategory(category)}
                     className="flex items-center gap-1 border border-border/60 px-2 py-1 text-[10px] text-muted-foreground hover:border-primary hover:text-primary"
                   >
-                    <HudTerminal className="size-3" /> SAVE
+                    <HudTerminal className="size-3" /> {t("common.save")}
                   </button>
                   {category.isActive && (
                     <button
@@ -213,7 +232,7 @@ export default function CategoryManagement({
                       onClick={() => void archiveCategory(category)}
                       className="flex items-center gap-1 border border-border/60 px-2 py-1 text-[10px] text-muted-foreground hover:border-destructive hover:text-destructive"
                     >
-                      <HudArchives className="size-3" /> ARCHIVE
+                      <HudArchives className="size-3" /> {t("common.archive")}
                     </button>
                   )}
                 </div>
