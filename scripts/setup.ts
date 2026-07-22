@@ -123,6 +123,9 @@ async function main() {
   console.log("\x1b[33m%s\x1b[0m", "Applying database migrations...");
   await runCommand("bun", ["run", "db:migrate"]);
 
+  console.log("\x1b[33m%s\x1b[0m", "Seeding database...");
+  await runCommand("bun", ["run", "db:seed"]);
+
   console.log(
     "\x1b[32m%s\x1b[0m",
     "\nSetup complete! You can now run 'bun run dev' to start the application.",

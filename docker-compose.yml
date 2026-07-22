@@ -71,7 +71,7 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - c2i_forum_postgres_data:/var/lib/postgresql
+      - c2i_forum_postgres_data:/var/lib/
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d c2i_forum"]
       interval: 10s
