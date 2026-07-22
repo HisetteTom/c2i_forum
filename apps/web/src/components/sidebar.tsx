@@ -135,13 +135,14 @@ export default function Sidebar({
         )}
 
         {/* 3. Category Filter */}
-        <div className="space-y-1.5">
+        <div className="space-y-1.5 pt-2 border-t border-border/40">
           <div className="flex items-center justify-between px-2">
             <span className="font-mono text-[10px] text-muted-foreground/60 font-bold tracking-wider">
               {t("nav.categories")}
             </span>
             {activeCategory && (
               <button
+                type="button"
                 onClick={() => {
                   logTelemetry("FILTER: RESET_CATEGORY");
                   setActiveCategory?.(null);
@@ -152,41 +153,27 @@ export default function Sidebar({
               </button>
             )}
           </div>
-          <nav className="space-y-1">
-            {categories.map((cat) => {
-              const isSelected = activeCategory === cat.slug;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => {
-                    logTelemetry(`FILTER: CAT [${cat.name.toUpperCase()}]`);
-                    setActiveCategory?.(isSelected ? null : cat.slug);
-                  }}
-                  className={cn(
-                    "w-full flex items-center justify-between px-3 py-2 font-mono text-xs border rounded-sm transition-[border-color,background-color,color,transform,box-shadow] duration-150 active:scale-[0.96] text-left",
-                    isSelected
-                      ? "bg-primary/10 border-primary text-primary shadow-[0_0_8px_rgba(245,169,127,0.12)] font-semibold"
-                      : "border-transparent hover:border-border/60 hover:bg-muted/40 text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <div className="flex items-center gap-2">
-                    <HudTerminal className="size-3.5" />
-                    <span>{cat.name}</span>
-                  </div>
-                  <span
-                    className={cn(
-                      "px-1.5 py-0.5 rounded-xs text-[10px] font-semibold font-mono tabular-nums border",
-                      isSelected
-                        ? "border-primary/50 bg-primary/20 text-primary"
-                        : "border-border/40 bg-black/20 text-muted-foreground",
-                    )}
-                  >
-                    {cat.isActive ? t("common.active") : t("common.archived")}
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
+          <div className="relative flex items-center bg-black/40 border border-border/70 rounded px-2.5 py-1.5 focus-within:border-primary/50 transition-[border-color]">
+            <HudFolders className="size-3.5 text-primary/80 mr-2 shrink-0" />
+            <select
+              value={activeCategory ?? ""}
+              onChange={(e) => {
+                const val = e.target.value;
+                logTelemetry(`FILTER: CAT [${val ? val.toUpperCase() : "ALL"}]`);
+                setActiveCategory?.(val || null);
+              }}
+              className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground cursor-pointer"
+            >
+              <option value="" className="bg-card text-foreground">
+                [ALL CATEGORIES] ({categories.length})
+              </option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.slug} className="bg-card text-foreground">
+                  {cat.name} {!cat.isActive ? `(${t("common.archived")})` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
     </div>
