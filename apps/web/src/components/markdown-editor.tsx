@@ -112,6 +112,7 @@ type ToolbarState = {
   bold: boolean;
   italic: boolean;
   code: boolean;
+  codeBlock: boolean;
   quote: boolean;
   bulletList: boolean;
   orderedList: boolean;
@@ -134,6 +135,7 @@ function MarkdownToolbar({ editor, disabled }: { editor: Editor | null; disabled
             bold: currentEditor.isActive("bold"),
             italic: currentEditor.isActive("italic"),
             code: currentEditor.isActive("code"),
+            codeBlock: currentEditor.isActive("codeBlock"),
             quote: currentEditor.isActive("blockquote"),
             bulletList: currentEditor.isActive("bulletList"),
             orderedList: currentEditor.isActive("orderedList"),
@@ -154,10 +156,21 @@ function MarkdownToolbar({ editor, disabled }: { editor: Editor | null; disabled
           run: (currentEditor) => currentEditor.chain().focus().toggleItalic().run(),
         },
         {
-          label: t("editor.codeButton"),
+          label: "</>",
           ariaLabel: t("editor.code"),
           stateKey: "code",
-          run: (currentEditor) => currentEditor.chain().focus().toggleCode().run(),
+          run: (currentEditor) => {
+            if (currentEditor.state.selection.empty && !currentEditor.isActive("code")) {
+              return currentEditor.chain().focus().insertContent("`code`").run();
+            }
+            return currentEditor.chain().focus().toggleCode().run();
+          },
+        },
+        {
+          label: "```",
+          ariaLabel: "Code Block",
+          stateKey: "codeBlock",
+          run: (currentEditor) => currentEditor.chain().focus().toggleCodeBlock().run(),
         },
         {
           label: t("editor.quoteButton"),
