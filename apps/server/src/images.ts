@@ -192,17 +192,12 @@ function isTestRuntime() {
 }
 
 export function getImageStorage() {
-  const isConfigured = Boolean(
-    env.RUSTFS_ENDPOINT &&
-    env.RUSTFS_ACCESS_KEY &&
-    env.RUSTFS_SECRET_KEY &&
-    !env.RUSTFS_ACCESS_KEY.startsWith("replace-with-a-"),
-  );
-  storage ??= isConfigured
-    ? new S3ImageStorage()
-    : isTestRuntime() || env.NODE_ENV === "development"
-      ? new MemoryImageStorage()
-      : new S3ImageStorage();
+  storage ??=
+    env.RUSTFS_ENDPOINT && env.RUSTFS_ACCESS_KEY && env.RUSTFS_SECRET_KEY
+      ? new S3ImageStorage()
+      : isTestRuntime()
+        ? new MemoryImageStorage()
+        : new S3ImageStorage();
   return storage;
 }
 
