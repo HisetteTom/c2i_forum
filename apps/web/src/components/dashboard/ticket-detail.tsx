@@ -141,20 +141,22 @@ export function TicketDetail({
                 <div className="border-b border-border/40 pb-1 font-bold text-muted-foreground">
                   {auditLabels.title}
                 </div>
-                {statusHistory.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="grid grid-cols-[1fr_auto] gap-2 text-muted-foreground"
-                  >
-                    <span>
-                      {entry.fromStatus ? t(`status.${entry.fromStatus}`) : auditLabels.created} →{" "}
-                      {t(`status.${entry.toStatus}`)} // {entry.changedBy.name}
-                    </span>
-                    <time dateTime={entry.createdAt} className="text-muted-foreground/60">
-                      {formatTicketDate(entry.createdAt, language)}
-                    </time>
-                  </div>
-                ))}
+                {Array.from(new Map(statusHistory.map((entry) => [entry.id, entry])).values()).map(
+                  (entry) => (
+                    <div
+                      key={entry.id}
+                      className="grid grid-cols-[1fr_auto] gap-2 text-muted-foreground"
+                    >
+                      <span>
+                        {entry.fromStatus ? t(`status.${entry.fromStatus}`) : auditLabels.created} →{" "}
+                        {t(`status.${entry.toStatus}`)} // {entry.changedBy.name}
+                      </span>
+                      <time dateTime={entry.createdAt} className="text-muted-foreground/60">
+                        {formatTicketDate(entry.createdAt, language)}
+                      </time>
+                    </div>
+                  ),
+                )}
               </div>
             )}
             {selectedTicket.moderationMessage && (

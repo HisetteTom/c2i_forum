@@ -20,7 +20,7 @@ export function TicketDetail({
         <div className="flex flex-col h-full overflow-hidden">
           <div className="p-4 border-b border-border bg-card/10 flex items-center justify-between">
             <div className="text-xs font-bold text-foreground">
-              // INSPECT_CORE: <span className="text-primary">{ticket.id}</span>
+              Ticket #<span className="text-primary">{ticket.id}</span>
             </div>
             <div className="text-[10px] text-muted-foreground font-mono">
               [NODE: {ticket.category.toUpperCase()}]
