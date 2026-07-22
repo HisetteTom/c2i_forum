@@ -67,9 +67,9 @@ export function TicketDetail({
                 <button
                   type="button"
                   onClick={onBack}
-                  className="px-2.5 py-1 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer"
+                  className="px-3 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer"
                 >
-                  {t("common.backToTickets")}
+                  ← {t("common.backToTickets")}
                 </button>
               )}
               <div className="text-xs font-bold text-foreground">

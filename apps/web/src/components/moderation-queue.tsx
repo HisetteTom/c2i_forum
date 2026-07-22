@@ -101,9 +101,9 @@ export function ModerationQueue({ onBack }: { onBack: () => void }) {
         <button
           type="button"
           onClick={onBack}
-          className="border border-border/60 px-2 py-1 font-mono text-[9px] text-muted-foreground hover:border-primary/50 hover:text-primary"
+          className="px-3 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer"
         >
-          {t("common.backToForum")}
+          ← {t("common.backToTickets")}
         </button>
       </div>
       <div className="flex-1 space-y-5 overflow-y-auto p-5">

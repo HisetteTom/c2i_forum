@@ -115,9 +115,9 @@ export default function CategoryManagement({
         <button
           type="button"
           onClick={onBack}
-          className="border border-border/50 px-2 py-1 text-[10px] text-muted-foreground hover:border-primary hover:text-primary"
+          className="px-3 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer"
         >
-          {t("common.backToFeed")}
+          ← {t("common.backToTickets")}
         </button>
       </div>
 

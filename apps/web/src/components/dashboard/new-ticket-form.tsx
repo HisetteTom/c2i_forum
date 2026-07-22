@@ -74,9 +74,9 @@ export function NewTicketForm({
         <button
           type="button"
           onClick={onCancel}
-          className="text-[10px] text-muted-foreground hover:text-primary transition-[border-color,color,transform] border border-border/40 hover:border-primary/40 px-2 py-0.5 rounded-xs active:scale-95 cursor-pointer font-mono"
+          className="px-3 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer"
         >
-          {t("newTicket.abort")}
+          ← {t("common.backToTickets")}
         </button>
       </div>
 
