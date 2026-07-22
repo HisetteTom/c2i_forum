@@ -9,6 +9,7 @@ import {
   HudUser,
   HudWifi,
 } from "@/components/hud-icons";
+import { HudLottieScanner } from "@/components/hud-lottie";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import { compactTicketId, formatTicketDate } from "./api";
 import type { Ticket } from "./types";
@@ -103,8 +104,8 @@ export function TicketFeed({
       {/* Ticket Listing Feed */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
         {isLoading ? (
-          <div className="h-full flex items-center justify-center p-8 border border-dashed border-border/40 rounded text-center">
-            <HudTerminal className="size-8 text-primary/60 mb-3 animate-pulse" />
+          <div className="h-full flex flex-col items-center justify-center p-8 border border-dashed border-border/40 rounded text-center">
+            <HudLottieScanner className="size-10 mb-3" />
             <span className="text-xs font-bold text-muted-foreground">{t("feed.querying")}</span>
           </div>
         ) : error ? (
