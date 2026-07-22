@@ -92,9 +92,9 @@ export function TicketFeed({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t("feed.searchPlaceholder")}
-            className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/45"
+            className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/70"
           />
-          <HudSearch className="size-3.5 text-muted-foreground/60" />
+          <HudSearch className="size-3.5 text-muted-foreground/80" />
         </div>
       </div>
 
@@ -160,19 +160,25 @@ export function TicketFeed({
                     {ticket.body}
                   </p>
 
-                  <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground/80 font-mono">
+                  <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground font-mono">
                     <div className="flex items-center gap-1.5 truncate max-w-[200px]">
-                      <HudUser className="size-3 text-muted-foreground/50 shrink-0" />
-                      <span className="truncate">{ticket.author.name}</span>
+                      <HudUser className="size-3 text-muted-foreground/80 shrink-0" />
+                      <span className="truncate font-medium text-foreground/90">
+                        {ticket.author.name}
+                      </span>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="flex items-center gap-1">
-                        <HudMessage className="size-3 text-muted-foreground/50" />
-                        <span className="tabular-nums">{ticket.repliesCount}</span>
+                        <HudMessage className="size-3 text-muted-foreground/80" />
+                        <span className="tabular-nums font-medium text-foreground/90">
+                          {ticket.repliesCount}
+                        </span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <HudClock className="size-3 text-muted-foreground/50" />
-                        <span>{formatTicketDate(ticket.updatedAt, language)}</span>
+                        <HudClock className="size-3 text-muted-foreground/80" />
+                        <span className="font-medium text-foreground/90">
+                          {formatTicketDate(ticket.updatedAt, language)}
+                        </span>
                       </div>
                     </div>
                   </div>

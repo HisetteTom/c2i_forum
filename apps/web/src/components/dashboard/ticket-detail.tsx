@@ -31,6 +31,7 @@ export function TicketDetail({
   setReplyBody,
   isReplying,
   handleReplySubmit,
+  onBack,
 }: {
   selectedTicket: Ticket | null;
   isStaff: boolean;
@@ -49,19 +50,31 @@ export function TicketDetail({
   setReplyBody: (body: string) => void;
   isReplying: boolean;
   handleReplySubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onBack?: () => void;
 }) {
   const { language, t, error: translateError } = useI18n();
   const selectedImageUrls = Object.fromEntries(
     (selectedTicket?.images ?? []).map((image) => [image.id, image.url]),
   );
   return (
-    <div className="hidden xl:flex flex-col h-full overflow-hidden bg-card/5">
+    <div className="flex flex-col h-full overflow-hidden bg-card/5">
       {selectedTicket ? (
         <div className="flex flex-col h-full overflow-hidden">
-          {/* Telemetry Header */}
+          {/* Telemetry & Back Button Header */}
           <div className="p-4 border-b border-border bg-card/10 flex items-center justify-between">
-            <div className="text-xs font-bold text-foreground">
-              {t("detail.inspectCore")} <span className="text-primary">{selectedTicket.id}</span>
+            <div className="flex items-center gap-3">
+              {onBack && (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="px-2.5 py-1 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer"
+                >
+                  {t("common.backToTickets")}
+                </button>
+              )}
+              <div className="text-xs font-bold text-foreground">
+                {t("detail.inspectCore")} <span className="text-primary">{selectedTicket.id}</span>
+              </div>
             </div>
             <div className="text-[10px] text-muted-foreground font-mono">
               {t("detail.node", { category: selectedTicket.category.slug.toUpperCase() })}
@@ -74,18 +87,18 @@ export function TicketDetail({
             <div className="p-3 border border-border bg-black/20 rounded font-mono text-[10px] space-y-1.5 relative">
               <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-border" />
               <div className="flex justify-between">
-                <span className="text-muted-foreground/60">{t("detail.ticketId")}</span>
+                <span className="text-muted-foreground font-semibold">{t("detail.ticketId")}</span>
                 <span className="text-foreground font-bold">{selectedTicket.id}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground/60">{t("detail.sender")}</span>
-                <span className="text-foreground truncate max-w-[240px]">
+                <span className="text-muted-foreground font-semibold">{t("detail.sender")}</span>
+                <span className="text-foreground font-medium truncate max-w-[240px]">
                   {selectedTicket.author.name}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground/60">{t("detail.timestamp")}</span>
-                <span className="text-foreground">
+                <span className="text-muted-foreground font-semibold">{t("detail.timestamp")}</span>
+                <span className="text-foreground font-medium">
                   {formatTicketDate(selectedTicket.createdAt, language)}
                 </span>
               </div>
