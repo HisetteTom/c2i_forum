@@ -79,7 +79,9 @@ export function TicketList({
           </div>
         </div>
         <div className="relative flex items-center bg-black/30 border border-border/70 rounded px-3 py-2 focus-within:border-primary/50 focus-within:shadow-[0_0_8px_rgba(245,169,127,0.15)]">
-          <span className="text-primary font-bold mr-2 text-xs">$ QUERY:</span>
+          <span className="text-primary font-bold mr-2 text-xs shrink-0 whitespace-nowrap">
+            $ QUERY:
+          </span>
           <input
             type="text"
             value={searchQuery}
