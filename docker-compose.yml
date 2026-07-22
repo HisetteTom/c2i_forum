@@ -62,7 +62,7 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: postgres:18
+    image: postgres:18-alpine
     container_name: c2i_forum-postgres
     environment:
       POSTGRES_DB: c2i_forum
