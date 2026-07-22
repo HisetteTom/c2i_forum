@@ -60,11 +60,13 @@
   "devDependencies": {
     "@c2i_forum/config": "workspace:*",
     "@types/bun": "^1.3.14",
+    "@types/pg": "^8.20.0",
     "@vitest/coverage-v8": "4.1.10",
     "husky": "^9.1.7",
     "lint-staged": "^17.1.0",
     "oxfmt": "^0.59.0",
     "oxlint": "^1.74.0",
+    "pg": "^8.22.0",
     "rolldown": "1.2.0",
     "typescript": "^7.0.2",
     "vite-plus": "0.2.5",
