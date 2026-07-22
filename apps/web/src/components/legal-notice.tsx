@@ -1,5 +1,4 @@
 import { useI18n } from "@/lib/i18n";
-import { HudShieldCheck } from "./hud-icons";
 
 export function LegalNotice({ onBack }: { onBack: () => void }) {
   const { language } = useI18n();
@@ -11,7 +10,7 @@ export function LegalNotice({ onBack }: { onBack: () => void }) {
       <div className="flex items-center justify-between border-b border-border bg-card/10 p-4">
         <div>
           <div className="text-xs font-bold text-foreground">
-            {isFr ? "// MENTIONS LÉGALES & COOKIES" : "// LEGAL NOTICE & PRIVACY"}
+            {isFr ? "// MENTIONS_LEGALES_&_COOKIES" : "// LEGAL_NOTICE_&_PRIVACY"}
           </div>
           <div className="mt-1 text-[10px] text-muted-foreground">
             {isFr
@@ -31,32 +30,30 @@ export function LegalNotice({ onBack }: { onBack: () => void }) {
       {/* Main Content */}
       <div className="p-6 space-y-6 max-w-4xl font-sans text-xs text-foreground leading-relaxed">
         {/* RGPD & Data Policy */}
-        <div className="p-4 border border-border/70 bg-black/20 rounded space-y-3 relative font-mono">
+        <div className="p-4 border border-border/70 bg-card/40 dark:bg-black/20 rounded space-y-3 relative font-mono">
           <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-primary" />
-          <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-            <HudShieldCheck className="size-4" />
+          <h2 className="text-sm font-bold text-primary">
             <span>
               {isFr
-                ? "1. Protection des Données Personnelles (RGPD)"
-                : "1. Personal Data Protection (GDPR)"}
+                ? "// 01_PROTECTION_DES_DONNEES_PERSONNELLES_(RGPD)"
+                : "// 01_PERSONAL_DATA_PROTECTION_(GDPR)"}
             </span>
           </h2>
           <p className="text-xs font-sans text-foreground">
             {isFr
-              ? "Conformément au Règlement Général sur la Protection des Données (RGPD), les informations collectées lors de la création de votre compte (adresse e-mail institutionnelle @junia.com, nom d'utilisateur) et la création de vos tickets de support sont strictement réservées à la gestion des requêtes informatiques par l'équipe C2I."
+              ? "Conformément au Règlement Général sur la Protection des Données (RGPD), les informations collectées lors de la création de votre compte (adresse e-mail institutionnelle @junia.com, nom d'utilisateur) et la création de vos tickets de support sont strictly réservées à la gestion des requêtes informatiques par l'équipe C2I."
               : "In accordance with the General Data Protection Regulation (GDPR), information collected during account creation (institutional @junia.com email address, username) and support ticket creation is strictly restricted to managing IT requests by the C2I team."}
           </p>
         </div>
 
         {/* Cookies & Local Storage */}
-        <div className="p-4 border border-border/70 bg-black/20 rounded space-y-3 relative font-mono">
+        <div className="p-4 border border-border/70 bg-card/40 dark:bg-black/20 rounded space-y-3 relative font-mono">
           <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-primary" />
-          <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-            <HudShieldCheck className="size-4" />
+          <h2 className="text-sm font-bold text-primary">
             <span>
               {isFr
-                ? "2. Utilisation des Cookies & Stockage Local"
-                : "2. Cookies & Local Storage Usage"}
+                ? "// 02_UTILISATION_DES_COOKIES_&_STOCKAGE_LOCAL"
+                : "// 02_COOKIES_&_LOCAL_STORAGE_USAGE"}
             </span>
           </h2>
           <p className="text-xs font-sans text-foreground">
@@ -67,11 +64,10 @@ export function LegalNotice({ onBack }: { onBack: () => void }) {
         </div>
 
         {/* Droits d'accès */}
-        <div className="p-4 border border-border/70 bg-black/20 rounded space-y-3 relative font-mono">
+        <div className="p-4 border border-border/70 bg-card/40 dark:bg-black/20 rounded space-y-3 relative font-mono">
           <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-primary" />
-          <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-            <HudShieldCheck className="size-4" />
-            <span>{isFr ? "3. Vos Droits & Rectification" : "3. Your Rights & Access"}</span>
+          <h2 className="text-sm font-bold text-primary">
+            <span>{isFr ? "// 03_VOS_DROITS_&_RECTIFICATION" : "// 03_YOUR_RIGHTS_&_ACCESS"}</span>
           </h2>
           <p className="text-xs font-sans text-foreground">
             {isFr

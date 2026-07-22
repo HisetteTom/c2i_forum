@@ -11,7 +11,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
       <div className="flex items-center justify-between border-b border-border bg-card/10 p-4">
         <div>
           <div className="text-xs font-bold text-foreground">
-            {isFr ? "// À PROPOS DE NOUS" : "// ABOUT US"}
+            {isFr ? "// A_PROPOS_DE_NOUS" : "// ABOUT_US"}
           </div>
           <div className="mt-1 text-[10px] text-muted-foreground">
             {isFr
@@ -47,7 +47,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
         {/* Contact Info Cards Grid */}
         <div className="space-y-3">
           <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-            {isFr ? "// NOUS CONTACTER & RETROUVER" : "// CONTACT & LOCATION"}
+            {isFr ? "// NOUS_CONTACTER_&_RETROUVER" : "// CONTACT_&_LOCATION"}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Discord */}
