@@ -260,7 +260,9 @@ export function MarkdownEditor({
   useEffect(() => {
     if (!editor) return;
     editor.setEditable(!disabled);
-    updateEditorMarkdown(editor, value);
+    if (!editor.isFocused) {
+      updateEditorMarkdown(editor, value);
+    }
   }, [disabled, editor, value]);
 
   const handleImageChange = async (file: File | undefined) => {
