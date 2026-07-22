@@ -3,6 +3,7 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   test: {
     include: ["apps/server/src/**/*.test.ts"],
+    fileParallelism: false,
     exclude: ["**/node_modules/**", "**/dist/**"],
   },
   lint: {

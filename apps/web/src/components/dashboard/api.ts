@@ -1,0 +1,107 @@
+import { env } from "@c2i_forum/env/web";
+
+export function buildTicketListUrl({
+  activeNav,
+  activeCategory,
+  searchQuery,
+  statusFilter,
+  cursor,
+}: {
+  activeNav: string;
+  activeCategory: string | null;
+  searchQuery: string;
+  statusFilter: string;
+  cursor?: string;
+}) {
+  const url = new URL("/api/tickets", env.VITE_SERVER_URL);
+  if (activeNav === "archives") {
+    url.searchParams.set("status", "CLOSED");
+  } else if (statusFilter !== "ALL") {
+    url.searchParams.set("status", statusFilter);
+  }
+  if (activeNav === "my-tickets") url.searchParams.set("mine", "true");
+  if (activeCategory) url.searchParams.set("category", activeCategory);
+  if (searchQuery.trim()) url.searchParams.set("search", searchQuery.trim());
+  if (cursor) url.searchParams.set("cursor", cursor);
+  return url;
+}
+
+export function compactTicketId(id: string) {
+  return `TKT-${id.slice(0, 8).toUpperCase()}`;
+}
+
+export function formatTicketDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+export function getAuditLabels() {
+  const language = typeof navigator === "undefined" ? "en" : navigator.language.toLowerCase();
+  return language.startsWith("fr")
+    ? { title: "// HISTORIQUE_DES_STATUTS", created: "CRÉÉ" }
+    : { title: "// STATUS_AUDIT_TRAIL", created: "CREATED" };
+}
+export const ticketDraftStorageKeyPrefix = "c2i-forum:new-ticket-draft";
+type TicketDraft = {
+  title: string;
+  body: string;
+  categorySlug: string;
+};
+export const emptyTicketDraft: TicketDraft = { title: "", body: "", categorySlug: "" };
+
+export function readTicketDraft(storageKey: string): TicketDraft {
+  if (typeof localStorage === "undefined") return { ...emptyTicketDraft };
+  try {
+    const rawDraft = localStorage.getItem(storageKey);
+    if (!rawDraft) return { ...emptyTicketDraft };
+    const draft = JSON.parse(rawDraft) as {
+      title?: unknown;
+      body?: unknown;
+      categorySlug?: unknown;
+    };
+    return {
+      title: typeof draft.title === "string" ? draft.title : "",
+      body: typeof draft.body === "string" ? draft.body : "",
+      categorySlug: typeof draft.categorySlug === "string" ? draft.categorySlug : "",
+    };
+  } catch {
+    return { ...emptyTicketDraft };
+  }
+}
+
+export function ticketDraftStorageKey(userId: string) {
+  return `${ticketDraftStorageKeyPrefix}:${userId}`;
+}
+const maxImageBytes = 10 * 1024 * 1024;
+
+export async function uploadForumImage(file: File) {
+  if (file.size > maxImageBytes) throw new Error("IMAGE_TOO_LARGE");
+  const authorizationResponse = await fetch(new URL("/api/images/authorize", env.VITE_SERVER_URL), {
+    method: "POST",
+    credentials: "include",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      fileName: file.name,
+      contentType: file.type,
+      size: file.size,
+    }),
+  });
+  if (!authorizationResponse.ok) throw new Error("IMAGE_AUTHORIZE_FAILED");
+  const authorization = (await authorizationResponse.json()) as {
+    image: { id: string };
+    upload: { url: string; method: "PUT"; headers: Record<string, string> };
+  };
+  const uploadResponse = await fetch(authorization.upload.url, {
+    method: authorization.upload.method,
+    headers: authorization.upload.headers,
+    body: file,
+  });
+  if (!uploadResponse.ok) throw new Error("IMAGE_UPLOAD_FAILED");
+  const completionResponse = await fetch(
+    new URL(`/api/images/${authorization.image.id}/complete`, env.VITE_SERVER_URL),
+    { method: "POST", credentials: "include" },
+  );
+  if (!completionResponse.ok) throw new Error("IMAGE_VALIDATE_FAILED");
+  return `attachment://${authorization.image.id}`;
+}

@@ -4,9 +4,12 @@
   white-space: pre-wrap;
 }
 
-.tiptap:empty::before {
+.tiptap:empty::before,
+.tiptap:has(> p:only-child > br:only-child)::before {
   color: hsl(var(--muted-foreground) / 0.45);
   content: attr(data-placeholder);
+  float: left;
+  height: 0;
   pointer-events: none;
 }
 
@@ -65,4 +68,17 @@
 .tiptap a {
   color: hsl(var(--primary));
   text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.15em;
+}
+
+.tiptap img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  outline: 1px solid oklch(1 0 0 / 0.1);
+}
+
+.tiptap p + p {
+  margin-top: 0.75rem;
 }
