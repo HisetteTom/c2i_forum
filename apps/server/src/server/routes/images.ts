@@ -66,8 +66,12 @@ app.post("/api/images/authorize", async (c) => {
       },
       201,
     );
-  } catch {
-    await db.delete(image).where(eq(image.id, id));
+  } catch (error) {
+    console.error("[IMAGE_AUTHORIZE_ERROR]", error);
+    await db
+      .delete(image)
+      .where(eq(image.id, id))
+      .catch(() => undefined);
     return c.json(
       { error: { code: "IMAGE_STORAGE_UNAVAILABLE", message: "Image upload is unavailable" } },
       503,

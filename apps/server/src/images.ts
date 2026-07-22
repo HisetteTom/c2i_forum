@@ -45,6 +45,13 @@ export interface ImageObjectStorage {
   delete(key: string): Promise<void>;
 }
 
+function formatPresignedUrlForClient(url: string): string {
+  if (url.includes("http://rustfs:9000")) {
+    return url.replace("http://rustfs:9000", "http://localhost:9000");
+  }
+  return url;
+}
+
 class S3ImageStorage implements ImageObjectStorage {
   private readonly client: S3Client;
   private readonly bucket: string;
@@ -80,7 +87,7 @@ class S3ImageStorage implements ImageObjectStorage {
 
   async createUploadUrl(key: string, contentType: AllowedImageType, contentLength: number) {
     await this.ensureBucket();
-    return getSignedUrl(
+    const signedUrl = await getSignedUrl(
       this.client,
       new PutObjectCommand({
         Bucket: this.bucket,
@@ -90,12 +97,16 @@ class S3ImageStorage implements ImageObjectStorage {
       }),
       { expiresIn: 15 * 60 },
     );
+    return formatPresignedUrlForClient(signedUrl);
   }
 
   async createDownloadUrl(key: string) {
-    return getSignedUrl(this.client, new GetObjectCommand({ Bucket: this.bucket, Key: key }), {
-      expiresIn: IMAGE_URL_TTL_SECONDS,
-    });
+    const signedUrl = await getSignedUrl(
+      this.client,
+      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+      { expiresIn: IMAGE_URL_TTL_SECONDS },
+    );
+    return formatPresignedUrlForClient(signedUrl);
   }
 
   async get(key: string): Promise<StoredObject> {
@@ -181,12 +192,17 @@ function isTestRuntime() {
 }
 
 export function getImageStorage() {
-  storage ??=
-    env.RUSTFS_ENDPOINT && env.RUSTFS_ACCESS_KEY && env.RUSTFS_SECRET_KEY
-      ? new S3ImageStorage()
-      : isTestRuntime()
-        ? new MemoryImageStorage()
-        : new S3ImageStorage();
+  const isConfigured = Boolean(
+    env.RUSTFS_ENDPOINT &&
+    env.RUSTFS_ACCESS_KEY &&
+    env.RUSTFS_SECRET_KEY &&
+    !env.RUSTFS_ACCESS_KEY.startsWith("replace-with-a-"),
+  );
+  storage ??= isConfigured
+    ? new S3ImageStorage()
+    : isTestRuntime() || env.NODE_ENV === "development"
+      ? new MemoryImageStorage()
+      : new S3ImageStorage();
   return storage;
 }
 
