@@ -33,14 +33,14 @@ services:
       - "3000:3000"
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/c2i_forum
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/c2i_forum
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-replace-with-a-random-secret-at-least-32-characters}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3001}
       ADMIN_BOOTSTRAP_TOKEN: ${ADMIN_BOOTSTRAP_TOKEN:-}
       RUSTFS_ENDPOINT: ${RUSTFS_ENDPOINT:-http://rustfs:9000}
-      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?RUSTFS_ACCESS_KEY must be set}
-      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?RUSTFS_SECRET_KEY must be set}
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-replace-with-a-rustfs-access-key}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-replace-with-a-rustfs-secret-key}
       RUSTFS_BUCKET: ${RUSTFS_BUCKET:-c2i-forum-images}
     depends_on:
       postgres:
@@ -67,7 +67,7 @@ services:
     environment:
       POSTGRES_DB: c2i_forum
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
     ports:
       - "5432:5432"
     volumes:
@@ -84,8 +84,8 @@ services:
     container_name: c2i_forum-rustfs
     command: ["/data"]
     environment:
-      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?RUSTFS_ACCESS_KEY must be set}
-      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?RUSTFS_SECRET_KEY must be set}
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-replace-with-a-rustfs-access-key}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-replace-with-a-rustfs-secret-key}
     ports:
       - "9000:9000"
       - "9001:9001"

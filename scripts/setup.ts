@@ -1,6 +1,11 @@
+import { copyFileSync, existsSync } from "node:fs";
 import { spawn } from "bun";
 import { Client } from "pg";
 import * as dotenv from "dotenv";
+
+if (!existsSync(".env") && existsSync(".env.example")) {
+  copyFileSync(".env.example", ".env");
+}
 
 dotenv.config({ path: "apps/server/.env" });
 dotenv.config({ path: ".env" });
