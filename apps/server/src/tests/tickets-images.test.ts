@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import app from "./index";
+import app from "../index";
 import { db, sql, headers, origin, signUp, cookieFrom } from "./test-utils";
 import { createStaffCookie, createCategory } from "./ticket-fixtures";
 import sharp from "sharp";
-import { getImageStorage } from "./images";
+import { getImageStorage } from "../images";
 import { resetDatabase } from "./test-utils";
 
 beforeEach(resetDatabase);

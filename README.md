@@ -29,15 +29,24 @@ bun install
 
 ## Database Setup
 
-This project uses PostgreSQL with Drizzle ORM.
-
-1. Make sure you have a PostgreSQL database set up.
-2. Update your `apps/server/.env` file with your PostgreSQL connection details.
-
-3. Apply the schema to your database:
+This project uses PostgreSQL with Drizzle ORM. Copy `.env.example` to `.env` when using
+Docker Compose, or configure `apps/server/.env` for local development.
 
 ```bash
-bun run db:push
+cp .env.example .env
+bun run db:start
+bun run db:migrate
+```
+
+`db:migrate` is the reproducible schema path; it applies the checked-in migrations and
+never creates a SQLite database. The first Admin must be established explicitly after a
+Junia account exists:
+
+```bash
+curl -X POST http://localhost:3000/api/bootstrap/admin \\
+  -H "x-bootstrap-token: $ADMIN_BOOTSTRAP_TOKEN" \\
+  -H "content-type: application/json" \\
+  -d '{"email":"admin@junia.com"}'
 ```
 
 Then, run the development server:
@@ -47,8 +56,8 @@ bun run dev
 ```
 
 Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
-Use the Expo Go app to run the mobile application.
-The API is running at [http://localhost:3000](http://localhost:3000).
+Use the Expo Go app to run the mobile application. The API is running at
+[http://localhost:3000](http://localhost:3000).
 
 ## UI Customization
 
@@ -80,16 +89,41 @@ If you want to add app-specific blocks instead of shared primitives, run the sha
 
 ### Docker Compose
 
-- Target: web
-- Config: `docker-compose.yml` (app Dockerfiles live in `apps/*/Dockerfile`)
-- Build images: bun run docker:build
-- Start: bun run docker:up
-- Logs: bun run docker:logs
-- Stop: bun run docker:down
+The compose stack runs the web UI, Hono API, PostgreSQL, and RustFS. The API container
+waits for healthy database/storage services, applies checked-in migrations before start,
+and exposes `/healthz` (process liveness) and `/readyz` (PostgreSQL readiness).
 
-Environment variables are read from each app's `.env` file (baked into web builds for public variables) and overridden in `docker-compose.yml` for container networking.
+```bash
+cp .env.example .env
+bun run docker:up
+curl http://localhost:3000/readyz
+```
 
-For more details, see the guide on [Deploying with Docker Compose](https://www.better-t-stack.dev/docs/guides/docker).
+- Build images: `bun run docker:build`
+- Start: `bun run docker:up`
+- Logs: `bun run docker:logs`
+- Stop: `bun run docker:down`
+
+Do not commit `.env` or production credentials. For deployment, keep the encrypted
+production env file and its `DOTENV_PRIVATE_KEY` in the deployment secret store, then
+run Compose through dotenvx so the same variables are injected without putting plaintext
+credentials in the repository. For example:
+
+```bash
+bunx dotenvx run -f .env.production -- docker compose up -d --build
+```
+
+RustFS is private: its endpoint, bucket, and credentials are supplied only to the API
+container. Orphan quarantined Images are removed hourly in production; operators can
+run the deterministic maintenance operation manually when needed:
+
+```bash
+curl -X POST http://localhost:3000/api/internal/images/cleanup \\
+  -H "x-bootstrap-token: $ADMIN_BOOTSTRAP_TOKEN"
+```
+
+The MVP has no Arcjet key, CAPTCHA, AI moderation, or external profanity provider.
+The native Expo client is intentionally unchanged.
 
 ## Git Hooks and Formatting
 

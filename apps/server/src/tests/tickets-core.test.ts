@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import app from "./index";
+import app from "../index";
 import { db, ticket, headers, origin, signUp, cookieFrom } from "./test-utils";
 import { createStaffCookie, createCategory, createUser } from "./ticket-fixtures";
 import { resetDatabase } from "./test-utils";

@@ -2,9 +2,9 @@ import { db } from "@c2i_forum/db";
 import { sql } from "drizzle-orm";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 export { db, sql, ticket };
-import { setImageStorageForTests } from "./images";
-import { resetAbuseProtection } from "./server/abuse-protection";
-import app from "./index";
+import { setImageStorageForTests } from "../images";
+import { resetAbuseProtection } from "../server/abuse-protection";
+import app from "../index";
 
 export const origin = "http://localhost:3001";
 export const headers = { "content-type": "application/json", origin };

@@ -4,7 +4,6 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@c2i_forum/ui/components/dropdown-menu";
@@ -31,18 +30,35 @@ export default function UserMenu() {
     );
   }
 
+  const userRole = (session.user as { role?: string }).role;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" />}>
         {session.user.name}
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-card">
+      <DropdownMenuContent className="w-auto min-w-[260px] font-mono text-xs bg-card border-border p-2">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>{t("common.myAccount")}</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>{session.user.email}</DropdownMenuItem>
+          <div className="px-2 py-1.5 space-y-1">
+            <div className="flex items-center justify-between text-[10px] text-muted-foreground/80 font-bold">
+              <span>{t("common.myAccount")}</span>
+              {userRole && (
+                <span className="text-[#b7bdf8] text-[9px] px-1 py-0.5 rounded bg-primary/10 border border-primary/20">
+                  [{t(`role.${userRole}`)}]
+                </span>
+              )}
+            </div>
+            <div className="font-semibold text-foreground truncate" title={session.user.name}>
+              {session.user.name}
+            </div>
+            <div className="text-[11px] text-muted-foreground truncate" title={session.user.email}>
+              {session.user.email}
+            </div>
+          </div>
+          <DropdownMenuSeparator className="my-1.5" />
           <DropdownMenuItem
             variant="destructive"
+            className="cursor-pointer whitespace-nowrap text-xs font-semibold"
             onClick={() => {
               authClient.signOut({
                 fetchOptions: {

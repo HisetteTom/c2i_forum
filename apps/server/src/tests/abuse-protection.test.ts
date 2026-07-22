@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import app from "./index";
-import { ABUSE_POLICY_VERSION, shouldHoldContent } from "./server/abuse-config";
+import app from "../index";
+import { ABUSE_POLICY_VERSION, shouldHoldContent } from "../server/abuse-config";
 import { db, headers, signUp, cookieFrom, resetDatabase } from "./test-utils";
 import { createCategory, createStaffCookie } from "./ticket-fixtures";
 

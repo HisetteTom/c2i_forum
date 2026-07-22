@@ -1,6 +1,6 @@
 import { db, sql } from "./test-utils";
 import { expect } from "vitest";
-import app from "./index";
+import app from "../index";
 import { headers } from "./test-utils";
 import { signUp, cookieFrom } from "./test-utils";
 
