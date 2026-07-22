@@ -31,6 +31,8 @@ export default function Sidebar({
     { id: "my-tickets", label: t("nav.myTickets"), code: "02", icon: HudUser },
     { id: "new-ticket", label: t("nav.newTicket"), code: "03", icon: HudPlus },
     { id: "archives", label: t("nav.archives"), code: "04", icon: HudArchives },
+    { id: "about-us", label: t("nav.aboutUs"), code: "08", icon: HudUser },
+    { id: "legal-notice", label: t("nav.legalNotice"), code: "09", icon: HudShieldCheck },
   ];
 
   const adminItems = [
