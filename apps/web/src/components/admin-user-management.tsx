@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { env } from "@c2i_forum/env/web";
+import { HudSearch } from "@/components/hud-icons";
 import { useI18n } from "@/lib/i18n";
 
 export type ManagedUser = {
@@ -22,6 +23,7 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
   const { language, t } = useI18n();
   const roles: ManagedUser["role"][] = ["STUDENT", "TECHNICIAN", "ADMIN"];
   const [users, setUsers] = useState<ManagedUser[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +79,17 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
     }
   };
 
+  const filteredUsers = users.filter((user) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase().trim();
+    return (
+      user.name.toLowerCase().includes(q) ||
+      user.email.toLowerCase().includes(q) ||
+      user.role.toLowerCase().includes(q) ||
+      t(`role.${user.role}`).toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div className="flex h-full flex-col bg-card/5 font-mono">
       <div className="flex items-center justify-between border-b border-border bg-card/10 p-4">
@@ -87,13 +100,26 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
         <button
           type="button"
           onClick={onBack}
-          className="min-h-10 border border-border/60 px-3 py-2 text-[10px] text-muted-foreground transition-[border-color,color,transform] hover:border-primary/50 hover:text-primary active:scale-[0.96]"
+          className="min-h-10 border border-primary/50 bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition-[background-color,transform] hover:bg-primary/20 active:scale-[0.96]"
         >
           {t("common.backToTickets")}
         </button>
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
+        {/* Search Console */}
+        <div className="relative flex items-center rounded border border-border/70 bg-black/30 px-3 py-2 transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:shadow-[0_0_8px_rgba(245,169,127,0.15)]">
+          <span className="mr-2 text-xs font-bold text-primary">// SEARCH</span>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t("admin.searchPlaceholder")}
+            className="w-full border-none bg-transparent font-mono text-xs text-foreground outline-none placeholder:text-muted-foreground/70"
+          />
+          <HudSearch className="size-3.5 text-muted-foreground/80" />
+        </div>
+
         {error && (
           <div className="border border-destructive/40 bg-destructive/10 p-3 text-[10px] text-destructive">
             //{" "}
@@ -114,8 +140,12 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
           <div className="border border-dashed border-border/40 p-8 text-center text-xs text-muted-foreground">
             {t("admin.empty")}
           </div>
+        ) : filteredUsers.length === 0 ? (
+          <div className="border border-dashed border-border/40 p-8 text-center text-xs text-muted-foreground">
+            {t("admin.noSearchResults")}
+          </div>
         ) : (
-          users.map((user) => (
+          filteredUsers.map((user) => (
             <div
               key={user.id}
               className="grid gap-3 border border-border/60 bg-black/15 p-3 transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-[0_0_8px_rgba(245,169,127,0.08)] sm:grid-cols-[1fr_auto] sm:items-center"
