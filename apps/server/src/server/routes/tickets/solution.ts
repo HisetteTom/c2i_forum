@@ -73,16 +73,18 @@ app.post("/api/tickets/:id/solution", async (c) => {
       .update(comment)
       .set({ isSolution: false, updatedAt: now })
       .where(and(eq(comment.ticketId, ticketId), eq(comment.isSolution, true)));
-    const [solution] = await tx
-      .update(comment)
-      .set({ isSolution: true, updatedAt: now })
-      .where(eq(comment.id, target.id))
-      .returning();
-    const [updatedTicket] = await tx
-      .update(ticket)
-      .set({ status: "RESOLVED", updatedAt: now })
-      .where(and(eq(ticket.id, ticketId), eq(ticket.status, current.status)))
-      .returning({ id: ticket.id, status: ticket.status, updatedAt: ticket.updatedAt });
+    const [[solution], [updatedTicket]] = await Promise.all([
+      tx
+        .update(comment)
+        .set({ isSolution: true, updatedAt: now })
+        .where(eq(comment.id, target.id))
+        .returning(),
+      tx
+        .update(ticket)
+        .set({ status: "RESOLVED", updatedAt: now })
+        .where(and(eq(ticket.id, ticketId), eq(ticket.status, current.status)))
+        .returning({ id: ticket.id, status: ticket.status, updatedAt: ticket.updatedAt }),
+    ]);
     if (!solution || !updatedTicket) return { kind: "failed" as const };
     if (current.status !== "RESOLVED") {
       await tx.insert(ticketStatusHistory).values({

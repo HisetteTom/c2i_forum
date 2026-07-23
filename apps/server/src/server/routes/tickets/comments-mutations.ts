@@ -81,16 +81,18 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
     await tx.execute(
       sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${ticketId} FOR UPDATE`,
     );
-    const [currentTicket] = await tx
-      .select({ status: ticket.status, isVisible: ticket.isVisible })
-      .from(ticket)
-      .where(eq(ticket.id, ticketId))
-      .limit(1);
-    const [currentComment] = await tx
-      .select()
-      .from(comment)
-      .where(and(eq(comment.id, commentId), eq(comment.ticketId, ticketId)))
-      .limit(1);
+    const [[currentTicket], [currentComment]] = await Promise.all([
+      tx
+        .select({ status: ticket.status, isVisible: ticket.isVisible })
+        .from(ticket)
+        .where(eq(ticket.id, ticketId))
+        .limit(1),
+      tx
+        .select()
+        .from(comment)
+        .where(and(eq(comment.id, commentId), eq(comment.ticketId, ticketId)))
+        .limit(1),
+    ]);
     if (!currentTicket || !currentTicket.isVisible || !currentComment) {
       return { kind: "not-found" as const };
     }
@@ -189,16 +191,18 @@ app.delete("/api/tickets/:id/comments/:commentId", async (c) => {
     await tx.execute(
       sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${ticketId} FOR UPDATE`,
     );
-    const [currentTicket] = await tx
-      .select({ status: ticket.status, isVisible: ticket.isVisible })
-      .from(ticket)
-      .where(eq(ticket.id, ticketId))
-      .limit(1);
-    const [currentComment] = await tx
-      .select()
-      .from(comment)
-      .where(and(eq(comment.id, commentId), eq(comment.ticketId, ticketId)))
-      .limit(1);
+    const [[currentTicket], [currentComment]] = await Promise.all([
+      tx
+        .select({ status: ticket.status, isVisible: ticket.isVisible })
+        .from(ticket)
+        .where(eq(ticket.id, ticketId))
+        .limit(1),
+      tx
+        .select()
+        .from(comment)
+        .where(and(eq(comment.id, commentId), eq(comment.ticketId, ticketId)))
+        .limit(1),
+    ]);
     if (!currentTicket || !currentTicket.isVisible || !currentComment) {
       return { kind: "not-found" as const };
     }
