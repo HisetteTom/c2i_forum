@@ -81,12 +81,12 @@ export function NewTicketForm({ onSubmit, onCancel }: NewTicketFormProps) {
 
         {/* Category Select Grid */}
         <div className="space-y-2">
-          <label
+          <span
             id="new-ticket-domain-label"
             className="text-[10px] text-primary/80 font-bold block font-mono"
           >
             {"//"} SELECT_SYSTEM_DOMAIN
-          </label>
+          </span>
           <div
             role="group"
             aria-labelledby="new-ticket-domain-label"
