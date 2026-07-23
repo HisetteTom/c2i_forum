@@ -336,10 +336,12 @@ export function MarkdownEditor({
   );
 }
 
+const DEFAULT_IMAGE_URLS: Record<string, string> = {};
+
 export const MarkdownViewer = memo(function MarkdownViewer({
   value,
   className = "",
-  imageUrls = {},
+  imageUrls = DEFAULT_IMAGE_URLS,
 }: {
   value: string;
   className?: string;
