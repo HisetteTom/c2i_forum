@@ -3,7 +3,7 @@ import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
 import { logTelemetry } from "@/lib/telemetry";
 import type { ForumCategory } from "@/components/category-management";
-import { Route } from "@/routes/_auth/dashboard";
+import { useSearch } from "@tanstack/react-router";
 import { buildTicketListUrl } from "./api";
 import type { StatusHistoryEntry, Ticket, TicketListResponse } from "./types";
 
@@ -16,7 +16,7 @@ const AVAILABLE_STATUS_TRANSITIONS: Record<Ticket["status"], Ticket["status"][]>
 
 export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
   const { t } = useI18n();
-  const routeSearch = Route.useSearch();
+  const routeSearch = useSearch({ strict: false }) as { nav?: string };
   const searchNav = routeSearch?.nav;
   const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
   const [tickets, setTickets] = useState<Ticket[]>([]);

@@ -9,11 +9,15 @@ import { TicketFeed } from "./ticket-feed";
 import { TicketDetail } from "./ticket-detail";
 import { useDashboardState } from "./use-dashboard-state";
 import { ticketDraftStorageKey } from "./api";
-import { Route } from "@/routes/_auth/dashboard";
+import { useRouteContext } from "@tanstack/react-router";
 
 export function DashboardWorkspace() {
-  const { session } = Route.useRouteContext();
-  const sessionRole = (session.data?.user as { role?: string } | undefined)?.role;
+  const context = useRouteContext({ strict: false }) as {
+    session?: { data?: { user?: { id?: string; role?: string } } };
+  };
+  const session = context?.session;
+  const sessionUser = session?.data?.user;
+  const sessionRole = sessionUser?.role;
   const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
   const state = useDashboardState({ sessionRole });
   return (
@@ -51,7 +55,7 @@ export function DashboardWorkspace() {
         ) : state.activeNav === "new-ticket" ? (
           <NewTicketForm
             categories={state.activeCategories}
-            draftStorageKey={ticketDraftStorageKey(session.data?.user.id ?? "anonymous")}
+            draftStorageKey={ticketDraftStorageKey(sessionUser?.id ?? "anonymous")}
             onCancel={() => state.setActiveNav("all-tickets")}
             onCreated={(ticketId) => {
               state.setActiveNav("all-tickets");
