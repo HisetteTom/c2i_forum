@@ -36,25 +36,31 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
     const controller = new AbortController();
-    void fetch(new URL("/api/admin/users", env.VITE_SERVER_URL), {
-      credentials: "include",
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("USER_MANAGEMENT_UNAVAILABLE");
-        return (await response.json()) as { users: ManagedUser[] };
-      })
-      .then((body) => setUsers(body.users))
-      .catch((requestError: unknown) => {
-        if (requestError instanceof DOMException && requestError.name === "AbortError") return;
-        setError("USER_MANAGEMENT_UNAVAILABLE");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setIsLoading(false);
-      });
 
-    return () => controller.abort();
+    async function loadUsers() {
+      try {
+        const response = await fetch(new URL("/api/admin/users", env.VITE_SERVER_URL), {
+          credentials: "include",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("USER_MANAGEMENT_UNAVAILABLE");
+        const body = (await response.json()) as { users: ManagedUser[] };
+        if (active) setUsers(body.users);
+      } catch (requestError: unknown) {
+        if (requestError instanceof DOMException && requestError.name === "AbortError") return;
+        if (active) setError("USER_MANAGEMENT_UNAVAILABLE");
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+
+    void loadUsers();
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [t]);
 
   const updateRole = async (userId: string, role: ManagedUser["role"]) => {

@@ -100,12 +100,11 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
     setPaginationError(null);
     setNextCursor(null);
     setIsLoadingMore(false);
-    void fetch(url, { credentials: "include", signal: controller.signal })
-      .then(async (response) => {
+    async function loadTickets() {
+      try {
+        const response = await fetch(url, { credentials: "include", signal: controller.signal });
         if (!response.ok) throw new Error("Ticket request failed");
-        return (await response.json()) as TicketListResponse;
-      })
-      .then((body) => {
+        const body = (await response.json()) as TicketListResponse;
         if (ticketQueryGenerationRef.current !== queryGeneration) return;
         logTelemetry(`QUERY: ${activeNav.toUpperCase()} (${body.tickets.length} records)`);
         setTickets(body.tickets);
@@ -113,21 +112,21 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
         setSelectedTicketId((current) =>
           current && body.tickets.some((ticket) => ticket.id === current) ? current : null,
         );
-      })
-      .catch((requestError: unknown) => {
+      } catch (requestError: unknown) {
         if (requestError instanceof DOMException && requestError.name === "AbortError") return;
         if (ticketQueryGenerationRef.current !== queryGeneration) return;
         setTickets([]);
         setNextCursor(null);
         setSelectedTicketId(null);
         setError("TICKET_FEED_UNAVAILABLE");
-      })
-      .finally(() => {
+      } finally {
         if (!controller.signal.aborted && ticketQueryGenerationRef.current === queryGeneration) {
           setIsLoading(false);
         }
-      });
+      }
+    }
 
+    void loadTickets();
     return () => controller.abort();
   }, [activeNav, activeCategory, searchQuery, statusFilter, ticketQueryKey]);
 
@@ -164,25 +163,26 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
       return;
     }
     const controller = new AbortController();
-    const ticketRequest = fetch(new URL(`/api/tickets/${selectedTicketId}`, env.VITE_SERVER_URL), {
-      credentials: "include",
-      signal: controller.signal,
-    }).then(async (response) => {
-      if (!response.ok) throw new Error("Ticket detail request failed");
-      const body = (await response.json()) as { ticket: Ticket };
-      return body.ticket;
-    });
-    void Promise.all([ticketRequest, loadStatusHistory(selectedTicketId, controller.signal)])
-      .then(([ticket, history]) => {
-        setSelectedTicket(ticket);
+    const targetTicketId = selectedTicketId;
+    async function loadDetail() {
+      try {
+        const response = await fetch(
+          new URL(`/api/tickets/${targetTicketId}`, env.VITE_SERVER_URL),
+          { credentials: "include", signal: controller.signal },
+        );
+        if (!response.ok) throw new Error("Ticket detail request failed");
+        const body = (await response.json()) as { ticket: Ticket };
+        const history = await loadStatusHistory(targetTicketId, controller.signal);
+        setSelectedTicket(body.ticket);
         setStatusHistory(history);
-      })
-      .catch((requestError: unknown) => {
+      } catch (requestError: unknown) {
         if (requestError instanceof DOMException && requestError.name === "AbortError") return;
         setSelectedTicket(null);
         setStatusHistory([]);
-      });
+      }
+    }
 
+    void loadDetail();
     return () => controller.abort();
   }, [selectedTicketId, isStaff, loadStatusHistory]);
 
