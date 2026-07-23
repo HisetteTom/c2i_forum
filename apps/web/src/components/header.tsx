@@ -46,8 +46,8 @@ export default function Header() {
               }`}
             />
             <span>
-              [SYS: {isOnline ? "ONLINE" : "OFFLINE"} // DB:{" "}
-              {dbConnected ? "CONNECTED" : "DISCONNECTED"} // LATENCY:{" "}
+              [SYS: {isOnline ? "ONLINE" : "OFFLINE"} {"//"} DB:{" "}
+              {dbConnected ? "CONNECTED" : "DISCONNECTED"} {"//"} LATENCY:{" "}
               {latencyMs !== null ? `${latencyMs}ms` : "---"}]
             </span>
           </div>

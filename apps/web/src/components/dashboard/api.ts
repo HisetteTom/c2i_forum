@@ -31,11 +31,19 @@ export function compactTicketId(id: string) {
   return `TKT-${id.slice(0, 8).toUpperCase()}`;
 }
 
+const ticketDateFormatterFr = new Intl.DateTimeFormat("fr-FR", {
+  dateStyle: "short",
+  timeStyle: "short",
+});
+const ticketDateFormatterEn = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "short",
+  timeStyle: "short",
+});
+
 export function formatTicketDate(value: string, language: Language = "en") {
-  return new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-GB", {
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(new Date(value));
+  return (language === "fr" ? ticketDateFormatterFr : ticketDateFormatterEn).format(
+    new Date(value),
+  );
 }
 export const ticketDraftStorageKeyPrefix = "c2i-forum:new-ticket-draft";
 type TicketDraft = {

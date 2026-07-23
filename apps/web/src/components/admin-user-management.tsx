@@ -12,16 +12,23 @@ export type ManagedUser = {
   updatedAt: string;
 };
 
+const dateFormatterFr = new Intl.DateTimeFormat("fr-FR", {
+  dateStyle: "short",
+  timeStyle: "short",
+});
+const dateFormatterEn = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "short",
+  timeStyle: "short",
+});
+
 function formatUserDate(value: string, language: "en" | "fr") {
-  return new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-GB", {
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(new Date(value));
+  return (language === "fr" ? dateFormatterFr : dateFormatterEn).format(new Date(value));
 }
+
+const ROLES: ManagedUser["role"][] = ["STUDENT", "TECHNICIAN", "ADMIN"];
 
 export function AdminUserManagement({ onBack }: { onBack: () => void }) {
   const { language, t } = useI18n();
-  const roles: ManagedUser["role"][] = ["STUDENT", "TECHNICIAN", "ADMIN"];
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -168,7 +175,7 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
                   }
                   className="min-h-10 border border-border/60 bg-black/40 px-2 text-[10px] text-foreground outline-none transition-[border-color,box-shadow] focus:border-primary/60 focus:shadow-[0_0_6px_rgba(245,169,127,0.12)] disabled:cursor-wait disabled:opacity-60"
                 >
-                  {roles.map((role) => (
+                  {ROLES.map((role) => (
                     <option key={role} value={role}>
                       {t(`role.${role}`)}
                     </option>
