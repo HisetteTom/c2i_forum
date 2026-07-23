@@ -3,7 +3,8 @@ import { comment } from "@c2i_forum/db/schema/comment";
 import { moderationAudit } from "@c2i_forum/db/schema/moderation-audit";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { ticketStatusHistory } from "@c2i_forum/db/schema/ticket-status-history";
-import { and, eq, gt, sql } from "drizzle-orm";
+import { user } from "@c2i_forum/db/schema/auth";
+import { and, asc, eq, gt, sql } from "drizzle-orm";
 import {
   attachImagesToComment,
   getOwnedImageReferences,
@@ -11,7 +12,8 @@ import {
   replaceCommentImages,
   validateCommentImageReferences,
 } from "./image-service";
-import { shouldHoldContent } from "./schemas";
+import { allowedStatusTransitions, shouldHoldContent } from "./schemas";
+import type { TicketStatus } from "@c2i_forum/db/schema/ticket";
 
 export type CreateCommentInput = {
   ticketId: string;
@@ -285,6 +287,70 @@ export async function setSolution(input: {
     }
     return { kind: "updated" as const, ticket: updatedTicket };
   });
+}
+
+export async function changeTicketStatus(input: {
+  ticketId: string;
+  status: TicketStatus;
+  actorId: string;
+}) {
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${input.ticketId} FOR UPDATE`,
+    );
+    const [current] = await tx
+      .select({ id: ticket.id, status: ticket.status, isVisible: ticket.isVisible })
+      .from(ticket)
+      .where(eq(ticket.id, input.ticketId))
+      .limit(1);
+    if (!current || !current.isVisible) return { kind: "not-found" as const };
+    if (current.status === input.status) return { kind: "unchanged" as const };
+    if (!allowedStatusTransitions[current.status].includes(input.status)) {
+      return { kind: "invalid-transition" as const };
+    }
+
+    const now = new Date();
+    const [updated] = await tx
+      .update(ticket)
+      .set({ status: input.status, updatedAt: now })
+      .where(and(eq(ticket.id, input.ticketId), eq(ticket.status, current.status)))
+      .returning({ id: ticket.id, status: ticket.status, updatedAt: ticket.updatedAt });
+    if (!updated) return { kind: "failed" as const };
+    await tx.insert(ticketStatusHistory).values({
+      ticketId: input.ticketId,
+      fromStatus: current.status,
+      toStatus: input.status,
+      changedById: input.actorId,
+    });
+    return { kind: "updated" as const, ticket: updated };
+  });
+}
+
+export async function getTicketStatusHistory(ticketId: string) {
+  const [currentTicket] = await db
+    .select({ id: ticket.id })
+    .from(ticket)
+    .where(eq(ticket.id, ticketId))
+    .limit(1);
+  if (!currentTicket) return { kind: "not-found" as const };
+
+  const rows = await db
+    .select({
+      id: ticketStatusHistory.id,
+      fromStatus: ticketStatusHistory.fromStatus,
+      toStatus: ticketStatusHistory.toStatus,
+      createdAt: ticketStatusHistory.createdAt,
+      changedBy: {
+        id: user.id,
+        name: user.name,
+        role: user.role,
+      },
+    })
+    .from(ticketStatusHistory)
+    .innerJoin(user, eq(ticketStatusHistory.changedById, user.id))
+    .where(eq(ticketStatusHistory.ticketId, ticketId))
+    .orderBy(asc(ticketStatusHistory.createdAt), asc(ticketStatusHistory.id));
+  return { kind: "found" as const, history: rows };
 }
 
 export async function clearSolution(input: { ticketId: string; authorId: string }) {
