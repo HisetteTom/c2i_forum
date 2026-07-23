@@ -61,22 +61,30 @@ export default function CategoryManagement({
 
   const createCategory = async (event: React.FormEvent) => {
     event.preventDefault();
-    const response = await fetch(categoriesUrl, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, slug, description: description || null }),
-    });
+    if (loading) return;
+    setLoading(true);
+    try {
+      const response = await fetch(categoriesUrl, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, slug, description: description || null }),
+      });
 
-    if (!response.ok) {
+      if (!response.ok) {
+        setMessage("CATEGORY_CREATE_REJECTED");
+        return;
+      }
+
+      setName("");
+      setSlug("");
+      setDescription("");
+      await refresh();
+    } catch {
       setMessage("CATEGORY_CREATE_REJECTED");
-      return;
+    } finally {
+      setLoading(false);
     }
-
-    setName("");
-    setSlug("");
-    setDescription("");
-    await refresh();
   };
 
   const updateCategory = async (category: ForumCategory) => {
