@@ -1,17 +1,7 @@
 import app from "../../app";
-import { db } from "@c2i_forum/db";
-import { moderationAudit } from "@c2i_forum/db/schema/moderation-audit";
-import { ticketStatusHistory } from "@c2i_forum/db/schema/ticket-status-history";
-import { comment } from "@c2i_forum/db/schema/comment";
-import { ticket } from "@c2i_forum/db/schema/ticket";
-import { and, eq, gt, sql } from "drizzle-orm";
 import { z } from "zod";
-import {
-  attachImagesToComment,
-  getOwnedImageReferences,
-  parseContentImageReferences,
-} from "../../image-service";
-import { commentCreateSchema, shouldHoldContent } from "../../schemas";
+import { createComment } from "../../ticket-discussion-service";
+import { commentCreateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
 
 app.post("/api/tickets/:id/comments", async (c) => {
@@ -35,112 +25,33 @@ app.post("/api/tickets/:id/comments", async (c) => {
   }
 
   const session = c.get("forumSession");
-  const duplicate = await db.query.comment.findFirst({
-    where: and(
-      eq(comment.ticketId, ticketId),
-      eq(comment.authorId, session.user.id),
-      eq(comment.body, parsed.data.body),
-      gt(comment.createdAt, new Date(Date.now() - 10 * 60 * 1000)),
-    ),
+  const result = await createComment({
+    ticketId,
+    authorId: session.user.id,
+    authorRole: session.user.role,
+    body: parsed.data.body,
   });
-  if (duplicate) {
+
+  if (result.kind === "duplicate") {
     return c.json(
       { error: { code: "DUPLICATE_SUBMISSION", message: "Duplicate submission detected" } },
       409,
     );
   }
-  const imageReferences = parseContentImageReferences(parsed.data.body, "Comment");
-  if (imageReferences.kind === "invalid") {
-    return c.json(
-      { error: { code: "INVALID_IMAGE_REFERENCE", message: imageReferences.message } },
-      400,
-    );
+  if (result.kind === "invalid-image-reference") {
+    return c.json({ error: { code: "INVALID_IMAGE_REFERENCE", message: result.message } }, 400);
   }
-  if (imageReferences.kind === "limit-exceeded") {
+  if (result.kind === "image-limit-exceeded") {
     return c.json(
       {
         error: {
           code: "IMAGE_LIMIT_EXCEEDED",
-          message: imageReferences.message,
+          message: result.message,
         },
       },
       400,
     );
   }
-  const isHeld = shouldHoldContent(parsed.data.body);
-  const ownedImages = await getOwnedImageReferences(imageReferences.ids, session.user.id);
-  if (ownedImages.error) {
-    return c.json({ error: { code: "INVALID_IMAGE_REFERENCE", message: ownedImages.error } }, 400);
-  }
-  const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
-  const result = await db.transaction(async (tx) => {
-    await tx.execute(
-      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${ticketId} FOR UPDATE`,
-    );
-    const [current] = await tx
-      .select({
-        id: ticket.id,
-        status: ticket.status,
-        authorId: ticket.authorId,
-        moderationStatus: ticket.moderationStatus,
-        isVisible: ticket.isVisible,
-      })
-      .from(ticket)
-      .where(eq(ticket.id, ticketId))
-      .limit(1);
-    if (!current || !current.isVisible) return { kind: "not-found" as const };
-    const canViewPending =
-      current.moderationStatus === "APPROVED" ||
-      current.authorId === session.user.id ||
-      session.user.role === "ADMIN";
-    if (!canViewPending) return { kind: "not-found" as const };
-    if (current.status === "CLOSED") return { kind: "closed" as const };
-
-    const [created] = await tx
-      .insert(comment)
-      .values({
-        ticketId,
-        authorId: session.user.id,
-        body: parsed.data.body,
-        moderationStatus: isHeld ? "PENDING" : "APPROVED",
-        moderationMessage: isHeld ? "Content is pending moderation review." : null,
-      })
-      .returning();
-    if (!created) return { kind: "failed" as const };
-    await attachImagesToComment(tx, {
-      ids: imageReferences.ids,
-      commentId: created.id,
-      uploaderId: session.user.id,
-      isVisible: !isHeld,
-    });
-    if (isHeld) {
-      await tx.insert(moderationAudit).values({
-        targetType: "COMMENT",
-        targetId: created.id,
-        action: "HELD",
-        actorId: session.user.id,
-        reason: "Automated policy review",
-      });
-    }
-
-    const now = new Date();
-    const nextStatus =
-      current.status === "OPEN" && isStaff && !isHeld ? "IN_PROGRESS" : current.status;
-    await tx
-      .update(ticket)
-      .set({ status: nextStatus, updatedAt: now })
-      .where(eq(ticket.id, ticketId));
-    if (nextStatus !== current.status) {
-      await tx.insert(ticketStatusHistory).values({
-        ticketId,
-        fromStatus: current.status,
-        toStatus: nextStatus,
-        changedById: session.user.id,
-      });
-    }
-    return { kind: "created" as const, comment: created, status: nextStatus };
-  });
-
   if (result.kind === "not-found") {
     return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
   }
