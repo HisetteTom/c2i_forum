@@ -45,6 +45,14 @@ async function fetchModerationData() {
   return { queue: queueData, audit: auditData };
 }
 
+const frDateFormatter = new Intl.DateTimeFormat("fr-FR");
+const enDateFormatter = new Intl.DateTimeFormat("en-GB");
+
+function formatDate(dateStr: string, language: string) {
+  const formatter = language === "fr" ? frDateFormatter : enDateFormatter;
+  return formatter.format(new Date(dateStr));
+}
+
 export function ModerationQueue({ onBack }: { onBack: () => void }) {
   const { t, language } = useI18n();
   const [queue, setQueue] = useState<Queue>({ tickets: [], comments: [], reports: [] });
@@ -284,11 +292,7 @@ export function ModerationQueue({ onBack }: { onBack: () => void }) {
                       : t("moderation.comment")}
                     ] {item.targetId.slice(0, 8)} // {item.actor.name}
                   </span>
-                  <time dateTime={item.createdAt}>
-                    {new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-GB").format(
-                      new Date(item.createdAt),
-                    )}
-                  </time>
+                  <time dateTime={item.createdAt}>{formatDate(item.createdAt, language)}</time>
                 </div>
               ))}
             </section>
