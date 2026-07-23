@@ -79,12 +79,11 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
         setPaginationError("NEXT_PAGE_UNAVAILABLE");
       }
     } finally {
-      if (ticketQueryGenerationRef.current === queryGeneration) {
-        setIsLoadingMore(false);
-      }
+      setIsLoadingMore(false);
     }
   };
   useEffect(() => {
+    let active = true;
     const queryGeneration = ticketQueryGenerationRef.current + 1;
     ticketQueryGenerationRef.current = queryGeneration;
     const controller = new AbortController();
@@ -105,7 +104,7 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
         const response = await fetch(url, { credentials: "include", signal: controller.signal });
         if (!response.ok) throw new Error("Ticket request failed");
         const body = (await response.json()) as TicketListResponse;
-        if (ticketQueryGenerationRef.current !== queryGeneration) return;
+        if (!active || ticketQueryGenerationRef.current !== queryGeneration) return;
         logTelemetry(`QUERY: ${activeNav.toUpperCase()} (${body.tickets.length} records)`);
         setTickets(body.tickets);
         setNextCursor(body.nextCursor);
@@ -113,6 +112,7 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
           current && body.tickets.some((ticket) => ticket.id === current) ? current : null,
         );
       } catch (requestError: unknown) {
+        if (!active) return;
         if (requestError instanceof DOMException && requestError.name === "AbortError") return;
         if (ticketQueryGenerationRef.current !== queryGeneration) return;
         setTickets([]);
@@ -120,26 +120,40 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
         setSelectedTicketId(null);
         setError("TICKET_FEED_UNAVAILABLE");
       } finally {
-        if (!controller.signal.aborted && ticketQueryGenerationRef.current === queryGeneration) {
+        if (
+          active &&
+          !controller.signal.aborted &&
+          ticketQueryGenerationRef.current === queryGeneration
+        ) {
           setIsLoading(false);
         }
       }
     }
 
     void loadTickets();
-    return () => controller.abort();
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [activeNav, activeCategory, searchQuery, statusFilter, ticketQueryKey]);
 
   useEffect(() => {
+    let active = true;
     const url = new URL("/api/forum/categories", env.VITE_SERVER_URL);
-    void fetch(url, { credentials: "include" })
-      .then(async (response) => {
+    async function loadCategories() {
+      try {
+        const response = await fetch(url, { credentials: "include" });
         if (!response.ok) throw new Error("Category request failed");
         const body = (await response.json()) as { categories: ForumCategory[] };
-        return body.categories;
-      })
-      .then(setCategories)
-      .catch(() => setCategories([]));
+        if (active) setCategories(body.categories);
+      } catch {
+        if (active) setCategories([]);
+      }
+    }
+    void loadCategories();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const loadStatusHistory = useCallback(
@@ -162,6 +176,7 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
       setStatusHistory([]);
       return;
     }
+    let active = true;
     const controller = new AbortController();
     const targetTicketId = selectedTicketId;
     async function loadDetail() {
@@ -173,17 +188,24 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
         if (!response.ok) throw new Error("Ticket detail request failed");
         const body = (await response.json()) as { ticket: Ticket };
         const history = await loadStatusHistory(targetTicketId, controller.signal);
-        setSelectedTicket(body.ticket);
-        setStatusHistory(history);
+        if (active) {
+          setSelectedTicket(body.ticket);
+          setStatusHistory(history);
+        }
       } catch (requestError: unknown) {
         if (requestError instanceof DOMException && requestError.name === "AbortError") return;
-        setSelectedTicket(null);
-        setStatusHistory([]);
+        if (active) {
+          setSelectedTicket(null);
+          setStatusHistory([]);
+        }
       }
     }
 
     void loadDetail();
-    return () => controller.abort();
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [selectedTicketId, isStaff, loadStatusHistory]);
 
   const refreshTicket = async (ticketId: string) => {
