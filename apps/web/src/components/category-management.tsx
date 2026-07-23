@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
@@ -41,7 +41,7 @@ export default function CategoryManagement({
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     setLoading(true);
     try {
       const nextCategories = await readCategories(true);
@@ -53,10 +53,29 @@ export default function CategoryManagement({
     } finally {
       setLoading(false);
     }
-  };
+  }, [onCategoriesChange]);
 
   useEffect(() => {
-    void refresh();
+    let active = true;
+    setLoading(true);
+    readCategories(true)
+      .then((nextCategories) => {
+        if (!active) return;
+        setCategories(nextCategories);
+        onCategoriesChange?.(nextCategories);
+        setMessage(null);
+      })
+      .catch(() => {
+        if (!active) return;
+        setMessage("CATEGORY_LINK_FAILURE");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [onCategoriesChange]);
 
   const createCategory = async (event: React.FormEvent) => {
