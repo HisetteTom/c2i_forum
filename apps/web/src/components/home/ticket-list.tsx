@@ -12,6 +12,32 @@ import {
 import { cn } from "@c2i_forum/ui/lib/utils";
 import type { Ticket } from "./types";
 
+function getStatusBadge(status: Ticket["status"]) {
+  const styles = {
+    OPEN: "bg-[#f5a97f]/10 text-[#f5a97f] border-[#f5a97f]/30",
+    IN_PROGRESS: "bg-[#b7bdf8]/10 text-[#b7bdf8] border-[#b7bdf8]/30",
+    RESOLVED: "bg-[#a6da95]/10 text-[#a6da95] border-[#a6da95]/30",
+    CLOSED: "bg-muted/20 text-muted-foreground border-muted-foreground/20",
+  };
+  return (
+    <span
+      className={`px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold border ${styles[status]}`}
+    >
+      [{status}]
+    </span>
+  );
+}
+
+function getCategoryIcon(category: Ticket["category"]) {
+  const icons = { wifi: HudWifi, software: HudCpu, hardware: HudLaptop, accounts: HudKey };
+  const Icon = icons[category];
+  return (
+    <Icon
+      className={`size-3.5 ${category === "wifi" ? "text-[#7dc4e4]" : category === "software" ? "text-[#c6a0f6]" : category === "hardware" ? "text-[#ee99a0]" : "text-[#eed49f]"}`}
+    />
+  );
+}
+
 export function TicketList({
   tickets,
   selectedTicketId,
@@ -29,30 +55,6 @@ export function TicketList({
   statusFilter: string;
   onStatusFilterChange: (value: string) => void;
 }) {
-  const getStatusBadge = (status: Ticket["status"]) => {
-    const styles = {
-      OPEN: "bg-[#f5a97f]/10 text-[#f5a97f] border-[#f5a97f]/30",
-      IN_PROGRESS: "bg-[#b7bdf8]/10 text-[#b7bdf8] border-[#b7bdf8]/30",
-      RESOLVED: "bg-[#a6da95]/10 text-[#a6da95] border-[#a6da95]/30",
-      CLOSED: "bg-muted/20 text-muted-foreground border-muted-foreground/20",
-    };
-    return (
-      <span
-        className={`px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold border ${styles[status]}`}
-      >
-        [{status}]
-      </span>
-    );
-  };
-  const getCategoryIcon = (category: Ticket["category"]) => {
-    const icons = { wifi: HudWifi, software: HudCpu, hardware: HudLaptop, accounts: HudKey };
-    const Icon = icons[category];
-    return (
-      <Icon
-        className={`size-3.5 ${category === "wifi" ? "text-[#7dc4e4]" : category === "software" ? "text-[#c6a0f6]" : category === "hardware" ? "text-[#ee99a0]" : "text-[#eed49f]"}`}
-      />
-    );
-  };
   return (
     <>
       <div className="p-4 border-b border-border bg-card/15 flex flex-col gap-3">

@@ -8,6 +8,13 @@ interface NewTicketFormProps {
   onCancel: () => void;
 }
 
+const CATEGORIES_LIST = [
+  { id: "wifi", label: "WIFI_JUNIA", icon: HudWifi },
+  { id: "software", label: "SOFTWARE_DEV", icon: HudCpu },
+  { id: "hardware", label: "HARDWARE_LAB", icon: HudLaptop },
+  { id: "accounts", label: "ACCOUNTS_PORTAL", icon: HudKey },
+] as const;
+
 export function NewTicketForm({ onSubmit, onCancel }: NewTicketFormProps) {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<Ticket["category"]>("wifi");
@@ -32,12 +39,7 @@ export function NewTicketForm({ onSubmit, onCancel }: NewTicketFormProps) {
     onSubmit(newTicket);
   };
 
-  const categoriesList = [
-    { id: "wifi", label: "WIFI_JUNIA", icon: HudWifi },
-    { id: "software", label: "SOFTWARE_DEV", icon: HudCpu },
-    { id: "hardware", label: "HARDWARE_LAB", icon: HudLaptop },
-    { id: "accounts", label: "ACCOUNTS_PORTAL", icon: HudKey },
-  ] as const;
+  const categoriesList = CATEGORIES_LIST;
 
   return (
     <div className="flex flex-col h-full bg-card/5">

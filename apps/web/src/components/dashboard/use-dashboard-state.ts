@@ -7,6 +7,13 @@ import { Route } from "@/routes/_auth/dashboard";
 import { buildTicketListUrl } from "./api";
 import type { StatusHistoryEntry, Ticket, TicketListResponse } from "./types";
 
+const AVAILABLE_STATUS_TRANSITIONS: Record<Ticket["status"], Ticket["status"][]> = {
+  OPEN: ["IN_PROGRESS"],
+  IN_PROGRESS: ["RESOLVED"],
+  RESOLVED: ["CLOSED", "OPEN", "IN_PROGRESS"],
+  CLOSED: ["OPEN", "IN_PROGRESS"],
+};
+
 export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
   const { t } = useI18n();
   const routeSearch = Route.useSearch();
@@ -40,12 +47,7 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
   const [replyBody, setReplyBody] = useState("");
   const [isReplying, setIsReplying] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const availableStatusTransitions: Record<Ticket["status"], Ticket["status"][]> = {
-    OPEN: ["IN_PROGRESS"],
-    IN_PROGRESS: ["RESOLVED"],
-    RESOLVED: ["CLOSED", "OPEN", "IN_PROGRESS"],
-    CLOSED: ["OPEN", "IN_PROGRESS"],
-  };
+  const availableStatusTransitions = AVAILABLE_STATUS_TRANSITIONS;
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingCommentBody, setEditingCommentBody] = useState("");
   const activeCategories = categories.filter((category) => category.isActive);
