@@ -6,15 +6,8 @@ import { ticket } from "@c2i_forum/db/schema/ticket";
 import { env } from "@c2i_forum/env/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import {
-  getImageStorage,
-  IMAGE_URL_TTL_SECONDS,
-  MAX_IMAGE_BYTES,
-  QUARANTINE_TTL_MS,
-  imageObjectKey,
-  validateAndSanitizeImage,
-} from "../../images";
-import { cleanupQuarantinedImages } from "../image-service";
+import { getImageStorage, IMAGE_URL_TTL_SECONDS } from "../../images";
+import { authorizeImage, cleanupQuarantinedImages, completeImage } from "../image-service";
 import { imageAuthorizeSchema } from "../schemas";
 
 app.post("/api/images/authorize", async (c) => {
@@ -29,54 +22,19 @@ app.post("/api/images/authorize", async (c) => {
     return c.json({ error: { code: "INVALID_IMAGE", message: "Image metadata is invalid" } }, 400);
   }
 
-  const session = c.get("forumSession");
-  const id = crypto.randomUUID();
-  const objectKey = imageObjectKey(id);
-  const expiresAt = new Date(Date.now() + QUARANTINE_TTL_MS);
-  try {
-    await db.insert(image).values({
-      id,
-      uploaderId: session.user.id,
-      objectKey,
-      originalName: parsed.data.fileName,
-      mimeType: parsed.data.contentType,
-      size: parsed.data.size,
-      expiresAt,
-    });
-    const uploadUrl = await getImageStorage().createUploadUrl(
-      objectKey,
-      parsed.data.contentType,
-      parsed.data.size,
-    );
-    return c.json(
-      {
-        image: {
-          id,
-          status: "QUARANTINED",
-          objectKey,
-          expiresAt,
-          maxSize: MAX_IMAGE_BYTES,
-        },
-        upload: {
-          url: uploadUrl,
-          method: "PUT",
-          headers: { "content-type": parsed.data.contentType },
-          expiresIn: 15 * 60,
-        },
-      },
-      201,
-    );
-  } catch (error) {
-    console.error("[IMAGE_AUTHORIZE_ERROR]", error);
-    await db
-      .delete(image)
-      .where(eq(image.id, id))
-      .catch(() => undefined);
+  const result = await authorizeImage({
+    uploaderId: c.get("forumSession").user.id,
+    fileName: parsed.data.fileName,
+    contentType: parsed.data.contentType,
+    size: parsed.data.size,
+  });
+  if (result.kind === "storage-unavailable") {
     return c.json(
       { error: { code: "IMAGE_STORAGE_UNAVAILABLE", message: "Image upload is unavailable" } },
       503,
     );
   }
+  return c.json(result.authorization, 201);
 });
 
 app.post("/api/images/:id/complete", async (c) => {
@@ -87,62 +45,23 @@ app.post("/api/images/:id/complete", async (c) => {
       400,
     );
   }
-  const session = c.get("forumSession");
-  const [record] = await db
-    .select()
-    .from(image)
-    .where(and(eq(image.id, id), eq(image.uploaderId, session.user.id)));
-  if (!record || record.status !== "QUARANTINED" || record.expiresAt <= new Date()) {
+  const result = await completeImage({
+    id,
+    uploaderId: c.get("forumSession").user.id,
+  });
+  if (result.kind === "not-found") {
     return c.json(
       { error: { code: "IMAGE_NOT_FOUND", message: "Image upload was not found" } },
       404,
     );
   }
-
-  try {
-    const storage = getImageStorage();
-    const head = await storage.head(record.objectKey);
-    if (head.contentLength > MAX_IMAGE_BYTES || head.contentLength !== record.size) {
-      throw new Error("Image object size does not match authorization");
-    }
-    const object = await storage.get(record.objectKey);
-    const sanitized = await validateAndSanitizeImage(object, record.mimeType);
-    await storage.put(record.objectKey, {
-      body: sanitized.body,
-      contentType: sanitized.contentType,
-      contentLength: sanitized.body.byteLength,
-    });
-    const [completed] = await db
-      .update(image)
-      .set({
-        size: sanitized.body.byteLength,
-        width: sanitized.width,
-        height: sanitized.height,
-      })
-      .where(eq(image.id, id))
-      .returning();
-    return c.json({
-      image: completed
-        ? {
-            id: completed.id,
-            status: completed.status,
-            mimeType: completed.mimeType,
-            size: completed.size,
-            width: completed.width,
-            height: completed.height,
-          }
-        : null,
-    });
-  } catch {
-    await getImageStorage()
-      .delete(record.objectKey)
-      .catch(() => undefined);
-    await db.delete(image).where(eq(image.id, id));
+  if (result.kind === "invalid-content") {
     return c.json(
       { error: { code: "INVALID_IMAGE_CONTENT", message: "Image content could not be accepted" } },
       400,
     );
   }
+  return c.json({ image: result.image });
 });
 
 app.get("/api/images/:id/url", async (c) => {

@@ -1,7 +1,142 @@
 import { db } from "@c2i_forum/db";
 import { image } from "@c2i_forum/db/schema/image";
 import { and, eq, gt, inArray, isNull, lt } from "drizzle-orm";
-import { getImageStorage } from "../images";
+import {
+  getImageStorage,
+  imageObjectKey,
+  MAX_IMAGE_BYTES,
+  QUARANTINE_TTL_MS,
+  type AllowedImageType,
+  validateAndSanitizeImage,
+} from "../images";
+
+export type ImageAuthorizationInput = {
+  uploaderId: string;
+  fileName: string;
+  contentType: AllowedImageType;
+  size: number;
+};
+
+export type ImageAuthorization = {
+  image: {
+    id: string;
+    status: "QUARANTINED";
+    objectKey: string;
+    expiresAt: Date;
+    maxSize: number;
+  };
+  upload: {
+    url: string;
+    method: "PUT";
+    headers: { "content-type": AllowedImageType };
+    expiresIn: number;
+  };
+};
+
+export async function authorizeImage(
+  input: ImageAuthorizationInput,
+): Promise<
+  { kind: "authorized"; authorization: ImageAuthorization } | { kind: "storage-unavailable" }
+> {
+  const id = crypto.randomUUID();
+  const objectKey = imageObjectKey(id);
+  const expiresAt = new Date(Date.now() + QUARANTINE_TTL_MS);
+
+  try {
+    await db.insert(image).values({
+      id,
+      uploaderId: input.uploaderId,
+      objectKey,
+      originalName: input.fileName,
+      mimeType: input.contentType,
+      size: input.size,
+      expiresAt,
+    });
+    const uploadUrl = await getImageStorage().createUploadUrl(
+      objectKey,
+      input.contentType,
+      input.size,
+    );
+    return {
+      kind: "authorized",
+      authorization: {
+        image: {
+          id,
+          status: "QUARANTINED",
+          objectKey,
+          expiresAt,
+          maxSize: MAX_IMAGE_BYTES,
+        },
+        upload: {
+          url: uploadUrl,
+          method: "PUT",
+          headers: { "content-type": input.contentType },
+          expiresIn: 15 * 60,
+        },
+      },
+    };
+  } catch (error) {
+    console.error("[IMAGE_AUTHORIZE_ERROR]", error);
+    await db
+      .delete(image)
+      .where(eq(image.id, id))
+      .catch(() => undefined);
+    return { kind: "storage-unavailable" };
+  }
+}
+
+export async function completeImage(input: { id: string; uploaderId: string }) {
+  const [record] = await db
+    .select()
+    .from(image)
+    .where(and(eq(image.id, input.id), eq(image.uploaderId, input.uploaderId)));
+  if (!record || record.status !== "QUARANTINED" || record.expiresAt <= new Date()) {
+    return { kind: "not-found" as const };
+  }
+
+  try {
+    const storage = getImageStorage();
+    const head = await storage.head(record.objectKey);
+    if (head.contentLength > MAX_IMAGE_BYTES || head.contentLength !== record.size) {
+      throw new Error("Image object size does not match authorization");
+    }
+    const object = await storage.get(record.objectKey);
+    const sanitized = await validateAndSanitizeImage(object, record.mimeType);
+    await storage.put(record.objectKey, {
+      body: sanitized.body,
+      contentType: sanitized.contentType,
+      contentLength: sanitized.body.byteLength,
+    });
+    const [completed] = await db
+      .update(image)
+      .set({
+        size: sanitized.body.byteLength,
+        width: sanitized.width,
+        height: sanitized.height,
+      })
+      .where(eq(image.id, input.id))
+      .returning();
+    return {
+      kind: "completed" as const,
+      image: completed
+        ? {
+            id: completed.id,
+            status: completed.status,
+            mimeType: completed.mimeType,
+            size: completed.size,
+            width: completed.width,
+            height: completed.height,
+          }
+        : null,
+    };
+  } catch {
+    await getImageStorage()
+      .delete(record.objectKey)
+      .catch(() => undefined);
+    await db.delete(image).where(eq(image.id, input.id));
+    return { kind: "invalid-content" as const };
+  }
+}
 
 export async function getOwnedImageReferences(ids: string[], uploaderId: string) {
   if (ids.length === 0) return { rows: [], error: null as string | null };
