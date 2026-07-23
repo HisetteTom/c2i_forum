@@ -256,6 +256,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
             {t("auth.returningOperator")}
           </span>
           <button
+            type="button"
             onClick={onSwitchToSignIn}
             className="text-[11px] text-primary hover:underline cursor-pointer active:scale-95 transition-transform duration-100 font-bold"
           >

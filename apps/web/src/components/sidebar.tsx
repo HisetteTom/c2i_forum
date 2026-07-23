@@ -72,6 +72,7 @@ export default function Sidebar({
     const isActive = activeNav === item.id;
     return (
       <button
+        type="button"
         key={item.id}
         onClick={() => {
           logTelemetry(`NAV: [${item.id.toUpperCase()}]`);

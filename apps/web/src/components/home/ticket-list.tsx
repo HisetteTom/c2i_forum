@@ -64,6 +64,7 @@ export function TicketList({
           <div className="flex gap-1.5 text-[10px]">
             {["ALL", "OPEN", "IN_PROGRESS", "RESOLVED"].map((filter) => (
               <button
+                type="button"
                 key={filter}
                 onClick={() => onStatusFilterChange(filter)}
                 className={cn(

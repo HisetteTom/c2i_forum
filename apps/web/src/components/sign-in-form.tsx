@@ -214,6 +214,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
             {t("auth.unsubmittedCredentials")}
           </span>
           <button
+            type="button"
             onClick={onSwitchToSignUp}
             className="text-[11px] text-primary hover:underline cursor-pointer active:scale-95 transition-transform duration-100 font-bold"
           >
