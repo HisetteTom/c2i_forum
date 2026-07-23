@@ -1,5 +1,5 @@
 import { env } from "@c2i_forum/env/web";
-import type { Language } from "@/lib/i18n";
+import type { Language } from "@/lib/i18n-core";
 
 export function buildTicketListUrl({
   activeNav,

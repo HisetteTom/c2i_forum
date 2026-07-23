@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
 import { HudShieldCheck } from "./hud-icons";
@@ -55,76 +56,67 @@ function formatDate(dateStr: string, language: string) {
 
 export function ModerationQueue({ onBack }: { onBack: () => void }) {
   const { t, language } = useI18n();
-  const [queue, setQueue] = useState<Queue>({ tickets: [], comments: [], reports: [] });
-  const [audit, setAudit] = useState<AuditEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const moderationQuery = useQuery({
+    queryKey: ["moderation-queue"],
+    queryFn: fetchModerationData,
+  });
+  const queue = moderationQuery.data?.queue ?? { tickets: [], comments: [], reports: [] };
+  const audit = moderationQuery.data?.audit ?? [];
+  const [isMutating, setIsMutating] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const loading = moderationQuery.isPending || isMutating;
+  const error = actionError ?? (moderationQuery.isError ? "MODERATION_QUEUE_UNAVAILABLE" : null);
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await fetchModerationData();
-      setQueue(data.queue);
-      setAudit(data.audit);
-    } catch {
-      setError("MODERATION_QUEUE_UNAVAILABLE");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError(null);
-    fetchModerationData()
-      .then((data) => {
-        if (!active) return;
-        setQueue(data.queue);
-        setAudit(data.audit);
-      })
-      .catch(() => {
-        if (!active) return;
-        setError("MODERATION_QUEUE_UNAVAILABLE");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    const result = await moderationQuery.refetch();
+    if (result.isError) setActionError("MODERATION_QUEUE_UNAVAILABLE");
+  }, [moderationQuery]);
 
   const decide = async (targetType: "TICKET" | "COMMENT", id: string, decision: string) => {
-    const response = await fetch(
-      new URL(`/api/admin/moderation/${targetType}/${id}/decision`, env.VITE_SERVER_URL),
-      {
-        method: "POST",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ decision }),
-      },
-    );
-    if (!response.ok) {
-      setError("MODERATION_DECISION_FAILED");
-      return;
+    setIsMutating(true);
+    setActionError(null);
+    try {
+      const response = await fetch(
+        new URL(`/api/admin/moderation/${targetType}/${id}/decision`, env.VITE_SERVER_URL),
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ decision }),
+        },
+      );
+      if (!response.ok) {
+        setActionError("MODERATION_DECISION_FAILED");
+        return;
+      }
+      await load();
+    } catch {
+      setActionError("MODERATION_DECISION_FAILED");
+    } finally {
+      setIsMutating(false);
     }
-    await load();
   };
 
   const resolveReport = async (id: string, decision: string) => {
-    const response = await fetch(new URL(`/api/admin/reports/${id}`, env.VITE_SERVER_URL), {
-      method: "PATCH",
-      credentials: "include",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ decision }),
-    });
-    if (!response.ok) {
-      setError("REPORT_RESOLUTION_FAILED");
-      return;
+    setIsMutating(true);
+    setActionError(null);
+    try {
+      const response = await fetch(new URL(`/api/admin/reports/${id}`, env.VITE_SERVER_URL), {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ decision }),
+      });
+      if (!response.ok) {
+        setActionError("REPORT_RESOLUTION_FAILED");
+        return;
+      }
+      await load();
+    } catch {
+      setActionError("REPORT_RESOLUTION_FAILED");
+    } finally {
+      setIsMutating(false);
     }
-    await load();
   };
 
   return (

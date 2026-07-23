@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { env } from "@c2i_forum/env/web";
 
 export interface TelemetryState {
@@ -76,20 +76,21 @@ export async function pingServerHealth() {
   notify();
 }
 
+function subscribe(listener: TelemetryListener) {
+  listeners.add(listener);
+  void pingServerHealth();
+  const interval = setInterval(pingServerHealth, 10000);
+
+  return () => {
+    listeners.delete(listener);
+    clearInterval(interval);
+  };
+}
+
+function getSnapshot() {
+  return currentState;
+}
+
 export function useTelemetry(): TelemetryState {
-  const [state, setState] = useState<TelemetryState>(currentState);
-
-  useEffect(() => {
-    listeners.add(setState);
-    void pingServerHealth();
-
-    const interval = setInterval(pingServerHealth, 10000);
-
-    return () => {
-      listeners.delete(setState);
-      clearInterval(interval);
-    };
-  }, []);
-
-  return state;
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }

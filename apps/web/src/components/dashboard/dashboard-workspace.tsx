@@ -42,10 +42,7 @@ export function DashboardWorkspace() {
         {state.activeNav === "user-management" && sessionRole === "ADMIN" ? (
           <AdminUserManagement onBack={() => state.setActiveNav("all-tickets")} />
         ) : state.activeNav === "categories" && isStaff ? (
-          <CategoryManagement
-            onBack={() => state.setActiveNav("all-tickets")}
-            onCategoriesChange={state.setCategories}
-          />
+          <CategoryManagement onBack={() => state.setActiveNav("all-tickets")} />
         ) : state.activeNav === "moderation" && sessionRole === "ADMIN" ? (
           <ModerationQueue onBack={() => state.setActiveNav("all-tickets")} />
         ) : state.activeNav === "about-us" ? (

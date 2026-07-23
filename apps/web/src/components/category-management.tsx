@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
+import { queryClient } from "@/lib/query-client";
 import { cn } from "@c2i_forum/ui/lib/utils";
 
 import { HudArchives, HudPlus, HudTerminal } from "./hud-icons";
@@ -26,62 +28,34 @@ async function readCategories(includeArchived: boolean): Promise<ForumCategory[]
   return body.categories;
 }
 
-export default function CategoryManagement({
-  onBack,
-  onCategoriesChange,
-}: {
-  onBack: () => void;
-  onCategoriesChange?: (categories: ForumCategory[]) => void;
-}) {
+export default function CategoryManagement({ onBack }: { onBack: () => void }) {
   const { t } = useI18n();
-  const [categories, setCategories] = useState<ForumCategory[]>([]);
+  const categoryQuery = useQuery({
+    queryKey: ["forum-categories", "all"],
+    queryFn: () => readCategories(true),
+  });
+  const categories = categoryQuery.data ?? [];
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [message, setMessage] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [isMutating, setIsMutating] = useState(false);
+  const loading = categoryQuery.isPending || isMutating;
 
   const refresh = useCallback(async () => {
-    setLoading(true);
-    try {
-      const nextCategories = await readCategories(true);
-      setCategories(nextCategories);
-      onCategoriesChange?.(nextCategories);
-      setMessage(null);
-    } catch {
-      setMessage("CATEGORY_LINK_FAILURE");
-    } finally {
-      setLoading(false);
-    }
-  }, [onCategoriesChange]);
+    setMessage(null);
+    const result = await categoryQuery.refetch();
+    if (result.isError) setMessage("CATEGORY_LINK_FAILURE");
+  }, [categoryQuery]);
 
   useEffect(() => {
-    let active = true;
-    setLoading(true);
-    readCategories(true)
-      .then((nextCategories) => {
-        if (!active) return;
-        setCategories(nextCategories);
-        onCategoriesChange?.(nextCategories);
-        setMessage(null);
-      })
-      .catch(() => {
-        if (!active) return;
-        setMessage("CATEGORY_LINK_FAILURE");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [onCategoriesChange]);
+    if (categoryQuery.isError) setMessage("CATEGORY_LINK_FAILURE");
+  }, [categoryQuery.isError]);
 
   const createCategory = async (event: React.FormEvent) => {
     event.preventDefault();
     if (loading) return;
-    setLoading(true);
+    setIsMutating(true);
     try {
       const response = await fetch(categoriesUrl, {
         method: "POST",
@@ -102,7 +76,7 @@ export default function CategoryManagement({
     } catch {
       setMessage("CATEGORY_CREATE_REJECTED");
     } finally {
-      setLoading(false);
+      setIsMutating(false);
     }
   };
 
@@ -219,10 +193,12 @@ export default function CategoryManagement({
                     aria-label={`Category name: ${category.name}`}
                     value={category.name}
                     onChange={(event) =>
-                      setCategories((current) =>
-                        current.map((item) =>
-                          item.id === category.id ? { ...item, name: event.target.value } : item,
-                        ),
+                      queryClient.setQueryData<ForumCategory[]>(
+                        ["forum-categories", "all"],
+                        (current) =>
+                          current?.map((item) =>
+                            item.id === category.id ? { ...item, name: event.target.value } : item,
+                          ),
                       )
                     }
                     className="min-w-0 flex-1 border border-transparent bg-transparent px-1 text-sm font-bold outline-none focus:border-primary"
@@ -236,12 +212,14 @@ export default function CategoryManagement({
                   aria-label={`Category description for ${category.name}`}
                   value={category.description ?? ""}
                   onChange={(event) =>
-                    setCategories((current) =>
-                      current.map((item) =>
-                        item.id === category.id
-                          ? { ...item, description: event.target.value }
-                          : item,
-                      ),
+                    queryClient.setQueryData<ForumCategory[]>(
+                      ["forum-categories", "all"],
+                      (current) =>
+                        current?.map((item) =>
+                          item.id === category.id
+                            ? { ...item, description: event.target.value }
+                            : item,
+                        ),
                     )
                   }
                   rows={2}

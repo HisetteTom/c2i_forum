@@ -5,7 +5,7 @@ import {
   persistLanguage,
   translate,
   translateError,
-} from "./i18n";
+} from "./i18n-core";
 
 function storage(values: Record<string, string> = {}) {
   const data = new Map(Object.entries(values));

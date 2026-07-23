@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
 import { logTelemetry } from "@/lib/telemetry";
@@ -33,8 +34,6 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [categories, setCategories] = useState<ForumCategory[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const ticketQueryKey = [activeNav, activeCategory ?? "", searchQuery.trim(), statusFilter].join(
@@ -42,7 +41,6 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
   );
   const [statusHistory, setStatusHistory] = useState<StatusHistoryEntry[]>([]);
   const ticketQueryGenerationRef = useRef(0);
-  const [error, setError] = useState<string | null>(null);
   const [paginationError, setPaginationError] = useState<string | null>(null);
   const [replyBody, setReplyBody] = useState("");
   const [isReplying, setIsReplying] = useState(false);
@@ -50,8 +48,6 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
   const availableStatusTransitions = AVAILABLE_STATUS_TRANSITIONS;
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingCommentBody, setEditingCommentBody] = useState("");
-  const activeCategories = categories.filter((category) => category.isActive);
-
   const loadMoreTickets = async () => {
     if (!nextCursor || isLoadingMore) return;
 
@@ -84,75 +80,51 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
       setIsLoadingMore(false);
     }
   };
-  useEffect(() => {
-    let active = true;
-    const queryGeneration = ticketQueryGenerationRef.current + 1;
-    ticketQueryGenerationRef.current = queryGeneration;
-    const controller = new AbortController();
-    const url = buildTicketListUrl({
-      activeNav,
-      activeCategory,
-      searchQuery,
-      statusFilter,
-    });
+  const ticketQuery = useQuery({
+    queryKey: ["ticket-list", ticketQueryKey],
+    queryFn: async () => {
+      const response = await fetch(
+        buildTicketListUrl({ activeNav, activeCategory, searchQuery, statusFilter }),
+        { credentials: "include" },
+      );
+      if (!response.ok) throw new Error("Ticket request failed");
+      return (await response.json()) as TicketListResponse;
+    },
+  });
+  const categoryQuery = useQuery({
+    queryKey: ["forum-categories", "all"],
+    queryFn: async () => {
+      const url = new URL("/api/forum/categories", env.VITE_SERVER_URL);
+      url.searchParams.set("includeArchived", "true");
+      const response = await fetch(url, { credentials: "include" });
+      if (!response.ok) throw new Error("Category request failed");
+      return ((await response.json()) as { categories: ForumCategory[] }).categories;
+    },
+  });
+  const categories = categoryQuery.data ?? [];
+  const activeCategories = categories.filter((category) => category.isActive);
+  const isLoading = ticketQuery.isPending;
+  const error = ticketQuery.isError ? "TICKET_FEED_UNAVAILABLE" : null;
 
-    setIsLoading(true);
-    setError(null);
+  useEffect(() => {
+    ticketQueryGenerationRef.current += 1;
     setPaginationError(null);
     setNextCursor(null);
     setIsLoadingMore(false);
-    async function loadTickets() {
-      try {
-        const response = await fetch(url, { credentials: "include", signal: controller.signal });
-        if (!response.ok) throw new Error("Ticket request failed");
-        const body = (await response.json()) as TicketListResponse;
-        if (!active || ticketQueryGenerationRef.current !== queryGeneration) return;
-        logTelemetry(`QUERY: ${activeNav.toUpperCase()} (${body.tickets.length} records)`);
-        setTickets(body.tickets);
-        setNextCursor(body.nextCursor);
-        setSelectedTicketId((current) =>
-          current && body.tickets.some((ticket) => ticket.id === current) ? current : null,
-        );
-      } catch (requestError: unknown) {
-        if (!active) return;
-        if (requestError instanceof DOMException && requestError.name === "AbortError") return;
-        if (ticketQueryGenerationRef.current !== queryGeneration) return;
-        setTickets([]);
-        setNextCursor(null);
-        setSelectedTicketId(null);
-        setError("TICKET_FEED_UNAVAILABLE");
-      } finally {
-        if (active && ticketQueryGenerationRef.current === queryGeneration) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    void loadTickets();
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [activeNav, activeCategory, searchQuery, statusFilter, ticketQueryKey]);
+  }, [ticketQueryKey]);
 
   useEffect(() => {
-    let active = true;
-    const url = new URL("/api/forum/categories", env.VITE_SERVER_URL);
-    async function loadCategories() {
-      try {
-        const response = await fetch(url, { credentials: "include" });
-        if (!response.ok) throw new Error("Category request failed");
-        const body = (await response.json()) as { categories: ForumCategory[] };
-        if (active) setCategories(body.categories);
-      } catch {
-        if (active) setCategories([]);
-      }
-    }
-    void loadCategories();
-    return () => {
-      active = false;
-    };
-  }, []);
+    const body = ticketQuery.data;
+    if (!body) return;
+    logTelemetry(`QUERY: ${activeNav.toUpperCase()} (${body.tickets.length} records)`);
+    setTickets(body.tickets);
+    setNextCursor(body.nextCursor);
+    setPaginationError(null);
+    setIsLoadingMore(false);
+    setSelectedTicketId((current) =>
+      current && body.tickets.some((ticket) => ticket.id === current) ? current : null,
+    );
+  }, [activeNav, ticketQuery.data]);
 
   const loadStatusHistory = useCallback(
     async (ticketId: string, signal?: AbortSignal) => {
@@ -307,7 +279,6 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
     statusFilter,
     setStatusFilter,
     categories,
-    setCategories,
     activeCategories,
     isLoading,
     nextCursor,
