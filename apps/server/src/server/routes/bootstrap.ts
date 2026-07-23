@@ -35,7 +35,7 @@ app.post("/api/bootstrap/admin", async (c) => {
     );
   }
 
-  const parsed = z.object({ email: z.string().email() }).safeParse(body);
+  const parsed = z.object({ email: z.email() }).safeParse(body);
   if (!parsed.success || !isJuniaEmail(parsed.data.email)) {
     return c.json(
       {

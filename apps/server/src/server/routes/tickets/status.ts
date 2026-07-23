@@ -9,7 +9,7 @@ import { z } from "zod";
 import { allowedStatusTransitions, statusChangeSchema } from "../../schemas";
 app.post("/api/tickets/:id/status", async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.string().uuid().safeParse(ticketId).success) {
+  if (!z.uuid().safeParse(ticketId).success) {
     return c.json(
       { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
       400,
@@ -89,7 +89,7 @@ app.post("/api/tickets/:id/status", async (c) => {
 
 app.get("/api/tickets/:id/status-history", async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.string().uuid().safeParse(ticketId).success) {
+  if (!z.uuid().safeParse(ticketId).success) {
     return c.json(
       { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
       400,

@@ -9,7 +9,7 @@ import { solutionSchema } from "../../schemas";
 
 app.post("/api/tickets/:id/solution", async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.string().uuid().safeParse(ticketId).success) {
+  if (!z.uuid().safeParse(ticketId).success) {
     return c.json(
       { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
       400,
@@ -124,7 +124,7 @@ app.post("/api/tickets/:id/solution", async (c) => {
 
 app.delete("/api/tickets/:id/solution", async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.string().uuid().safeParse(ticketId).success) {
+  if (!z.uuid().safeParse(ticketId).success) {
     return c.json(
       { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
       400,

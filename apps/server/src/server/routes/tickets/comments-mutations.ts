@@ -12,10 +12,7 @@ import { serializeComment } from "../../serializers";
 app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
   const ticketId = c.req.param("id");
   const commentId = c.req.param("commentId");
-  if (
-    !z.string().uuid().safeParse(ticketId).success ||
-    !z.string().uuid().safeParse(commentId).success
-  ) {
+  if (!z.uuid().safeParse(ticketId).success || !z.uuid().safeParse(commentId).success) {
     return c.json(
       { error: { code: "INVALID_COMMENT_ID", message: "Comment identifier is invalid" } },
       400,
@@ -176,10 +173,7 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
 app.delete("/api/tickets/:id/comments/:commentId", async (c) => {
   const ticketId = c.req.param("id");
   const commentId = c.req.param("commentId");
-  if (
-    !z.string().uuid().safeParse(ticketId).success ||
-    !z.string().uuid().safeParse(commentId).success
-  ) {
+  if (!z.uuid().safeParse(ticketId).success || !z.uuid().safeParse(commentId).success) {
     return c.json(
       { error: { code: "INVALID_COMMENT_ID", message: "Comment identifier is invalid" } },
       400,

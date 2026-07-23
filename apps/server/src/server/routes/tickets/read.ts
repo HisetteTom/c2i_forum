@@ -98,7 +98,7 @@ app.get("/api/tickets", async (c) => {
 
 app.get("/api/tickets/:id", async (c) => {
   const id = c.req.param("id");
-  if (!z.string().uuid().safeParse(id).success) {
+  if (!z.uuid().safeParse(id).success) {
     return c.json(
       {
         error: {

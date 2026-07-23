@@ -14,7 +14,7 @@ import { serializeComment } from "../../serializers";
 
 app.post("/api/tickets/:id/comments", async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.string().uuid().safeParse(ticketId).success) {
+  if (!z.uuid().safeParse(ticketId).success) {
     return c.json(
       { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
       400,

@@ -60,12 +60,9 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
     },
     validators: {
       onSubmit: z.object({
-        email: z
-          .string()
-          .email(t("validation.invalidEmail"))
-          .refine(isJuniaEmail, {
-            message: t("validation.juniaDomain"),
-          }),
+        email: z.email(t("validation.invalidEmail")).refine(isJuniaEmail, {
+          message: t("validation.juniaDomain"),
+        }),
         password: z.string().min(8, t("validation.password")),
       }),
     },

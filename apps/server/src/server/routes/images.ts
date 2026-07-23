@@ -81,7 +81,7 @@ app.post("/api/images/authorize", async (c) => {
 
 app.post("/api/images/:id/complete", async (c) => {
   const id = c.req.param("id");
-  if (!z.string().uuid().safeParse(id).success) {
+  if (!z.uuid().safeParse(id).success) {
     return c.json(
       { error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" } },
       400,
@@ -147,7 +147,7 @@ app.post("/api/images/:id/complete", async (c) => {
 
 app.get("/api/images/:id/url", async (c) => {
   const id = c.req.param("id");
-  if (!z.string().uuid().safeParse(id).success) {
+  if (!z.uuid().safeParse(id).success) {
     return c.json(
       { error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" } },
       400,

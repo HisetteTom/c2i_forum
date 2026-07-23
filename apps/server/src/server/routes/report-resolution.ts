@@ -17,7 +17,7 @@ app.patch("/api/admin/reports/:id", async (c) => {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
   }
   const reportId = c.req.param("id");
-  if (!z.string().uuid().safeParse(reportId).success) {
+  if (!z.uuid().safeParse(reportId).success) {
     return c.json(
       { error: { code: "INVALID_REPORT_ID", message: "Report identifier is invalid" } },
       400,

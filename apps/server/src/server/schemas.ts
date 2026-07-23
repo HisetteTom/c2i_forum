@@ -58,8 +58,8 @@ export const imageAuthorizeSchema = z.object({
 export const reportReasonSchema = z.enum(reportReasonValues);
 export const reportCreateSchema = z
   .object({
-    ticketId: z.string().uuid().optional(),
-    commentId: z.string().uuid().optional(),
+    ticketId: z.uuid().optional(),
+    commentId: z.uuid().optional(),
     reason: reportReasonSchema,
     detail: z.string().trim().max(2_000).nullable().optional(),
   })
@@ -76,7 +76,7 @@ export const roleUpdateSchema = z.object({
   role: z.enum(userRoleValues),
 });
 export const solutionSchema = z.object({
-  commentId: z.string().uuid(),
+  commentId: z.uuid(),
 });
 export const statusChangeSchema = z.object({
   status: ticketStatusSchema,
@@ -89,5 +89,5 @@ export const allowedStatusTransitions: Record<TicketStatus, readonly TicketStatu
 };
 export const ticketCursorSchema = z.object({
   updatedAt: z.string().datetime(),
-  id: z.string().uuid(),
+  id: z.uuid(),
 });

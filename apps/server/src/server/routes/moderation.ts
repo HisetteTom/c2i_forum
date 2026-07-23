@@ -102,10 +102,7 @@ app.post("/api/admin/moderation/:targetType/:id/decision", async (c) => {
   }
   const targetType = c.req.param("targetType").toUpperCase();
   const targetId = c.req.param("id");
-  if (
-    !["TICKET", "COMMENT"].includes(targetType) ||
-    !z.string().uuid().safeParse(targetId).success
-  ) {
+  if (!["TICKET", "COMMENT"].includes(targetType) || !z.uuid().safeParse(targetId).success) {
     return c.json(
       { error: { code: "INVALID_MODERATION_TARGET", message: "Moderation target is invalid" } },
       400,
