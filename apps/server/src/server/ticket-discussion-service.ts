@@ -8,6 +8,8 @@ import {
   attachImagesToComment,
   getOwnedImageReferences,
   parseContentImageReferences,
+  replaceCommentImages,
+  validateCommentImageReferences,
 } from "./image-service";
 import { shouldHoldContent } from "./schemas";
 
@@ -111,5 +113,211 @@ export async function createComment(input: CreateCommentInput) {
       });
     }
     return { kind: "created" as const, comment: created, status: nextStatus };
+  });
+}
+
+export async function updateComment(input: {
+  ticketId: string;
+  commentId: string;
+  authorId: string;
+  body: string;
+}) {
+  const imageReferences = parseContentImageReferences(input.body, "Comment");
+  if (imageReferences.kind === "invalid") {
+    return { kind: "invalid-image-reference" as const, message: imageReferences.message };
+  }
+  if (imageReferences.kind === "limit-exceeded") {
+    return { kind: "image-limit-exceeded" as const, message: imageReferences.message };
+  }
+  const imageReferenceError = await validateCommentImageReferences(
+    imageReferences.ids,
+    input.authorId,
+    input.commentId,
+  );
+  if (imageReferenceError) {
+    return { kind: "invalid-image-reference" as const, message: imageReferenceError };
+  }
+
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${input.ticketId} FOR UPDATE`,
+    );
+    const [[currentTicket], [currentComment]] = await Promise.all([
+      tx
+        .select({ status: ticket.status, isVisible: ticket.isVisible })
+        .from(ticket)
+        .where(eq(ticket.id, input.ticketId))
+        .limit(1),
+      tx
+        .select()
+        .from(comment)
+        .where(and(eq(comment.id, input.commentId), eq(comment.ticketId, input.ticketId)))
+        .limit(1),
+    ]);
+    if (!currentTicket || !currentTicket.isVisible || !currentComment) {
+      return { kind: "not-found" as const };
+    }
+    if (currentTicket.status === "CLOSED") return { kind: "closed" as const };
+    if (currentComment.authorId !== input.authorId) return { kind: "forbidden" as const };
+    if (currentComment.isRedacted) return { kind: "redacted" as const };
+    if (currentComment.isSolution) return { kind: "solution-protected" as const };
+
+    await replaceCommentImages(tx, {
+      ids: imageReferences.ids,
+      commentId: input.commentId,
+      uploaderId: input.authorId,
+    });
+    const [updated] = await tx
+      .update(comment)
+      .set({ body: input.body, updatedAt: new Date() })
+      .where(eq(comment.id, input.commentId))
+      .returning();
+    await tx.update(ticket).set({ updatedAt: new Date() }).where(eq(ticket.id, input.ticketId));
+    return updated ? { kind: "updated" as const, comment: updated } : { kind: "failed" as const };
+  });
+}
+
+export async function deleteComment(input: {
+  ticketId: string;
+  commentId: string;
+  authorId: string;
+}) {
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${input.ticketId} FOR UPDATE`,
+    );
+    const [[currentTicket], [currentComment]] = await Promise.all([
+      tx
+        .select({ status: ticket.status, isVisible: ticket.isVisible })
+        .from(ticket)
+        .where(eq(ticket.id, input.ticketId))
+        .limit(1),
+      tx
+        .select()
+        .from(comment)
+        .where(and(eq(comment.id, input.commentId), eq(comment.ticketId, input.ticketId)))
+        .limit(1),
+    ]);
+    if (!currentTicket || !currentTicket.isVisible || !currentComment) {
+      return { kind: "not-found" as const };
+    }
+    if (currentTicket.status === "CLOSED") return { kind: "closed" as const };
+    if (currentComment.authorId !== input.authorId) return { kind: "forbidden" as const };
+    if (currentComment.isRedacted) return { kind: "redacted" as const };
+    if (currentComment.isSolution) return { kind: "solution-protected" as const };
+
+    const [redacted] = await tx
+      .update(comment)
+      .set({ body: "[REDACTED]", isRedacted: true, updatedAt: new Date() })
+      .where(eq(comment.id, input.commentId))
+      .returning();
+    await tx.update(ticket).set({ updatedAt: new Date() }).where(eq(ticket.id, input.ticketId));
+    return redacted ? { kind: "deleted" as const, comment: redacted } : { kind: "failed" as const };
+  });
+}
+
+export async function setSolution(input: {
+  ticketId: string;
+  commentId: string;
+  authorId: string;
+}) {
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${input.ticketId} FOR UPDATE`,
+    );
+    const [current] = await tx
+      .select({
+        id: ticket.id,
+        authorId: ticket.authorId,
+        status: ticket.status,
+        isVisible: ticket.isVisible,
+      })
+      .from(ticket)
+      .where(eq(ticket.id, input.ticketId))
+      .limit(1);
+    if (!current || !current.isVisible) return { kind: "not-found" as const };
+    if (current.authorId !== input.authorId) return { kind: "forbidden" as const };
+    if (current.status === "CLOSED") return { kind: "inactive" as const };
+
+    const [target] = await tx
+      .select()
+      .from(comment)
+      .where(and(eq(comment.id, input.commentId), eq(comment.ticketId, input.ticketId)))
+      .limit(1);
+    if (!target) return { kind: "comment-not-found" as const };
+    if (target.isRedacted) return { kind: "comment-redacted" as const };
+    if (current.status === "RESOLVED") {
+      const [activeSolution] = await tx
+        .select({ id: comment.id })
+        .from(comment)
+        .where(and(eq(comment.ticketId, input.ticketId), eq(comment.isSolution, true)))
+        .limit(1);
+      if (!activeSolution) return { kind: "inactive" as const };
+    } else if (current.status !== "OPEN" && current.status !== "IN_PROGRESS") {
+      return { kind: "inactive" as const };
+    }
+
+    const now = new Date();
+    await tx
+      .update(comment)
+      .set({ isSolution: false, updatedAt: now })
+      .where(and(eq(comment.ticketId, input.ticketId), eq(comment.isSolution, true)));
+    const [[solution], [updatedTicket]] = await Promise.all([
+      tx
+        .update(comment)
+        .set({ isSolution: true, updatedAt: now })
+        .where(eq(comment.id, target.id))
+        .returning(),
+      tx
+        .update(ticket)
+        .set({ status: "RESOLVED", updatedAt: now })
+        .where(and(eq(ticket.id, input.ticketId), eq(ticket.status, current.status)))
+        .returning({ id: ticket.id, status: ticket.status, updatedAt: ticket.updatedAt }),
+    ]);
+    if (!solution || !updatedTicket) return { kind: "failed" as const };
+    if (current.status !== "RESOLVED") {
+      await tx.insert(ticketStatusHistory).values({
+        ticketId: input.ticketId,
+        fromStatus: current.status,
+        toStatus: "RESOLVED",
+        changedById: input.authorId,
+      });
+    }
+    return { kind: "updated" as const, ticket: updatedTicket };
+  });
+}
+
+export async function clearSolution(input: { ticketId: string; authorId: string }) {
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${input.ticketId} FOR UPDATE`,
+    );
+    const [current] = await tx
+      .select({
+        id: ticket.id,
+        authorId: ticket.authorId,
+        status: ticket.status,
+        isVisible: ticket.isVisible,
+      })
+      .from(ticket)
+      .where(eq(ticket.id, input.ticketId))
+      .limit(1);
+    if (!current || !current.isVisible) return { kind: "not-found" as const };
+    if (current.authorId !== input.authorId) return { kind: "forbidden" as const };
+    if (current.status === "CLOSED") return { kind: "inactive" as const };
+
+    const now = new Date();
+    await tx
+      .update(comment)
+      .set({ isSolution: false, updatedAt: now })
+      .where(and(eq(comment.ticketId, input.ticketId), eq(comment.isSolution, true)));
+    const [updatedTicket] = await tx
+      .update(ticket)
+      .set({ updatedAt: now })
+      .where(eq(ticket.id, input.ticketId))
+      .returning({ id: ticket.id, status: ticket.status, updatedAt: ticket.updatedAt });
+    return updatedTicket
+      ? { kind: "cleared" as const, ticket: updatedTicket }
+      : { kind: "failed" as const };
   });
 }
