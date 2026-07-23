@@ -104,14 +104,18 @@ curl http://localhost:3000/readyz
 - Logs: `bun run docker:logs`
 - Stop: `bun run docker:down`
 
-Do not commit `.env` or production credentials. For deployment, keep the encrypted
-production env file and its `DOTENV_PRIVATE_KEY` in the deployment secret store, then
-run Compose through dotenvx so the same variables are injected without putting plaintext
-credentials in the repository. For example:
+Do not commit `.env`, `.env.keys`, or production credentials. The encrypted
+`.env.production` file is safe to commit; its `DOTENV_PRIVATE_KEY_PRODUCTION` is not.
+Keep that key in the production secret store (and later, the protected GitHub deployment
+environment), then inject the encrypted values through dotenvx:
 
 ```bash
-bunx dotenvx run -f .env.production -- docker compose up -d --build
+bun run docker:up:production
 ```
+
+To rotate a value, decrypt and edit `.env.production` only in a trusted local shell,
+then run `bun run env:encrypt:production` and commit the re-encrypted file. Never use a
+`VITE_*` name for a secret: those values are embedded in the browser bundle.
 
 RustFS is private: its endpoint, bucket, and credentials are supplied only to the API
 container. Orphan quarantined Images are removed hourly in production; operators can
