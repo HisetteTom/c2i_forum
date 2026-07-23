@@ -120,11 +120,7 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
         setSelectedTicketId(null);
         setError("TICKET_FEED_UNAVAILABLE");
       } finally {
-        if (
-          active &&
-          !controller.signal.aborted &&
-          ticketQueryGenerationRef.current === queryGeneration
-        ) {
+        if (active && ticketQueryGenerationRef.current === queryGeneration) {
           setIsLoading(false);
         }
       }
