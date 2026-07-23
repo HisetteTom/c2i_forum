@@ -84,6 +84,7 @@ export function TicketList({
             $ QUERY:
           </span>
           <input
+            aria-label="Search tickets by id, title or content"
             type="text"
             value={searchQuery}
             onChange={(event) => onSearchChange(event.target.value)}

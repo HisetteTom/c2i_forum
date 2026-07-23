@@ -106,6 +106,7 @@ export function TicketDetail({
             <form onSubmit={onAddComment} className="flex gap-2">
               <div className="flex-1 relative flex items-center bg-black/40 border border-border/60 rounded px-2.5 py-1.5 focus-within:border-primary/50 transition-colors">
                 <input
+                  aria-label="Input message stream"
                   type="text"
                   value={commentInput}
                   onChange={(event) => onCommentInputChange(event.target.value)}
