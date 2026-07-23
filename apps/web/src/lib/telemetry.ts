@@ -83,9 +83,7 @@ export function useTelemetry(): TelemetryState {
     listeners.add(setState);
     void pingServerHealth();
 
-    const interval = setInterval(() => {
-      void pingServerHealth();
-    }, 10000);
+    const interval = setInterval(pingServerHealth, 10000);
 
     return () => {
       listeners.delete(setState);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
 import { HudShieldCheck } from "./hud-icons";
@@ -10,6 +10,7 @@ type ModerationItem = {
   moderationMessage?: string | null;
   author: { name: string; role: string };
 };
+
 type Queue = {
   tickets: ModerationItem[];
   comments: ModerationItem[];
@@ -22,15 +23,27 @@ type Queue = {
     targetPreview: { title?: string; body: string } | null;
   }>;
 };
+
 type AuditEntry = {
   id: string;
+  action: string;
   targetType: string;
   targetId: string;
-  action: string;
   reason: string | null;
   createdAt: string;
   actor: { name: string; role: string };
 };
+
+async function fetchModerationData() {
+  const [queueResponse, auditResponse] = await Promise.all([
+    fetch(new URL("/api/admin/moderation", env.VITE_SERVER_URL), { credentials: "include" }),
+    fetch(new URL("/api/admin/moderation/audit", env.VITE_SERVER_URL), { credentials: "include" }),
+  ]);
+  if (!queueResponse.ok || !auditResponse.ok) throw new Error("MODERATION_QUEUE_UNAVAILABLE");
+  const queueData = (await queueResponse.json()) as Queue;
+  const auditData = ((await auditResponse.json()) as { audit: AuditEntry[] }).audit;
+  return { queue: queueData, audit: auditData };
+}
 
 export function ModerationQueue({ onBack }: { onBack: () => void }) {
   const { t, language } = useI18n();
@@ -39,28 +52,40 @@ export function ModerationQueue({ onBack }: { onBack: () => void }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [queueResponse, auditResponse] = await Promise.all([
-        fetch(new URL("/api/admin/moderation", env.VITE_SERVER_URL), { credentials: "include" }),
-        fetch(new URL("/api/admin/moderation/audit", env.VITE_SERVER_URL), {
-          credentials: "include",
-        }),
-      ]);
-      if (!queueResponse.ok || !auditResponse.ok) throw new Error("MODERATION_QUEUE_UNAVAILABLE");
-      setQueue((await queueResponse.json()) as Queue);
-      setAudit(((await auditResponse.json()) as { audit: AuditEntry[] }).audit);
+      const data = await fetchModerationData();
+      setQueue(data.queue);
+      setAudit(data.audit);
     } catch {
       setError("MODERATION_QUEUE_UNAVAILABLE");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    void load();
+    let active = true;
+    setLoading(true);
+    setError(null);
+    fetchModerationData()
+      .then((data) => {
+        if (!active) return;
+        setQueue(data.queue);
+        setAudit(data.audit);
+      })
+      .catch(() => {
+        if (!active) return;
+        setError("MODERATION_QUEUE_UNAVAILABLE");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const decide = async (targetType: "TICKET" | "COMMENT", id: string, decision: string) => {
