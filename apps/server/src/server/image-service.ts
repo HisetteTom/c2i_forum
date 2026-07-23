@@ -2,13 +2,17 @@ import { db } from "@c2i_forum/db";
 import { image } from "@c2i_forum/db/schema/image";
 import { and, eq, gt, inArray, isNull, lt } from "drizzle-orm";
 import {
+  extractImageReferences,
   getImageStorage,
   imageObjectKey,
   MAX_IMAGE_BYTES,
+  MAX_IMAGES_PER_CONTENT,
   QUARANTINE_TTL_MS,
   type AllowedImageType,
   validateAndSanitizeImage,
 } from "../images";
+
+type ImageTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export type ImageAuthorizationInput = {
   uploaderId: string;
@@ -138,6 +142,20 @@ export async function completeImage(input: { id: string; uploaderId: string }) {
   }
 }
 
+export function parseContentImageReferences(markdown: string, contentName: "Ticket" | "Comment") {
+  const references = extractImageReferences(markdown);
+  if (references.error) {
+    return { kind: "invalid" as const, message: references.error };
+  }
+  if (references.ids.length > MAX_IMAGES_PER_CONTENT) {
+    return {
+      kind: "limit-exceeded" as const,
+      message: `A ${contentName} may contain at most five Images`,
+    };
+  }
+  return { kind: "valid" as const, ids: references.ids };
+}
+
 export async function getOwnedImageReferences(ids: string[], uploaderId: string) {
   if (ids.length === 0) return { rows: [], error: null as string | null };
   const rows = await db
@@ -159,6 +177,34 @@ export async function getOwnedImageReferences(ids: string[], uploaderId: string)
   if (rows.some((row) => row.width === null || row.height === null))
     return { rows: [], error: "Images must finish processing before attachment" };
   return { rows, error: null as string | null };
+}
+
+export async function attachImagesToTicket(
+  tx: ImageTransaction,
+  input: {
+    ids: string[];
+    ticketId: string;
+    uploaderId: string;
+    isVisible: boolean;
+  },
+) {
+  if (input.ids.length === 0) return;
+  await tx
+    .update(image)
+    .set({
+      ticketId: input.ticketId,
+      status: "ATTACHED",
+      attachedAt: new Date(),
+      isVisible: input.isVisible,
+    })
+    .where(
+      and(
+        inArray(image.id, input.ids),
+        eq(image.uploaderId, input.uploaderId),
+        isNull(image.ticketId),
+        isNull(image.commentId),
+      ),
+    );
 }
 
 export async function cleanupQuarantinedImages(now = new Date()) {

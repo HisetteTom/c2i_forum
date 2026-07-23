@@ -2,12 +2,14 @@ import app from "../../app";
 import { db } from "@c2i_forum/db";
 import { moderationAudit } from "@c2i_forum/db/schema/moderation-audit";
 import { category } from "@c2i_forum/db/schema/category";
-import { image } from "@c2i_forum/db/schema/image";
 import { ticket } from "@c2i_forum/db/schema/ticket";
-import { and, eq, gt, inArray, isNull } from "drizzle-orm";
-import { getOwnedImageReferences } from "../../image-service";
+import { and, eq, gt } from "drizzle-orm";
+import {
+  attachImagesToTicket,
+  getOwnedImageReferences,
+  parseContentImageReferences,
+} from "../../image-service";
 import { categorySlugPattern, shouldHoldContent, ticketCreateSchema } from "../../schemas";
-import { extractImageReferences, MAX_IMAGES_PER_CONTENT } from "../../../images";
 import { serializeTicket } from "../../serializers";
 
 app.post("/api/tickets", async (c) => {
@@ -84,28 +86,25 @@ app.post("/api/tickets", async (c) => {
       409,
     );
   }
-  const imageReferences = extractImageReferences(parsed.data.body);
-  if (imageReferences.error) {
+  const imageReferences = parseContentImageReferences(parsed.data.body, "Ticket");
+  if (imageReferences.kind === "invalid") {
     return c.json(
-      { error: { code: "INVALID_IMAGE_REFERENCE", message: imageReferences.error } },
+      { error: { code: "INVALID_IMAGE_REFERENCE", message: imageReferences.message } },
       400,
     );
   }
-  if (imageReferences.ids.length > MAX_IMAGES_PER_CONTENT) {
+  if (imageReferences.kind === "limit-exceeded") {
     return c.json(
       {
         error: {
           code: "IMAGE_LIMIT_EXCEEDED",
-          message: "A Ticket may contain at most five Images",
+          message: imageReferences.message,
         },
       },
       400,
     );
   }
-  const ownedImages = await getOwnedImageReferences(
-    imageReferences.ids,
-    c.get("forumSession").user.id,
-  );
+  const ownedImages = await getOwnedImageReferences(imageReferences.ids, session.user.id);
   if (ownedImages.error) {
     return c.json({ error: { code: "INVALID_IMAGE_REFERENCE", message: ownedImages.error } }, 400);
   }
@@ -131,24 +130,12 @@ app.post("/api/tickets", async (c) => {
         })
         .returning();
       if (!created) throw new Error("Ticket insert returned no row");
-      if (imageReferences.ids.length > 0) {
-        await tx
-          .update(image)
-          .set({
-            ticketId: created.id,
-            status: "ATTACHED",
-            attachedAt: new Date(),
-            isVisible: !isHeld,
-          })
-          .where(
-            and(
-              inArray(image.id, imageReferences.ids),
-              eq(image.uploaderId, session.user.id),
-              isNull(image.ticketId),
-              isNull(image.commentId),
-            ),
-          );
-      }
+      await attachImagesToTicket(tx, {
+        ids: imageReferences.ids,
+        ticketId: created.id,
+        uploaderId: session.user.id,
+        isVisible: !isHeld,
+      });
       if (isHeld) {
         await tx.insert(moderationAudit).values({
           targetType: "TICKET",
