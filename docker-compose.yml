@@ -87,8 +87,8 @@ services:
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-replace-with-a-rustfs-access-key}
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-replace-with-a-rustfs-secret-key}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "${RUSTFS_PORT:-9000}:9000"
+      - "${RUSTFS_CONSOLE_PORT:-9001}:9001"
     volumes:
       - c2i_forum_rustfs_data:/data
     healthcheck:
