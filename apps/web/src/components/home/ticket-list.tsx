@@ -58,7 +58,7 @@ export function TicketList({
       <div className="p-4 border-b border-border bg-card/15 flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="text-xs text-muted-foreground tracking-wide font-bold">
-            // DATABASE_INSPECT: <span className="text-primary">{tickets.length}</span>{" "}
+            {"//"} DATABASE_INSPECT: <span className="text-primary">{tickets.length}</span>{" "}
             TICKETS_FOUND
           </div>
           <div className="flex gap-1.5 text-[10px]">

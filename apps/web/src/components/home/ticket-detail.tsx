@@ -62,7 +62,9 @@ export function TicketDetail({
             </div>
             <div className="space-y-3">
               <div className="text-[10px] font-bold text-muted-foreground tracking-wide border-b border-border/40 pb-1 flex items-center justify-between">
-                <span>// COMMENT_LOGS ({ticket.comments.length})</span>
+                <span>
+                  {"//"} COMMENT_LOGS ({ticket.comments.length})
+                </span>
                 <span className="text-[8px] text-muted-foreground/60">[TUNNEL_ESTABLISHED]</span>
               </div>
               <div className="space-y-3">
