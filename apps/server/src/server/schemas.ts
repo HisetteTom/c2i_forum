@@ -88,6 +88,6 @@ export const allowedStatusTransitions: Record<TicketStatus, readonly TicketStatu
   CLOSED: ["OPEN", "IN_PROGRESS"],
 };
 export const ticketCursorSchema = z.object({
-  updatedAt: z.string().datetime(),
+  updatedAt: z.iso.datetime(),
   id: z.uuid(),
 });

@@ -50,7 +50,7 @@ function removeUnsafeLinks(markdown: string) {
  * The server remains authoritative; this only prevents unsafe content from
  * being rendered while a response is being refreshed or a draft is restored.
  */
-export function sanitizeMarkdown(markdown: string, imageUrls: Record<string, string> = {}) {
+function sanitizeMarkdown(markdown: string, imageUrls: Record<string, string> = {}) {
   const withoutRawHtml = markdown.replace(/<!--[\s\S]*?-->/g, "").replace(/<\/?[a-z][^>]*>/gi, "");
 
   const withoutExternalImages = withoutRawHtml.replace(
