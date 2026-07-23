@@ -6,7 +6,6 @@ import {
   Cpu,
   Desktop,
   Folders,
-  Hash,
   Key,
   LockKey,
   MagnifyingGlass,
@@ -43,10 +42,6 @@ export function HudKey({ className, weight = "bold", ...props }: IconProps) {
 
 export function HudTicket({ className, weight = "bold", ...props }: IconProps) {
   return <TerminalWindow className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
-}
-
-export function HudIssueHash({ className, weight = "bold", ...props }: IconProps) {
-  return <Hash className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
 }
 
 export function HudUser({ className, weight = "bold", ...props }: IconProps) {
@@ -106,17 +101,5 @@ export function HudSearch({ className, weight = "bold", ...props }: IconProps) {
 export function HudSend({ className, weight = "bold", ...props }: IconProps) {
   return (
     <PaperPlaneRight className={cn("size-4 shrink-0", className)} weight={weight} {...props} />
-  );
-}
-
-/**
- * Micro-interaction loading scanner with animated HUD pulse ring & scanline effect
- */
-export function HudScannerPulse({ className = "size-8" }: { className?: string }) {
-  return (
-    <div className={cn("relative flex items-center justify-center select-none", className)}>
-      <span className="absolute inset-0 rounded-full bg-primary/20 animate-ping opacity-75" />
-      <span className="relative flex size-3 rounded-full bg-primary shadow-[0_0_12px_#f5a97f]" />
-    </div>
   );
 }
