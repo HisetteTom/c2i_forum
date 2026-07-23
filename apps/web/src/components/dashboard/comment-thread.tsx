@@ -6,22 +6,28 @@ import { useI18n } from "@/lib/i18n";
 
 export function CommentThread({
   selectedTicket,
-  runTicketAction,
-  handleCommentEditSubmit,
+  onSelectSolution,
+  onClearSolution,
+  onDeleteComment,
+  onSubmitCommentEdit,
   editingCommentId,
   editingCommentBody,
-  setEditingCommentId,
-  setEditingCommentBody,
-  setActionError,
+  onBeginCommentEdit,
+  onCancelCommentEdit,
+  onEditingCommentBodyChange,
+  onActionError,
 }: {
   selectedTicket: Ticket;
-  runTicketAction: (path: string, init?: RequestInit) => Promise<boolean>;
-  handleCommentEditSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  onSelectSolution: (commentId: string) => Promise<boolean>;
+  onClearSolution: () => Promise<boolean>;
+  onDeleteComment: (commentId: string) => Promise<boolean>;
+  onSubmitCommentEdit: (event: React.FormEvent<HTMLFormElement>) => void;
   editingCommentId: string | null;
   editingCommentBody: string;
-  setEditingCommentId: (id: string | null) => void;
-  setEditingCommentBody: (body: string) => void;
-  setActionError: (value: string | null) => void;
+  onBeginCommentEdit: (id: string, body: string) => void;
+  onCancelCommentEdit: () => void;
+  onEditingCommentBodyChange: (body: string) => void;
+  onActionError: (value: string | null) => void;
 }) {
   const { language, t } = useI18n();
   const hasActiveSolution = selectedTicket.comments.some((comment) => comment.isSolution);
@@ -57,11 +63,7 @@ export function CommentThread({
                     {selectedTicket.isAuthor && selectedTicket.status !== "CLOSED" && (
                       <button
                         type="button"
-                        onClick={() =>
-                          void runTicketAction(`/api/tickets/${selectedTicket.id}/solution`, {
-                            method: "DELETE",
-                          })
-                        }
+                        onClick={() => void onClearSolution()}
                         className="text-[8px] hover:text-foreground"
                       >
                         {t("comments.clear")}
@@ -90,17 +92,17 @@ export function CommentThread({
                 )}
                 {editingCommentId === comment.id ? (
                   <form
-                    onSubmit={handleCommentEditSubmit}
+                    onSubmit={onSubmitCommentEdit}
                     className="mt-3 space-y-2 border-t border-border/30 pt-2"
                   >
                     <MarkdownEditor
                       id={`edit-comment-${comment.id}`}
                       value={editingCommentBody}
-                      onChange={setEditingCommentBody}
+                      onChange={onEditingCommentBodyChange}
                       placeholder={t("comments.editPlaceholder")}
                       disabled={false}
                       uploadImage={uploadForumImage}
-                      onUploadError={setActionError}
+                      onUploadError={onActionError}
                       minHeight="min-h-24"
                     />
                     <div className="flex gap-2">
@@ -113,10 +115,7 @@ export function CommentThread({
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          setEditingCommentId(null);
-                          setEditingCommentBody("");
-                        }}
+                        onClick={onCancelCommentEdit}
                         className="border border-border/60 px-2 py-1 font-mono text-[8px] text-muted-foreground"
                       >
                         {t("common.cancel")}
@@ -132,8 +131,7 @@ export function CommentThread({
                       <button
                         type="button"
                         onClick={() => {
-                          setEditingCommentId(comment.id);
-                          setEditingCommentBody(comment.body);
+                          onBeginCommentEdit(comment.id, comment.body);
                         }}
                         className="border border-border/60 px-2 py-1 text-muted-foreground hover:border-primary/50 hover:text-primary"
                       >
@@ -141,12 +139,7 @@ export function CommentThread({
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
-                          void runTicketAction(
-                            `/api/tickets/${selectedTicket.id}/comments/${comment.id}`,
-                            { method: "DELETE" },
-                          )
-                        }
+                        onClick={() => void onDeleteComment(comment.id)}
                         className="border border-destructive/40 px-2 py-1 text-destructive hover:bg-destructive/10"
                       >
                         {t("comments.redact")}
@@ -162,12 +155,7 @@ export function CommentThread({
                   !comment.isRedacted && (
                     <button
                       type="button"
-                      onClick={() =>
-                        void runTicketAction(`/api/tickets/${selectedTicket.id}/solution`, {
-                          method: "POST",
-                          body: JSON.stringify({ commentId: comment.id }),
-                        })
-                      }
+                      onClick={() => void onSelectSolution(comment.id)}
                       className="mt-2 border border-[#a6da95]/30 px-2 py-1 font-mono text-[8px] text-[#a6da95] hover:bg-[#a6da95]/10"
                     >
                       {selectedTicket.status === "RESOLVED"

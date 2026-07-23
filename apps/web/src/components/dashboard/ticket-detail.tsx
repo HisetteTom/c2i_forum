@@ -18,38 +18,46 @@ export function TicketDetail({
   isStaff,
   statusHistory,
   actionError,
-  setActionError,
+  onActionError,
   auditLabels,
   availableStatusTransitions,
-  runTicketAction,
-  handleCommentEditSubmit,
+  onChangeStatus,
+  onSelectSolution,
+  onClearSolution,
+  onDeleteComment,
+  onSubmitCommentEdit,
   editingCommentId,
   editingCommentBody,
-  setEditingCommentId,
-  setEditingCommentBody,
+  onBeginCommentEdit,
+  onCancelCommentEdit,
+  onEditingCommentBodyChange,
   replyBody,
-  setReplyBody,
+  onReplyBodyChange,
   isReplying,
-  handleReplySubmit,
+  onSubmitReply,
   onBack,
 }: {
   selectedTicket: Ticket | null;
   isStaff: boolean;
   statusHistory: StatusHistoryEntry[];
   actionError: string | null;
-  setActionError: (value: string | null) => void;
+  onActionError: (value: string | null) => void;
   auditLabels: { title: string; created: string };
   availableStatusTransitions: Record<Ticket["status"], Ticket["status"][]>;
-  runTicketAction: (path: string, init?: RequestInit) => Promise<boolean>;
-  handleCommentEditSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onChangeStatus: (status: Ticket["status"]) => Promise<boolean>;
+  onSelectSolution: (commentId: string) => Promise<boolean>;
+  onClearSolution: () => Promise<boolean>;
+  onDeleteComment: (commentId: string) => Promise<boolean>;
+  onSubmitCommentEdit: (event: FormEvent<HTMLFormElement>) => void;
   editingCommentId: string | null;
   editingCommentBody: string;
-  setEditingCommentId: (id: string | null) => void;
-  setEditingCommentBody: (body: string) => void;
+  onBeginCommentEdit: (id: string, body: string) => void;
+  onCancelCommentEdit: () => void;
+  onEditingCommentBodyChange: (body: string) => void;
   replyBody: string;
-  setReplyBody: (body: string) => void;
+  onReplyBodyChange: (body: string) => void;
   isReplying: boolean;
-  handleReplySubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onSubmitReply: (event: FormEvent<HTMLFormElement>) => void;
   onBack?: () => void;
 }) {
   const { language, t, error: translateError } = useI18n();
@@ -112,10 +120,7 @@ export function TicketDetail({
                     aria-label={t("detail.status")}
                     value=""
                     onChange={(event) =>
-                      void runTicketAction(`/api/tickets/${selectedTicket.id}/status`, {
-                        method: "POST",
-                        body: JSON.stringify({ status: event.target.value }),
-                      })
+                      void onChangeStatus(event.target.value as Ticket["status"])
                     }
                     className="border border-border/60 bg-black/40 px-1.5 py-1 text-[9px] text-foreground"
                   >
@@ -177,23 +182,23 @@ export function TicketDetail({
 
             <CommentThread
               selectedTicket={selectedTicket}
-              runTicketAction={runTicketAction}
-              handleCommentEditSubmit={handleCommentEditSubmit}
+              onSelectSolution={onSelectSolution}
+              onClearSolution={onClearSolution}
+              onDeleteComment={onDeleteComment}
+              onSubmitCommentEdit={onSubmitCommentEdit}
               editingCommentId={editingCommentId}
               editingCommentBody={editingCommentBody}
-              setEditingCommentId={setEditingCommentId}
-              setEditingCommentBody={setEditingCommentBody}
-              setActionError={setActionError}
+              onBeginCommentEdit={onBeginCommentEdit}
+              onCancelCommentEdit={onCancelCommentEdit}
+              onEditingCommentBodyChange={onEditingCommentBodyChange}
+              onActionError={onActionError}
             />
             {selectedTicket.status === "CLOSED" ? (
               <div className="border border-dashed border-border/40 p-3 text-center font-mono text-[10px] text-muted-foreground">
                 {t("detail.closedReadonly")}
               </div>
             ) : (
-              <form
-                onSubmit={handleReplySubmit}
-                className="space-y-2 border-t border-border/40 pt-3"
-              >
+              <form onSubmit={onSubmitReply} className="space-y-2 border-t border-border/40 pt-3">
                 <label
                   htmlFor="ticket-reply"
                   className="text-[10px] font-mono font-bold text-primary/80"
@@ -203,11 +208,11 @@ export function TicketDetail({
                 <MarkdownEditor
                   id="ticket-reply"
                   value={replyBody}
-                  onChange={setReplyBody}
+                  onChange={onReplyBodyChange}
                   placeholder={t("detail.replyPlaceholder")}
                   disabled={isReplying}
                   uploadImage={uploadForumImage}
-                  onUploadError={setActionError}
+                  onUploadError={onActionError}
                   minHeight="min-h-28"
                 />
                 <button
