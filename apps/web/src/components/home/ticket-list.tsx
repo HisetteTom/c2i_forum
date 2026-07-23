@@ -100,7 +100,15 @@ export function TicketList({
             return (
               <div
                 key={ticket.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelect(ticket.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(ticket.id);
+                  }
+                }}
                 className={cn(
                   "p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-[border-color,background-color,transform,box-shadow] duration-200 active:scale-[0.985] group",
                   isSelected
