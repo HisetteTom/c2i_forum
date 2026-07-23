@@ -1,9 +1,12 @@
 import { db } from "@c2i_forum/db";
+import { comment } from "@c2i_forum/db/schema/comment";
 import { image } from "@c2i_forum/db/schema/image";
-import { and, eq, gt, inArray, isNull, lt, notInArray, or } from "drizzle-orm";
+import { ticket } from "@c2i_forum/db/schema/ticket";
+import { and, asc, eq, gt, inArray, isNull, lt, notInArray, or } from "drizzle-orm";
 import {
   extractImageReferences,
   getImageStorage,
+  IMAGE_URL_TTL_SECONDS,
   imageObjectKey,
   MAX_IMAGE_BYTES,
   MAX_IMAGES_PER_CONTENT,
@@ -292,6 +295,134 @@ export async function replaceCommentImages(
         inArray(image.id, input.ids),
         eq(image.uploaderId, input.uploaderId),
         or(isNull(image.ticketId), eq(image.commentId, input.commentId)),
+      ),
+    );
+}
+
+export type ImageParent = "ticketId" | "commentId";
+
+export type SerializedImage = {
+  id: string;
+  url: string;
+  mimeType: string;
+  width: number;
+  height: number;
+  originalName: string;
+  expiresIn: number;
+};
+
+export async function serializeImage(
+  record: typeof image.$inferSelect,
+): Promise<SerializedImage | null> {
+  if (record.width === null || record.height === null) return null;
+  return {
+    id: record.id,
+    url: await getImageStorage().createDownloadUrl(record.objectKey),
+    mimeType: record.mimeType,
+    width: record.width,
+    height: record.height,
+    originalName: record.originalName,
+    expiresIn: IMAGE_URL_TTL_SECONDS,
+  };
+}
+
+async function findAttachedImages(parent: ImageParent, parentId: string) {
+  const rows = await db
+    .select()
+    .from(image)
+    .where(
+      and(eq(image[parent], parentId), eq(image.status, "ATTACHED"), eq(image.isVisible, true)),
+    )
+    .orderBy(asc(image.createdAt), asc(image.id));
+  const serialized = await Promise.all(rows.map(serializeImage));
+  return serialized.filter((value): value is SerializedImage => value !== null);
+}
+
+export async function findAttachedTicketImages(ticketId: string) {
+  return findAttachedImages("ticketId", ticketId);
+}
+
+export async function findAttachedCommentImages(commentId: string) {
+  return findAttachedImages("commentId", commentId);
+}
+
+export async function getImageUrl(input: {
+  id: string;
+  viewerId: string;
+  viewerRole: string;
+}): Promise<{ kind: "not-found" } | { kind: "found"; url: string; expiresIn: number }> {
+  const [record] = await db
+    .select()
+    .from(image)
+    .where(and(eq(image.id, input.id), eq(image.status, "ATTACHED"), eq(image.isVisible, true)));
+  if (!record) return { kind: "not-found" };
+
+  const canViewModerated = input.viewerRole === "ADMIN" || record.uploaderId === input.viewerId;
+  if (record.ticketId) {
+    const [parent] = await db
+      .select({
+        isVisible: ticket.isVisible,
+        moderationStatus: ticket.moderationStatus,
+      })
+      .from(ticket)
+      .where(eq(ticket.id, record.ticketId));
+    if (
+      !parent ||
+      !parent.isVisible ||
+      (parent.moderationStatus !== "APPROVED" && !canViewModerated)
+    ) {
+      return { kind: "not-found" };
+    }
+  }
+  if (record.commentId) {
+    const [parent] = await db
+      .select({
+        isRedacted: comment.isRedacted,
+        moderationStatus: comment.moderationStatus,
+        ticketVisible: ticket.isVisible,
+      })
+      .from(comment)
+      .innerJoin(ticket, eq(comment.ticketId, ticket.id))
+      .where(eq(comment.id, record.commentId));
+    if (
+      !parent ||
+      parent.isRedacted ||
+      !parent.ticketVisible ||
+      (parent.moderationStatus !== "APPROVED" && !canViewModerated)
+    ) {
+      return { kind: "not-found" };
+    }
+  }
+  return {
+    kind: "found",
+    url: await getImageStorage().createDownloadUrl(record.objectKey),
+    expiresIn: IMAGE_URL_TTL_SECONDS,
+  };
+}
+
+export async function setAttachedImagesVisibility(
+  tx: ImageTransaction,
+  parent: ImageParent,
+  parentId: string,
+  isVisible: boolean,
+) {
+  await tx.update(image).set({ isVisible }).where(eq(image[parent], parentId));
+}
+
+export async function revokeAttachedImages(parent: ImageParent, parentId: string) {
+  const rows = await db
+    .select({ id: image.id, objectKey: image.objectKey })
+    .from(image)
+    .where(and(eq(image[parent], parentId), eq(image.status, "ATTACHED")));
+  if (rows.length === 0) return;
+  await Promise.all(rows.map((row) => getImageStorage().delete(row.objectKey)));
+  await db
+    .update(image)
+    .set({ isVisible: false })
+    .where(
+      inArray(
+        image.id,
+        rows.map((row) => row.id),
       ),
     );
 }

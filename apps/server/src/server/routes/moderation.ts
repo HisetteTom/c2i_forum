@@ -5,15 +5,14 @@ import { category } from "@c2i_forum/db/schema/category";
 import { moderationAudit } from "@c2i_forum/db/schema/moderation-audit";
 import { report } from "@c2i_forum/db/schema/report";
 import { ticket } from "@c2i_forum/db/schema/ticket";
-import { image } from "@c2i_forum/db/schema/image";
 import { user } from "@c2i_forum/db/schema/auth";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { moderationDecisionSchema } from "../schemas";
 import { isAdminRole, serializeReport } from "../session";
+import { revokeAttachedImages, setAttachedImagesVisibility } from "../image-service";
 import {
   commentSelection,
-  revokeAttachedImages,
   serializeComment,
   serializeTicket,
   ticketSelection,
@@ -148,7 +147,7 @@ app.post("/api/admin/moderation/:targetType/:id/decision", async (c) => {
         .where(and(eq(ticket.id, targetId), eq(ticket.moderationStatus, "PENDING")))
         .returning();
       if (!updated) return null;
-      await tx.update(image).set({ isVisible: isApproved }).where(eq(image.ticketId, targetId));
+      await setAttachedImagesVisibility(tx, "ticketId", targetId, isApproved);
       await tx.insert(moderationAudit).values({
         targetType: "TICKET",
         targetId,
@@ -169,7 +168,7 @@ app.post("/api/admin/moderation/:targetType/:id/decision", async (c) => {
       .where(and(eq(comment.id, targetId), eq(comment.moderationStatus, "PENDING")))
       .returning();
     if (!updated) return null;
-    await tx.update(image).set({ isVisible: isApproved }).where(eq(image.commentId, targetId));
+    await setAttachedImagesVisibility(tx, "commentId", targetId, isApproved);
     await tx
       .update(ticket)
       .set({ updatedAt: new Date() })

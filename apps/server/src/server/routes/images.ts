@@ -1,13 +1,12 @@
 import app from "../app";
-import { db } from "@c2i_forum/db";
-import { comment } from "@c2i_forum/db/schema/comment";
-import { image } from "@c2i_forum/db/schema/image";
-import { ticket } from "@c2i_forum/db/schema/ticket";
 import { env } from "@c2i_forum/env/server";
-import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { getImageStorage, IMAGE_URL_TTL_SECONDS } from "../../images";
-import { authorizeImage, cleanupQuarantinedImages, completeImage } from "../image-service";
+import {
+  authorizeImage,
+  cleanupQuarantinedImages,
+  completeImage,
+  getImageUrl,
+} from "../image-service";
 import { imageAuthorizeSchema } from "../schemas";
 
 app.post("/api/images/authorize", async (c) => {
@@ -72,54 +71,16 @@ app.get("/api/images/:id/url", async (c) => {
       400,
     );
   }
-  const [record] = await db
-    .select()
-    .from(image)
-    .where(and(eq(image.id, id), eq(image.status, "ATTACHED"), eq(image.isVisible, true)));
-  if (!record) {
+  const viewer = c.get("forumSession").user;
+  const result = await getImageUrl({
+    id,
+    viewerId: viewer.id,
+    viewerRole: viewer.role,
+  });
+  if (result.kind === "not-found") {
     return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
   }
-  const viewer = c.get("forumSession").user;
-  const canViewModerated = viewer.role === "ADMIN" || record.uploaderId === viewer.id;
-  if (record.ticketId) {
-    const [parent] = await db
-      .select({
-        isVisible: ticket.isVisible,
-        moderationStatus: ticket.moderationStatus,
-      })
-      .from(ticket)
-      .where(eq(ticket.id, record.ticketId));
-    if (
-      !parent ||
-      !parent.isVisible ||
-      (parent.moderationStatus !== "APPROVED" && !canViewModerated)
-    ) {
-      return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
-    }
-  }
-  if (record.commentId) {
-    const [parent] = await db
-      .select({
-        isRedacted: comment.isRedacted,
-        moderationStatus: comment.moderationStatus,
-        ticketVisible: ticket.isVisible,
-      })
-      .from(comment)
-      .innerJoin(ticket, eq(comment.ticketId, ticket.id))
-      .where(eq(comment.id, record.commentId));
-    if (
-      !parent ||
-      parent.isRedacted ||
-      !parent.ticketVisible ||
-      (parent.moderationStatus !== "APPROVED" && !canViewModerated)
-    ) {
-      return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
-    }
-  }
-  return c.json({
-    url: await getImageStorage().createDownloadUrl(record.objectKey),
-    expiresIn: IMAGE_URL_TTL_SECONDS,
-  });
+  return c.json({ url: result.url, expiresIn: result.expiresIn });
 });
 
 app.post("/api/internal/images/cleanup", async (c) => {

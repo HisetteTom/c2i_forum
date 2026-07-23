@@ -2,11 +2,16 @@ import { db } from "@c2i_forum/db";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { comment } from "@c2i_forum/db/schema/comment";
 import { category } from "@c2i_forum/db/schema/category";
-import { image } from "@c2i_forum/db/schema/image";
 import { user } from "@c2i_forum/db/schema/auth";
-import { and, asc, eq, inArray, ne, or, sql } from "drizzle-orm";
-import { getImageStorage, IMAGE_URL_TTL_SECONDS } from "../images";
+import { and, asc, eq, ne, or, sql } from "drizzle-orm";
+import {
+  findAttachedCommentImages,
+  findAttachedTicketImages,
+  type SerializedImage,
+} from "./image-service";
 import { ticketCursorSchema } from "./schemas";
+
+export type { SerializedImage } from "./image-service";
 
 export type TicketRecord = typeof ticket.$inferSelect;
 export type CommentRecord = typeof comment.$inferSelect;
@@ -22,15 +27,6 @@ export type SerializedComment = {
   updatedAt: Date;
   author: { name: string; role: string };
   images: SerializedImage[];
-};
-export type SerializedImage = {
-  id: string;
-  url: string;
-  mimeType: string;
-  width: number;
-  height: number;
-  originalName: string;
-  expiresIn: number;
 };
 export function serializeComment(record: {
   comment: CommentRecord;
@@ -148,61 +144,6 @@ export const commentSelection = {
     role: user.role,
   },
 };
-export async function serializeImage(
-  record: typeof image.$inferSelect,
-): Promise<SerializedImage | null> {
-  if (record.width === null || record.height === null) return null;
-  return {
-    id: record.id,
-    url: await getImageStorage().createDownloadUrl(record.objectKey),
-    mimeType: record.mimeType,
-    width: record.width,
-    height: record.height,
-    originalName: record.originalName,
-    expiresIn: IMAGE_URL_TTL_SECONDS,
-  };
-}
-
-export async function findAttachedTicketImages(ticketId: string) {
-  const rows = await db
-    .select()
-    .from(image)
-    .where(
-      and(eq(image.ticketId, ticketId), eq(image.status, "ATTACHED"), eq(image.isVisible, true)),
-    )
-    .orderBy(asc(image.createdAt), asc(image.id));
-  const serialized = await Promise.all(rows.map(serializeImage));
-  return serialized.filter((value): value is SerializedImage => value !== null);
-}
-export async function findAttachedCommentImages(commentId: string) {
-  const rows = await db
-    .select()
-    .from(image)
-    .where(
-      and(eq(image.commentId, commentId), eq(image.status, "ATTACHED"), eq(image.isVisible, true)),
-    )
-    .orderBy(asc(image.createdAt), asc(image.id));
-  const serialized = await Promise.all(rows.map(serializeImage));
-  return serialized.filter((value): value is SerializedImage => value !== null);
-}
-export async function revokeAttachedImages(parent: "ticketId" | "commentId", parentId: string) {
-  const rows = await db
-    .select({ id: image.id, objectKey: image.objectKey })
-    .from(image)
-    .where(and(eq(image[parent], parentId), eq(image.status, "ATTACHED")));
-  if (rows.length === 0) return;
-  await Promise.all(rows.map((row) => getImageStorage().delete(row.objectKey)));
-  await db
-    .update(image)
-    .set({ isVisible: false })
-    .where(
-      inArray(
-        image.id,
-        rows.map((row) => row.id),
-      ),
-    );
-}
-
 export async function findVisibleTicket(id: string, viewerId: string, viewerRole: string) {
   const isAdmin = viewerRole === "ADMIN";
   const [row] = await db

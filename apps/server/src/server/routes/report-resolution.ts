@@ -3,13 +3,12 @@ import { db } from "@c2i_forum/db";
 import { comment } from "@c2i_forum/db/schema/comment";
 import { report } from "@c2i_forum/db/schema/report";
 import { ticket } from "@c2i_forum/db/schema/ticket";
-import { image } from "@c2i_forum/db/schema/image";
 import { moderationAudit } from "@c2i_forum/db/schema/moderation-audit";
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { reportResolutionSchema } from "../schemas";
 import { isAdminRole } from "../session";
-import { revokeAttachedImages } from "../serializers";
+import { revokeAttachedImages, setAttachedImagesVisibility } from "../image-service";
 
 app.patch("/api/admin/reports/:id", async (c) => {
   const session = c.get("forumSession");
@@ -53,10 +52,12 @@ app.patch("/api/admin/reports/:id", async (c) => {
           updatedAt: new Date(),
         })
         .where(eq(ticket.id, existing.ticketId));
-      await tx
-        .update(image)
-        .set({ isVisible: parsed.data.decision === "APPROVED" })
-        .where(eq(image.ticketId, existing.ticketId));
+      await setAttachedImagesVisibility(
+        tx,
+        "ticketId",
+        existing.ticketId,
+        parsed.data.decision === "APPROVED",
+      );
     } else if (shouldModerateTarget && existing.commentId) {
       await tx
         .update(comment)
@@ -76,10 +77,12 @@ app.patch("/api/admin/reports/:id", async (c) => {
             sql`(SELECT ${comment.ticketId} FROM ${comment} WHERE ${comment.id} = ${existing.commentId})`,
           ),
         );
-      await tx
-        .update(image)
-        .set({ isVisible: parsed.data.decision === "APPROVED" })
-        .where(eq(image.commentId, existing.commentId));
+      await setAttachedImagesVisibility(
+        tx,
+        "commentId",
+        existing.commentId,
+        parsed.data.decision === "APPROVED",
+      );
     }
     const [updated] = await tx
       .update(report)
