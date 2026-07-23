@@ -157,6 +157,7 @@ export default function Sidebar({
           <div className="relative flex items-center bg-card border border-border/70 rounded px-2.5 py-1.5 focus-within:border-primary/50 transition-[border-color]">
             <HudFolders className="size-3.5 text-primary/80 mr-2 shrink-0" />
             <select
+              aria-label="Category filter"
               value={activeCategory ?? ""}
               onChange={(e) => {
                 const val = e.target.value;

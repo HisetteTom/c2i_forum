@@ -216,6 +216,7 @@ export default function CategoryManagement({
               >
                 <div className="flex items-center justify-between gap-3">
                   <input
+                    aria-label={`Category name: ${category.name}`}
                     value={category.name}
                     onChange={(event) =>
                       setCategories((current) =>
@@ -232,6 +233,7 @@ export default function CategoryManagement({
                 </div>
                 <div className="text-[10px] text-primary/70">/{category.slug}</div>
                 <textarea
+                  aria-label={`Category description for ${category.name}`}
                   value={category.description ?? ""}
                   onChange={(event) =>
                     setCategories((current) =>
