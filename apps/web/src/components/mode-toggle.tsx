@@ -17,8 +17,8 @@ export function ModeToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" size="icon" />}>
-        <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-        <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+        <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 opacity-100 transition-[transform,opacity] dark:scale-90 dark:opacity-0 dark:-rotate-90" />
+        <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-90 rotate-90 opacity-0 transition-[transform,opacity] dark:scale-100 dark:opacity-100 dark:rotate-0" />
         <span className="sr-only">{t("common.toggleTheme")}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
