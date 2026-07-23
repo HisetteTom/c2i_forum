@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
 import { logTelemetry } from "@/lib/telemetry";
@@ -22,7 +22,7 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
       setActiveNav(searchNav);
       setSelectedTicketId(null);
     }
-  }, [searchNav]);
+  }, [searchNav, activeNav]);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -143,16 +143,19 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
       .catch(() => setCategories([]));
   }, []);
 
-  const loadStatusHistory = async (ticketId: string, signal?: AbortSignal) => {
-    if (!isStaff) return [];
-    const response = await fetch(
-      new URL(`/api/tickets/${ticketId}/status-history`, env.VITE_SERVER_URL),
-      { credentials: "include", signal },
-    );
-    if (!response.ok) throw new Error("Status history request failed");
-    const body = (await response.json()) as { history: StatusHistoryEntry[] };
-    return body.history;
-  };
+  const loadStatusHistory = useCallback(
+    async (ticketId: string, signal?: AbortSignal) => {
+      if (!isStaff) return [];
+      const response = await fetch(
+        new URL(`/api/tickets/${ticketId}/status-history`, env.VITE_SERVER_URL),
+        { credentials: "include", signal },
+      );
+      if (!response.ok) throw new Error("Status history request failed");
+      const body = (await response.json()) as { history: StatusHistoryEntry[] };
+      return body.history;
+    },
+    [isStaff],
+  );
 
   useEffect(() => {
     if (!selectedTicketId) {
@@ -181,7 +184,7 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
       });
 
     return () => controller.abort();
-  }, [selectedTicketId, isStaff]);
+  }, [selectedTicketId, isStaff, loadStatusHistory]);
 
   const refreshTicket = async (ticketId: string) => {
     const [response, history] = await Promise.all([
