@@ -1,6 +1,6 @@
 import { db } from "@c2i_forum/db";
 import { image } from "@c2i_forum/db/schema/image";
-import { and, eq, gt, inArray, isNull, lt } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lt, notInArray, or } from "drizzle-orm";
 import {
   extractImageReferences,
   getImageStorage,
@@ -203,6 +203,95 @@ export async function attachImagesToTicket(
         eq(image.uploaderId, input.uploaderId),
         isNull(image.ticketId),
         isNull(image.commentId),
+      ),
+    );
+}
+
+export async function validateCommentImageReferences(
+  ids: string[],
+  uploaderId: string,
+  commentId: string,
+) {
+  if (ids.length === 0) return null;
+  const rows = await db
+    .select({ id: image.id })
+    .from(image)
+    .where(
+      and(
+        inArray(image.id, ids),
+        eq(image.uploaderId, uploaderId),
+        eq(image.isVisible, true),
+        or(
+          and(
+            eq(image.status, "QUARANTINED"),
+            isNull(image.ticketId),
+            gt(image.expiresAt, new Date()),
+            isNull(image.commentId),
+          ),
+          and(eq(image.status, "ATTACHED"), eq(image.commentId, commentId)),
+        ),
+      ),
+    );
+  return rows.length === ids.length ? null : "Image reference is invalid";
+}
+
+export async function attachImagesToComment(
+  tx: ImageTransaction,
+  input: {
+    ids: string[];
+    commentId: string;
+    uploaderId: string;
+    isVisible: boolean;
+  },
+) {
+  if (input.ids.length === 0) return;
+  await tx
+    .update(image)
+    .set({
+      commentId: input.commentId,
+      isVisible: input.isVisible,
+      status: "ATTACHED",
+      attachedAt: new Date(),
+    })
+    .where(
+      and(
+        inArray(image.id, input.ids),
+        eq(image.uploaderId, input.uploaderId),
+        isNull(image.ticketId),
+        isNull(image.commentId),
+      ),
+    );
+}
+
+export async function replaceCommentImages(
+  tx: ImageTransaction,
+  input: {
+    ids: string[];
+    commentId: string;
+    uploaderId: string;
+  },
+) {
+  const detachCondition = input.ids.length > 0 ? notInArray(image.id, input.ids) : undefined;
+  await tx
+    .update(image)
+    .set({
+      commentId: null,
+      status: "QUARANTINED",
+      attachedAt: null,
+      expiresAt: new Date(Date.now() + QUARANTINE_TTL_MS),
+    })
+    .where(
+      and(eq(image.commentId, input.commentId), ...(detachCondition ? [detachCondition] : [])),
+    );
+  if (input.ids.length === 0) return;
+  await tx
+    .update(image)
+    .set({ commentId: input.commentId, status: "ATTACHED", attachedAt: new Date() })
+    .where(
+      and(
+        inArray(image.id, input.ids),
+        eq(image.uploaderId, input.uploaderId),
+        or(isNull(image.ticketId), eq(image.commentId, input.commentId)),
       ),
     );
 }

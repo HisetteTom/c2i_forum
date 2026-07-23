@@ -1,11 +1,14 @@
 import app from "../../app";
 import { db } from "@c2i_forum/db";
 import { comment } from "@c2i_forum/db/schema/comment";
-import { image } from "@c2i_forum/db/schema/image";
 import { ticket } from "@c2i_forum/db/schema/ticket";
-import { and, eq, gt, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { extractImageReferences, MAX_IMAGES_PER_CONTENT, QUARANTINE_TTL_MS } from "../../../images";
+import {
+  parseContentImageReferences,
+  replaceCommentImages,
+  validateCommentImageReferences,
+} from "../../image-service";
 import { commentUpdateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
 
@@ -31,46 +34,32 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
   }
 
   const session = c.get("forumSession");
-  const imageReferences = extractImageReferences(parsed.data.body);
-  if (imageReferences.error) {
+  const imageReferences = parseContentImageReferences(parsed.data.body, "Comment");
+  if (imageReferences.kind === "invalid") {
     return c.json(
-      { error: { code: "INVALID_IMAGE_REFERENCE", message: imageReferences.error } },
+      { error: { code: "INVALID_IMAGE_REFERENCE", message: imageReferences.message } },
       400,
     );
   }
-  if (imageReferences.ids.length > MAX_IMAGES_PER_CONTENT) {
+  if (imageReferences.kind === "limit-exceeded") {
     return c.json(
       {
         error: {
           code: "IMAGE_LIMIT_EXCEEDED",
-          message: "A Comment may contain at most five Images",
+          message: imageReferences.message,
         },
       },
       400,
     );
   }
-  const referencedImages = await db
-    .select()
-    .from(image)
-    .where(
-      and(
-        inArray(image.id, imageReferences.ids),
-        eq(image.uploaderId, session.user.id),
-        eq(image.isVisible, true),
-        or(
-          and(
-            eq(image.status, "QUARANTINED"),
-            isNull(image.ticketId),
-            gt(image.expiresAt, new Date()),
-            isNull(image.commentId),
-          ),
-          and(eq(image.status, "ATTACHED"), eq(image.commentId, commentId)),
-        ),
-      ),
-    );
-  if (referencedImages.length !== imageReferences.ids.length) {
+  const imageReferenceError = await validateCommentImageReferences(
+    imageReferences.ids,
+    session.user.id,
+    commentId,
+  );
+  if (imageReferenceError) {
     return c.json(
-      { error: { code: "INVALID_IMAGE_REFERENCE", message: "Image reference is invalid" } },
+      { error: { code: "INVALID_IMAGE_REFERENCE", message: imageReferenceError } },
       400,
     );
   }
@@ -97,29 +86,11 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
     if (currentComment.authorId !== session.user.id) return { kind: "forbidden" as const };
     if (currentComment.isRedacted) return { kind: "redacted" as const };
     if (currentComment.isSolution) return { kind: "solution-protected" as const };
-    const detachCondition =
-      imageReferences.ids.length > 0 ? notInArray(image.id, imageReferences.ids) : undefined;
-    await tx
-      .update(image)
-      .set({
-        commentId: null,
-        status: "QUARANTINED",
-        attachedAt: null,
-        expiresAt: new Date(Date.now() + QUARANTINE_TTL_MS),
-      })
-      .where(and(eq(image.commentId, commentId), ...(detachCondition ? [detachCondition] : [])));
-    if (imageReferences.ids.length > 0) {
-      await tx
-        .update(image)
-        .set({ commentId, status: "ATTACHED", attachedAt: new Date() })
-        .where(
-          and(
-            inArray(image.id, imageReferences.ids),
-            eq(image.uploaderId, session.user.id),
-            or(isNull(image.ticketId), eq(image.commentId, commentId)),
-          ),
-        );
-    }
+    await replaceCommentImages(tx, {
+      ids: imageReferences.ids,
+      commentId,
+      uploaderId: session.user.id,
+    });
 
     const [updated] = await tx
       .update(comment)
