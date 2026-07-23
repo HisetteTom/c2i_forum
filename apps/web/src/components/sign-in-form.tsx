@@ -176,8 +176,8 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
           {/* Secure tunnel progress console log */}
           {fakeConsoleLog.length > 0 && (
             <div className="p-2.5 rounded bg-black/40 border border-border/30 font-mono text-[9px] text-muted-foreground leading-normal space-y-1 mt-2">
-              {fakeConsoleLog.map((log, idx) => (
-                <div key={idx}>
+              {fakeConsoleLog.map((log) => (
+                <div key={log}>
                   <span className="text-primary font-bold mr-1">&gt;</span>
                   {log}
                 </div>

@@ -107,8 +107,8 @@ export default function Sidebar({
           <span>{t("nav.consoleTelemetry")}</span>
         </div>
         <div className="p-2.5 rounded bg-card/60 dark:bg-black/40 border border-border/30 font-mono text-[10px] text-muted-foreground leading-normal space-y-1 select-text">
-          {logs.slice(0, 4).map((log, idx) => (
-            <div key={idx} className="truncate">
+          {logs.slice(0, 4).map((log) => (
+            <div key={log} className="truncate">
               <span className="text-primary font-bold mr-1">&gt;</span>
               {log}
             </div>

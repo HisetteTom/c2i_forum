@@ -69,10 +69,11 @@ export function useDashboardState({ sessionRole }: { sessionRole?: string }) {
       );
       if (!response.ok) throw new Error("Ticket request failed");
       const body = (await response.json()) as TicketListResponse;
-      if (ticketQueryGenerationRef.current !== queryGeneration) return;
-      logTelemetry(`TICKETS: FETCH_NEXT (${body.tickets.length} items)`);
-      setTickets((current) => [...current, ...body.tickets]);
-      setNextCursor(body.nextCursor);
+      if (ticketQueryGenerationRef.current === queryGeneration) {
+        logTelemetry(`TICKETS: FETCH_NEXT (${body.tickets.length} items)`);
+        setTickets((current) => [...current, ...body.tickets]);
+        setNextCursor(body.nextCursor);
+      }
     } catch {
       if (ticketQueryGenerationRef.current === queryGeneration) {
         setPaginationError("NEXT_PAGE_UNAVAILABLE");
