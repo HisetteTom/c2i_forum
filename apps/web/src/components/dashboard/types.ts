@@ -9,7 +9,16 @@ export interface Comment {
   isSolution: boolean;
   isRedacted: boolean;
   isAuthor: boolean;
-  images?: Array<{ id: string; url: string }>;
+  images?: ImageAsset[];
+}
+export interface ImageAsset {
+  id: string;
+  url: string;
+  mimeType: string;
+  width: number;
+  height: number;
+  originalName: string;
+  expiresIn: number;
 }
 export interface StatusHistoryEntry {
   id: string;
@@ -38,7 +47,7 @@ export interface Ticket {
   createdAt: string;
   updatedAt: string;
   comments: Comment[];
-  images: Array<{ id: string; url: string; mimeType: string; width: number; height: number }>;
+  images: ImageAsset[];
   contentReferences: string[];
 }
 

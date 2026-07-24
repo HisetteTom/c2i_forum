@@ -15,6 +15,10 @@ const AVAILABLE_STATUS_TRANSITIONS: Record<Ticket["status"], Ticket["status"][]>
   CLOSED: ["OPEN", "IN_PROGRESS"],
 };
 
+function redirectToSignIn() {
+  if (typeof window !== "undefined") window.location.assign("/login");
+}
+
 export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   const { t } = useI18n();
   const routeSearch = useSearch({ strict: false }) as { nav?: string };
@@ -237,6 +241,10 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
           body: JSON.stringify({ body: replyBody }),
         },
       );
+      if (response.status === 401) {
+        redirectToSignIn();
+        return;
+      }
       if (!response.ok) throw new Error("COMMENT_CREATE_FAILED");
       setReplyBody("");
       await refreshTicket(selectedTicket.id);
@@ -256,6 +264,10 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
         credentials: "include",
         headers: { "content-type": "application/json", ...init?.headers },
       });
+      if (response.status === 401) {
+        redirectToSignIn();
+        return false;
+      }
       if (!response.ok) throw new Error("TICKET_ACTION_FAILED");
       await refreshTicket(selectedTicket.id);
       return true;

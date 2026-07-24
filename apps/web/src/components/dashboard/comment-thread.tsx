@@ -48,15 +48,10 @@ export function CommentThread({
                 className={cn(
                   "p-3 rounded border text-[11px] leading-relaxed font-sans",
                   comment.author.role === "TECHNICIAN" || comment.author.role === "ADMIN"
-                    ? "bg-primary/[0.02] border-primary/30 ml-4 relative"
+                    ? "bg-primary/[0.02] border-primary/30 ml-4"
                     : "bg-black/10 border-border/50 mr-4",
                 )}
               >
-                {(comment.author.role === "TECHNICIAN" || comment.author.role === "ADMIN") && (
-                  <div className="absolute top-2 right-2 flex items-center gap-1 font-mono text-[8px] text-[#a6da95] font-bold border border-[#a6da95]/30 px-1 py-0.5 rounded-xs">
-                    {t("comments.tech")}
-                  </div>
-                )}
                 {comment.isSolution && (
                   <div className="mb-2 flex items-center justify-between border border-[#a6da95]/30 bg-[#a6da95]/5 px-2 py-1 font-mono text-[9px] text-[#a6da95]">
                     <span>{t("comments.solution")}</span>
@@ -71,12 +66,26 @@ export function CommentThread({
                     )}
                   </div>
                 )}
-                <div className="flex items-center gap-1.5 font-mono text-[9px] text-muted-foreground mb-1.5">
-                  <span className="font-semibold text-foreground truncate max-w-[150px]">
-                    {comment.author.name}
-                  </span>
-                  <span>•</span>
-                  <span>{formatTicketDate(comment.createdAt, language)}</span>
+                <div className="flex items-center justify-between gap-1.5 font-mono text-[9px] text-muted-foreground mb-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-foreground truncate max-w-[150px]">
+                      {comment.author.name}
+                    </span>
+                    <span>•</span>
+                    <span>{formatTicketDate(comment.createdAt, language)}</span>
+                  </div>
+                  {(comment.author.role === "TECHNICIAN" || comment.author.role === "ADMIN") && (
+                    <div
+                      className={cn(
+                        "flex items-center gap-1 font-mono text-[8px] font-bold border px-1 py-0.5 rounded-xs",
+                        comment.author.role === "ADMIN"
+                          ? "text-[#ed8796] border-[#ed8796]/30"
+                          : "text-[#a6da95] border-[#a6da95]/30",
+                      )}
+                    >
+                      {comment.author.role === "ADMIN" ? t("comments.admin") : t("comments.tech")}
+                    </div>
+                  )}
                 </div>
                 <MarkdownViewer
                   value={comment.body}
@@ -84,6 +93,7 @@ export function CommentThread({
                   imageUrls={Object.fromEntries(
                     (comment.images ?? []).map((image) => [image.id, image.url]),
                   )}
+                  images={comment.images}
                 />
                 {comment.moderationMessage && (
                   <div className="mt-2 border border-primary/40 bg-primary/5 p-2 font-mono text-[9px] text-primary">

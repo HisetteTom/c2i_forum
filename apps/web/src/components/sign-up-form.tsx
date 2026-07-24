@@ -81,11 +81,11 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
   }
 
   return (
-    <div className="mx-auto w-full mt-12 max-w-md p-6 font-mono relative">
+    <div className="relative w-full h-full flex flex-col items-center justify-center p-6 font-mono overflow-hidden">
       {/* Blueprint Grid Overlay background */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.15] bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:16px_16px]" />
 
-      <div className="border border-border p-6 rounded bg-card/30 relative overflow-hidden">
+      <div className="relative z-10 w-full max-w-md border border-border p-6 rounded bg-card/30 overflow-hidden">
         {/* HUD Crosshairs */}
         <div className="absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-primary/60" />
         <div className="absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-primary/60" />

@@ -350,6 +350,7 @@ export async function getImageUrl(input: {
   id: string;
   viewerId: string;
   viewerRole: string;
+  download?: boolean;
 }): Promise<{ kind: "not-found" } | { kind: "found"; url: string; expiresIn: number }> {
   const [record] = await db
     .select()
@@ -395,7 +396,10 @@ export async function getImageUrl(input: {
   }
   return {
     kind: "found",
-    url: await getImageStorage().createDownloadUrl(record.objectKey),
+    url: await getImageStorage().createDownloadUrl(
+      record.objectKey,
+      input.download ? record.originalName : undefined,
+    ),
     expiresIn: IMAGE_URL_TTL_SECONDS,
   };
 }

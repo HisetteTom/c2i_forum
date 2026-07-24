@@ -14,6 +14,7 @@ import { cn } from "@c2i_forum/ui/lib/utils";
 import { compactTicketId, formatTicketDate } from "./api";
 import type { Ticket } from "./types";
 import { useI18n } from "@/lib/i18n";
+import { markdownExcerpt } from "@/components/markdown-utils";
 
 function getStatusBadge(label: string) {
   return (
@@ -172,7 +173,7 @@ export function TicketFeed({
                   </h3>
 
                   <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3">
-                    {ticket.body}
+                    {markdownExcerpt(ticket.body)}
                   </p>
 
                   <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground font-mono">

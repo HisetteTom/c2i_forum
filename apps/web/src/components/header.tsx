@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 
 import { useI18n } from "@/lib/i18n";
 import { useTelemetry } from "@/lib/telemetry";
@@ -23,6 +23,8 @@ export function C2ILogo() {
 }
 
 export default function Header() {
+  const location = useLocation();
+  const isLoginPage = location.pathname === "/login";
   const { language, t, toggleLanguage } = useI18n();
   const { isOnline, dbConnected, latencyMs } = useTelemetry();
   const links = [
@@ -55,37 +57,41 @@ export default function Header() {
 
         {/* Center/Right Side: Navigation and User Actions */}
         <div className="flex items-center gap-6">
-          <nav className="flex gap-4 font-mono text-sm">
-            {links.map(({ to, search, label, code }) => {
-              return (
-                <Link
-                  key={code}
-                  to={to}
-                  search={search}
-                  className="relative px-3 py-1.5 border border-transparent hover:border-primary/30 rounded-sm hover:text-primary transition-[border-color,color,transform] active:scale-[0.96] text-muted-foreground"
-                  activeProps={{
-                    className:
-                      "border-primary/50! text-primary! shadow-[0_0_8px_rgba(245,169,127,0.15)]",
-                  }}
-                >
-                  <span className="text-primary mr-1 text-[10px] opacity-70">[{code}]</span>
-                  {label}
-                </Link>
-              );
-            })}
-          </nav>
+          {!isLoginPage && (
+            <nav className="flex gap-4 font-mono text-sm">
+              {links.map(({ to, search, label, code }) => {
+                return (
+                  <Link
+                    key={code}
+                    to={to}
+                    search={search}
+                    className="relative px-3 py-1.5 border border-transparent hover:border-primary/30 rounded-sm hover:text-primary transition-[border-color,color,transform] active:scale-[0.96] text-muted-foreground"
+                    activeProps={{
+                      className:
+                        "border-primary/50! text-primary! shadow-[0_0_8px_rgba(245,169,127,0.15)]",
+                    }}
+                  >
+                    <span className="text-primary mr-1 text-[10px] opacity-70">[{code}]</span>
+                    {label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              aria-label={t("common.switchLanguage")}
-              title={t("common.switchLanguage")}
-              className="min-h-10 min-w-10 border border-border/60 px-2 font-mono text-[10px] font-bold text-muted-foreground transition-[border-color,color,transform] hover:border-primary/50 hover:text-primary active:scale-[0.96]"
-            >
-              {language === "en" ? "FR" : "EN"}
-            </button>
+            {!isLoginPage && (
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                aria-label={t("common.switchLanguage")}
+                title={t("common.switchLanguage")}
+                className="min-h-10 min-w-10 border border-border/60 px-2 font-mono text-[10px] font-bold text-muted-foreground transition-[border-color,color,transform] hover:border-primary/50 hover:text-primary active:scale-[0.96]"
+              >
+                {language === "en" ? "FR" : "EN"}
+              </button>
+            )}
             <ModeToggle />
-            <UserMenu />
+            {!isLoginPage && <UserMenu />}
           </div>
         </div>
       </div>

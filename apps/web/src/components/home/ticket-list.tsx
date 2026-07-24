@@ -11,6 +11,7 @@ import {
 } from "@/components/hud-icons";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import type { Ticket } from "./types";
+import { markdownExcerpt } from "@/components/markdown-utils";
 
 function getStatusBadge(status: Ticket["status"]) {
   const styles = {
@@ -143,7 +144,7 @@ export function TicketList({
                   {ticket.title}
                 </h3>
                 <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3">
-                  {ticket.body}
+                  {markdownExcerpt(ticket.body)}
                 </p>
                 <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground/80 font-mono">
                   <div className="flex items-center gap-1.5 truncate max-w-[200px]">

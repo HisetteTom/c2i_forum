@@ -1,5 +1,7 @@
 import { MarkdownEditor, MarkdownViewer } from "@/components/markdown-editor";
 import type { FormEvent } from "react";
+import { useState } from "react";
+import { cn } from "@c2i_forum/ui/lib/utils";
 import { formatTicketDate, uploadForumImage } from "./api";
 import type { StatusHistoryEntry, Ticket } from "./types";
 import { CommentThread } from "./comment-thread";
@@ -61,6 +63,7 @@ export function TicketDetail({
   onBack?: () => void;
 }) {
   const { language, t, error: translateError } = useI18n();
+  const [showMetadata, setShowMetadata] = useState(false);
   const selectedImageUrls = Object.fromEntries(
     (selectedTicket?.images ?? []).map((image) => [image.id, image.url]),
   );
@@ -68,8 +71,8 @@ export function TicketDetail({
     <div className="flex flex-col h-full overflow-hidden bg-card/5">
       {selectedTicket ? (
         <div className="flex flex-col h-full overflow-hidden">
-          {/* Telemetry & Back Button Header */}
-          <div className="p-4 border-b border-border bg-card/10 flex items-center justify-between">
+          {/* Header Bar */}
+          <div className="p-4 border-b border-border bg-card/10 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               {onBack && (
                 <button
@@ -84,45 +87,17 @@ export function TicketDetail({
                 {t("detail.inspectCore")} <span className="text-primary">{selectedTicket.id}</span>
               </div>
             </div>
-            <div className="text-[10px] text-muted-foreground font-mono">
-              {t("detail.node", { category: selectedTicket.category.slug.toUpperCase() })}
-            </div>
-          </div>
-
-          {/* Inspector Content */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            {/* Meta details dashboard */}
-            <div className="p-3 border border-border bg-card/60 dark:bg-black/20 rounded font-mono text-[10px] space-y-1.5 relative">
-              <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-border" />
-              <div className="flex justify-between">
-                <span className="text-muted-foreground font-semibold">{t("detail.ticketId")}</span>
-                <span className="text-foreground font-bold">{selectedTicket.id}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground font-semibold">{t("detail.sender")}</span>
-                <span className="text-foreground font-medium truncate max-w-[240px]">
-                  {selectedTicket.author.name}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground font-semibold">{t("detail.timestamp")}</span>
-                <span className="text-foreground font-medium">
-                  {formatTicketDate(selectedTicket.createdAt, language)}
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center justify-between border border-border/60 bg-black/20 rounded p-3 font-mono text-[10px]">
-              <span className="text-muted-foreground/60">{t("detail.status")}</span>
-              <div className="flex items-center gap-2">
-                {getStatusBadge(t(`status.${selectedTicket.status}`))}
-                {isStaff && (
+            <div className="flex items-center gap-2 font-mono text-[10px]">
+              {getStatusBadge(t(`status.${selectedTicket.status}`))}
+              {isStaff && (
+                <>
                   <select
                     aria-label={t("detail.status")}
                     value=""
                     onChange={(event) =>
                       void onChangeStatus(event.target.value as Ticket["status"])
                     }
-                    className="border border-border/60 bg-black/40 px-1.5 py-1 text-[9px] text-foreground"
+                    className="border border-border/60 bg-black/40 px-1.5 py-1 text-[9px] text-foreground cursor-pointer hover:border-primary/50"
                   >
                     <option value="" disabled>
                       {t("detail.transition")}
@@ -133,35 +108,85 @@ export function TicketDetail({
                       </option>
                     ))}
                   </select>
+                  <button
+                    type="button"
+                    onClick={() => setShowMetadata((prev) => !prev)}
+                    className={cn(
+                      "px-2 py-1 border font-mono text-[9px] rounded-xs transition-all cursor-pointer",
+                      showMetadata
+                        ? "border-primary bg-primary/20 text-primary font-bold shadow-[0_0_10px_rgba(245,169,127,0.15)]"
+                        : "border-border/60 bg-black/40 text-muted-foreground hover:text-foreground hover:border-primary/50",
+                    )}
+                  >
+                    {t("detail.toggleMetadata")} {showMetadata ? "▲" : "▼"}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Inspector Content */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {/* Collapsible Meta & History Dashboard (for Staff) */}
+            {isStaff && showMetadata && (
+              <div className="p-3 border border-primary/40 bg-primary/[0.03] rounded font-mono text-[10px] space-y-3">
+                <div className="space-y-1.5">
+                  <div className="flex justify-between border-b border-border/30 pb-1 font-bold text-primary">
+                    <span>// TELEMETRY_STAMP</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground font-semibold">
+                      {t("detail.ticketId")}
+                    </span>
+                    <span className="text-foreground font-bold">{selectedTicket.id}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground font-semibold">
+                      {t("detail.sender")}
+                    </span>
+                    <span className="text-foreground font-medium truncate max-w-[240px]">
+                      {selectedTicket.author.name}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground font-semibold">
+                      {t("detail.timestamp")}
+                    </span>
+                    <span className="text-foreground font-medium">
+                      {formatTicketDate(selectedTicket.createdAt, language)}
+                    </span>
+                  </div>
+                </div>
+
+                {statusHistory.length > 0 && (
+                  <div className="space-y-1.5 border-t border-border/30 pt-2">
+                    <div className="font-bold text-muted-foreground pb-0.5">
+                      {auditLabels.title}
+                    </div>
+                    {Array.from(
+                      new Map(statusHistory.map((entry) => [entry.id, entry])).values(),
+                    ).map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="grid grid-cols-[1fr_auto] gap-2 text-muted-foreground"
+                      >
+                        <span>
+                          {entry.fromStatus ? t(`status.${entry.fromStatus}`) : auditLabels.created}{" "}
+                          → {t(`status.${entry.toStatus}`)} // {entry.changedBy.name}
+                        </span>
+                        <time dateTime={entry.createdAt} className="text-muted-foreground/60">
+                          {formatTicketDate(entry.createdAt, language)}
+                        </time>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
-            </div>
+            )}
+
             {actionError && (
               <div className="border border-destructive/40 bg-destructive/10 p-2 text-[10px] text-destructive font-mono">
                 // {translateError(actionError) || actionError}
-              </div>
-            )}
-            {isStaff && statusHistory.length > 0 && (
-              <div className="space-y-2 border border-border/60 bg-black/15 p-3 font-mono text-[9px]">
-                <div className="border-b border-border/40 pb-1 font-bold text-muted-foreground">
-                  {auditLabels.title}
-                </div>
-                {Array.from(new Map(statusHistory.map((entry) => [entry.id, entry])).values()).map(
-                  (entry) => (
-                    <div
-                      key={entry.id}
-                      className="grid grid-cols-[1fr_auto] gap-2 text-muted-foreground"
-                    >
-                      <span>
-                        {entry.fromStatus ? t(`status.${entry.fromStatus}`) : auditLabels.created} →{" "}
-                        {t(`status.${entry.toStatus}`)} // {entry.changedBy.name}
-                      </span>
-                      <time dateTime={entry.createdAt} className="text-muted-foreground/60">
-                        {formatTicketDate(entry.createdAt, language)}
-                      </time>
-                    </div>
-                  ),
-                )}
               </div>
             )}
             {selectedTicket.moderationMessage && (
@@ -170,13 +195,30 @@ export function TicketDetail({
               </div>
             )}
 
-            {/* Ticket Title & Body */}
+            {/* Ticket Title, Author & Body */}
             <div className="space-y-2">
-              <h2 className="text-xs font-bold leading-tight text-foreground border-l-2 border-primary pl-2.5">
-                {selectedTicket.title}
-              </h2>
+              <div className="border-l-2 border-primary pl-2.5 space-y-1">
+                <h2 className="text-sm font-bold leading-tight text-foreground">
+                  {selectedTicket.title}
+                </h2>
+                <div className="flex items-center gap-2 font-mono text-[9.5px] text-muted-foreground">
+                  <span className="font-semibold text-foreground">
+                    {selectedTicket.author.name}
+                  </span>
+                  <span>•</span>
+                  <span>{formatTicketDate(selectedTicket.createdAt, language)}</span>
+                  <span>•</span>
+                  <span className="text-primary/80 font-bold">
+                    [{selectedTicket.category.slug.toUpperCase()}]
+                  </span>
+                </div>
+              </div>
               <div className="rounded border border-border/60 bg-card/20 p-3.5">
-                <MarkdownViewer value={selectedTicket.body} imageUrls={selectedImageUrls} />
+                <MarkdownViewer
+                  value={selectedTicket.body}
+                  imageUrls={selectedImageUrls}
+                  images={selectedTicket.images}
+                />
               </div>
             </div>
 

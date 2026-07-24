@@ -86,6 +86,12 @@ describe("ticket discovery", () => {
     expect((await refreshResponse.json()) as { expiresIn: number }).toMatchObject({
       expiresIn: 3600,
     });
+
+    const downloadResponse = await app.request(`/api/images/${authorization.image.id}/download`, {
+      headers: { origin, cookie: studentCookie },
+    });
+    expect(downloadResponse.status).toBe(302);
+    expect(downloadResponse.headers.get("location")).toContain("download=diagnostic.png");
   });
   test("rejects external or invalid content and cleans expired quarantine uploads", async () => {
     const unauthenticatedResponse = await app.request("/api/images/authorize", {

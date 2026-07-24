@@ -78,7 +78,12 @@ export function ticketDraftStorageKey(userId: string) {
 }
 const maxImageBytes = 10 * 1024 * 1024;
 
-export async function uploadForumImage(file: File) {
+export type UploadedForumImage = {
+  attachment: string;
+  originalName: string;
+};
+
+export async function uploadForumImage(file: File): Promise<UploadedForumImage> {
   if (file.size > maxImageBytes) throw new Error("IMAGE_TOO_LARGE");
   const authorizationResponse = await fetch(new URL("/api/images/authorize", env.VITE_SERVER_URL), {
     method: "POST",
@@ -106,5 +111,8 @@ export async function uploadForumImage(file: File) {
     { method: "POST", credentials: "include" },
   );
   if (!completionResponse.ok) throw new Error("IMAGE_VALIDATE_FAILED");
-  return `attachment://${authorization.image.id}`;
+  return {
+    attachment: `attachment://${authorization.image.id}`,
+    originalName: file.name,
+  };
 }

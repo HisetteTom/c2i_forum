@@ -83,6 +83,27 @@ app.get("/api/images/:id/url", async (c) => {
   return c.json({ url: result.url, expiresIn: result.expiresIn });
 });
 
+app.get("/api/images/:id/download", async (c) => {
+  const id = c.req.param("id");
+  if (!z.uuid().safeParse(id).success) {
+    return c.json(
+      { error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" } },
+      400,
+    );
+  }
+  const viewer = c.get("forumSession").user;
+  const result = await getImageUrl({
+    id,
+    viewerId: viewer.id,
+    viewerRole: viewer.role,
+    download: true,
+  });
+  if (result.kind === "not-found") {
+    return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
+  }
+  return c.redirect(result.url, 302);
+});
+
 app.post("/api/internal/images/cleanup", async (c) => {
   const expectedToken = env.ADMIN_BOOTSTRAP_TOKEN ?? env.BETTER_AUTH_SECRET;
   if (c.req.header("x-bootstrap-token") !== expectedToken) {

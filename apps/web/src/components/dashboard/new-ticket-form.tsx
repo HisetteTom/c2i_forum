@@ -50,6 +50,10 @@ export function NewTicketForm({
         headers: { "content-type": "application/json" },
         body: JSON.stringify(draft),
       });
+      if (response.status === 401) {
+        window.location.assign("/login");
+        return;
+      }
       if (!response.ok) {
         setError(response.status === 409 ? "CATEGORY_ARCHIVED" : "TICKET_CREATE_FAILED");
         return;

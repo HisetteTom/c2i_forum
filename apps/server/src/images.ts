@@ -4,6 +4,7 @@ import {
   GetObjectCommand,
   HeadBucketCommand,
   HeadObjectCommand,
+  PutBucketCorsCommand,
   PutObjectCommand,
   S3Client,
   S3ServiceException,
@@ -38,7 +39,7 @@ export interface ImageObjectStorage {
     contentType: AllowedImageType,
     contentLength: number,
   ): Promise<string>;
-  createDownloadUrl(key: string): Promise<string>;
+  createDownloadUrl(key: string, downloadName?: string): Promise<string>;
   get(key: string): Promise<StoredObject>;
   put(key: string, object: StoredObject): Promise<void>;
   head(key: string): Promise<{ contentLength: number; contentType?: string }>;
@@ -81,6 +82,24 @@ class S3ImageStorage implements ImageObjectStorage {
           throw error;
         }
         await this.client.send(new CreateBucketCommand({ Bucket: this.bucket }));
+      })
+      .then(async () => {
+        await this.client.send(
+          new PutBucketCorsCommand({
+            Bucket: this.bucket,
+            CORSConfiguration: {
+              CORSRules: [
+                {
+                  AllowedOrigins: [env.CORS_ORIGIN],
+                  AllowedMethods: ["PUT", "GET", "HEAD"],
+                  AllowedHeaders: ["content-type"],
+                  ExposeHeaders: ["ETag"],
+                  MaxAgeSeconds: 3600,
+                },
+              ],
+            },
+          }),
+        );
       });
     await this.bucketReady;
   }
@@ -100,10 +119,20 @@ class S3ImageStorage implements ImageObjectStorage {
     return formatPresignedUrlForClient(signedUrl);
   }
 
-  async createDownloadUrl(key: string) {
+  async createDownloadUrl(key: string, downloadName?: string) {
+    const safeDownloadName = downloadName
+      ?.replace(/[\\/\r\n]/g, "-")
+      .replaceAll('"', "'")
+      .trim();
     const signedUrl = await getSignedUrl(
       this.client,
-      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        ...(safeDownloadName
+          ? { ResponseContentDisposition: `attachment; filename="${safeDownloadName}"` }
+          : {}),
+      }),
       { expiresIn: IMAGE_URL_TTL_SECONDS },
     );
     return formatPresignedUrlForClient(signedUrl);
@@ -156,8 +185,11 @@ class MemoryImageStorage implements ImageObjectStorage {
     return `memory://image/${encodeURIComponent(key)}`;
   }
 
-  async createDownloadUrl(key: string) {
-    return `memory://image/${encodeURIComponent(key)}?expires-in=${IMAGE_URL_TTL_SECONDS}`;
+  async createDownloadUrl(key: string, downloadName?: string) {
+    const url = new URL(`memory://image/${encodeURIComponent(key)}`);
+    url.searchParams.set("expires-in", String(IMAGE_URL_TTL_SECONDS));
+    if (downloadName) url.searchParams.set("download", downloadName);
+    return url.toString();
   }
 
   async get(key: string) {
