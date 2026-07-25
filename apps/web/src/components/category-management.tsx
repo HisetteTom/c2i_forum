@@ -56,16 +56,21 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
     event.preventDefault();
     if (loading) return;
     setIsMutating(true);
+    setMessage(null);
+    const cleanSlug = slug.trim().replace(/^\/+/, "");
     try {
       const response = await fetch(categoriesUrl, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, slug, description: description || null }),
+        body: JSON.stringify({ name, slug: cleanSlug, description: description || null }),
       });
 
       if (!response.ok) {
-        setMessage("CATEGORY_CREATE_REJECTED");
+        const data = (await response.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
+        setMessage(data?.error?.message || "CATEGORY_CREATE_REJECTED");
         return;
       }
 
@@ -88,7 +93,10 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
       body: JSON.stringify({ name: category.name, description: category.description }),
     });
     if (!response.ok) {
-      setMessage("CATEGORY_UPDATE_REJECTED");
+      const data = (await response.json().catch(() => null)) as {
+        error?: { message?: string };
+      } | null;
+      setMessage(data?.error?.message || "CATEGORY_UPDATE_REJECTED");
       return;
     }
     await refresh();
@@ -100,7 +108,10 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
       credentials: "include",
     });
     if (!response.ok) {
-      setMessage("CATEGORY_ARCHIVE_REJECTED");
+      const data = (await response.json().catch(() => null)) as {
+        error?: { message?: string };
+      } | null;
+      setMessage(data?.error?.message || "CATEGORY_ARCHIVE_REJECTED");
       return;
     }
     await refresh();
@@ -168,7 +179,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
           </div>
           {message && (
             <div className="border border-destructive/50 p-3 text-xs text-destructive">
-              {t("category.error")}
+              {message.startsWith("CATEGORY_") ? t("category.error") : message}
             </div>
           )}
           {loading ? (
