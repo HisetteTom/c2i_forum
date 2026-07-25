@@ -122,7 +122,9 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {/* Search Console */}
         <div className="relative flex items-center rounded border border-border/70 bg-black/30 px-3 py-2 transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:shadow-[0_0_8px_rgba(245,169,127,0.15)]">
-          <span className="mr-2 text-xs font-bold text-primary">// SEARCH</span>
+          <span className="mr-2 text-xs font-bold text-primary shrink-0 whitespace-nowrap">
+            // SEARCH
+          </span>
           <input
             type="text"
             value={searchQuery}
