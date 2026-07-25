@@ -43,8 +43,8 @@ export default function Header() {
           </Link>
           <div className="hidden md:flex items-center font-mono text-xs text-muted-foreground border-l border-border/60 pl-6">
             <span>
-              [SYS: {isOnline ? "ONLINE" : "OFFLINE"} {"//"} DB:{" "}
-              {dbConnected ? "CONNECTED" : "DISCONNECTED"} {"//"} LATENCY:{" "}
+              [<span className="text-primary">SYS: {isOnline ? "ONLINE" : "OFFLINE"}</span> {"//"}{" "}
+              DB: {dbConnected ? "CONNECTED" : "DISCONNECTED"} LATENCY:{" "}
               {latencyMs !== null ? `${latencyMs}ms` : "---"}]
             </span>
           </div>
