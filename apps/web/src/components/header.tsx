@@ -2,6 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 
 import { useI18n } from "@/lib/i18n";
 import { useTelemetry } from "@/lib/telemetry";
+import { HudPulse, HudWarningCircle } from "./hud-icons";
 import { ModeToggle } from "./mode-toggle";
 import UserMenu from "./user-menu";
 
@@ -42,11 +43,11 @@ export default function Header() {
             <C2ILogo />
           </Link>
           <div className="hidden md:flex items-center gap-2 font-mono text-xs text-muted-foreground border-l border-border/60 pl-6">
-            <span
-              className={`inline-block w-2 h-2 rounded-full animate-pulse ${
-                isOnline && dbConnected ? "bg-[#a6da95]" : "bg-[#ed8796]"
-              }`}
-            />
+            {isOnline && dbConnected ? (
+              <HudPulse className="size-3.5 text-primary shrink-0 opacity-90" />
+            ) : (
+              <HudWarningCircle className="size-3.5 text-destructive shrink-0" />
+            )}
             <span>
               [SYS: {isOnline ? "ONLINE" : "OFFLINE"} {"//"} DB:{" "}
               {dbConnected ? "CONNECTED" : "DISCONNECTED"} {"//"} LATENCY:{" "}

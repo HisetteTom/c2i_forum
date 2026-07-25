@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import {
   Archive,
+  Broadcast,
   ChatCircleText,
   Clock,
   Cpu,
@@ -11,6 +12,8 @@ import {
   MagnifyingGlass,
   PaperPlaneRight,
   Plus,
+  Pulse,
+  Radio,
   Scales,
   ShieldCheck,
   ShieldWarning,
@@ -18,6 +21,8 @@ import {
   TerminalWindow,
   User,
   UsersThree,
+  WarningCircle,
+  Waveform,
   WifiHigh,
 } from "@phosphor-icons/react";
 import { cn } from "@c2i_forum/ui/lib/utils";
@@ -103,3 +108,24 @@ export function HudSend({ className, weight = "bold", ...props }: IconProps) {
     <PaperPlaneRight className={cn("size-4 shrink-0", className)} weight={weight} {...props} />
   );
 }
+
+export function HudPulse({ className, weight = "bold", ...props }: IconProps) {
+  return <Pulse className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
+export function HudBroadcast({ className, weight = "bold", ...props }: IconProps) {
+  return <Broadcast className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
+export function HudWaveform({ className, weight = "bold", ...props }: IconProps) {
+  return <Waveform className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
+export function HudRadio({ className, weight = "bold", ...props }: IconProps) {
+  return <Radio className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
+export function HudWarningCircle({ className, weight = "bold", ...props }: IconProps) {
+  return <WarningCircle className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
