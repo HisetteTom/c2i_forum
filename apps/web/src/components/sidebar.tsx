@@ -116,9 +116,7 @@ export default function Sidebar({
             <HudTerminal className="size-3.5" />
             <span>{t("nav.consoleTelemetry")}</span>
           </div>
-          <span className="text-[9px] text-primary/80 font-bold tracking-wider">
-            LIVE
-          </span>
+          <span className="text-[9px] text-primary/80 font-bold tracking-wider">LIVE</span>
         </div>
         <div
           ref={logsContainerRef}
@@ -145,7 +143,7 @@ export default function Sidebar({
       {/* 2. Main Navigation */}
       <div className="flex-1 overflow-y-auto p-4 space-y-6">
         <div className="space-y-1.5">
-          <span className="block font-mono text-[10px] text-muted-foreground/60 px-2 font-bold tracking-wider">
+          <span className="block font-mono text-[10px] text-primary px-2 font-bold tracking-wider">
             {t("nav.coreSystem")}
           </span>
           <nav className="space-y-1">{coreItems.map(renderNavButton)}</nav>
