@@ -58,7 +58,7 @@ export function TicketDetail({
                 [ORIGINAL_POST]
               </div>
               <div className="space-y-2 pr-28">
-                <h2 className="text-base md:text-lg font-bold leading-tight text-foreground font-mono tracking-tight">
+                <h2 className="text-lg md:text-xl font-bold leading-tight text-foreground font-mono tracking-tight">
                   {ticket.title}
                 </h2>
                 <div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
@@ -70,7 +70,7 @@ export function TicketDetail({
                   <span>{ticket.createdAt}</span>
                 </div>
               </div>
-              <div className="pt-2 border-t border-border/40 text-sm leading-relaxed text-foreground font-sans">
+              <div className="pt-2 border-t border-border/40 text-base md:text-lg leading-relaxed text-foreground font-mono">
                 {ticket.body}
               </div>
             </div>
@@ -92,7 +92,7 @@ export function TicketDetail({
                     <div
                       key={comment.id}
                       className={cn(
-                        "p-3 rounded-r-md border-y border-r text-[11px] leading-relaxed font-sans transition-colors",
+                        "p-3 rounded-r-md border-y border-r text-xs md:text-sm leading-relaxed font-mono transition-colors",
                         comment.isTechnician
                           ? "bg-primary/[0.04] border-l-2 border-l-primary border-primary/25 ml-2 md:ml-4"
                           : "bg-black/20 border-l-2 border-l-border/60 border-border/40 ml-2 md:ml-4 hover:border-l-primary/50",

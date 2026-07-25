@@ -13,6 +13,7 @@ import Image from "@tiptap/extension-image";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { env } from "@c2i_forum/env/web";
+import { cn } from "@c2i_forum/ui/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import type { UploadedForumImage } from "@/components/dashboard/api";
 import type { ImageAsset } from "@/components/dashboard/types";
@@ -714,7 +715,10 @@ export const MarkdownViewer = memo(function MarkdownViewer({
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class: `tiptap ${className} font-mono text-xs leading-relaxed text-foreground`,
+        class: cn(
+          "tiptap font-mono text-sm md:text-base leading-relaxed text-foreground",
+          className,
+        ),
       },
     },
   });

@@ -201,7 +201,7 @@ export function TicketDetail({
                 [ORIGINAL_POST]
               </div>
               <div className="space-y-2 pr-28">
-                <h2 className="text-base md:text-lg font-bold leading-tight text-foreground font-mono tracking-tight">
+                <h2 className="text-lg md:text-xl font-bold leading-tight text-foreground font-mono tracking-tight">
                   {selectedTicket.title}
                 </h2>
                 <div className="flex items-center flex-wrap gap-2 font-mono text-[10.5px] text-muted-foreground">
@@ -219,7 +219,7 @@ export function TicketDetail({
                   </span>
                 </div>
               </div>
-              <div className="pt-2 border-t border-border/40 text-sm md:text-base leading-relaxed text-foreground font-sans">
+              <div className="pt-2 border-t border-border/40 text-base md:text-lg leading-relaxed text-foreground font-mono">
                 <MarkdownViewer
                   value={selectedTicket.body}
                   imageUrls={selectedImageUrls}

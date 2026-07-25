@@ -51,29 +51,29 @@ export function CommentThread({
               <div
                 key={comment.id}
                 className={cn(
-                  "p-3 rounded-r-md border-y border-r text-[11px] leading-relaxed font-sans transition-colors",
+                  "p-3 rounded-r-md border-y border-r text-xs md:text-sm leading-relaxed font-mono transition-colors",
                   comment.author.role === "TECHNICIAN" || comment.author.role === "ADMIN"
                     ? "bg-primary/[0.04] border-l-2 border-l-primary border-primary/25 ml-2 md:ml-4"
                     : "bg-black/20 border-l-2 border-l-border/60 border-border/40 ml-2 md:ml-4 hover:border-l-primary/50",
                 )}
               >
                 {comment.isSolution && (
-                  <div className="mb-2 flex items-center justify-between border border-[#a6da95]/30 bg-[#a6da95]/5 px-2 py-1 font-mono text-[9px] text-[#a6da95]">
+                  <div className="mb-2 flex items-center justify-between border border-[#a6da95]/30 bg-[#a6da95]/5 px-2 py-1 font-mono text-[10px] text-[#a6da95]">
                     <span>{t("comments.solution")}</span>
                     {selectedTicket.isAuthor && selectedTicket.status !== "CLOSED" && (
                       <button
                         type="button"
                         onClick={() => void onClearSolution()}
-                        className="text-[8px] hover:text-foreground"
+                        className="text-[9px] hover:text-foreground"
                       >
                         {t("comments.clear")}
                       </button>
                     )}
                   </div>
                 )}
-                <div className="flex items-center justify-between gap-1.5 font-mono text-[9px] text-muted-foreground mb-1.5">
+                <div className="flex items-center justify-between gap-1.5 font-mono text-[10px] md:text-xs text-muted-foreground mb-1.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="px-1 py-0.2 rounded bg-card/60 text-muted-foreground text-[8px] font-bold">
+                    <span className="px-1 py-0.2 rounded bg-card/60 text-muted-foreground text-[9px] font-bold">
                       [REPLY]
                     </span>
                     <span className="font-semibold text-foreground truncate max-w-[150px]">
@@ -85,7 +85,7 @@ export function CommentThread({
                   {(comment.author.role === "TECHNICIAN" || comment.author.role === "ADMIN") && (
                     <div
                       className={cn(
-                        "flex items-center gap-1 font-mono text-[8px] font-bold border px-1 py-0.5 rounded-xs",
+                        "flex items-center gap-1 font-mono text-[9px] font-bold border px-1 py-0.5 rounded-xs",
                         comment.author.role === "ADMIN"
                           ? "text-[#ed8796] border-[#ed8796]/30"
                           : "text-[#a6da95] border-[#a6da95]/30",
@@ -95,7 +95,7 @@ export function CommentThread({
                     </div>
                   )}
                 </div>
-                <div className="text-xs text-foreground/90">
+                <div className="text-sm md:text-base text-foreground/95">
                   <MarkdownViewer
                     value={comment.body}
                     className={comment.isRedacted ? "italic text-muted-foreground" : ""}
