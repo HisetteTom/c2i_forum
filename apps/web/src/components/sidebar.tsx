@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from "react";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import {
   HudArchives,
-  HudBroadcast,
   HudFolders,
   HudPlus,
   HudShieldWarning,
@@ -117,8 +116,7 @@ export default function Sidebar({
             <HudTerminal className="size-3.5" />
             <span>{t("nav.consoleTelemetry")}</span>
           </div>
-          <span className="flex items-center gap-1.5 text-[9px] text-primary/80 font-bold tracking-wider">
-            <HudBroadcast className="size-3 text-primary shrink-0 opacity-90" />
+          <span className="text-[9px] text-primary/80 font-bold tracking-wider">
             LIVE
           </span>
         </div>
