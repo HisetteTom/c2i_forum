@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
-import { HudShieldCheck } from "./hud-icons";
 
 type ModerationItem = {
   id: string;
@@ -269,8 +268,8 @@ export function ModerationQueue({ onBack }: { onBack: () => void }) {
               )}
             </section>
             <section className="space-y-2">
-              <h2 className="flex items-center gap-1 font-mono text-[10px] font-bold text-primary">
-                <HudShieldCheck className="size-3" /> {t("moderation.audit")}
+              <h2 className="font-mono text-[10px] font-bold text-primary">
+                {t("moderation.audit")}
               </h2>
               {audit.slice(0, 20).map((item) => (
                 <div
