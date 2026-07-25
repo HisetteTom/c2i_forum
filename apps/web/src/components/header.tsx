@@ -47,7 +47,7 @@ export default function Header() {
               <span className={isOnline ? "text-[#a6da95]" : "text-destructive"}>
                 {isOnline ? "ONLINE" : "OFFLINE"}
               </span>{" "}
-              <span className="text-muted-foreground/40">//</span> DB:{" "}
+              DB:{" "}
               <span className={dbConnected ? "text-[#a6da95]" : "text-destructive"}>
                 {dbConnected ? "CONNECTED" : "DISCONNECTED"}
               </span>{" "}
