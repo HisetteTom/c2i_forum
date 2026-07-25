@@ -12,9 +12,15 @@ export const moderationActionValues = [
   "REJECTED",
   "SOFT_REMOVED",
   "SOFT_HIDDEN",
+  "REDACTED",
+  "DELETED",
 ] as const;
 export type ModerationAction = (typeof moderationActionValues)[number];
 export const moderationAction = pgEnum("moderation_action", moderationActionValues);
+
+export const moderationSourceValues = ["HELD", "REPORT"] as const;
+export type ModerationSource = (typeof moderationSourceValues)[number];
+export const moderationSource = pgEnum("moderation_source", moderationSourceValues);
 
 export const moderationAudit = pgTable(
   "moderation_audit",
@@ -23,6 +29,7 @@ export const moderationAudit = pgTable(
     targetType: moderationTargetType("target_type").notNull(),
     targetId: uuid("target_id").notNull(),
     action: moderationAction("action").notNull(),
+    source: moderationSource("source").default("HELD").notNull(),
     actorId: text("actor_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),

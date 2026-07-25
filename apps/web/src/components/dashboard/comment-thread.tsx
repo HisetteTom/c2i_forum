@@ -16,6 +16,7 @@ export function CommentThread({
   onCancelCommentEdit,
   onEditingCommentBodyChange,
   onActionError,
+  onReportComment,
 }: {
   selectedTicket: Ticket;
   onSelectSolution: (commentId: string) => Promise<boolean>;
@@ -28,6 +29,7 @@ export function CommentThread({
   onCancelCommentEdit: () => void;
   onEditingCommentBodyChange: (body: string) => void;
   onActionError: (value: string | null) => void;
+  onReportComment: (commentId: string) => void;
 }) {
   const { language, t } = useI18n();
   const hasActiveSolution = selectedTicket.comments.some((comment) => comment.isSolution);
@@ -110,6 +112,15 @@ export function CommentThread({
                     // {t("detail.moderationPending")}
                   </div>
                 )}
+                <div className="mt-2 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => onReportComment(comment.id)}
+                    className="min-h-10 px-2 font-mono text-[8px] text-muted-foreground transition-colors hover:text-destructive active:scale-[0.96]"
+                  >
+                    {t("report.action")}
+                  </button>
+                </div>
                 {editingCommentId === comment.id ? (
                   <form
                     onSubmit={onSubmitCommentEdit}

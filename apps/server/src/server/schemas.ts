@@ -67,7 +67,7 @@ export const reportCreateSchema = z
     message: "Exactly one report target is required",
   });
 export const moderationDecisionSchema = z.object({
-  decision: z.enum(["APPROVED", "REJECTED", "REMOVED"] as const),
+  decision: z.enum(["APPROVED", "REDACTED", "DELETED"] as const),
   reason: z.string().trim().max(500).nullable().optional(),
 });
 export const reportResolutionSchema = moderationDecisionSchema;

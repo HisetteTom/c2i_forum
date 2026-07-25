@@ -39,32 +39,41 @@ app.patch("/api/admin/reports/:id", async (c) => {
   if (!existing) {
     return c.json({ error: { code: "REPORT_NOT_FOUND", message: "Report was not found" } }, 404);
   }
-  const shouldModerateTarget = parsed.data.decision !== "REJECTED";
-  const moderationStatus = parsed.data.decision === "APPROVED" ? "APPROVED" : "REMOVED";
+  const isAllowed = parsed.data.decision === "APPROVED";
+  const isRedacted = parsed.data.decision === "REDACTED";
+  const action = isAllowed ? "APPROVED" : isRedacted ? "REDACTED" : "DELETED";
+  if (parsed.data.decision === "DELETED") {
+    await revokeAttachedImages(
+      existing.ticketId ? "ticketId" : "commentId",
+      existing.ticketId ?? existing.commentId!,
+    );
+  }
   const result = await db.transaction(async (tx) => {
-    if (shouldModerateTarget && existing.ticketId) {
+    if (parsed.data.decision === "DELETED" && existing.ticketId) {
+      await tx.delete(ticket).where(eq(ticket.id, existing.ticketId));
+    } else if (parsed.data.decision === "DELETED" && existing.commentId) {
+      await tx.delete(comment).where(eq(comment.id, existing.commentId));
+    } else if (isRedacted && existing.ticketId) {
       await tx
         .update(ticket)
         .set({
-          moderationStatus,
+          title: "[REDACTED]",
+          body: "[REDACTED]",
+          moderationStatus: "APPROVED",
           moderationMessage: null,
-          isVisible: parsed.data.decision === "APPROVED",
+          isVisible: true,
           updatedAt: new Date(),
         })
         .where(eq(ticket.id, existing.ticketId));
-      await setAttachedImagesVisibility(
-        tx,
-        "ticketId",
-        existing.ticketId,
-        parsed.data.decision === "APPROVED",
-      );
-    } else if (shouldModerateTarget && existing.commentId) {
+      await setAttachedImagesVisibility(tx, "ticketId", existing.ticketId, false);
+    } else if (isRedacted && existing.commentId) {
       await tx
         .update(comment)
         .set({
-          moderationStatus,
+          body: "[REDACTED]",
+          moderationStatus: "APPROVED",
           moderationMessage: null,
-          isRedacted: parsed.data.decision === "REMOVED",
+          isRedacted: true,
           updatedAt: new Date(),
         })
         .where(eq(comment.id, existing.commentId));
@@ -77,40 +86,38 @@ app.patch("/api/admin/reports/:id", async (c) => {
             sql`(SELECT ${comment.ticketId} FROM ${comment} WHERE ${comment.id} = ${existing.commentId})`,
           ),
         );
-      await setAttachedImagesVisibility(
-        tx,
-        "commentId",
-        existing.commentId,
-        parsed.data.decision === "APPROVED",
-      );
+      await setAttachedImagesVisibility(tx, "commentId", existing.commentId, false);
     }
-    const [updated] = await tx
-      .update(report)
-      .set({
-        status: parsed.data.decision === "REJECTED" ? "REJECTED" : "RESOLVED",
-        resolution: parsed.data.reason ?? parsed.data.decision,
-        resolvedById: session.user.id,
-        resolvedAt: new Date(),
-        updatedAt: new Date(),
-      })
-      .where(eq(report.id, reportId))
-      .returning();
+    const [updated] =
+      parsed.data.decision === "DELETED"
+        ? []
+        : await tx
+            .update(report)
+            .set({
+              status: "RESOLVED",
+              resolution: parsed.data.reason ?? parsed.data.decision,
+              resolvedById: session.user.id,
+              resolvedAt: new Date(),
+              updatedAt: new Date(),
+            })
+            .where(eq(report.id, reportId))
+            .returning();
     const targetId = existing.ticketId ?? existing.commentId;
-    if (targetId && shouldModerateTarget) {
+    if (targetId) {
       await tx.insert(moderationAudit).values({
         targetType: existing.ticketId ? "TICKET" : "COMMENT",
         targetId,
-        action:
-          parsed.data.decision === "APPROVED"
-            ? "APPROVED"
-            : existing.ticketId
-              ? "SOFT_HIDDEN"
-              : "SOFT_REMOVED",
+        action,
+        source: "REPORT",
         actorId: session.user.id,
         reason: parsed.data.reason ?? null,
       });
     }
-    return updated ? { updated, targetId, shouldRevoke: parsed.data.decision === "REMOVED" } : null;
+    return {
+      updated: updated ?? null,
+      targetId,
+      shouldRevoke: !isAllowed && parsed.data.decision !== "DELETED",
+    };
   });
   if (!result) {
     return c.json({ error: { code: "REPORT_NOT_FOUND", message: "Report was not found" } }, 404);
@@ -118,5 +125,5 @@ app.patch("/api/admin/reports/:id", async (c) => {
   if (result.shouldRevoke && result.targetId) {
     await revokeAttachedImages(existing.ticketId ? "ticketId" : "commentId", result.targetId);
   }
-  return c.json({ report: result.updated });
+  return c.json({ report: result.updated, decision: parsed.data.decision });
 });

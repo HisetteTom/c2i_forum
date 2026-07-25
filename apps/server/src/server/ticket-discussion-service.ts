@@ -94,6 +94,7 @@ export async function createComment(input: CreateCommentInput) {
         targetType: "COMMENT",
         targetId: created.id,
         action: "HELD",
+        source: "HELD",
         actorId: input.authorId,
         reason: "Automated policy review",
       });

@@ -1,6 +1,6 @@
 import { MarkdownEditor, MarkdownViewer } from "@/components/markdown-editor";
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useState, type FormEvent as ReactFormEvent } from "react";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import { formatTicketDate, uploadForumImage } from "./api";
 import type { StatusHistoryEntry, Ticket } from "./types";
@@ -41,6 +41,7 @@ export function TicketDetail({
   isReplying,
   onSubmitReply,
   onBack,
+  onReportTarget,
 }: {
   selectedTicket: Ticket | null;
   isStaff: boolean;
@@ -65,12 +66,38 @@ export function TicketDetail({
   isReplying: boolean;
   onSubmitReply: (event: FormEvent<HTMLFormElement>) => void;
   onBack?: () => void;
+  onReportTarget: (target: {
+    ticketId?: string;
+    commentId?: string;
+    reason: string;
+    detail?: string;
+  }) => Promise<boolean>;
 }) {
   const { language, t, error: translateError } = useI18n();
   const [showMetadata, setShowMetadata] = useState(false);
+  const [reportTarget, setReportTarget] = useState<{
+    ticketId?: string;
+    commentId?: string;
+  } | null>(null);
+  const [reportReason, setReportReason] = useState("OTHER");
+  const [reportDetail, setReportDetail] = useState("");
   const selectedImageUrls = Object.fromEntries(
     (selectedTicket?.images ?? []).map((image) => [image.id, image.url]),
   );
+  const submitReport = async (event: ReactFormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!reportTarget) return;
+    const submitted = await onReportTarget({
+      ...reportTarget,
+      reason: reportReason,
+      detail: reportDetail.trim() || undefined,
+    });
+    if (submitted) {
+      setReportTarget(null);
+      setReportDetail("");
+      setReportReason("OTHER");
+    }
+  };
   return (
     <div className="flex flex-col h-full overflow-hidden bg-card/5">
       {selectedTicket ? (
@@ -217,6 +244,13 @@ export function TicketDetail({
               <div className="absolute top-0 right-0 px-3 py-1 bg-primary/10 border-b border-l border-primary/30 font-mono text-[9px] font-bold text-primary tracking-wider uppercase rounded-bl-sm">
                 [ORIGINAL_POST]
               </div>
+              <button
+                type="button"
+                onClick={() => setReportTarget({ ticketId: selectedTicket.id })}
+                className="absolute bottom-3 right-3 min-h-10 px-2 font-mono text-[9px] text-muted-foreground transition-colors hover:text-destructive active:scale-[0.96]"
+              >
+                {t("report.action")}
+              </button>
               <div className="space-y-2 pr-28">
                 <h2 className="text-lg md:text-xl font-bold leading-tight text-foreground font-mono tracking-tight">
                   {selectedTicket.title}
@@ -257,7 +291,65 @@ export function TicketDetail({
               onCancelCommentEdit={onCancelCommentEdit}
               onEditingCommentBodyChange={onEditingCommentBodyChange}
               onActionError={onActionError}
+              onReportComment={(commentId) => setReportTarget({ commentId })}
             />
+            {reportTarget && (
+              <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
+                <form
+                  onSubmit={(event) => void submitReport(event)}
+                  className="w-full max-w-md border border-primary/50 bg-card p-5 font-mono shadow-[0_0_30px_rgba(245,169,127,0.12)]"
+                >
+                  <h2 className="text-xs font-bold text-foreground">{t("report.title")}</h2>
+                  <p className="mt-2 text-[10px] text-muted-foreground">{t("report.help")}</p>
+                  <label
+                    className="mt-4 block text-[10px] text-muted-foreground"
+                    htmlFor="report-reason"
+                  >
+                    {t("report.reason")}
+                  </label>
+                  <select
+                    id="report-reason"
+                    value={reportReason}
+                    onChange={(event) => setReportReason(event.target.value)}
+                    className="mt-1 min-h-10 w-full border border-border bg-black/40 px-2 text-xs text-foreground"
+                  >
+                    {["ABUSE", "SPAM", "HARASSMENT", "SECURITY", "OTHER"].map((reason) => (
+                      <option key={reason} value={reason}>
+                        {t(`report.${reason}`)}
+                      </option>
+                    ))}
+                  </select>
+                  <label
+                    className="mt-3 block text-[10px] text-muted-foreground"
+                    htmlFor="report-detail"
+                  >
+                    {t("report.detail")}
+                  </label>
+                  <textarea
+                    id="report-detail"
+                    value={reportDetail}
+                    onChange={(event) => setReportDetail(event.target.value)}
+                    maxLength={2000}
+                    className="mt-1 min-h-24 w-full border border-border bg-black/40 p-2 text-xs text-foreground"
+                  />
+                  <div className="mt-4 flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setReportTarget(null)}
+                      className="min-h-10 px-3 text-[10px] text-muted-foreground active:scale-[0.96]"
+                    >
+                      {t("common.cancel")}
+                    </button>
+                    <button
+                      type="submit"
+                      className="min-h-10 border border-destructive/50 bg-destructive/10 px-3 text-[10px] text-destructive active:scale-[0.96]"
+                    >
+                      {t("report.submit")}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
             {selectedTicket.status === "CLOSED" ? (
               <div className="border border-dashed border-border/40 p-3 text-center font-mono text-[10px] text-muted-foreground">
                 {t("detail.closedReadonly")}

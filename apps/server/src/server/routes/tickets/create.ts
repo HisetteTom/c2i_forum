@@ -141,6 +141,7 @@ app.post("/api/tickets", async (c) => {
           targetType: "TICKET",
           targetId: created.id,
           action: "HELD",
+          source: "HELD",
           actorId: session.user.id,
           reason: "Automated policy review",
         });

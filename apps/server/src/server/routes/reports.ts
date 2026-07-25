@@ -5,13 +5,10 @@ import { report } from "@c2i_forum/db/schema/report";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { and, eq } from "drizzle-orm";
 import { reportCreateSchema } from "../schemas";
-import { isStaffRole, serializeReport } from "../session";
+import { serializeReport } from "../session";
 
 app.post("/api/forum/reports", async (c) => {
   const session = c.get("forumSession");
-  if (!isStaffRole(session.user.role)) {
-    return c.json({ error: { code: "FORBIDDEN", message: "Staff access required" } }, 403);
-  }
   let body: unknown;
   try {
     body = await c.req.json();

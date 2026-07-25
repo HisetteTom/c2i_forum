@@ -30,7 +30,7 @@ describe("reports and moderation queue", () => {
     expect(response.status).toBe(201);
   }
 
-  test("restricts Reports to staff and preserves a moderation decision audit", async () => {
+  test("allows any signed-in user to report and records the Admin decision audit", async () => {
     const adminCookie = await bootstrapAdmin("moderation-admin@junia.com");
     const technicianCookie = cookieFrom(await signUp("moderation-tech@junia.com"));
     await db.execute(
@@ -49,7 +49,7 @@ describe("reports and moderation queue", () => {
     });
     const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
 
-    const forbidden = await app.request("/api/forum/reports", {
+    const studentReport = await app.request("/api/forum/reports", {
       method: "POST",
       headers: { ...headers, cookie: studentCookie },
       body: JSON.stringify({ ticketId: ticketBody.ticket.id, reason: "SPAM" }),
@@ -64,37 +64,45 @@ describe("reports and moderation queue", () => {
       }),
     });
     const reportBody = (await reportResponse.json()) as { report: { id: string } };
-    expect(forbidden.status).toBe(403);
+    expect(studentReport.status).toBe(201);
     expect(reportResponse.status).toBe(201);
 
     const queueResponse = await app.request("/api/admin/moderation", {
       headers: { origin, cookie: adminCookie },
     });
-    const queue = (await queueResponse.json()) as { reports: Array<{ id: string }> };
+    const queue = (await queueResponse.json()) as { items: Array<{ id: string; source: string }> };
     expect(queueResponse.status).toBe(200);
-    expect(queue.reports).toEqual([expect.objectContaining({ id: reportBody.report.id })]);
+    expect(queue.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: reportBody.report.id, source: "REPORT" }),
+      ]),
+    );
 
     const resolution = await app.request(`/api/admin/reports/${reportBody.report.id}`, {
       method: "PATCH",
       headers: { ...headers, cookie: adminCookie },
-      body: JSON.stringify({ decision: "REMOVED", reason: "Confirmed abuse" }),
+      body: JSON.stringify({ decision: "REDACTED", reason: "Confirmed abuse" }),
     });
     expect(resolution.status).toBe(200);
-    const hiddenForObserver = await app.request(`/api/tickets/${ticketBody.ticket.id}`, {
+    const redactedForObserver = await app.request(`/api/tickets/${ticketBody.ticket.id}`, {
       headers: { origin, cookie: technicianCookie },
     });
-    expect(hiddenForObserver.status).toBe(404);
+    expect(redactedForObserver.status).toBe(200);
 
     const auditResponse = await app.request("/api/admin/moderation/audit", {
       headers: { origin, cookie: adminCookie },
     });
     const audit = (await auditResponse.json()) as {
-      audit: Array<{ action: string; targetId: string }>;
+      audit: Array<{ action: string; source: string; targetId: string }>;
     };
     expect(auditResponse.status).toBe(200);
     expect(audit.audit).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ action: "SOFT_HIDDEN", targetId: ticketBody.ticket.id }),
+        expect.objectContaining({
+          action: "REDACTED",
+          source: "REPORT",
+          targetId: ticketBody.ticket.id,
+        }),
       ]),
     );
   });
@@ -129,10 +137,19 @@ describe("reports and moderation queue", () => {
     });
     const observerBody = (await observerList.json()) as { tickets: Array<{ id: string }> };
     const authorBody = (await authorList.json()) as { tickets: Array<{ id: string }> };
-    const queue = (await queueResponse.json()) as { tickets: Array<{ id: string }> };
+    const queue = (await queueResponse.json()) as {
+      items: Array<{ target: { id: string }; source: string }>;
+    };
     expect(observerBody.tickets.some((ticket) => ticket.id === ticketBody.ticket.id)).toBe(false);
     expect(authorBody.tickets.some((ticket) => ticket.id === ticketBody.ticket.id)).toBe(true);
-    expect(queue.tickets).toEqual([expect.objectContaining({ id: ticketBody.ticket.id })]);
+    expect(queue.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          target: expect.objectContaining({ id: ticketBody.ticket.id }),
+          source: "HELD",
+        }),
+      ]),
+    );
 
     const approval = await app.request(
       `/api/admin/moderation/TICKET/${ticketBody.ticket.id}/decision`,
@@ -192,19 +209,22 @@ describe("reports and moderation queue", () => {
     const queueResponse = await app.request("/api/admin/moderation", {
       headers: { origin, cookie: adminCookie },
     });
-    const queue = (await queueResponse.json()) as {
-      tickets: Array<{ id: string }>;
-      comments: Array<{ id: string }>;
-    };
-    expect(queue.tickets).toEqual([expect.objectContaining({ id: heldTicket.ticket.id })]);
-    expect(queue.comments).toEqual([expect.objectContaining({ id: heldComment.comment.id })]);
+    const queue = (await queueResponse.json()) as { items: Array<{ target: { id: string } }> };
+    expect(queue.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ target: expect.objectContaining({ id: heldTicket.ticket.id }) }),
+        expect.objectContaining({
+          target: expect.objectContaining({ id: heldComment.comment.id }),
+        }),
+      ]),
+    );
 
     const rejection = await app.request(
       `/api/admin/moderation/COMMENT/${heldComment.comment.id}/decision`,
       {
         method: "POST",
         headers: { ...headers, cookie: adminCookie },
-        body: JSON.stringify({ decision: "REJECTED" }),
+        body: JSON.stringify({ decision: "REDACTED" }),
       },
     );
     expect(rejection.status).toBe(200);
@@ -212,14 +232,10 @@ describe("reports and moderation queue", () => {
       headers: { origin, cookie: observerCookie },
     });
     const authorDetailBody = (await authorDetail.json()) as {
-      ticket: { comments: Array<{ moderationMessage: string | null }> };
+      ticket: { comments: Array<{ isRedacted: boolean }> };
     };
     expect(authorDetailBody.ticket.comments).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          moderationMessage: "Content was rejected by moderation policy.",
-        }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ isRedacted: true })]),
     );
   });
 });

@@ -11,12 +11,7 @@ import { z } from "zod";
 import { moderationDecisionSchema } from "../schemas";
 import { isAdminRole, serializeReport } from "../session";
 import { revokeAttachedImages, setAttachedImagesVisibility } from "../image-service";
-import {
-  commentSelection,
-  serializeComment,
-  serializeTicket,
-  ticketSelection,
-} from "../serializers";
+import { commentSelection, ticketSelection } from "../serializers";
 
 app.get("/api/admin/moderation", async (c) => {
   const session = c.get("forumSession");
@@ -60,15 +55,46 @@ app.get("/api/admin/moderation", async (c) => {
             .from(comment)
             .where(eq(comment.id, record.report.commentId!))
             .then((rows) => rows[0] ?? null);
-      return { ...serializeReport(record), targetPreview };
+      return {
+        id: record.report.id,
+        source: "REPORT" as const,
+        createdAt: record.report.createdAt,
+        target: serializeReport(record).target,
+        targetPreview,
+        author: record.reporter,
+        report: {
+          reason: record.report.reason,
+          detail: record.report.detail,
+          reporter: record.reporter,
+        },
+      };
     }),
   );
+  const held = [
+    ...pendingTickets.map((record) => ({
+      id: `held:${record.ticket.id}`,
+      source: "HELD" as const,
+      createdAt: record.ticket.createdAt,
+      target: { type: "TICKET" as const, id: record.ticket.id },
+      targetPreview: { title: record.ticket.title, body: record.ticket.body },
+      author: record.author,
+      report: null,
+    })),
+    ...pendingComments.map((record) => ({
+      id: `held:${record.comment.id}`,
+      source: "HELD" as const,
+      createdAt: record.comment.createdAt,
+      target: { type: "COMMENT" as const, id: record.comment.id },
+      targetPreview: { body: record.comment.body },
+      author: record.author,
+      report: null,
+    })),
+  ];
+  const items = [...held, ...reports].sort(
+    (left, right) => left.createdAt.getTime() - right.createdAt.getTime(),
+  );
   return c.json({
-    tickets: pendingTickets.map((record) => serializeTicket(record)),
-    comments: pendingComments.map((record) =>
-      serializeComment({ ...record, isAuthor: record.comment.authorId === session.user.id }),
-    ),
-    reports,
+    items,
   });
 });
 
@@ -122,26 +148,36 @@ app.post("/api/admin/moderation/:targetType/:id/decision", async (c) => {
   }
   const decision = parsed.data.decision;
   const isApproved = decision === "APPROVED";
-  const status =
-    decision === "APPROVED" ? "APPROVED" : decision === "REJECTED" ? "REJECTED" : "REMOVED";
-  const action =
-    decision === "APPROVED"
-      ? "APPROVED"
-      : decision === "REJECTED"
-        ? "REJECTED"
-        : targetType === "TICKET"
-          ? "SOFT_HIDDEN"
-          : "SOFT_REMOVED";
-  const moderationMessage =
-    decision === "REJECTED" ? "Content was rejected by moderation policy." : null;
+  const isRedacted = decision === "REDACTED";
+  const action = decision === "APPROVED" ? "APPROVED" : isRedacted ? "REDACTED" : "DELETED";
+  if (decision === "DELETED") {
+    await revokeAttachedImages(targetType === "TICKET" ? "ticketId" : "commentId", targetId);
+  }
   const result = await db.transaction(async (tx) => {
     if (targetType === "TICKET") {
+      if (decision === "DELETED") {
+        const [deleted] = await tx
+          .delete(ticket)
+          .where(and(eq(ticket.id, targetId), eq(ticket.moderationStatus, "PENDING")))
+          .returning({ id: ticket.id });
+        if (!deleted) return null;
+        await tx.insert(moderationAudit).values({
+          targetType: "TICKET",
+          targetId,
+          action,
+          source: "HELD",
+          actorId: session.user.id,
+          reason: parsed.data.reason ?? null,
+        });
+        return { type: "TICKET" as const, deleted: true };
+      }
       const [updated] = await tx
         .update(ticket)
         .set({
-          moderationStatus: status,
-          moderationMessage,
-          isVisible: isApproved,
+          ...(isRedacted ? { title: "[REDACTED]", body: "[REDACTED]" } : {}),
+          moderationStatus: "APPROVED",
+          moderationMessage: null,
+          isVisible: true,
           updatedAt: new Date(),
         })
         .where(and(eq(ticket.id, targetId), eq(ticket.moderationStatus, "PENDING")))
@@ -152,17 +188,35 @@ app.post("/api/admin/moderation/:targetType/:id/decision", async (c) => {
         targetType: "TICKET",
         targetId,
         action,
+        source: "HELD",
         actorId: session.user.id,
-        reason: parsed.data.reason ?? moderationMessage,
+        reason: parsed.data.reason ?? null,
       });
       return { type: "TICKET" as const, updated };
+    }
+    if (decision === "DELETED") {
+      const [deleted] = await tx
+        .delete(comment)
+        .where(and(eq(comment.id, targetId), eq(comment.moderationStatus, "PENDING")))
+        .returning({ id: comment.id });
+      if (!deleted) return null;
+      await tx.insert(moderationAudit).values({
+        targetType: "COMMENT",
+        targetId,
+        action,
+        source: "HELD",
+        actorId: session.user.id,
+        reason: parsed.data.reason ?? null,
+      });
+      return { type: "COMMENT" as const, deleted: true };
     }
     const [updated] = await tx
       .update(comment)
       .set({
-        moderationStatus: status,
-        moderationMessage,
-        isRedacted: decision === "REMOVED",
+        ...(isRedacted ? { body: "[REDACTED]" } : {}),
+        moderationStatus: "APPROVED",
+        moderationMessage: null,
+        isRedacted,
         updatedAt: new Date(),
       })
       .where(and(eq(comment.id, targetId), eq(comment.moderationStatus, "PENDING")))
@@ -182,8 +236,9 @@ app.post("/api/admin/moderation/:targetType/:id/decision", async (c) => {
       targetType: "COMMENT",
       targetId,
       action,
+      source: "HELD",
       actorId: session.user.id,
-      reason: parsed.data.reason ?? moderationMessage,
+      reason: parsed.data.reason ?? null,
     });
     return { type: "COMMENT" as const, updated };
   });
@@ -195,7 +250,7 @@ app.post("/api/admin/moderation/:targetType/:id/decision", async (c) => {
       404,
     );
   }
-  if (!isApproved) {
+  if (!isApproved && decision !== "DELETED") {
     await revokeAttachedImages(targetType === "TICKET" ? "ticketId" : "commentId", targetId);
   }
   return c.json({ decision, target: { type: result.type, id: targetId } });

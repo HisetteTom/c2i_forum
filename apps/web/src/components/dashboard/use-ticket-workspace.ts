@@ -299,6 +299,28 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
       method: "DELETE",
     });
 
+  const reportTarget = async (input: {
+    ticketId?: string;
+    commentId?: string;
+    reason: string;
+    detail?: string;
+  }) => {
+    setActionError(null);
+    try {
+      const response = await fetch(new URL("/api/forum/reports", env.VITE_SERVER_URL), {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(input),
+      });
+      if (!response.ok) throw new Error("REPORT_CREATE_FAILED");
+      return true;
+    } catch {
+      setActionError("REPORT_CREATE_FAILED");
+      return false;
+    }
+  };
+
   const handleCommentEditSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedTicket || !editingCommentId || !editingCommentBody.trim()) return;
@@ -379,6 +401,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
       onReplyBodyChange: setReplyBody,
       isReplying,
       onSubmitReply: handleReplySubmit,
+      onReportTarget: reportTarget,
     },
   };
 }

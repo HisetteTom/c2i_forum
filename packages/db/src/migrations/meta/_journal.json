@@ -57,6 +57,13 @@
       "when": 1784663958657,
       "tag": "0007_whole_harrier",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1784990035493,
+      "tag": "0008_abandoned_sister_grimm",
+      "breakpoints": true
     }
   ]
 }
