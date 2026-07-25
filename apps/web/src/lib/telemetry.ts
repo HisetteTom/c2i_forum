@@ -21,6 +21,7 @@ let currentState: TelemetryState = {
 };
 
 const listeners = new Set<TelemetryListener>();
+let globalInterval: ReturnType<typeof setInterval> | null = null;
 
 function notify() {
   for (const listener of listeners) {
@@ -39,6 +40,10 @@ export function logTelemetry(message: string) {
 }
 
 export async function pingServerHealth() {
+  if (typeof document !== "undefined" && document.hidden) {
+    return;
+  }
+
   const start = performance.now();
   try {
     const url = new URL("/readyz", env.VITE_SERVER_URL);
@@ -76,14 +81,33 @@ export async function pingServerHealth() {
   notify();
 }
 
+function handleVisibilityChange() {
+  if (typeof document !== "undefined" && !document.hidden && listeners.size > 0) {
+    void pingServerHealth();
+  }
+}
+
 function subscribe(listener: TelemetryListener) {
   listeners.add(listener);
-  void pingServerHealth();
-  const interval = setInterval(pingServerHealth, 10000);
+  if (listeners.size === 1) {
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+    }
+    void pingServerHealth();
+    globalInterval = setInterval(pingServerHealth, 60000);
+  }
 
   return () => {
     listeners.delete(listener);
-    clearInterval(interval);
+    if (listeners.size === 0) {
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+      }
+      if (globalInterval) {
+        clearInterval(globalInterval);
+        globalInterval = null;
+      }
+    }
   };
 }
 

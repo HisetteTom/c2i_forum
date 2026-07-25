@@ -22,7 +22,7 @@ const maxImagesPerContent = 5;
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const attachmentPattern = /^attachment:\/\/([0-9a-f-]{36})$/i;
 const markdownImagePattern =
-  /!\[([^\]]*)\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/gi;
+  /!\[([^\]]*)\]\(\s*(?:<([^>]+)>|([^\s)]*))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/gi;
 const unsafeLinkStartPattern = /\[([^\]]*)\]\(\s*(?:<\s*)?(?:javascript|data|vbscript|file):/gi;
 const externalImagePattern =
   /<img\b[^>]*\bsrc\s*=\s*["']?(?!attachment:\/\/)[^\s"'>]+|!\[[^\]]*\]\(\s*(?:<\s*)?(?!attachment:\/\/)/i;
@@ -153,6 +153,7 @@ function AttachmentImageNode({ node }: NodeViewProps) {
 }
 
 const AttachmentImage = Image.extend({
+  name: "image",
   addAttributes() {
     return {
       ...this.parent?.(),
@@ -166,6 +167,21 @@ const AttachmentImage = Image.extend({
   },
   addNodeView() {
     return ReactNodeViewRenderer(AttachmentImageNode);
+  },
+  addStorage() {
+    return {
+      ...this.parent?.(),
+      markdown: {
+        serialize(
+          state: { write: (text: string) => void; esc: (str: string) => string },
+          node: { attrs: { alt?: string; src?: string } },
+        ) {
+          const alt = state.esc(node.attrs.alt || "");
+          const src = state.esc(node.attrs.src || "");
+          state.write(`![${alt}](${src})`);
+        },
+      },
+    };
   },
 });
 
@@ -325,6 +341,8 @@ export function MarkdownEditor({
   const [isUploading, setIsUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const previewUrlsRef = useRef(new Set<string>());
+  const lastEmittedMarkdownRef = useRef(sanitizeMarkdown(value));
+
   const editor = useEditor({
     extensions: editorExtensions,
     content: sanitizeMarkdown(value),
@@ -347,13 +365,20 @@ export function MarkdownEditor({
         return false;
       },
     },
-    onUpdate: ({ editor: nextEditor }) => onChange(sanitizeMarkdown(nextEditor.getMarkdown())),
+    onUpdate: ({ editor: nextEditor }) => {
+      const markdown = sanitizeMarkdown(nextEditor.getMarkdown());
+      lastEmittedMarkdownRef.current = markdown;
+      onChange(markdown);
+    },
   });
 
   useEffect(() => {
     if (!editor) return;
     editor.setEditable(!disabled);
-    if (!editor.isFocused) {
+    const sanitizedIncoming = sanitizeMarkdown(value);
+    const sanitizedLastEmitted = lastEmittedMarkdownRef.current;
+    if (sanitizedIncoming !== sanitizedLastEmitted) {
+      lastEmittedMarkdownRef.current = sanitizedIncoming;
       updateEditorMarkdown(editor, value);
     }
   }, [disabled, editor, value]);
@@ -397,6 +422,10 @@ export function MarkdownEditor({
           attrs: { src: image.attachment, alt: image.originalName, previewSrc: previewUrl },
         })
         .run();
+
+      const nextMarkdown = sanitizeMarkdown(editor.getMarkdown());
+      lastEmittedMarkdownRef.current = nextMarkdown;
+      onChange(nextMarkdown);
     } catch (error) {
       onUploadError?.(error instanceof Error ? error.message : "IMAGE_UPLOAD_FAILED");
     } finally {

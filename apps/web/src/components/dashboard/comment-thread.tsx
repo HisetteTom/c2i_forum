@@ -34,22 +34,27 @@ export function CommentThread({
   return (
     <>
       {/* Response Log Feed */}
-      <div className="space-y-3">
-        <div className="text-[10px] font-bold text-muted-foreground tracking-wide border-b border-border/40 pb-1 flex items-center justify-between">
-          <span>{t("comments.logs", { count: selectedTicket.comments.length })}</span>
-          <span className="text-[8px] text-muted-foreground/60">{t("comments.tunnel")}</span>
+      <div className="space-y-3 pt-2">
+        <div className="text-xs font-mono font-bold text-muted-foreground/90 tracking-wider uppercase border-b border-border/40 pb-2 flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <span className="text-primary font-bold">//</span>
+            {t("comments.logs", { count: selectedTicket.comments.length })}
+          </span>
+          <span className="text-[9px] text-muted-foreground/60 font-normal">
+            {t("comments.tunnel")}
+          </span>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3 pl-2 md:pl-4 border-l border-border/20">
           {selectedTicket.comments.length > 0 ? (
             selectedTicket.comments.map((comment) => (
               <div
                 key={comment.id}
                 className={cn(
-                  "p-3 rounded border text-[11px] leading-relaxed font-sans",
+                  "p-3 rounded-r-md border-y border-r text-[11px] leading-relaxed font-sans transition-colors",
                   comment.author.role === "TECHNICIAN" || comment.author.role === "ADMIN"
-                    ? "bg-primary/[0.02] border-primary/30 ml-4"
-                    : "bg-black/10 border-border/50 mr-4",
+                    ? "bg-primary/[0.04] border-l-2 border-l-primary border-primary/25 ml-2 md:ml-4"
+                    : "bg-black/20 border-l-2 border-l-border/60 border-border/40 ml-2 md:ml-4 hover:border-l-primary/50",
                 )}
               >
                 {comment.isSolution && (
@@ -68,6 +73,9 @@ export function CommentThread({
                 )}
                 <div className="flex items-center justify-between gap-1.5 font-mono text-[9px] text-muted-foreground mb-1.5">
                   <div className="flex items-center gap-1.5">
+                    <span className="px-1 py-0.2 rounded bg-card/60 text-muted-foreground text-[8px] font-bold">
+                      [REPLY]
+                    </span>
                     <span className="font-semibold text-foreground truncate max-w-[150px]">
                       {comment.author.name}
                     </span>
@@ -87,14 +95,16 @@ export function CommentThread({
                     </div>
                   )}
                 </div>
-                <MarkdownViewer
-                  value={comment.body}
-                  className={comment.isRedacted ? "italic text-muted-foreground" : ""}
-                  imageUrls={Object.fromEntries(
-                    (comment.images ?? []).map((image) => [image.id, image.url]),
-                  )}
-                  images={comment.images}
-                />
+                <div className="text-xs text-foreground/90">
+                  <MarkdownViewer
+                    value={comment.body}
+                    className={comment.isRedacted ? "italic text-muted-foreground" : ""}
+                    imageUrls={Object.fromEntries(
+                      (comment.images ?? []).map((image) => [image.id, image.url]),
+                    )}
+                    images={comment.images}
+                  />
+                </div>
                 {comment.moderationMessage && (
                   <div className="mt-2 border border-primary/40 bg-primary/5 p-2 font-mono text-[9px] text-primary">
                     // {t("detail.moderationPending")}

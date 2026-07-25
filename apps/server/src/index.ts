@@ -19,11 +19,27 @@ app.get("/", (c) => c.text("OK"));
 
 app.get("/healthz", (c) => c.json({ status: "ok" }));
 
+let lastDbCheckTime = 0;
+let lastDbCheckSuccess = true;
+const DB_CACHE_TTL_MS = 5000;
+
 app.get("/readyz", async (c) => {
+  const now = Date.now();
+  if (now - lastDbCheckTime < DB_CACHE_TTL_MS) {
+    return c.json(
+      { status: lastDbCheckSuccess ? "ready" : "not_ready" },
+      lastDbCheckSuccess ? 200 : 503,
+    );
+  }
+
   try {
     await db.execute(sql`select 1`);
+    lastDbCheckTime = now;
+    lastDbCheckSuccess = true;
     return c.json({ status: "ready" });
   } catch {
+    lastDbCheckTime = now;
+    lastDbCheckSuccess = false;
     return c.json({ status: "not_ready" }, 503);
   }
 });

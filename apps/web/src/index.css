@@ -98,3 +98,84 @@
 .tiptap p + p {
   margin-top: 0.75rem;
 }
+
+/* Cyberpunk HUD Line Reveal Transitions */
+@keyframes hudLineReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes hudContainerFadeOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.97);
+    filter: blur(4px);
+  }
+}
+
+.animate-hud-line {
+  animation: hudLineReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-hud-fade-out {
+  animation: hudContainerFadeOut 0.3s ease-in-out forwards;
+}
+
+@keyframes hudScanSweep {
+  0% {
+    top: -10%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    top: 110%;
+    opacity: 0;
+  }
+}
+
+@keyframes hudZoomOutBlur {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+    filter: blur(12px);
+  }
+}
+
+.animate-hud-zoom-blur {
+  animation: hudZoomOutBlur 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-hud-scan-sweep {
+  animation: hudScanSweep 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.delay-hud-1 { animation-delay: 150ms; }
+.delay-hud-2 { animation-delay: 350ms; }
+.delay-hud-3 { animation-delay: 550ms; }
+.delay-hud-4 { animation-delay: 750ms; }
+.delay-hud-5 { animation-delay: 950ms; }
+
+

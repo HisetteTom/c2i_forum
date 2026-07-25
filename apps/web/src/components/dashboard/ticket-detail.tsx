@@ -195,25 +195,31 @@ export function TicketDetail({
               </div>
             )}
 
-            {/* Ticket Title, Author & Body */}
-            <div className="space-y-2">
-              <div className="border-l-2 border-primary pl-2.5 space-y-1">
-                <h2 className="text-sm font-bold leading-tight text-foreground">
+            {/* Main Ticket Post (Original Transmission / OP Hero Card) */}
+            <div className="rounded-md border border-primary/40 bg-card/40 p-5 md:p-6 space-y-4 shadow-[0_0_20px_rgba(245,169,127,0.06)] relative overflow-hidden">
+              <div className="absolute top-0 right-0 px-3 py-1 bg-primary/10 border-b border-l border-primary/30 font-mono text-[9px] font-bold text-primary tracking-wider uppercase rounded-bl-sm">
+                [ORIGINAL_POST]
+              </div>
+              <div className="space-y-2 pr-28">
+                <h2 className="text-base md:text-lg font-bold leading-tight text-foreground font-mono tracking-tight">
                   {selectedTicket.title}
                 </h2>
-                <div className="flex items-center gap-2 font-mono text-[9.5px] text-muted-foreground">
+                <div className="flex items-center flex-wrap gap-2 font-mono text-[10.5px] text-muted-foreground">
+                  <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary font-bold">
+                    [OP]
+                  </span>
                   <span className="font-semibold text-foreground">
                     {selectedTicket.author.name}
                   </span>
                   <span>•</span>
                   <span>{formatTicketDate(selectedTicket.createdAt, language)}</span>
                   <span>•</span>
-                  <span className="text-primary/80 font-bold">
+                  <span className="text-primary/90 font-bold">
                     [{selectedTicket.category.slug.toUpperCase()}]
                   </span>
                 </div>
               </div>
-              <div className="rounded border border-border/60 bg-card/20 p-3.5">
+              <div className="pt-2 border-t border-border/40 text-sm md:text-base leading-relaxed text-foreground font-sans">
                 <MarkdownViewer
                   value={selectedTicket.body}
                   imageUrls={selectedImageUrls}

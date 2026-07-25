@@ -52,46 +52,70 @@ export function TicketDetail({
                 <span className="text-foreground">{ticket.createdAt}</span>
               </div>
             </div>
-            <div className="space-y-2">
-              <h2 className="text-xs font-bold leading-tight text-foreground border-l-2 border-primary pl-2.5">
-                {ticket.title}
-              </h2>
-              <div className="p-3.5 border border-border/60 bg-card/20 rounded leading-relaxed text-xs text-foreground font-sans">
+            {/* Main Ticket Post */}
+            <div className="rounded-md border border-primary/40 bg-card/40 p-5 space-y-4 shadow-[0_0_20px_rgba(245,169,127,0.06)] relative overflow-hidden">
+              <div className="absolute top-0 right-0 px-3 py-1 bg-primary/10 border-b border-l border-primary/30 font-mono text-[9px] font-bold text-primary tracking-wider uppercase rounded-bl-sm">
+                [ORIGINAL_POST]
+              </div>
+              <div className="space-y-2 pr-28">
+                <h2 className="text-base md:text-lg font-bold leading-tight text-foreground font-mono tracking-tight">
+                  {ticket.title}
+                </h2>
+                <div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
+                  <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary font-bold">
+                    [OP]
+                  </span>
+                  <span className="font-semibold text-foreground">{ticket.author}</span>
+                  <span>•</span>
+                  <span>{ticket.createdAt}</span>
+                </div>
+              </div>
+              <div className="pt-2 border-t border-border/40 text-sm leading-relaxed text-foreground font-sans">
                 {ticket.body}
               </div>
             </div>
-            <div className="space-y-3">
-              <div className="text-[10px] font-bold text-muted-foreground tracking-wide border-b border-border/40 pb-1 flex items-center justify-between">
-                <span>
-                  {"//"} COMMENT_LOGS ({ticket.comments.length})
+
+            {/* Comment Log Thread */}
+            <div className="space-y-3 pt-2">
+              <div className="text-xs font-mono font-bold text-muted-foreground/90 tracking-wider uppercase border-b border-border/40 pb-2 flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <span className="text-primary font-bold">//</span>
+                  COMMENT_LOGS ({ticket.comments.length})
                 </span>
-                <span className="text-[8px] text-muted-foreground/60">[TUNNEL_ESTABLISHED]</span>
+                <span className="text-[9px] text-muted-foreground/60 font-normal">
+                  [TUNNEL_ESTABLISHED]
+                </span>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-3 pl-2 md:pl-4 border-l border-border/20">
                 {ticket.comments.length > 0 ? (
                   ticket.comments.map((comment) => (
                     <div
                       key={comment.id}
                       className={cn(
-                        "p-3 rounded border text-[11px] leading-relaxed font-sans",
+                        "p-3 rounded-r-md border-y border-r text-[11px] leading-relaxed font-sans transition-colors",
                         comment.isTechnician
-                          ? "bg-primary/[0.02] border-primary/30 ml-4 relative"
-                          : "bg-black/10 border-border/50 mr-4",
+                          ? "bg-primary/[0.04] border-l-2 border-l-primary border-primary/25 ml-2 md:ml-4"
+                          : "bg-black/20 border-l-2 border-l-border/60 border-border/40 ml-2 md:ml-4 hover:border-l-primary/50",
                       )}
                     >
-                      {comment.isTechnician && (
-                        <div className="absolute top-2 right-2 flex items-center gap-1 font-mono text-[8px] text-[#a6da95] font-bold border border-[#a6da95]/30 px-1 py-0.5 rounded-xs">
-                          [TECH]
+                      <div className="flex items-center justify-between gap-1.5 font-mono text-[9px] text-muted-foreground mb-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-1 py-0.2 rounded bg-card/60 text-muted-foreground text-[8px] font-bold">
+                            [REPLY]
+                          </span>
+                          <span className="font-semibold text-foreground truncate max-w-[150px]">
+                            {comment.author}
+                          </span>
+                          <span>•</span>
+                          <span>{comment.createdAt}</span>
                         </div>
-                      )}
-                      <div className="flex items-center gap-1.5 font-mono text-[9px] text-muted-foreground mb-1.5">
-                        <span className="font-semibold text-foreground truncate max-w-[150px]">
-                          {comment.author}
-                        </span>
-                        <span>•</span>
-                        <span>{comment.createdAt}</span>
+                        {comment.isTechnician && (
+                          <div className="flex items-center gap-1 font-mono text-[8px] text-[#a6da95] font-bold border border-[#a6da95]/30 px-1 py-0.5 rounded-xs">
+                            [TECH]
+                          </div>
+                        )}
                       </div>
-                      <div className="text-foreground font-sans">{comment.body}</div>
+                      <div className="text-xs text-foreground/90 font-sans">{comment.body}</div>
                     </div>
                   ))
                 ) : (

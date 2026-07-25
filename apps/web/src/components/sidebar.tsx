@@ -1,9 +1,9 @@
+import { useEffect, useMemo, useRef } from "react";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import {
   HudArchives,
   HudFolders,
   HudPlus,
-  HudScale,
   HudShieldWarning,
   HudTerminal,
   HudTicket,
@@ -35,14 +35,23 @@ export default function Sidebar({
 }: SidebarProps) {
   const { t } = useI18n();
   const { logs } = useTelemetry();
+  const logsContainerRef = useRef<HTMLDivElement>(null);
+  const displayLogs = useMemo(() => [...logs].reverse(), [logs]);
+
+  useEffect(() => {
+    if (logsContainerRef.current) {
+      logsContainerRef.current.scrollTo({
+        top: logsContainerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  }, [displayLogs]);
 
   const coreItems = [
     { id: "all-tickets", label: t("nav.allTickets"), code: "01", icon: HudTicket },
     { id: "my-tickets", label: t("nav.myTickets"), code: "02", icon: HudUser },
     { id: "new-ticket", label: t("nav.newTicket"), code: "03", icon: HudPlus },
     { id: "archives", label: t("nav.archives"), code: "04", icon: HudArchives },
-    { id: "about-us", label: t("nav.aboutUs"), code: "08", icon: HudUser },
-    { id: "legal-notice", label: t("nav.legalNotice"), code: "09", icon: HudScale },
   ];
 
   const adminItems = [
@@ -102,17 +111,35 @@ export default function Sidebar({
     <div className="flex flex-col h-full border-r border-border bg-card/20 select-none">
       {/* 1. Terminal / Telemetry Header */}
       <div className="p-4 border-b border-border/60">
-        <div className="flex items-center gap-2 font-mono text-xs font-semibold text-primary/80 mb-2">
-          <HudTerminal className="size-3.5" />
-          <span>{t("nav.consoleTelemetry")}</span>
+        <div className="flex items-center justify-between font-mono text-xs font-semibold text-primary/80 mb-2">
+          <div className="flex items-center gap-2">
+            <HudTerminal className="size-3.5" />
+            <span>{t("nav.consoleTelemetry")}</span>
+          </div>
+          <span className="flex items-center gap-1 text-[9px] text-primary/70 font-bold">
+            <span className="size-1.5 rounded-full bg-primary animate-pulse" />
+            LIVE
+          </span>
         </div>
-        <div className="p-2.5 rounded bg-card/60 dark:bg-black/40 border border-border/30 font-mono text-[10px] text-muted-foreground leading-normal space-y-1 select-text">
-          {logs.slice(0, 4).map((log) => (
-            <div key={log} className="truncate">
-              <span className="text-primary font-bold mr-1">&gt;</span>
-              {log}
-            </div>
-          ))}
+        <div
+          ref={logsContainerRef}
+          className="max-h-24 overflow-y-auto p-2.5 rounded bg-card/60 dark:bg-black/40 border border-border/30 font-mono text-[10px] leading-normal space-y-1 select-text scroll-smooth"
+        >
+          {displayLogs.map((log, index) => {
+            const isLatest = index === displayLogs.length - 1;
+            return (
+              <div
+                key={`${log}-${index}`}
+                className={cn(
+                  "truncate transition-colors duration-200",
+                  isLatest ? "text-primary font-semibold" : "text-muted-foreground/70",
+                )}
+              >
+                <span className="text-primary font-bold mr-1">&gt;</span>
+                {log}
+              </div>
+            );
+          })}
         </div>
       </div>
 

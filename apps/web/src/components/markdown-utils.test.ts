@@ -9,4 +9,9 @@ describe("markdownExcerpt", () => {
       ),
     ).toBe("Voici mon message avec du code et");
   });
+
+  test("strips empty image tags ![]() from ticket previews", () => {
+    expect(markdownExcerpt("I HAVE A DREAM ![]()")).toBe("I HAVE A DREAM");
+    expect(markdownExcerpt("TEST ![alt]() TEXT")).toBe("TEST TEXT");
+  });
 });

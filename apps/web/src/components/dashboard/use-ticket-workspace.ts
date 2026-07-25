@@ -61,14 +61,19 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     setSearchQuery("");
     setStatusFilter("ALL");
     setSelectedTicketId(ticketId);
+    void ticketQuery.refetch();
   };
 
+  const prevSearchNavRef = useRef(searchNav);
   useEffect(() => {
-    if (searchNav && searchNav !== activeNav) {
-      setActiveNav(searchNav);
-      setSelectedTicketId(null);
+    if (searchNav !== prevSearchNavRef.current) {
+      prevSearchNavRef.current = searchNav;
+      if (searchNav) {
+        setActiveNav(searchNav);
+        setSelectedTicketId(null);
+      }
     }
-  }, [searchNav, activeNav]);
+  }, [searchNav]);
 
   const loadMoreTickets = async () => {
     if (!nextCursor || isLoadingMore) return;
