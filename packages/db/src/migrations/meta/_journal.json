@@ -5,64 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1784474012391,
-      "tag": "0000_sad_paibok",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1784475720382,
-      "tag": "0001_open_sentinel",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1784478307888,
-      "tag": "0002_silent_meteorite",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1784622054043,
-      "tag": "0003_giant_goblin_queen",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1784635162880,
-      "tag": "0004_sour_shatterstar",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1784635194370,
-      "tag": "0005_robust_wolfpack",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1784662857654,
-      "tag": "0006_wealthy_senator_kelly",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1784663958657,
-      "tag": "0007_whole_harrier",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1784990035493,
-      "tag": "0008_abandoned_sister_grimm",
+      "when": 1785012795155,
+      "tag": "0000_little_whiplash",
       "breakpoints": true
     }
   ]
