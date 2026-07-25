@@ -8,6 +8,7 @@ beforeEach(resetDatabase);
 describe("staff administration and audit", () => {
   test("secures role management, protects the final Admin, and exposes status history to staff", async () => {
     const adminResponse = await signUp("audit-admin@junia.com");
+    await adminResponse.json();
     const adminCookie = cookieFrom(adminResponse);
     await app.request("/api/bootstrap/admin", {
       method: "POST",
@@ -19,8 +20,12 @@ describe("staff administration and audit", () => {
       body: JSON.stringify({ email: "audit-admin@junia.com" }),
     });
 
-    const studentCookie = cookieFrom(await signUp("managed-student@junia.com"));
-    const technicianCookie = cookieFrom(await signUp("managed-technician@junia.com"));
+    const studentRes = await signUp("managed-student@junia.com");
+    await studentRes.json();
+    const studentCookie = cookieFrom(studentRes);
+    const techRes = await signUp("managed-technician@junia.com");
+    await techRes.json();
+    const technicianCookie = cookieFrom(techRes);
     const managedStudent = await db.query.user.findFirst({
       where: (fields, operators) => operators.eq(fields.email, "managed-student@junia.com"),
     });
@@ -108,5 +113,30 @@ describe("staff administration and audit", () => {
       { headers: { origin, cookie: observerCookie } },
     );
     expect(privateHistoryResponse.status).toBe(403);
+
+    const archiveTicketResponse = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({
+        title: "To be archived",
+        body: "Admin should archive this.",
+        categorySlug: "audit",
+      }),
+    });
+    const archiveTicket = (await archiveTicketResponse.json()) as { ticket: { id: string } };
+
+    const archiveActionResponse = await app.request(
+      `/api/tickets/${archiveTicket.ticket.id}/status`,
+      {
+        method: "POST",
+        headers: { ...headers, cookie: adminCookie },
+        body: JSON.stringify({ status: "CLOSED" }),
+      },
+    );
+    expect(archiveActionResponse.status).toBe(200);
+    const archiveResponseBody = (await archiveActionResponse.json()) as {
+      ticket: { status: string };
+    };
+    expect(archiveResponseBody.ticket.status).toBe("CLOSED");
   });
 });

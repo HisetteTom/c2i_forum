@@ -31,6 +31,7 @@ app.post("/api/tickets/:id/status", async (c) => {
     ticketId,
     status: parsed.data.status,
     actorId: session.user.id,
+    actorRole: session.user.role,
   });
   if (result.kind === "not-found") {
     return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);

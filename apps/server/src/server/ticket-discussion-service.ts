@@ -293,6 +293,7 @@ export async function changeTicketStatus(input: {
   ticketId: string;
   status: TicketStatus;
   actorId: string;
+  actorRole?: string;
 }) {
   return db.transaction(async (tx) => {
     await tx.execute(
@@ -305,7 +306,10 @@ export async function changeTicketStatus(input: {
       .limit(1);
     if (!current || !current.isVisible) return { kind: "not-found" as const };
     if (current.status === input.status) return { kind: "unchanged" as const };
-    if (!allowedStatusTransitions[current.status].includes(input.status)) {
+    const isAllowedTransition =
+      allowedStatusTransitions[current.status].includes(input.status) ||
+      (input.status === "CLOSED" && input.actorRole === "ADMIN");
+    if (!isAllowedTransition) {
       return { kind: "invalid-transition" as const };
     }
 

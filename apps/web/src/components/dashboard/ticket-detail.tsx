@@ -5,7 +5,9 @@ import { cn } from "@c2i_forum/ui/lib/utils";
 import { formatTicketDate, uploadForumImage } from "./api";
 import type { StatusHistoryEntry, Ticket } from "./types";
 import { CommentThread } from "./comment-thread";
+import { HudArchives } from "../hud-icons";
 import { useI18n } from "@/lib/i18n";
+import { logTelemetry } from "@/lib/telemetry";
 
 function getStatusBadge(label: string) {
   return (
@@ -18,6 +20,7 @@ function getStatusBadge(label: string) {
 export function TicketDetail({
   selectedTicket,
   isStaff,
+  isAdmin = false,
   statusHistory,
   actionError,
   onActionError,
@@ -41,6 +44,7 @@ export function TicketDetail({
 }: {
   selectedTicket: Ticket | null;
   isStaff: boolean;
+  isAdmin?: boolean;
   statusHistory: StatusHistoryEntry[];
   actionError: string | null;
   onActionError: (value: string | null) => void;
@@ -108,6 +112,19 @@ export function TicketDetail({
                       </option>
                     ))}
                   </select>
+                  {isAdmin && selectedTicket.status !== "CLOSED" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logTelemetry("TICKET: ARCHIVE");
+                        void onChangeStatus("CLOSED");
+                      }}
+                      className="px-2 py-1 border border-destructive/60 bg-destructive/10 text-destructive hover:bg-destructive/20 font-mono text-[9px] font-bold rounded-xs transition-all cursor-pointer flex items-center gap-1 active:scale-95"
+                    >
+                      <HudArchives className="size-3" />
+                      {t("detail.archive")}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setShowMetadata((prev) => !prev)}

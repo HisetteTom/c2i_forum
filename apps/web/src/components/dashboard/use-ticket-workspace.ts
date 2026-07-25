@@ -353,6 +353,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     detail: {
       selectedTicket,
       isStaff,
+      isAdmin: sessionRole === "ADMIN",
       statusHistory,
       actionError,
       onActionError: setActionError,
