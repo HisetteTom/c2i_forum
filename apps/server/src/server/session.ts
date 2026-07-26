@@ -32,10 +32,6 @@ export const requireForumSession: MiddlewareHandler<{ Variables: AppVariables }>
   await next();
 };
 
-export function isStaffRole(role: string) {
-  return role === "ADMIN" || role === "TECHNICIAN";
-}
-
 export function isAdminRole(role: string) {
   return role === "ADMIN";
 }
