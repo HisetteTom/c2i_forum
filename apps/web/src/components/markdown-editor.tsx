@@ -341,7 +341,10 @@ export function MarkdownEditor({
   const [isUploading, setIsUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const previewUrlsRef = useRef(new Set<string>());
-  const lastEmittedMarkdownRef = useRef(sanitizeMarkdown(value));
+  const lastEmittedMarkdownRef = useRef<string | null>(null);
+  if (lastEmittedMarkdownRef.current === null) {
+    lastEmittedMarkdownRef.current = sanitizeMarkdown(value);
+  }
 
   const editor = useEditor({
     extensions: editorExtensions,
@@ -462,6 +465,7 @@ export function MarkdownEditor({
 }
 
 const DEFAULT_IMAGE_URLS: Record<string, string> = {};
+const EMPTY_IMAGES: ImageAsset[] = [];
 
 function attachmentImages(value: string, images: ImageAsset[]) {
   const byId = new Map(images.map((image) => [image.id, image]));
@@ -681,7 +685,7 @@ export const MarkdownViewer = memo(function MarkdownViewer({
   value,
   className = "",
   imageUrls = DEFAULT_IMAGE_URLS,
-  images = [],
+  images = EMPTY_IMAGES,
 }: {
   value: string;
   className?: string;
