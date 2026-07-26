@@ -80,7 +80,7 @@ export function TicketDetailHeader({
                   logTelemetry("TICKET: ARCHIVE");
                   void onChangeStatus("CLOSED");
                 }}
-                className="px-2 py-1 border border-destructive/60 bg-destructive/10 text-destructive hover:bg-destructive/20 font-mono text-[9px] font-bold rounded-xs transition-all cursor-pointer flex items-center gap-1 active:scale-95"
+                className="px-2 py-1 border border-destructive/60 bg-destructive/10 text-destructive hover:bg-destructive/20 font-mono text-[9px] font-bold rounded-xs transition-[background-color,transform] cursor-pointer flex items-center gap-1 active:scale-95"
               >
                 <HudArchives className="size-3" />
                 {t("detail.archive")}
@@ -90,7 +90,7 @@ export function TicketDetailHeader({
               type="button"
               onClick={onToggleMetadata}
               className={cn(
-                "px-2 py-1 border font-mono text-[9px] rounded-xs transition-all cursor-pointer",
+                "px-2 py-1 border font-mono text-[9px] rounded-xs transition-[background-color,border-color,color,box-shadow] cursor-pointer",
                 showMetadata
                   ? "border-primary bg-primary/20 text-primary font-bold shadow-[0_0_10px_rgba(245,169,127,0.15)]"
                   : "border-border/60 bg-black/40 text-muted-foreground hover:text-foreground hover:border-primary/50",
