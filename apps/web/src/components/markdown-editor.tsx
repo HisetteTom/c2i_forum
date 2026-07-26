@@ -576,7 +576,17 @@ function ImagePreviewDialog({
   const { t } = useI18n();
   const [refreshedUrls, setRefreshedUrls] = useState<Record<string, string>>({});
   const refreshAttempted = useRef(new Set<string>());
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const active = images[activeIndex];
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -608,22 +618,13 @@ function ImagePreviewDialog({
   };
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-3 backdrop-blur-sm"
-      role="presentation"
+    <dialog
+      ref={dialogRef}
+      aria-label={active.originalName}
+      onCancel={onClose}
+      className="fixed inset-0 z-50 m-0 grid h-full w-full max-h-none max-w-none place-items-center bg-black/80 p-3 backdrop:bg-black/80 backdrop:backdrop-blur-sm"
     >
-      <button
-        type="button"
-        aria-label={t("imageViewer.close")}
-        className="absolute inset-0 cursor-default"
-        onClick={onClose}
-      />
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={active.originalName}
-        className="relative z-10 flex max-h-full w-full max-w-6xl flex-col border border-primary/50 bg-card/95 p-3 shadow-[0_0_32px_rgba(245,169,127,0.18)]"
-      >
+      <section className="relative z-10 flex max-h-full w-full max-w-6xl flex-col border border-primary/50 bg-card/95 p-3 shadow-[0_0_32px_rgba(245,169,127,0.18)]">
         <header className="mb-2 flex items-center justify-between gap-2 border-b border-border/60 pb-2 font-mono text-[10px]">
           <span className="truncate text-foreground">{active.originalName}</span>
           <div className="flex items-center gap-1.5">
@@ -676,7 +677,7 @@ function ImagePreviewDialog({
           )}
         </div>
       </section>
-    </div>,
+    </dialog>,
     document.body,
   );
 }
