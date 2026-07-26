@@ -562,31 +562,31 @@ function ImagePreviewDialog({
   images,
   activeIndex,
   onClose,
+  onIndexChange,
 }: {
   images: ImageAsset[];
   activeIndex: number;
   onClose: () => void;
+  onIndexChange: (index: number) => void;
 }) {
   const { t } = useI18n();
-  const [index, setIndex] = useState(activeIndex);
   const [refreshedUrls, setRefreshedUrls] = useState<Record<string, string>>({});
   const refreshAttempted = useRef(new Set<string>());
-  const active = images[index];
+  const active = images[activeIndex];
 
-  useEffect(() => setIndex(activeIndex), [activeIndex]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowLeft" && images.length > 1) {
-        setIndex((current) => (current - 1 + images.length) % images.length);
+        onIndexChange((activeIndex - 1 + images.length) % images.length);
       }
       if (event.key === "ArrowRight" && images.length > 1) {
-        setIndex((current) => (current + 1) % images.length);
+        onIndexChange((activeIndex + 1) % images.length);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [images.length, onClose]);
+  }, [activeIndex, images.length, onClose, onIndexChange]);
 
   if (!active || typeof document === "undefined") return null;
   const imageUrl = refreshedUrls[active.id] ?? active.url;
@@ -625,7 +625,7 @@ function ImagePreviewDialog({
           <div className="flex items-center gap-1.5">
             {images.length > 1 && (
               <span className="text-muted-foreground">
-                {t("imageViewer.count", { current: index + 1, total: images.length })}
+                {t("imageViewer.count", { current: activeIndex + 1, total: images.length })}
               </span>
             )}
             <a
@@ -655,7 +655,7 @@ function ImagePreviewDialog({
               <button
                 type="button"
                 aria-label={t("imageViewer.previous")}
-                onClick={() => setIndex((current) => (current - 1 + images.length) % images.length)}
+                onClick={() => onIndexChange((activeIndex - 1 + images.length) % images.length)}
                 className="absolute left-2 min-h-10 min-w-10 border border-border/60 bg-card/90 font-mono text-primary transition-[background-color,transform] duration-150 hover:bg-primary/15 active:scale-[0.96]"
               >
                 ←
@@ -663,7 +663,7 @@ function ImagePreviewDialog({
               <button
                 type="button"
                 aria-label={t("imageViewer.next")}
-                onClick={() => setIndex((current) => (current + 1) % images.length)}
+                onClick={() => onIndexChange((activeIndex + 1) % images.length)}
                 className="absolute right-2 min-h-10 min-w-10 border border-border/60 bg-card/90 font-mono text-primary transition-[background-color,transform] duration-150 hover:bg-primary/15 active:scale-[0.96]"
               >
                 →
@@ -734,6 +734,7 @@ export const MarkdownViewer = memo(function MarkdownViewer({
             setActiveImageIndex(null);
             triggerRef.current?.focus();
           }}
+          onIndexChange={setActiveImageIndex}
         />
       )}
     </div>
