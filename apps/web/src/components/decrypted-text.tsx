@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 interface DecryptedTextProps {
   text: string;
@@ -20,6 +20,7 @@ export default function DecryptedText({
   onComplete,
 }: DecryptedTextProps) {
   const [displayText, setDisplayText] = useState<Array<{ char: string; isDecrypted: boolean }>>([]);
+  const handleComplete = useEffectEvent(() => onComplete?.());
 
   useEffect(() => {
     let currentIteration = 0;
@@ -56,12 +57,12 @@ export default function DecryptedText({
       if (currentIteration >= maxIterations) {
         clearInterval(interval);
         setDisplayText(text.split("").map((char) => ({ char, isDecrypted: true })));
-        onComplete?.();
+        handleComplete();
       }
     }, speed);
 
     return () => clearInterval(interval);
-  }, [text, speed, maxIterations, onComplete]);
+  }, [text, speed, maxIterations]);
 
   return (
     <span className={`inline-block font-mono ${className}`}>
