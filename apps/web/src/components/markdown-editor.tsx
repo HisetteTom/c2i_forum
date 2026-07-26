@@ -9,6 +9,7 @@ import {
   type Editor,
   type NodeViewProps,
 } from "@tiptap/react";
+import { useQuery } from "@tanstack/react-query";
 import Image from "@tiptap/extension-image";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
@@ -27,6 +28,15 @@ const markdownImagePattern =
 const unsafeLinkStartPattern = /\[([^\]]*)\]\(\s*(?:<\s*)?(?:javascript|data|vbscript|file):/gi;
 const externalImagePattern =
   /<img\b[^>]*\bsrc\s*=\s*["']?(?!attachment:\/\/)[^\s"'>]+|!\[[^\]]*\]\(\s*(?:<\s*)?(?!attachment:\/\/)/i;
+
+async function fetchImageUrl(imageId: string) {
+  const response = await fetch(new URL(`/api/images/${imageId}/url`, env.VITE_SERVER_URL), {
+    credentials: "include",
+  });
+  if (!response.ok) return null;
+  const result = (await response.json()) as { url?: unknown };
+  return typeof result.url === "string" ? result.url : null;
+}
 
 function isSafeHttpUrl(value: string) {
   try {
@@ -106,26 +116,15 @@ function updateEditorMarkdown(
 function AttachmentImageNode({ node }: NodeViewProps) {
   const attachmentId =
     typeof node.attrs.src === "string" ? node.attrs.src.match(attachmentPattern)?.[1] : undefined;
-  const [refreshedSource, setRefreshedSource] = useState<string | null>(null);
   const previewSource =
     typeof node.attrs.previewSrc === "string" && node.attrs.previewSrc
       ? node.attrs.previewSrc
       : null;
-
-  useEffect(() => {
-    if (!attachmentId || previewSource) return;
-    let cancelled = false;
-    void fetch(new URL(`/api/images/${attachmentId}/url`, env.VITE_SERVER_URL), {
-      credentials: "include",
-    })
-      .then(async (response) => (response.ok ? ((await response.json()) as { url: string }) : null))
-      .then((result) => {
-        if (!cancelled && result?.url) setRefreshedSource(result.url);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [attachmentId, previewSource]);
+  const { data: refreshedSource } = useQuery({
+    queryKey: ["attachment-image-url", attachmentId],
+    queryFn: () => fetchImageUrl(attachmentId ?? ""),
+    enabled: Boolean(attachmentId && !previewSource),
+  });
 
   const source = previewSource ?? refreshedSource ?? (attachmentId ? null : node.attrs.src);
 
@@ -508,37 +507,23 @@ function AttachedImageThumbnail({
   image: ImageAsset;
   onOpen: (trigger: HTMLElement) => void;
 }) {
-  const [source, setSource] = useState(image.url);
-  const refreshAttempted = useRef(false);
+  const refreshAttempted = useRef<string | null>(null);
   const downloadUrl = new URL(`/api/images/${image.id}/download`, env.VITE_SERVER_URL).toString();
-
-  useEffect(() => {
-    setSource(image.url);
-    refreshAttempted.current = false;
-    if (image.url) return;
-    let cancelled = false;
-    void fetch(new URL(`/api/images/${image.id}/url`, env.VITE_SERVER_URL), {
-      credentials: "include",
-    })
-      .then(async (response) => (response.ok ? ((await response.json()) as { url: string }) : null))
-      .then((result) => {
-        if (!cancelled && result?.url) setSource(result.url);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [image.id, image.url]);
+  const imageUrlQuery = useQuery({
+    queryKey: ["attachment-image-url", image.id, image.url],
+    queryFn: () => fetchImageUrl(image.id),
+    enabled: !image.url,
+    placeholderData: image.url || undefined,
+  });
+  const source = imageUrlQuery.data ?? "";
 
   const refreshImageUrl = () => {
-    if (refreshAttempted.current) return;
-    refreshAttempted.current = true;
-    void fetch(new URL(`/api/images/${image.id}/url`, env.VITE_SERVER_URL), {
-      credentials: "include",
-    })
-      .then(async (response) => (response.ok ? ((await response.json()) as { url: string }) : null))
-      .then((result) => {
-        if (result?.url) setSource(result.url);
-      });
+    const refreshKey = `${image.id}:${image.url}`;
+    if (refreshAttempted.current === refreshKey) return;
+    refreshAttempted.current = refreshKey;
+    void imageUrlQuery.refetch().catch(() => {
+      // Keep the current thumbnail when its preview cannot be refreshed.
+    });
   };
 
   return (
