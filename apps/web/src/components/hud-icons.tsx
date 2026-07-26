@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import {
   Archive,
-  Broadcast,
   ChatCircleText,
   Clock,
   Cpu,
@@ -12,17 +11,11 @@ import {
   MagnifyingGlass,
   PaperPlaneRight,
   Plus,
-  Pulse,
-  Radio,
-  Scales,
-  ShieldCheck,
   ShieldWarning,
   Terminal,
   TerminalWindow,
   User,
   UsersThree,
-  WarningCircle,
-  Waveform,
   WifiHigh,
 } from "@phosphor-icons/react";
 import { cn } from "@c2i_forum/ui/lib/utils";
@@ -73,10 +66,6 @@ export function HudClock({ className, weight = "bold", ...props }: IconProps) {
   return <Clock className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
 }
 
-export function HudShieldCheck({ className, weight = "bold", ...props }: IconProps) {
-  return <ShieldCheck className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
-}
-
 export function HudFolders({ className, weight = "bold", ...props }: IconProps) {
   return <Folders className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
 }
@@ -87,10 +76,6 @@ export function HudShieldWarning({ className, weight = "bold", ...props }: IconP
 
 export function HudUsersGroup({ className, weight = "bold", ...props }: IconProps) {
   return <UsersThree className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
-}
-
-export function HudScale({ className, weight = "bold", ...props }: IconProps) {
-  return <Scales className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
 }
 
 export function HudLockKey({ className, weight = "bold", ...props }: IconProps) {
@@ -108,24 +93,3 @@ export function HudSend({ className, weight = "bold", ...props }: IconProps) {
     <PaperPlaneRight className={cn("size-4 shrink-0", className)} weight={weight} {...props} />
   );
 }
-
-export function HudPulse({ className, weight = "bold", ...props }: IconProps) {
-  return <Pulse className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
-}
-
-export function HudBroadcast({ className, weight = "bold", ...props }: IconProps) {
-  return <Broadcast className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
-}
-
-export function HudWaveform({ className, weight = "bold", ...props }: IconProps) {
-  return <Waveform className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
-}
-
-export function HudRadio({ className, weight = "bold", ...props }: IconProps) {
-  return <Radio className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
-}
-
-export function HudWarningCircle({ className, weight = "bold", ...props }: IconProps) {
-  return <WarningCircle className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
-}
-
