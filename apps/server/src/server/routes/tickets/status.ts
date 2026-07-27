@@ -3,13 +3,14 @@ import { z } from "zod";
 import { changeTicketStatus, getTicketStatusHistory } from "../../ticket-discussion-service";
 import { statusChangeSchema } from "../../schemas";
 
+const invalidTicketIdError = {
+  error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" },
+};
+
 app.post("/api/tickets/:id/status", async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
-    return c.json(
-      { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
-      400,
-    );
+    return c.json(invalidTicketIdError, 400);
   }
   const session = c.get("forumSession");
   if (session.user.role !== "ADMIN" && session.user.role !== "TECHNICIAN") {
@@ -61,10 +62,7 @@ app.post("/api/tickets/:id/status", async (c) => {
 app.get("/api/tickets/:id/status-history", async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
-    return c.json(
-      { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
-      400,
-    );
+    return c.json(invalidTicketIdError, 400);
   }
   const session = c.get("forumSession");
   if (session.user.role !== "ADMIN" && session.user.role !== "TECHNICIAN") {
