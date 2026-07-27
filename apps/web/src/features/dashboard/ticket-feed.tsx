@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   HudClock,
   HudCpu,
@@ -14,6 +15,7 @@ import { cn } from "@c2i_forum/ui/lib/utils";
 import { compactTicketId, formatTicketDate } from "@/features/dashboard/api";
 import type { Ticket } from "./types";
 import { useI18n } from "@/lib/i18n";
+import type { Language } from "@/lib/i18n-core";
 import { markdownExcerpt } from "@/shared/components/markdown/markdown-utils";
 
 function getStatusBadge(label: string) {
@@ -30,6 +32,100 @@ function getCategoryIcon(category: Ticket["category"]) {
     ] ?? HudWifi;
   return <Icon className="size-3.5 text-muted-foreground" />;
 }
+
+interface TicketCardProps {
+  ticket: Ticket;
+  isSelected: boolean;
+  onSelect: (id: string) => void;
+  language: Language;
+  t: (key: string, values?: Record<string, string | number>) => string;
+}
+
+export const TicketCard = memo(function TicketCard({
+  ticket,
+  isSelected,
+  onSelect,
+  language,
+  t,
+}: TicketCardProps) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => onSelect(ticket.id)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect(ticket.id);
+        }
+      }}
+      className={cn(
+        "p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-[border-color,background-color,transform,box-shadow] duration-200 active:scale-[0.985] group",
+        isSelected
+          ? "border-primary/70 bg-primary/[0.03] shadow-[0_0_12px_rgba(245,169,127,0.08)]"
+          : "border-border/60 hover:border-primary/40 hover:bg-muted/15",
+      )}
+    >
+      {/* Concentric Border Detail/Crosshairs */}
+      {isSelected && (
+        <>
+          <div className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-primary" />
+          <div className="absolute bottom-0 left-0 w-1.5 h-1.5 border-b border-l border-primary" />
+        </>
+      )}
+
+      <div className="flex items-start justify-between gap-3 mb-2">
+        <div className="flex items-center gap-2">
+          {getCategoryIcon(ticket.category)}
+          <div className="flex items-center gap-1">
+            <span className="text-primary font-bold text-[10px] font-mono">#</span>
+            <span
+              className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors duration-150"
+              title={ticket.id}
+            >
+              {compactTicketId(ticket.id)}
+            </span>
+          </div>
+        </div>
+        {getStatusBadge(t(`status.${ticket.status}`))}
+      </div>
+
+      <h3
+        className={cn(
+          "text-xs font-bold leading-tight mb-2 tracking-tight",
+          isSelected ? "text-primary" : "text-foreground",
+        )}
+      >
+        {ticket.title}
+      </h3>
+
+      <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3">
+        {ticket.bodyExcerpt ?? markdownExcerpt(ticket.body)}
+      </p>
+
+      <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground font-mono">
+        <div className="flex items-center gap-1.5 truncate max-w-[200px]">
+          <HudUser className="size-3 text-muted-foreground/80 shrink-0" />
+          <span className="truncate font-medium text-foreground/90">{ticket.author.name}</span>
+        </div>
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1">
+            <HudMessage className="size-3 text-muted-foreground/80" />
+            <span className="tabular-nums font-medium text-foreground/90">
+              {ticket.repliesCount}
+            </span>
+          </div>
+          <div className="flex items-center gap-1">
+            <HudClock className="size-3 text-muted-foreground/80" />
+            <span className="font-medium text-foreground/90">
+              {formatTicketDate(ticket.updatedAt, language)}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
 
 export function TicketFeed({
   tickets,
@@ -128,89 +224,16 @@ export function TicketFeed({
           </div>
         ) : tickets.length > 0 ? (
           <>
-            {tickets.map((ticket) => {
-              const isSelected = selectedTicketId === ticket.id;
-              return (
-                <div
-                  key={ticket.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onSelect(ticket.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onSelect(ticket.id);
-                    }
-                  }}
-                  className={cn(
-                    "p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-[border-color,background-color,transform,box-shadow] duration-200 active:scale-[0.985] group",
-                    isSelected
-                      ? "border-primary/70 bg-primary/[0.03] shadow-[0_0_12px_rgba(245,169,127,0.08)]"
-                      : "border-border/60 hover:border-primary/40 hover:bg-muted/15",
-                  )}
-                >
-                  {/* Concentric Border Detail/Crosshairs */}
-                  {isSelected && (
-                    <>
-                      <div className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-primary" />
-                      <div className="absolute bottom-0 left-0 w-1.5 h-1.5 border-b border-l border-primary" />
-                    </>
-                  )}
-
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <div className="flex items-center gap-2">
-                      {getCategoryIcon(ticket.category)}
-                      <div className="flex items-center gap-1">
-                        <span className="text-primary font-bold text-[10px] font-mono">#</span>
-                        <span
-                          className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors duration-150"
-                          title={ticket.id}
-                        >
-                          {compactTicketId(ticket.id)}
-                        </span>
-                      </div>
-                    </div>
-                    {getStatusBadge(t(`status.${ticket.status}`))}
-                  </div>
-
-                  <h3
-                    className={cn(
-                      "text-xs font-bold leading-tight mb-2 tracking-tight",
-                      isSelected ? "text-primary" : "text-foreground",
-                    )}
-                  >
-                    {ticket.title}
-                  </h3>
-
-                  <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3">
-                    {ticket.bodyExcerpt ?? markdownExcerpt(ticket.body)}
-                  </p>
-
-                  <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground font-mono">
-                    <div className="flex items-center gap-1.5 truncate max-w-[200px]">
-                      <HudUser className="size-3 text-muted-foreground/80 shrink-0" />
-                      <span className="truncate font-medium text-foreground/90">
-                        {ticket.author.name}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="flex items-center gap-1">
-                        <HudMessage className="size-3 text-muted-foreground/80" />
-                        <span className="tabular-nums font-medium text-foreground/90">
-                          {ticket.repliesCount}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <HudClock className="size-3 text-muted-foreground/80" />
-                        <span className="font-medium text-foreground/90">
-                          {formatTicketDate(ticket.updatedAt, language)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {tickets.map((ticket) => (
+              <TicketCard
+                key={ticket.id}
+                ticket={ticket}
+                isSelected={selectedTicketId === ticket.id}
+                onSelect={onSelect}
+                language={language}
+                t={t}
+              />
+            ))}
             {paginationError && (
               <div className="border border-destructive/30 bg-destructive/5 px-3 py-2 text-[10px] font-mono text-destructive">
                 // {translateError(paginationError) || t("feed.nextUnavailable")}

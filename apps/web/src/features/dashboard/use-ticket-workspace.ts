@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
 import { logTelemetry } from "@/lib/telemetry";
@@ -23,6 +23,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   const routeSearch = useSearch({ strict: false }) as { nav?: string };
   const searchNav = routeSearch?.nav;
   const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
+  const [currentPage, setCurrentPage] = useState(1);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
@@ -40,25 +41,40 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingCommentBody, setEditingCommentBody] = useState("");
-  const ticketQueryKey = [activeNav, activeCategory ?? "", searchQuery.trim(), statusFilter].join(
-    "\u0000",
-  );
+  const ticketQueryKey = [
+    activeNav,
+    activeCategory ?? "",
+    searchQuery.trim(),
+    statusFilter,
+    currentPage,
+  ].join("\u0000");
 
   const selectNavigation = (nav: string) => {
     setActiveNav(nav);
+    setCurrentPage(1);
     setSelectedTicketId(null);
   };
   const selectCategory = (category: string | null) => {
     setActiveCategory(category);
+    setCurrentPage(1);
     setSelectedTicketId(null);
   };
-  const selectTicket = (ticketId: string) => setSelectedTicketId(ticketId);
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+    setCurrentPage(1);
+  };
+  const handleStatusFilterChange = (status: string) => {
+    setStatusFilter(status);
+    setCurrentPage(1);
+  };
+  const selectTicket = useCallback((ticketId: string) => setSelectedTicketId(ticketId), []);
   const clearSelection = () => setSelectedTicketId(null);
   const openCreatedTicket = (ticketId: string) => {
     setActiveNav("all-tickets");
     setActiveCategory(null);
     setSearchQuery("");
     setStatusFilter("ALL");
+    setCurrentPage(1);
     setSelectedTicketId(ticketId);
     void ticketQuery.refetch();
   };
@@ -69,6 +85,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
       prevSearchNavRef.current = searchNav;
       if (searchNav) {
         setActiveNav(searchNav);
+        setCurrentPage(1);
         setSelectedTicketId(null);
       }
     }
@@ -111,13 +128,60 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     queryKey: ["ticket-list", ticketQueryKey],
     queryFn: async () => {
       const response = await fetch(
-        buildTicketListUrl({ activeNav, activeCategory, searchQuery, statusFilter }),
+        buildTicketListUrl({
+          activeNav,
+          activeCategory,
+          searchQuery,
+          statusFilter,
+          page: currentPage,
+        }),
         { credentials: "include" },
       );
       if (!response.ok) throw new Error("Ticket request failed");
       return (await response.json()) as TicketListResponse;
     },
+    placeholderData: (previousData) => previousData,
   });
+  const queryClient = useQueryClient();
+
+  const prefetchPage = useCallback(
+    (targetPage: number) => {
+      const maxPages = ticketQuery.data?.totalPages ?? 1;
+      if (targetPage < 1 || targetPage > maxPages) return;
+      const targetKey = [
+        activeNav,
+        activeCategory ?? "",
+        searchQuery.trim(),
+        statusFilter,
+        targetPage,
+      ].join("\u0000");
+      void queryClient.prefetchQuery({
+        queryKey: ["ticket-list", targetKey],
+        queryFn: async () => {
+          const response = await fetch(
+            buildTicketListUrl({
+              activeNav,
+              activeCategory,
+              searchQuery,
+              statusFilter,
+              page: targetPage,
+            }),
+            { credentials: "include" },
+          );
+          if (!response.ok) throw new Error("Ticket request failed");
+          return (await response.json()) as TicketListResponse;
+        },
+      });
+    },
+    [
+      activeCategory,
+      activeNav,
+      queryClient,
+      searchQuery,
+      statusFilter,
+      ticketQuery.data?.totalPages,
+    ],
+  );
   const categoryQuery = useQuery({
     queryKey: ["forum-categories", "all"],
     queryFn: () => readCategories(true),
@@ -344,8 +408,8 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
       activeCategories,
       onNavChange: selectNavigation,
       onCategoryChange: selectCategory,
-      onSearchChange: setSearchQuery,
-      onStatusFilterChange: setStatusFilter,
+      onSearchChange: handleSearchChange,
+      onStatusFilterChange: handleStatusFilterChange,
       openCreatedTicket,
       goToAllTickets: () => selectNavigation("all-tickets"),
       clearSelection,
@@ -355,15 +419,23 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
       selectedTicketId,
       onSelect: selectTicket,
       searchQuery,
-      onSearchChange: setSearchQuery,
+      onSearchChange: handleSearchChange,
       statusFilter,
-      onStatusFilterChange: setStatusFilter,
+      onStatusFilterChange: handleStatusFilterChange,
       isLoading,
       error,
       paginationError,
       nextCursor,
       isLoadingMore,
       onLoadMore: () => void loadMoreTickets(),
+      currentPage,
+      totalPages: ticketQuery.data?.totalPages ?? 1,
+      totalCount: ticketQuery.data?.totalCount ?? tickets.length,
+      onPageChange: (page: number) => {
+        setCurrentPage(page);
+        setSelectedTicketId(null);
+      },
+      onPrefetchPage: prefetchPage,
     },
     detail: {
       selectedTicket,
