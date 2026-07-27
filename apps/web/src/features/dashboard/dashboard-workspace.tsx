@@ -18,9 +18,9 @@ export function DashboardWorkspace() {
   const session = context?.session;
   const sessionUser = session?.data?.user;
   const sessionRole = sessionUser?.role;
-  const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
   const workspace = useTicketWorkspace({ sessionRole });
   const navigation = workspace.navigation;
+  const { isStaff, isAdmin } = workspace.detail;
   return (
     <div className="grid grid-cols-[260px_1fr] h-full overflow-hidden bg-background relative text-foreground font-mono">
       <div className="absolute inset-0 pointer-events-none opacity-[0.15] bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:24px_24px]" />
@@ -31,14 +31,14 @@ export function DashboardWorkspace() {
         setActiveCategory={navigation.onCategoryChange}
         categories={navigation.activeCategories}
         isStaff={isStaff}
-        isAdmin={sessionRole === "ADMIN"}
+        isAdmin={isAdmin}
       />
       <div className="flex flex-col h-full overflow-hidden relative z-10">
-        {navigation.activeNav === "user-management" && sessionRole === "ADMIN" ? (
+        {navigation.activeNav === "user-management" && isAdmin ? (
           <AdminUserManagement onBack={navigation.goToAllTickets} />
         ) : navigation.activeNav === "categories" && isStaff ? (
           <CategoryManagement onBack={navigation.goToAllTickets} />
-        ) : navigation.activeNav === "moderation" && sessionRole === "ADMIN" ? (
+        ) : navigation.activeNav === "moderation" && isAdmin ? (
           <ModerationQueue onBack={navigation.goToAllTickets} />
         ) : navigation.activeNav === "about-us" ? (
           <AboutUs onBack={navigation.goToAllTickets} />
