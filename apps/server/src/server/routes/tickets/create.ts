@@ -160,17 +160,6 @@ app.post("/api/tickets", async (c) => {
       );
     }
     const created = result.created;
-    if (!created) {
-      return c.json(
-        {
-          error: {
-            code: "TICKET_CREATE_FAILED",
-            message: "Ticket could not be created",
-          },
-        },
-        500,
-      );
-    }
 
     return c.json(
       {
