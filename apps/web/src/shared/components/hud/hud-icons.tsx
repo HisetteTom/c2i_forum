@@ -7,7 +7,6 @@ import {
   Desktop,
   Folders,
   Key,
-  LockKey,
   MagnifyingGlass,
   PaperPlaneRight,
   Plus,
@@ -76,10 +75,6 @@ export function HudShieldWarning({ className, weight = "bold", ...props }: IconP
 
 export function HudUsersGroup({ className, weight = "bold", ...props }: IconProps) {
   return <UsersThree className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
-}
-
-export function HudLockKey({ className, weight = "bold", ...props }: IconProps) {
-  return <LockKey className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
 }
 
 export function HudSearch({ className, weight = "bold", ...props }: IconProps) {
