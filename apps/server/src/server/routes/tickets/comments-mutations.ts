@@ -4,14 +4,15 @@ import { deleteComment, updateComment } from "../../ticket-discussion-service";
 import { commentUpdateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
 
+const invalidCommentIdError = {
+  error: { code: "INVALID_COMMENT_ID", message: "Comment identifier is invalid" },
+};
+
 app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
   const ticketId = c.req.param("id");
   const commentId = c.req.param("commentId");
   if (!z.uuid().safeParse(ticketId).success || !z.uuid().safeParse(commentId).success) {
-    return c.json(
-      { error: { code: "INVALID_COMMENT_ID", message: "Comment identifier is invalid" } },
-      400,
-    );
+    return c.json(invalidCommentIdError, 400);
   }
 
   let body: unknown;
@@ -83,10 +84,7 @@ app.delete("/api/tickets/:id/comments/:commentId", async (c) => {
   const ticketId = c.req.param("id");
   const commentId = c.req.param("commentId");
   if (!z.uuid().safeParse(ticketId).success || !z.uuid().safeParse(commentId).success) {
-    return c.json(
-      { error: { code: "INVALID_COMMENT_ID", message: "Comment identifier is invalid" } },
-      400,
-    );
+    return c.json(invalidCommentIdError, 400);
   }
 
   const session = c.get("forumSession");
