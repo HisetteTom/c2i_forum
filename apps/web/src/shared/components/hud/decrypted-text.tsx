@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useState } from "react";
 
 interface DecryptedTextProps {
   text: string;
@@ -6,7 +6,6 @@ interface DecryptedTextProps {
   maxIterations?: number;
   className?: string;
   encryptedClassName?: string;
-  onComplete?: () => void;
 }
 
 const HUD_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&$*@!<>{}[]";
@@ -17,10 +16,8 @@ export default function DecryptedText({
   maxIterations = 10,
   className = "",
   encryptedClassName = "text-primary/60",
-  onComplete,
 }: DecryptedTextProps) {
   const [displayText, setDisplayText] = useState<Array<{ char: string; isDecrypted: boolean }>>([]);
-  const handleComplete = useEffectEvent(() => onComplete?.());
 
   useEffect(() => {
     let currentIteration = 0;
@@ -57,7 +54,6 @@ export default function DecryptedText({
       if (currentIteration >= maxIterations) {
         clearInterval(interval);
         setDisplayText(text.split("").map((char) => ({ char, isDecrypted: true })));
-        handleComplete();
       }
     }, speed);
 
