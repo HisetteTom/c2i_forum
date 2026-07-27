@@ -19,6 +19,17 @@ app.get("/", (c) => c.text("OK"));
 
 app.get("/healthz", (c) => c.json({ status: "ok" }));
 
+// Warm up database connection pool asynchronously on server startup
+void db
+  .execute(sql`SELECT 1`)
+  .then(() => {
+    lastDbCheckTime = Date.now();
+    lastDbCheckSuccess = true;
+  })
+  .catch((err) => {
+    console.error("Database pool warmup failed:", err);
+  });
+
 let lastDbCheckTime = 0;
 let lastDbCheckSuccess = true;
 const DB_CACHE_TTL_MS = 5000;
