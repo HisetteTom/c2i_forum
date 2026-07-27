@@ -4,6 +4,8 @@ import { formatTicketDate, uploadForumImage } from "@/features/dashboard/api";
 import type { Ticket } from "./types";
 import { useI18n } from "@/lib/i18n";
 
+const isStaffRole = (role: string) => role === "TECHNICIAN" || role === "ADMIN";
+
 export function CommentThread({
   selectedTicket,
   onSelectSolution,
@@ -54,7 +56,7 @@ export function CommentThread({
                 key={comment.id}
                 className={cn(
                   "p-3 rounded-r-md border-y border-r text-xs md:text-sm leading-relaxed font-mono transition-colors",
-                  comment.author.role === "TECHNICIAN" || comment.author.role === "ADMIN"
+                  isStaffRole(comment.author.role)
                     ? "bg-primary/[0.04] border-l-2 border-l-primary border-primary/25 ml-2 md:ml-4"
                     : "bg-black/20 border-l-2 border-l-border/60 border-border/40 ml-2 md:ml-4 hover:border-l-primary/50",
                 )}
@@ -84,7 +86,7 @@ export function CommentThread({
                     <span>•</span>
                     <span>{formatTicketDate(comment.createdAt, language)}</span>
                   </div>
-                  {(comment.author.role === "TECHNICIAN" || comment.author.role === "ADMIN") && (
+                  {isStaffRole(comment.author.role) && (
                     <div
                       className={cn(
                         "flex items-center gap-1 font-mono text-[9px] font-bold border px-1 py-0.5 rounded-xs",
