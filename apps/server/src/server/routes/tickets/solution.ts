@@ -3,13 +3,14 @@ import { z } from "zod";
 import { clearSolution, setSolution } from "../../ticket-discussion-service";
 import { solutionSchema } from "../../schemas";
 
+const invalidTicketIdError = {
+  error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" },
+};
+
 app.post("/api/tickets/:id/solution", async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
-    return c.json(
-      { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
-      400,
-    );
+    return c.json(invalidTicketIdError, 400);
   }
   let body: unknown;
   try {
@@ -59,10 +60,7 @@ app.post("/api/tickets/:id/solution", async (c) => {
 app.delete("/api/tickets/:id/solution", async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
-    return c.json(
-      { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
-      400,
-    );
+    return c.json(invalidTicketIdError, 400);
   }
   const session = c.get("forumSession");
   const result = await clearSolution({ ticketId, authorId: session.user.id });
