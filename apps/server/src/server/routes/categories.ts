@@ -5,21 +5,23 @@ import { asc, eq } from "drizzle-orm";
 import { categoryCreateSchema, categorySlugPattern, categoryUpdateSchema } from "../schemas";
 import { serializeCategory } from "../serializers";
 
+const staffRequiredError = {
+  error: { code: "FORBIDDEN", message: "Staff access required" },
+};
+const invalidSlugError = {
+  error: {
+    code: "INVALID_SLUG",
+    message: "Category slug must use lowercase letters, numbers, and hyphens",
+  },
+};
+
 app.get("/api/forum/categories", async (c) => {
   const session = c.get("forumSession");
   const includeArchived = c.req.query("includeArchived") === "true";
   const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
 
   if (includeArchived && !isStaff) {
-    return c.json(
-      {
-        error: {
-          code: "FORBIDDEN",
-          message: "Staff access required",
-        },
-      },
-      403,
-    );
+    return c.json(staffRequiredError, 403);
   }
 
   const rows = includeArchived
@@ -37,15 +39,7 @@ app.post("/api/forum/categories", async (c) => {
   const session = c.get("forumSession");
   const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
   if (!isStaff) {
-    return c.json(
-      {
-        error: {
-          code: "FORBIDDEN",
-          message: "Staff access required",
-        },
-      },
-      403,
-    );
+    return c.json(staffRequiredError, 403);
   }
 
   let body: unknown;
@@ -67,15 +61,7 @@ app.post("/api/forum/categories", async (c) => {
     );
   }
   if (!categorySlugPattern.test(parsed.data.slug)) {
-    return c.json(
-      {
-        error: {
-          code: "INVALID_SLUG",
-          message: "Category slug must use lowercase letters, numbers, and hyphens",
-        },
-      },
-      400,
-    );
+    return c.json(invalidSlugError, 400);
   }
 
   const duplicate = await db.query.category.findFirst({
@@ -132,26 +118,10 @@ app.patch("/api/forum/categories/:slug", async (c) => {
   const session = c.get("forumSession");
   const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
   if (!isStaff) {
-    return c.json(
-      {
-        error: {
-          code: "FORBIDDEN",
-          message: "Staff access required",
-        },
-      },
-      403,
-    );
+    return c.json(staffRequiredError, 403);
   }
   if (!categorySlugPattern.test(c.req.param("slug"))) {
-    return c.json(
-      {
-        error: {
-          code: "INVALID_SLUG",
-          message: "Category slug must use lowercase letters, numbers, and hyphens",
-        },
-      },
-      400,
-    );
+    return c.json(invalidSlugError, 400);
   }
 
   let body: unknown;
@@ -218,26 +188,10 @@ app.post("/api/forum/categories/:slug/archive", async (c) => {
   const session = c.get("forumSession");
   const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
   if (!isStaff) {
-    return c.json(
-      {
-        error: {
-          code: "FORBIDDEN",
-          message: "Staff access required",
-        },
-      },
-      403,
-    );
+    return c.json(staffRequiredError, 403);
   }
   if (!categorySlugPattern.test(c.req.param("slug"))) {
-    return c.json(
-      {
-        error: {
-          code: "INVALID_SLUG",
-          message: "Category slug must use lowercase letters, numbers, and hyphens",
-        },
-      },
-      400,
-    );
+    return c.json(invalidSlugError, 400);
   }
 
   const existing = await db.query.category.findFirst({
