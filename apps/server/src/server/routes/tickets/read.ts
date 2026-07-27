@@ -3,7 +3,7 @@ import { db } from "@c2i_forum/db";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { category } from "@c2i_forum/db/schema/category";
 import { user } from "@c2i_forum/db/schema/auth";
-import { and, desc, eq, ilike, lt, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, ilike, lt, ne, or } from "drizzle-orm";
 import { ticketListQuerySchema } from "../../schemas";
 import { z } from "zod";
 import {
@@ -22,6 +22,7 @@ app.get("/api/tickets", async (c) => {
     mine: c.req.query("mine") === "true",
     cursor: c.req.query("cursor") || undefined,
     limit: c.req.query("limit") || undefined,
+    page: c.req.query("page") || undefined,
   });
   if (!parsed.success) {
     return c.json(
@@ -68,8 +69,27 @@ app.get("/api/tickets", async (c) => {
     const search = `%${parsed.data.search}%`;
     conditions.push(or(ilike(ticket.title, search), ilike(ticket.body, search))!);
   }
+
+  const limit = parsed.data.limit;
+  const requestedPage = parsed.data.page;
+  const initialOffset = (requestedPage - 1) * limit;
+
+  const countConditions = [...conditions];
+
+  const countQuery = parsed.data.category
+    ? db
+        .select({ total: count() })
+        .from(ticket)
+        .innerJoin(category, eq(ticket.categoryId, category.id))
+        .where(and(...countConditions))
+    : db
+        .select({ total: count() })
+        .from(ticket)
+        .where(and(...countConditions));
+
+  const rowsQueryConditions = [...conditions];
   if (cursor) {
-    conditions.push(
+    rowsQueryConditions.push(
       or(
         lt(ticket.updatedAt, new Date(cursor.updatedAt)),
         and(eq(ticket.updatedAt, new Date(cursor.updatedAt)), lt(ticket.id, cursor.id)),
@@ -77,21 +97,31 @@ app.get("/api/tickets", async (c) => {
     );
   }
 
-  const rows = await db
+  const rowsQuery = db
     .select(ticketSelection)
     .from(ticket)
     .innerJoin(user, eq(ticket.authorId, user.id))
     .innerJoin(category, eq(ticket.categoryId, category.id))
-    .where(and(...conditions))
+    .where(and(...rowsQueryConditions))
     .orderBy(desc(ticket.updatedAt), desc(ticket.id))
-    .limit(parsed.data.limit + 1);
+    .limit(limit + 1)
+    .offset(cursor ? 0 : initialOffset);
 
-  const hasNextPage = rows.length > parsed.data.limit;
+  const [[countRow], rows] = await Promise.all([countQuery, rowsQuery]);
+
+  const totalCount = Number(countRow?.total ?? 0);
+  const totalPages = Math.ceil(totalCount / limit) || 1;
+  const page = Math.min(Math.max(requestedPage, 1), totalPages);
+
+  const hasNextPage = rows.length > limit;
   if (hasNextPage) rows.pop();
   const last = rows.at(-1);
 
   return c.json({
-    tickets: rows.map(serializeTicket),
+    tickets: rows.map((r) => serializeTicket(r, { isList: true })),
+    totalCount,
+    totalPages,
+    page,
     nextCursor: hasNextPage && last ? encodeTicketCursor(last.ticket) : null,
   });
 });

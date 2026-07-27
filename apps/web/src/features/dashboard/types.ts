@@ -32,6 +32,7 @@ export interface Ticket {
   id: string;
   title: string;
   body: string;
+  bodyExcerpt?: string;
   category: {
     id: string;
     name: string;
@@ -53,5 +54,8 @@ export interface Ticket {
 
 export type TicketListResponse = {
   tickets: Ticket[];
+  totalCount?: number;
+  totalPages?: number;
+  page?: number;
   nextCursor: string | null;
 };

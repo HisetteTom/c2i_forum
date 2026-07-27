@@ -270,6 +270,21 @@ describe("ticket discovery", () => {
     });
     expect(hiddenDetailResponse.status).toBe(404);
 
+    const pageTwoResponse = await app.request("/api/tickets?limit=1&page=2", {
+      headers: { origin, cookie: adminCookie },
+    });
+    expect(pageTwoResponse.status).toBe(200);
+    const pageTwoBody = (await pageTwoResponse.json()) as {
+      tickets: Array<{ id: string }>;
+      totalCount: number;
+      totalPages: number;
+      page: number;
+    };
+    expect(pageTwoBody.tickets.map((item) => item.id)).toEqual([ids.older]);
+    expect(pageTwoBody.totalCount).toBe(2);
+    expect(pageTwoBody.totalPages).toBe(2);
+    expect(pageTwoBody.page).toBe(2);
+
     const secondResponse = await app.request(
       `/api/tickets?limit=1&cursor=${encodeURIComponent(firstBody.nextCursor ?? "")}`,
       { headers: { origin, cookie: adminCookie } },
@@ -335,5 +350,40 @@ describe("ticket discovery", () => {
       comments: [],
     });
     expect(body.ticket.author).not.toHaveProperty("email");
+  });
+
+  test("truncates markdown body in list feed response while detail response returns full body", async () => {
+    const adminCookie = await createStaffCookie();
+    const categoryId = await createCategory(adminCookie, "truncation-test");
+    const authorId = await createUser("truncation-student@junia.com");
+    if (!authorId) throw new Error("Ticket fixture user was not created");
+    const id = "30000000-0000-4000-8000-000000000001";
+    const longBody = `# Header\n\n${"This is a long body paragraph. ".repeat(50)}`;
+
+    await db.insert(ticket).values({
+      id,
+      title: "Long Markdown Ticket",
+      body: longBody,
+      authorId,
+      categoryId,
+      status: "OPEN",
+    });
+
+    const listRes = await app.request("/api/tickets", {
+      headers: { origin, cookie: adminCookie },
+    });
+    const listData = (await listRes.json()) as {
+      tickets: Array<{ id: string; body: string; bodyExcerpt: string }>;
+    };
+    const listTicket = listData.tickets.find((t) => t.id === id);
+    expect(listTicket).toBeDefined();
+    expect(listTicket?.body.length).toBeLessThan(longBody.length);
+    expect(listTicket?.bodyExcerpt).toBeDefined();
+
+    const detailRes = await app.request(`/api/tickets/${id}`, {
+      headers: { origin, cookie: adminCookie },
+    });
+    const detailData = (await detailRes.json()) as { ticket: { id: string; body: string } };
+    expect(detailData.ticket.body).toEqual(longBody);
   });
 });

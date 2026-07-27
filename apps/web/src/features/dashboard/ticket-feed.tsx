@@ -42,9 +42,14 @@ export function TicketFeed({
   isLoading,
   error,
   paginationError,
-  nextCursor,
-  isLoadingMore,
-  onLoadMore,
+  nextCursor: _nextCursor,
+  isLoadingMore: _isLoadingMore,
+  onLoadMore: _onLoadMore,
+  currentPage = 1,
+  totalPages = 1,
+  totalCount,
+  onPageChange,
+  onPrefetchPage,
 }: {
   tickets: Ticket[];
   selectedTicketId: string | null;
@@ -59,6 +64,11 @@ export function TicketFeed({
   nextCursor: string | null;
   isLoadingMore: boolean;
   onLoadMore: () => void;
+  currentPage?: number;
+  totalPages?: number;
+  totalCount?: number;
+  onPageChange?: (page: number) => void;
+  onPrefetchPage?: (page: number) => void;
 }) {
   const { language, t, error: translateError } = useI18n();
   return (
@@ -66,7 +76,7 @@ export function TicketFeed({
       <div className="p-4 border-b border-border bg-card/15 flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="text-xs text-muted-foreground tracking-wide font-bold">
-            {t("feed.databaseInspect", { count: tickets.length })}
+            {t("feed.databaseInspect", { count: totalCount ?? tickets.length })}
           </div>
           <div className="flex gap-1.5 text-[10px]">
             {["ALL", "OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"].map((filter) => (
@@ -173,7 +183,7 @@ export function TicketFeed({
                   </h3>
 
                   <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3">
-                    {markdownExcerpt(ticket.body)}
+                    {ticket.bodyExcerpt ?? markdownExcerpt(ticket.body)}
                   </p>
 
                   <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground font-mono">
@@ -206,15 +216,50 @@ export function TicketFeed({
                 // {translateError(paginationError) || t("feed.nextUnavailable")}
               </div>
             )}
-            {nextCursor && (
-              <button
-                type="button"
-                onClick={() => onLoadMore()}
-                disabled={isLoadingMore}
-                className="w-full border border-border/60 bg-card/10 px-3 py-2 font-mono text-[10px] font-bold text-primary transition-[border-color,background-color,transform] duration-150 hover:border-primary/50 hover:bg-primary/10 active:scale-[0.96] disabled:cursor-wait disabled:opacity-60"
-              >
-                {isLoadingMore ? t("feed.queryingNext") : t("feed.loadMore")}
-              </button>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between border-t border-border/40 pt-4 mt-3 font-mono">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => onPageChange?.(currentPage - 1)}
+                  onMouseEnter={() => onPrefetchPage?.(currentPage - 1)}
+                  className="px-2.5 py-1 border border-border/60 rounded text-[11px] font-bold transition-[border-color,background-color,color,transform] duration-150 hover:border-primary/50 hover:bg-primary/10 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-30"
+                >
+                  &larr; {language === "fr" ? "PRÉC" : "PREV"}
+                </button>
+
+                <div className="flex items-center gap-1 overflow-x-auto max-w-[280px] py-0.5">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+                    const isSelected = p === currentPage;
+                    return (
+                      <button
+                        type="button"
+                        key={p}
+                        onClick={() => onPageChange?.(p)}
+                        onMouseEnter={() => onPrefetchPage?.(p)}
+                        className={cn(
+                          "min-w-[28px] h-7 px-1.5 border rounded text-[11px] font-bold font-mono transition-[border-color,background-color,color,box-shadow,transform] duration-150 active:scale-[0.95]",
+                          isSelected
+                            ? "bg-primary/15 border-primary text-primary shadow-[0_0_8px_rgba(245,169,127,0.2)]"
+                            : "border-border/60 hover:border-primary/40 hover:bg-muted/20 text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {p}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => onPageChange?.(currentPage + 1)}
+                  onMouseEnter={() => onPrefetchPage?.(currentPage + 1)}
+                  className="px-2.5 py-1 border border-border/60 rounded text-[11px] font-bold transition-[border-color,background-color,color,transform] duration-150 hover:border-primary/50 hover:bg-primary/10 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-30"
+                >
+                  {language === "fr" ? "SUIV" : "NEXT"} &rarr;
+                </button>
+              </div>
             )}
           </>
         ) : (

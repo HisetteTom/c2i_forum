@@ -68,19 +68,38 @@ export function decodeTicketCursor(value: string) {
   }
 }
 
-export function serializeTicket(record: {
-  ticket: TicketRecord;
-  author: { name: string; role: string };
-  category: { id: string; name: string; slug: string; description: string | null };
-  comments?: SerializedComment[];
-  images?: SerializedImage[];
-  isAuthor?: boolean;
-  repliesCount?: number;
-}) {
+const markdownImagePattern = /!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])/gi;
+
+export function markdownExcerpt(markdown: string) {
+  return markdown
+    .replace(markdownImagePattern, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^\s{0,3}(?:#{1,6}|[-*+] |\d+\. )/gm, "")
+    .replace(/[>*_~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function serializeTicket(
+  record: {
+    ticket: TicketRecord;
+    author: { name: string; role: string };
+    category: { id: string; name: string; slug: string; description: string | null };
+    comments?: SerializedComment[];
+    images?: SerializedImage[];
+    isAuthor?: boolean;
+    repliesCount?: number;
+  },
+  options?: { isList?: boolean },
+) {
+  const excerpt = markdownExcerpt(record.ticket.body).slice(0, 300);
   return {
     id: record.ticket.id,
     title: record.ticket.title,
-    body: record.ticket.body,
+    body: options?.isList ? excerpt : record.ticket.body,
+    bodyExcerpt: excerpt,
     status: record.ticket.status,
     moderationMessage: record.ticket.moderationMessage,
     moderationStatus: record.ticket.moderationStatus,
