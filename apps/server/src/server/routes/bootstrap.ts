@@ -24,15 +24,7 @@ app.post("/api/bootstrap/admin", async (c) => {
   try {
     body = await c.req.json();
   } catch {
-    return c.json(
-      {
-        error: {
-          code: "INVALID_BOOTSTRAP_REQUEST",
-          message: "A Junia user email is required",
-        },
-      },
-      400,
-    );
+    body = undefined;
   }
 
   const parsed = z.object({ email: z.email() }).safeParse(body);
