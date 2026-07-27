@@ -608,13 +608,9 @@ function ImagePreviewDialog({
   const refreshImageUrl = () => {
     if (refreshAttempted.current.has(active.id)) return;
     refreshAttempted.current.add(active.id);
-    void fetch(new URL(`/api/images/${active.id}/url`, env.VITE_SERVER_URL), {
-      credentials: "include",
-    })
-      .then(async (response) => (response.ok ? ((await response.json()) as { url: string }) : null))
-      .then((result) => {
-        if (result) setRefreshedUrls((current) => ({ ...current, [active.id]: result.url }));
-      });
+    void fetchImageUrl(active.id).then((url) => {
+      if (url) setRefreshedUrls((current) => ({ ...current, [active.id]: url }));
+    });
   };
 
   return createPortal(
