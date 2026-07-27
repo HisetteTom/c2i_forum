@@ -1,15 +1,33 @@
+import { lazy, Suspense } from "react";
 import Sidebar from "@/shared/components/layout/sidebar";
-import CategoryManagement from "@/features/admin/category-management";
-import { AdminUserManagement } from "@/features/admin/admin-user-management";
-import { ModerationQueue } from "@/features/admin/moderation-queue";
-import { AboutUs } from "@/features/information/about-us";
-import { LegalNotice } from "@/features/information/legal-notice";
 import { NewTicketForm } from "./new-ticket-form";
 import { TicketFeed } from "./ticket-feed";
 import { TicketDetail } from "./ticket-detail";
 import { useTicketWorkspace } from "./use-ticket-workspace";
 import { ticketDraftStorageKey } from "@/features/dashboard/api";
 import { useRouteContext } from "@tanstack/react-router";
+
+const CategoryManagement = lazy(() => import("@/features/admin/category-management"));
+const AdminUserManagement = lazy(() =>
+  import("@/features/admin/admin-user-management").then((m) => ({
+    default: m.AdminUserManagement,
+  })),
+);
+const ModerationQueue = lazy(() =>
+  import("@/features/admin/moderation-queue").then((m) => ({
+    default: m.ModerationQueue,
+  })),
+);
+const AboutUs = lazy(() =>
+  import("@/features/information/about-us").then((m) => ({
+    default: m.AboutUs,
+  })),
+);
+const LegalNotice = lazy(() =>
+  import("@/features/information/legal-notice").then((m) => ({
+    default: m.LegalNotice,
+  })),
+);
 
 export function DashboardWorkspace() {
   const context = useRouteContext({ strict: false }) as {
@@ -34,28 +52,30 @@ export function DashboardWorkspace() {
         isAdmin={isAdmin}
       />
       <div className="flex flex-col h-full overflow-hidden relative z-10">
-        {navigation.activeNav === "user-management" && isAdmin ? (
-          <AdminUserManagement onBack={navigation.goToAllTickets} />
-        ) : navigation.activeNav === "categories" && isStaff ? (
-          <CategoryManagement onBack={navigation.goToAllTickets} />
-        ) : navigation.activeNav === "moderation" && isAdmin ? (
-          <ModerationQueue onBack={navigation.goToAllTickets} />
-        ) : navigation.activeNav === "about-us" ? (
-          <AboutUs onBack={navigation.goToAllTickets} />
-        ) : navigation.activeNav === "legal-notice" ? (
-          <LegalNotice onBack={navigation.goToAllTickets} />
-        ) : navigation.activeNav === "new-ticket" ? (
-          <NewTicketForm
-            categories={navigation.activeCategories}
-            draftStorageKey={ticketDraftStorageKey(sessionUser?.id ?? "anonymous")}
-            onCancel={navigation.goToAllTickets}
-            onCreated={workspace.navigation.openCreatedTicket}
-          />
-        ) : workspace.feed.selectedTicketId ? (
-          <TicketDetail {...workspace.detail} onBack={navigation.clearSelection} />
-        ) : (
-          <TicketFeed {...workspace.feed} />
-        )}
+        <Suspense fallback={null}>
+          {navigation.activeNav === "user-management" && isAdmin ? (
+            <AdminUserManagement onBack={navigation.goToAllTickets} />
+          ) : navigation.activeNav === "categories" && isStaff ? (
+            <CategoryManagement onBack={navigation.goToAllTickets} />
+          ) : navigation.activeNav === "moderation" && isAdmin ? (
+            <ModerationQueue onBack={navigation.goToAllTickets} />
+          ) : navigation.activeNav === "about-us" ? (
+            <AboutUs onBack={navigation.goToAllTickets} />
+          ) : navigation.activeNav === "legal-notice" ? (
+            <LegalNotice onBack={navigation.goToAllTickets} />
+          ) : navigation.activeNav === "new-ticket" ? (
+            <NewTicketForm
+              categories={navigation.activeCategories}
+              draftStorageKey={ticketDraftStorageKey(sessionUser?.id ?? "anonymous")}
+              onCancel={navigation.goToAllTickets}
+              onCreated={workspace.navigation.openCreatedTicket}
+            />
+          ) : workspace.feed.selectedTicketId ? (
+            <TicketDetail {...workspace.detail} onBack={navigation.clearSelection} />
+          ) : (
+            <TicketFeed {...workspace.feed} />
+          )}
+        </Suspense>
       </div>
     </div>
   );

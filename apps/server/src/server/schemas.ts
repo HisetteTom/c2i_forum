@@ -26,6 +26,7 @@ export const ticketListQuerySchema = z.object({
   cursor: z.string().min(1).optional(),
   mine: z.boolean().default(false),
   limit: z.coerce.number().int().min(1).max(50).default(20),
+  page: z.coerce.number().int().min(1).default(1),
 });
 export const unsafeMarkdownPattern =
   /<!--[\s\S]*?-->|<\s*\/?\s*[a-z][^>]*>|\[[^\]]*\]\(\s*(?:javascript|data|vbscript|file):/i;

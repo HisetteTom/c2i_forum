@@ -32,6 +32,7 @@ app.get("/api/forum/categories", async (c) => {
         .where(eq(category.isActive, true))
         .orderBy(asc(category.name), asc(category.slug));
 
+  c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
   return c.json({ categories: rows.map(serializeCategory) });
 });
 

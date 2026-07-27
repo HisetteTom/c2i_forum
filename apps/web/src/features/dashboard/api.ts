@@ -25,12 +25,14 @@ export function buildTicketListUrl({
   searchQuery,
   statusFilter,
   cursor,
+  page,
 }: {
   activeNav: string;
   activeCategory: string | null;
   searchQuery: string;
   statusFilter: string;
   cursor?: string;
+  page?: number;
 }) {
   const url = new URL("/api/tickets", env.VITE_SERVER_URL);
   if (activeNav === "archives") {
@@ -42,6 +44,7 @@ export function buildTicketListUrl({
   if (activeCategory) url.searchParams.set("category", activeCategory);
   if (searchQuery.trim()) url.searchParams.set("search", searchQuery.trim());
   if (cursor) url.searchParams.set("cursor", cursor);
+  if (page && page > 1) url.searchParams.set("page", String(page));
   return url;
 }
 
