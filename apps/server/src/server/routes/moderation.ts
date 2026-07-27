@@ -153,7 +153,7 @@ app.post("/api/admin/moderation/:targetType/:id/decision", async (c) => {
   const decision = parsed.data.decision;
   const isApproved = decision === "APPROVED";
   const isRedacted = decision === "REDACTED";
-  const action = decision === "APPROVED" ? "APPROVED" : isRedacted ? "REDACTED" : "DELETED";
+  const action = decision;
   if (decision === "DELETED") {
     await revokeAttachedImages(targetType === "TICKET" ? "ticketId" : "commentId", targetId);
   }
