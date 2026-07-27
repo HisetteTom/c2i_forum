@@ -28,6 +28,13 @@ async function readCategories(includeArchived: boolean): Promise<ForumCategory[]
   return body.categories;
 }
 
+async function categoryMutationError(response: Response, fallback: string) {
+  const data = (await response.json().catch(() => null)) as {
+    error?: { message?: string };
+  } | null;
+  return data?.error?.message || fallback;
+}
+
 export default function CategoryManagement({ onBack }: { onBack: () => void }) {
   const { t } = useI18n();
   const categoryQuery = useQuery({
@@ -67,10 +74,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
       });
 
       if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as {
-          error?: { message?: string };
-        } | null;
-        setMessage(data?.error?.message || "CATEGORY_CREATE_REJECTED");
+        setMessage(await categoryMutationError(response, "CATEGORY_CREATE_REJECTED"));
         return;
       }
 
@@ -93,10 +97,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
       body: JSON.stringify({ name: category.name, description: category.description }),
     });
     if (!response.ok) {
-      const data = (await response.json().catch(() => null)) as {
-        error?: { message?: string };
-      } | null;
-      setMessage(data?.error?.message || "CATEGORY_UPDATE_REJECTED");
+      setMessage(await categoryMutationError(response, "CATEGORY_UPDATE_REJECTED"));
       return;
     }
     await refresh();
@@ -108,10 +109,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
       credentials: "include",
     });
     if (!response.ok) {
-      const data = (await response.json().catch(() => null)) as {
-        error?: { message?: string };
-      } | null;
-      setMessage(data?.error?.message || "CATEGORY_ARCHIVE_REJECTED");
+      setMessage(await categoryMutationError(response, "CATEGORY_ARCHIVE_REJECTED"));
       return;
     }
     await refresh();
