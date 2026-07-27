@@ -155,9 +155,15 @@
   animation: hudScanSweep 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
-.delay-hud-1 { animation-delay: 150ms; }
-.delay-hud-2 { animation-delay: 350ms; }
-.delay-hud-3 { animation-delay: 550ms; }
-.delay-hud-4 { animation-delay: 750ms; }
-
-
+.delay-hud-1 {
+  animation-delay: 150ms;
+}
+.delay-hud-2 {
+  animation-delay: 350ms;
+}
+.delay-hud-3 {
+  animation-delay: 550ms;
+}
+.delay-hud-4 {
+  animation-delay: 750ms;
+}
