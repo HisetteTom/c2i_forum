@@ -39,15 +39,7 @@ bun run db:migrate
 ```
 
 `db:migrate` is the reproducible schema path; it applies the checked-in migrations and
-never creates a SQLite database. The first Admin must be established explicitly after a
-Junia account exists:
-
-```bash
-curl -X POST http://localhost:3000/api/bootstrap/admin \\
-  -H "x-bootstrap-token: $ADMIN_BOOTSTRAP_TOKEN" \\
-  -H "content-type: application/json" \\
-  -d '{"email":"admin@junia.com"}'
-```
+never creates a SQLite database.
 
 Then, run the development server:
 
@@ -122,8 +114,8 @@ container. Orphan quarantined Images are removed hourly in production; operators
 run the deterministic maintenance operation manually when needed:
 
 ```bash
-curl -X POST http://localhost:3000/api/internal/images/cleanup \\
-  -H "x-bootstrap-token: $ADMIN_BOOTSTRAP_TOKEN"
+curl -X POST http://localhost:3000/api/internal/images/cleanup \
+  -H "x-cleanup-token: $BETTER_AUTH_SECRET"
 ```
 
 The MVP has no Arcjet key, CAPTCHA, AI moderation, or external profanity provider.

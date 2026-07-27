@@ -4,7 +4,8 @@ import { env } from "@c2i_forum/env/server";
 import { initLogger } from "evlog";
 import { createAuthMiddleware } from "evlog/better-auth";
 import { evlog } from "evlog/hono";
-import { Hono } from "hono";
+import { OpenAPIHono } from "@hono/zod-openapi";
+import { swaggerUI } from "@hono/swagger-ui";
 import { cors } from "hono/cors";
 import { requireForumSession, type AppVariables } from "./session";
 import { cleanupQuarantinedImages } from "./image-service";
@@ -15,7 +16,7 @@ const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
   exclude: ["/api/auth/**"],
   maskEmail: true,
 });
-export const app = new Hono<{ Variables: AppVariables }>();
+export const app = new OpenAPIHono<{ Variables: AppVariables }>();
 app.use(evlog());
 app.use("*", async (c, next) => {
   await identifyUser(c.get("log"), c.req.raw.headers, c.req.path);
@@ -30,6 +31,151 @@ app.use(
     credentials: true,
   }),
 );
+
+const swaggerOptions = {
+  url: "/doc",
+  title: "C2I Forum API Docs",
+  manuallySwaggerUIHtml: () => `
+    <div id="swagger-ui"></div>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist/swagger-ui.css" />
+    <style>
+      body {
+        margin: 0;
+        background-color: #1e2030 !important;
+        color: #cad3f5 !important;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .swagger-ui, .swagger-ui * {
+        color: #cad3f5 !important;
+      }
+      .swagger-ui .info .title,
+      .swagger-ui .info h1,
+      .swagger-ui .info h2,
+      .swagger-ui .info h3,
+      .swagger-ui .info p,
+      .swagger-ui .info li,
+      .swagger-ui .info a,
+      .swagger-ui .opblock-tag,
+      .swagger-ui .opblock .opblock-summary-path,
+      .swagger-ui .opblock .opblock-summary-path span,
+      .swagger-ui .opblock .opblock-summary-description,
+      .swagger-ui .opblock-description-wrapper p,
+      .swagger-ui .parameter__name,
+      .swagger-ui .parameter__type,
+      .swagger-ui .parameter__in,
+      .swagger-ui .response-col_status,
+      .swagger-ui table thead tr th,
+      .swagger-ui table thead tr td,
+      .swagger-ui .model-title,
+      .swagger-ui .model,
+      .swagger-ui .prop-type,
+      .swagger-ui label,
+      .swagger-ui .tab li {
+        color: #cad3f5 !important;
+      }
+      .swagger-ui .info .title {
+        color: #f5a97f !important;
+      }
+      .swagger-ui .opblock-tag {
+        color: #f5a97f !important;
+        border-bottom: 1px solid #363a4f !important;
+      }
+      .swagger-ui .opblock .opblock-summary-description {
+        color: #b8c0e0 !important;
+      }
+      .swagger-ui .scheme-container {
+        background: #24273a !important;
+        box-shadow: none !important;
+      }
+      .swagger-ui .opblock {
+        background-color: #24273a !important;
+        border-color: #363a4f !important;
+      }
+      .swagger-ui .opblock .opblock-section-header {
+        background: #363a4f !important;
+      }
+      .swagger-ui select,
+      .swagger-ui input[type=text],
+      .swagger-ui textarea {
+        background-color: #363a4f !important;
+        color: #cad3f5 !important;
+        border: 1px solid #5b6078 !important;
+      }
+      .swagger-ui .opblock.opblock-get {
+        border-color: #8aadf4 !important;
+        background: rgba(138, 173, 244, 0.1) !important;
+      }
+      .swagger-ui .opblock.opblock-get .opblock-summary-method {
+        background: #8aadf4 !important;
+        color: #181926 !important;
+        font-weight: bold;
+      }
+      .swagger-ui .opblock.opblock-post {
+        border-color: #a6da95 !important;
+        background: rgba(166, 218, 149, 0.1) !important;
+      }
+      .swagger-ui .opblock.opblock-post .opblock-summary-method {
+        background: #a6da95 !important;
+        color: #181926 !important;
+        font-weight: bold;
+      }
+      .swagger-ui .opblock.opblock-patch {
+        border-color: #f5a97f !important;
+        background: rgba(245, 169, 127, 0.1) !important;
+      }
+      .swagger-ui .opblock.opblock-patch .opblock-summary-method {
+        background: #f5a97f !important;
+        color: #181926 !important;
+        font-weight: bold;
+      }
+      .swagger-ui .opblock.opblock-delete {
+        border-color: #ed8796 !important;
+        background: rgba(237, 135, 150, 0.1) !important;
+      }
+      .swagger-ui .opblock.opblock-delete .opblock-summary-method {
+        background: #ed8796 !important;
+        color: #181926 !important;
+        font-weight: bold;
+      }
+      .swagger-ui .btn {
+        color: #cad3f5 !important;
+        border-color: #f5a97f !important;
+        background-color: #363a4f !important;
+      }
+      .swagger-ui .btn.execute {
+        background-color: #f5a97f !important;
+        color: #181926 !important;
+        font-weight: bold;
+      }
+      .swagger-ui .microlight,
+      .swagger-ui pre {
+        background-color: #181926 !important;
+        color: #cad3f5 !important;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist/swagger-ui-bundle.js" crossorigin="anonymous"></script>
+    <script>
+      window.onload = () => {
+        window.ui = SwaggerUIBundle({
+          dom_id: '#swagger-ui',
+          url: '/doc'
+        });
+      };
+    </script>
+  `,
+};
+
+// Serve the interactive Swagger UI dashboard
+app.get("/ui", swaggerUI(swaggerOptions));
+app.get("/ui/*", swaggerUI(swaggerOptions));
+app.doc("/doc", {
+  openapi: "3.0.0",
+  info: {
+    title: "C2I Forum API",
+    version: "1.0.0",
+    description: "C2I Forum Interactive API Documentation",
+  },
+});
 app.use("/api/images", requireForumSession);
 app.use("/api/images/*", requireForumSession);
 app.use("/api/forum/*", requireForumSession);

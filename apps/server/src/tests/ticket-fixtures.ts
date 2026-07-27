@@ -7,15 +7,7 @@ import { signUp, cookieFrom } from "./test-utils";
 export async function createStaffCookie() {
   const signUpResponse = await signUp("ticket-admin@junia.com");
   const cookie = cookieFrom(signUpResponse);
-  await app.request("/api/bootstrap/admin", {
-    method: "POST",
-    headers: {
-      ...headers,
-      "x-bootstrap-token":
-        process.env.ADMIN_BOOTSTRAP_TOKEN ?? process.env.BETTER_AUTH_SECRET ?? "",
-    },
-    body: JSON.stringify({ email: "ticket-admin@junia.com" }),
-  });
+  await db.execute(sql`UPDATE "user" SET role = 'ADMIN' WHERE email = 'ticket-admin@junia.com'`);
   return cookie;
 }
 

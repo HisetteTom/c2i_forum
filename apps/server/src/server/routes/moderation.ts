@@ -7,13 +7,55 @@ import { report } from "@c2i_forum/db/schema/report";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { user } from "@c2i_forum/db/schema/auth";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
-import { z } from "zod";
 import { moderationDecisionSchema } from "../schemas";
 import { isAdminRole, serializeReport } from "../session";
 import { revokeAttachedImages, setAttachedImagesVisibility } from "../image-service";
 import { commentSelection, ticketSelection } from "../serializers";
 
-app.get("/api/admin/moderation", async (c) => {
+import { createRoute, z } from "@hono/zod-openapi";
+
+const getModerationQueueRoute = createRoute({
+  method: "get",
+  path: "/api/admin/moderation",
+  tags: ["Moderation"],
+  summary: "Get moderation queue (Admin only)",
+  responses: {
+    200: { description: "Moderation queue items" },
+    403: { description: "Admin access required" },
+  },
+});
+
+const getModerationAuditRoute = createRoute({
+  method: "get",
+  path: "/api/admin/moderation/audit",
+  tags: ["Moderation"],
+  summary: "Get moderation audit log (Admin only)",
+  responses: {
+    200: { description: "Audit log entries" },
+    403: { description: "Admin access required" },
+  },
+});
+
+const postModerationDecisionRoute = createRoute({
+  method: "post",
+  path: "/api/admin/moderation/{targetType}/{id}/decision",
+  tags: ["Moderation"],
+  summary: "Submit moderation decision (Admin only)",
+  request: {
+    params: z.object({
+      targetType: z.string(),
+      id: z.string(),
+    }),
+  },
+  responses: {
+    200: { description: "Moderation decision applied" },
+    400: { description: "Invalid target or decision payload" },
+    403: { description: "Admin access required" },
+    404: { description: "Moderation target not found" },
+  },
+});
+
+app.openapi(getModerationQueueRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
@@ -98,7 +140,7 @@ app.get("/api/admin/moderation", async (c) => {
   });
 });
 
-app.get("/api/admin/moderation/audit", async (c) => {
+app.openapi(getModerationAuditRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
@@ -120,7 +162,7 @@ app.get("/api/admin/moderation/audit", async (c) => {
   });
 });
 
-app.post("/api/admin/moderation/:targetType/:id/decision", async (c) => {
+app.openapi(postModerationDecisionRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);

@@ -7,7 +7,43 @@ const invalidTicketIdError = {
   error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" },
 };
 
-app.post("/api/tickets/:id/status", async (c) => {
+import { createRoute } from "@hono/zod-openapi";
+
+const changeTicketStatusRoute = createRoute({
+  method: "post",
+  path: "/api/tickets/{id}/status",
+  tags: ["Status"],
+  summary: "Change ticket status (Staff only)",
+  request: {
+    params: z.object({ id: z.string() }),
+  },
+  responses: {
+    200: { description: "Status changed" },
+    400: { description: "Invalid ticket ID or status" },
+    403: { description: "Staff access required" },
+    404: { description: "Ticket not found" },
+    409: { description: "Status unchanged or transition invalid" },
+    500: { description: "Status update failed" },
+  },
+});
+
+const getStatusHistoryRoute = createRoute({
+  method: "get",
+  path: "/api/tickets/{id}/status-history",
+  tags: ["Status"],
+  summary: "Get status history for a ticket (Staff only)",
+  request: {
+    params: z.object({ id: z.string() }),
+  },
+  responses: {
+    200: { description: "Status history" },
+    400: { description: "Invalid ticket ID" },
+    403: { description: "Staff access required" },
+    404: { description: "Ticket not found" },
+  },
+});
+
+app.openapi(changeTicketStatusRoute, async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
     return c.json(invalidTicketIdError, 400);
@@ -59,7 +95,7 @@ app.post("/api/tickets/:id/status", async (c) => {
   return c.json({ ticket: result.ticket });
 });
 
-app.get("/api/tickets/:id/status-history", async (c) => {
+app.openapi(getStatusHistoryRoute, async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
     return c.json(invalidTicketIdError, 400);

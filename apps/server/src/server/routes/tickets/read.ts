@@ -14,7 +14,46 @@ import {
   ticketSelection,
 } from "../../serializers";
 
-app.get("/api/tickets", async (c) => {
+import { createRoute } from "@hono/zod-openapi";
+
+const getTicketsRoute = createRoute({
+  method: "get",
+  path: "/api/tickets",
+  tags: ["Tickets"],
+  summary: "List tickets with search and pagination",
+  request: {
+    query: z.object({
+      status: z.string().optional(),
+      category: z.string().optional(),
+      search: z.string().optional(),
+      mine: z.string().optional(),
+      cursor: z.string().optional(),
+      limit: z.string().optional(),
+      page: z.string().optional(),
+    }),
+  },
+  responses: {
+    200: { description: "Paginated tickets list" },
+    400: { description: "Invalid ticket query or cursor" },
+  },
+});
+
+const getTicketByIdRoute = createRoute({
+  method: "get",
+  path: "/api/tickets/{id}",
+  tags: ["Tickets"],
+  summary: "Get ticket details by ID",
+  request: {
+    params: z.object({ id: z.string() }),
+  },
+  responses: {
+    200: { description: "Ticket detail" },
+    400: { description: "Invalid ticket ID" },
+    404: { description: "Ticket not found" },
+  },
+});
+
+app.openapi(getTicketsRoute, async (c) => {
   const parsed = ticketListQuerySchema.safeParse({
     status: c.req.query("status") || undefined,
     category: c.req.query("category") || undefined,
@@ -126,7 +165,7 @@ app.get("/api/tickets", async (c) => {
   });
 });
 
-app.get("/api/tickets/:id", async (c) => {
+app.openapi(getTicketByIdRoute, async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
     return c.json(

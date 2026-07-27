@@ -7,7 +7,45 @@ const invalidTicketIdError = {
   error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" },
 };
 
-app.post("/api/tickets/:id/solution", async (c) => {
+import { createRoute } from "@hono/zod-openapi";
+
+const setSolutionRoute = createRoute({
+  method: "post",
+  path: "/api/tickets/{id}/solution",
+  tags: ["Solution"],
+  summary: "Mark a comment as accepted solution",
+  request: {
+    params: z.object({ id: z.string() }),
+  },
+  responses: {
+    200: { description: "Solution set" },
+    400: { description: "Invalid ticket ID or payload" },
+    403: { description: "Ticket ownership required" },
+    404: { description: "Ticket or comment not found" },
+    409: { description: "Ticket is not active" },
+    500: { description: "Solution update failed" },
+  },
+});
+
+const clearSolutionRoute = createRoute({
+  method: "delete",
+  path: "/api/tickets/{id}/solution",
+  tags: ["Solution"],
+  summary: "Clear accepted solution from ticket",
+  request: {
+    params: z.object({ id: z.string() }),
+  },
+  responses: {
+    200: { description: "Solution cleared" },
+    400: { description: "Invalid ticket ID" },
+    403: { description: "Ticket ownership required" },
+    404: { description: "Ticket not found" },
+    409: { description: "Ticket is not active" },
+    500: { description: "Clear solution failed" },
+  },
+});
+
+app.openapi(setSolutionRoute, async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
     return c.json(invalidTicketIdError, 400);
@@ -57,7 +95,7 @@ app.post("/api/tickets/:id/solution", async (c) => {
   return c.json({ ticket: result.ticket });
 });
 
-app.delete("/api/tickets/:id/solution", async (c) => {
+app.openapi(clearSolutionRoute, async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
     return c.json(invalidTicketIdError, 400);

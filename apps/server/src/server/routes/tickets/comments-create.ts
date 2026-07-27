@@ -4,7 +4,26 @@ import { createComment } from "../../ticket-discussion-service";
 import { commentCreateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
 
-app.post("/api/tickets/:id/comments", async (c) => {
+import { createRoute } from "@hono/zod-openapi";
+
+const createCommentRoute = createRoute({
+  method: "post",
+  path: "/api/tickets/{id}/comments",
+  tags: ["Comments"],
+  summary: "Add comment to a ticket",
+  request: {
+    params: z.object({ id: z.string() }),
+  },
+  responses: {
+    201: { description: "Comment created" },
+    400: { description: "Invalid ticket ID, comment body, or image references" },
+    404: { description: "Ticket not found" },
+    409: { description: "Ticket closed or duplicate submission" },
+    500: { description: "Comment creation failed" },
+  },
+});
+
+app.openapi(createCommentRoute, async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
     return c.json(

@@ -158,7 +158,7 @@ describe("ticket discovery", () => {
       (
         await app.request("/api/internal/images/cleanup", {
           method: "POST",
-          headers: { "x-bootstrap-token": "wrong" },
+          headers: { "x-cleanup-token": "wrong" },
         })
       ).status,
     ).toBe(401);
@@ -246,8 +246,7 @@ describe("ticket discovery", () => {
     const cleanupResponse = await app.request("/api/internal/images/cleanup", {
       method: "POST",
       headers: {
-        "x-bootstrap-token":
-          process.env.ADMIN_BOOTSTRAP_TOKEN ?? process.env.BETTER_AUTH_SECRET ?? "",
+        "x-cleanup-token": process.env.BETTER_AUTH_SECRET ?? "",
       },
     });
     expect(cleanupResponse.status).toBe(200);
@@ -255,8 +254,7 @@ describe("ticket discovery", () => {
     const emptyCleanupResponse = await app.request("/api/internal/images/cleanup", {
       method: "POST",
       headers: {
-        "x-bootstrap-token":
-          process.env.ADMIN_BOOTSTRAP_TOKEN ?? process.env.BETTER_AUTH_SECRET ?? "",
+        "x-cleanup-token": process.env.BETTER_AUTH_SECRET ?? "",
       },
     });
     expect(emptyCleanupResponse.status).toBe(200);

@@ -15,7 +15,45 @@ function serializeOwnComment(
   return { comment: serializeComment({ comment, author, isAuthor: true }) };
 }
 
-app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
+import { createRoute } from "@hono/zod-openapi";
+
+const updateCommentRoute = createRoute({
+  method: "patch",
+  path: "/api/tickets/{id}/comments/{commentId}",
+  tags: ["Comments"],
+  summary: "Update a comment",
+  request: {
+    params: z.object({ id: z.string(), commentId: z.string() }),
+  },
+  responses: {
+    200: { description: "Comment updated" },
+    400: { description: "Invalid comment ID or body" },
+    403: { description: "Comment ownership required" },
+    404: { description: "Comment not found" },
+    409: { description: "Ticket closed, comment redacted, or solution protected" },
+    500: { description: "Update failed" },
+  },
+});
+
+const deleteCommentRoute = createRoute({
+  method: "delete",
+  path: "/api/tickets/{id}/comments/{commentId}",
+  tags: ["Comments"],
+  summary: "Delete a comment",
+  request: {
+    params: z.object({ id: z.string(), commentId: z.string() }),
+  },
+  responses: {
+    200: { description: "Comment deleted" },
+    400: { description: "Invalid comment ID" },
+    403: { description: "Comment ownership required" },
+    404: { description: "Comment not found" },
+    409: { description: "Ticket closed, comment redacted, or solution protected" },
+    500: { description: "Delete failed" },
+  },
+});
+
+app.openapi(updateCommentRoute, async (c) => {
   const ticketId = c.req.param("id");
   const commentId = c.req.param("commentId");
   if (!z.uuid().safeParse(ticketId).success || !z.uuid().safeParse(commentId).success) {
@@ -81,7 +119,7 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
   return c.json(serializeOwnComment(result.comment, session.user));
 });
 
-app.delete("/api/tickets/:id/comments/:commentId", async (c) => {
+app.openapi(deleteCommentRoute, async (c) => {
   const ticketId = c.req.param("id");
   const commentId = c.req.param("commentId");
   if (!z.uuid().safeParse(ticketId).success || !z.uuid().safeParse(commentId).success) {

@@ -5,12 +5,29 @@ import { report } from "@c2i_forum/db/schema/report";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { moderationAudit } from "@c2i_forum/db/schema/moderation-audit";
 import { eq, sql } from "drizzle-orm";
-import { z } from "zod";
 import { reportResolutionSchema } from "../schemas";
 import { isAdminRole } from "../session";
 import { revokeAttachedImages, setAttachedImagesVisibility } from "../image-service";
 
-app.patch("/api/admin/reports/:id", async (c) => {
+import { createRoute, z } from "@hono/zod-openapi";
+
+const resolveReportRoute = createRoute({
+  method: "patch",
+  path: "/api/admin/reports/{id}",
+  tags: ["Reports"],
+  summary: "Resolve a report (Admin only)",
+  request: {
+    params: z.object({ id: z.string() }),
+  },
+  responses: {
+    200: { description: "Report resolved" },
+    400: { description: "Invalid report ID or resolution payload" },
+    403: { description: "Admin access required" },
+    404: { description: "Report not found" },
+  },
+});
+
+app.openapi(resolveReportRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);

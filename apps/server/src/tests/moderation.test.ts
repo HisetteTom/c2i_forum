@@ -6,18 +6,9 @@ import { resetDatabase } from "./test-utils";
 beforeEach(resetDatabase);
 
 describe("reports and moderation queue", () => {
-  async function bootstrapAdmin(email: string) {
+  async function createAdminCookie(email: string) {
     const adminCookie = cookieFrom(await signUp(email));
-    const response = await app.request("/api/bootstrap/admin", {
-      method: "POST",
-      headers: {
-        ...headers,
-        "x-bootstrap-token":
-          process.env.ADMIN_BOOTSTRAP_TOKEN ?? process.env.BETTER_AUTH_SECRET ?? "",
-      },
-      body: JSON.stringify({ email }),
-    });
-    expect(response.status).toBe(200);
+    await db.execute(sql`UPDATE "user" SET role = 'ADMIN' WHERE email = ${email}`);
     return adminCookie;
   }
 
@@ -31,7 +22,7 @@ describe("reports and moderation queue", () => {
   }
 
   test("validates reports and protects moderation endpoints by role", async () => {
-    const adminCookie = await bootstrapAdmin("report-validation-admin@junia.com");
+    const adminCookie = await createAdminCookie("report-validation-admin@junia.com");
     const studentCookie = cookieFrom(await signUp("report-validation-student@junia.com"));
     await createCategory(adminCookie);
     const ticketResponse = await app.request("/api/tickets", {
@@ -108,7 +99,7 @@ describe("reports and moderation queue", () => {
   });
 
   test("allows any signed-in user to report and records the Admin decision audit", async () => {
-    const adminCookie = await bootstrapAdmin("moderation-admin@junia.com");
+    const adminCookie = await createAdminCookie("moderation-admin@junia.com");
     const technicianCookie = cookieFrom(await signUp("moderation-tech@junia.com"));
     await db.execute(
       sql`UPDATE "user" SET role = 'TECHNICIAN' WHERE email = 'moderation-tech@junia.com'`,
@@ -185,7 +176,7 @@ describe("reports and moderation queue", () => {
   });
 
   test("keeps held content private, then publishes an Admin-approved Ticket", async () => {
-    const adminCookie = await bootstrapAdmin("held-admin@junia.com");
+    const adminCookie = await createAdminCookie("held-admin@junia.com");
     const authorCookie = cookieFrom(await signUp("held-author@junia.com"));
     const observerCookie = cookieFrom(await signUp("held-observer@junia.com"));
     await createCategory(adminCookie);
@@ -243,7 +234,7 @@ describe("reports and moderation queue", () => {
     expect(published.status).toBe(200);
   });
   test("handles comment reports and deleted report targets", async () => {
-    const adminCookie = await bootstrapAdmin("report-comment-admin@junia.com");
+    const adminCookie = await createAdminCookie("report-comment-admin@junia.com");
     const authorCookie = cookieFrom(await signUp("report-comment-author@junia.com"));
     const reporterCookie = cookieFrom(await signUp("report-comment-reporter@junia.com"));
     await createCategory(adminCookie);
@@ -375,7 +366,7 @@ describe("reports and moderation queue", () => {
   });
 
   test("automatically holds insulting content and exposes generic rejection feedback", async () => {
-    const adminCookie = await bootstrapAdmin("automatic-hold-admin@junia.com");
+    const adminCookie = await createAdminCookie("automatic-hold-admin@junia.com");
     const authorCookie = cookieFrom(await signUp("automatic-hold-author@junia.com"));
     const observerCookie = cookieFrom(await signUp("automatic-hold-observer@junia.com"));
     await createCategory(adminCookie);

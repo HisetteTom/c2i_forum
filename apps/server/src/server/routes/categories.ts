@@ -28,7 +28,73 @@ export function invalidateCategoryCache() {
   categoriesAllCache = null;
 }
 
-app.get("/api/forum/categories", async (c) => {
+import { createRoute, z } from "@hono/zod-openapi";
+
+const getCategoriesRoute = createRoute({
+  method: "get",
+  path: "/api/forum/categories",
+  tags: ["Categories"],
+  summary: "List forum categories",
+  request: {
+    query: z.object({
+      includeArchived: z.string().optional(),
+    }),
+  },
+  responses: {
+    200: { description: "List of categories" },
+    403: { description: "Staff access required for archived categories" },
+  },
+});
+
+const createCategoryRoute = createRoute({
+  method: "post",
+  path: "/api/forum/categories",
+  tags: ["Categories"],
+  summary: "Create a forum category (Staff only)",
+  responses: {
+    201: { description: "Category created" },
+    400: { description: "Invalid category details" },
+    403: { description: "Staff access required" },
+    409: { description: "Duplicate category slug" },
+    500: { description: "Category creation failed" },
+  },
+});
+
+const updateCategoryRoute = createRoute({
+  method: "patch",
+  path: "/api/forum/categories/{slug}",
+  tags: ["Categories"],
+  summary: "Update category (Staff only)",
+  request: {
+    params: z.object({ slug: z.string() }),
+  },
+  responses: {
+    200: { description: "Category updated" },
+    400: { description: "Invalid slug or fields" },
+    403: { description: "Staff access required" },
+    404: { description: "Category not found" },
+    500: { description: "Category update failed" },
+  },
+});
+
+const archiveCategoryRoute = createRoute({
+  method: "post",
+  path: "/api/forum/categories/{slug}/archive",
+  tags: ["Categories"],
+  summary: "Archive category (Staff only)",
+  request: {
+    params: z.object({ slug: z.string() }),
+  },
+  responses: {
+    200: { description: "Category archived" },
+    400: { description: "Invalid slug" },
+    403: { description: "Staff access required" },
+    404: { description: "Category not found" },
+    500: { description: "Archive failed" },
+  },
+});
+
+app.openapi(getCategoriesRoute, async (c) => {
   const session = c.get("forumSession");
   const includeArchived = c.req.query("includeArchived") === "true";
   const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
@@ -72,7 +138,7 @@ app.get("/api/forum/categories", async (c) => {
   return c.json({ categories: serialized });
 });
 
-app.post("/api/forum/categories", async (c) => {
+app.openapi(createCategoryRoute, async (c) => {
   const session = c.get("forumSession");
   const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
   if (!isStaff) {
@@ -152,7 +218,7 @@ app.post("/api/forum/categories", async (c) => {
   }
 });
 
-app.patch("/api/forum/categories/:slug", async (c) => {
+app.openapi(updateCategoryRoute, async (c) => {
   const session = c.get("forumSession");
   const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
   if (!isStaff) {
@@ -223,7 +289,7 @@ app.patch("/api/forum/categories/:slug", async (c) => {
   return c.json({ category: serializeCategory(updated) });
 });
 
-app.post("/api/forum/categories/:slug/archive", async (c) => {
+app.openapi(archiveCategoryRoute, async (c) => {
   const session = c.get("forumSession");
   const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
   if (!isStaff) {

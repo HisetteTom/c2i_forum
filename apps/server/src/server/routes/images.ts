@@ -1,6 +1,5 @@
 import app from "../app";
 import { env } from "@c2i_forum/env/server";
-import { z } from "zod";
 import {
   authorizeImage,
   cleanupQuarantinedImages,
@@ -13,7 +12,77 @@ const invalidImageIdError = {
   error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" },
 };
 
-app.post("/api/images/authorize", async (c) => {
+import { createRoute, z } from "@hono/zod-openapi";
+
+const authorizeImageRoute = createRoute({
+  method: "post",
+  path: "/api/images/authorize",
+  tags: ["Images"],
+  summary: "Authorize image upload",
+  responses: {
+    201: { description: "Upload authorized" },
+    400: { description: "Invalid image metadata" },
+    503: { description: "Image storage unavailable" },
+  },
+});
+
+const completeImageRoute = createRoute({
+  method: "post",
+  path: "/api/images/{id}/complete",
+  tags: ["Images"],
+  summary: "Complete image upload",
+  request: {
+    params: z.object({ id: z.string() }),
+  },
+  responses: {
+    200: { description: "Image upload completed" },
+    400: { description: "Invalid image ID or content" },
+    404: { description: "Image not found" },
+  },
+});
+
+const getImageUrlRoute = createRoute({
+  method: "get",
+  path: "/api/images/{id}/url",
+  tags: ["Images"],
+  summary: "Get presigned URL for image",
+  request: {
+    params: z.object({ id: z.string() }),
+  },
+  responses: {
+    200: { description: "Presigned URL returned" },
+    400: { description: "Invalid image ID" },
+    404: { description: "Image not found" },
+  },
+});
+
+const downloadImageRoute = createRoute({
+  method: "get",
+  path: "/api/images/{id}/download",
+  tags: ["Images"],
+  summary: "Redirect to presigned image download",
+  request: {
+    params: z.object({ id: z.string() }),
+  },
+  responses: {
+    302: { description: "Redirecting to download URL" },
+    400: { description: "Invalid image ID" },
+    404: { description: "Image not found" },
+  },
+});
+
+const cleanupImagesRoute = createRoute({
+  method: "post",
+  path: "/api/internal/images/cleanup",
+  tags: ["Images"],
+  summary: "Clean up quarantined images (Internal)",
+  responses: {
+    200: { description: "Cleaned up images count" },
+    401: { description: "Invalid authorization token" },
+  },
+});
+
+app.openapi(authorizeImageRoute, async (c) => {
   let body: unknown;
   try {
     body = await c.req.json();
@@ -40,7 +109,7 @@ app.post("/api/images/authorize", async (c) => {
   return c.json(result.authorization, 201);
 });
 
-app.post("/api/images/:id/complete", async (c) => {
+app.openapi(completeImageRoute, async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
     return c.json(invalidImageIdError, 400);
@@ -64,7 +133,7 @@ app.post("/api/images/:id/complete", async (c) => {
   return c.json({ image: result.image });
 });
 
-app.get("/api/images/:id/url", async (c) => {
+app.openapi(getImageUrlRoute, async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
     return c.json(invalidImageIdError, 400);
@@ -81,7 +150,7 @@ app.get("/api/images/:id/url", async (c) => {
   return c.json({ url: result.url, expiresIn: result.expiresIn });
 });
 
-app.get("/api/images/:id/download", async (c) => {
+app.openapi(downloadImageRoute, async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
     return c.json(invalidImageIdError, 400);
@@ -99,11 +168,11 @@ app.get("/api/images/:id/download", async (c) => {
   return c.redirect(result.url, 302);
 });
 
-app.post("/api/internal/images/cleanup", async (c) => {
-  const expectedToken = env.ADMIN_BOOTSTRAP_TOKEN ?? env.BETTER_AUTH_SECRET;
-  if (c.req.header("x-bootstrap-token") !== expectedToken) {
+app.openapi(cleanupImagesRoute, async (c) => {
+  const expectedToken = env.BETTER_AUTH_SECRET;
+  if (c.req.header("x-cleanup-token") !== expectedToken) {
     return c.json(
-      { error: { code: "BOOTSTRAP_TOKEN_INVALID", message: "Cleanup authorization failed" } },
+      { error: { code: "CLEANUP_TOKEN_INVALID", message: "Cleanup authorization failed" } },
       401,
     );
   }

@@ -14,9 +14,50 @@ const adminUserSelection = {
   updatedAt: user.updatedAt,
 };
 
+import { createRoute, z } from "@hono/zod-openapi";
+
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
-app.get("/api/forum/session", (c) => {
+const getSessionRoute = createRoute({
+  method: "get",
+  path: "/api/forum/session",
+  tags: ["Session"],
+  summary: "Get current authenticated user session",
+  responses: {
+    200: { description: "Session details" },
+  },
+});
+
+const getAdminUsersRoute = createRoute({
+  method: "get",
+  path: "/api/admin/users",
+  tags: ["Admin"],
+  summary: "List all users (Admin only)",
+  responses: {
+    200: { description: "User list" },
+    403: { description: "Admin access required" },
+  },
+});
+
+const updateAdminUserRoleRoute = createRoute({
+  method: "patch",
+  path: "/api/admin/users/{id}/role",
+  tags: ["Admin"],
+  summary: "Update user role (Admin only)",
+  request: {
+    params: z.object({ id: z.string() }),
+  },
+  responses: {
+    200: { description: "Updated user details" },
+    400: { description: "Invalid role or user ID" },
+    403: { description: "Admin access required" },
+    404: { description: "User not found" },
+    409: { description: "Role unchanged or final admin protected" },
+    500: { description: "Update failed" },
+  },
+});
+
+app.openapi(getSessionRoute, (c) => {
   const session = c.get("forumSession");
 
   return c.json({
@@ -31,7 +72,8 @@ app.get("/api/forum/session", (c) => {
     },
   });
 });
-app.get("/api/admin/users", async (c) => {
+
+app.openapi(getAdminUsersRoute, async (c) => {
   if (c.get("forumSession").user.role !== "ADMIN") {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
   }
@@ -44,7 +86,7 @@ app.get("/api/admin/users", async (c) => {
   return c.json({ users });
 });
 
-app.patch("/api/admin/users/:id/role", async (c) => {
+app.openapi(updateAdminUserRoleRoute, async (c) => {
   if (c.get("forumSession").user.role !== "ADMIN") {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
   }

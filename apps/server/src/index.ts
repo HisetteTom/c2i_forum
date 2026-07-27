@@ -2,7 +2,6 @@ import app from "./server/app";
 import { db } from "@c2i_forum/db";
 import { sql } from "drizzle-orm";
 import "./server/routes/images";
-import "./server/routes/bootstrap";
 import "./server/routes/system";
 import "./server/routes/categories";
 import "./server/routes/reports";
@@ -15,9 +14,50 @@ import "./server/routes/tickets/status";
 import "./server/routes/tickets/solution";
 import "./server/routes/tickets/read";
 
-app.get("/", (c) => c.text("OK"));
+import { createRoute, z } from "@hono/zod-openapi";
 
-app.get("/healthz", (c) => c.json({ status: "ok" }));
+const rootRoute = createRoute({
+  method: "get",
+  path: "/",
+  tags: ["System"],
+  summary: "Root health check",
+  responses: {
+    200: { description: "Returns OK" },
+  },
+});
+
+const healthRoute = createRoute({
+  method: "get",
+  path: "/healthz",
+  tags: ["System"],
+  summary: "Liveness probe",
+  responses: {
+    200: {
+      description: "Service health status",
+      content: { "application/json": { schema: z.object({ status: z.string() }) } },
+    },
+  },
+});
+
+const readyRoute = createRoute({
+  method: "get",
+  path: "/readyz",
+  tags: ["System"],
+  summary: "Readiness probe",
+  responses: {
+    200: {
+      description: "Database readiness status",
+      content: { "application/json": { schema: z.object({ status: z.string() }) } },
+    },
+    503: {
+      description: "Database not ready",
+      content: { "application/json": { schema: z.object({ status: z.string() }) } },
+    },
+  },
+});
+
+app.openapi(rootRoute, (c) => c.text("OK"));
+app.openapi(healthRoute, (c) => c.json({ status: "ok" }));
 
 // Warm up database connection pool asynchronously on server startup
 void db
@@ -34,7 +74,7 @@ let lastDbCheckTime = 0;
 let lastDbCheckSuccess = true;
 const DB_CACHE_TTL_MS = 5000;
 
-app.get("/readyz", async (c) => {
+app.openapi(readyRoute, async (c) => {
   const now = Date.now();
   if (now - lastDbCheckTime < DB_CACHE_TTL_MS) {
     return c.json(

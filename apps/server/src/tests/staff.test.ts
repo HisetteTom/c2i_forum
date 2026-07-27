@@ -9,15 +9,9 @@ describe("staff administration and audit", () => {
   test("validates role requests, handles no-ops, and demotes with another Admin present", async () => {
     const adminResponse = await signUp("role-errors-admin@junia.com");
     const adminCookie = cookieFrom(adminResponse);
-    await app.request("/api/bootstrap/admin", {
-      method: "POST",
-      headers: {
-        ...headers,
-        "x-bootstrap-token":
-          process.env.ADMIN_BOOTSTRAP_TOKEN ?? process.env.BETTER_AUTH_SECRET ?? "",
-      },
-      body: JSON.stringify({ email: "role-errors-admin@junia.com" }),
-    });
+    await db.execute(
+      sql`UPDATE "user" SET role = 'ADMIN' WHERE email = 'role-errors-admin@junia.com'`,
+    );
     const studentResponse = await signUp("role-errors-student@junia.com");
     const student = await db.query.user.findFirst({
       where: (fields, operators) => operators.eq(fields.email, "role-errors-student@junia.com"),
@@ -84,15 +78,7 @@ describe("staff administration and audit", () => {
     const adminResponse = await signUp("audit-admin@junia.com");
     await adminResponse.json();
     const adminCookie = cookieFrom(adminResponse);
-    await app.request("/api/bootstrap/admin", {
-      method: "POST",
-      headers: {
-        ...headers,
-        "x-bootstrap-token":
-          process.env.ADMIN_BOOTSTRAP_TOKEN ?? process.env.BETTER_AUTH_SECRET ?? "",
-      },
-      body: JSON.stringify({ email: "audit-admin@junia.com" }),
-    });
+    await db.execute(sql`UPDATE "user" SET role = 'ADMIN' WHERE email = 'audit-admin@junia.com'`);
 
     const studentRes = await signUp("managed-student@junia.com");
     await studentRes.json();

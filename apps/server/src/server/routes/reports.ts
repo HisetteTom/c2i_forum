@@ -7,7 +7,23 @@ import { and, eq } from "drizzle-orm";
 import { reportCreateSchema } from "../schemas";
 import { serializeReport } from "../session";
 
-app.post("/api/forum/reports", async (c) => {
+import { createRoute } from "@hono/zod-openapi";
+
+const createReportRoute = createRoute({
+  method: "post",
+  path: "/api/forum/reports",
+  tags: ["Reports"],
+  summary: "Create a report for ticket or comment",
+  responses: {
+    201: { description: "Report created" },
+    400: { description: "Invalid report details" },
+    404: { description: "Report target not found" },
+    409: { description: "Duplicate open report exists" },
+    500: { description: "Report creation failed" },
+  },
+});
+
+app.openapi(createReportRoute, async (c) => {
   const session = c.get("forumSession");
   let body: unknown;
   try {

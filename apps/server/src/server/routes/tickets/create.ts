@@ -16,7 +16,23 @@ const inactiveCategoryError = {
   error: { code: "CATEGORY_INACTIVE", message: "Category is archived" },
 };
 
-app.post("/api/tickets", async (c) => {
+import { createRoute } from "@hono/zod-openapi";
+
+const createTicketRoute = createRoute({
+  method: "post",
+  path: "/api/tickets",
+  tags: ["Tickets"],
+  summary: "Create a new ticket",
+  responses: {
+    201: { description: "Ticket created" },
+    400: { description: "Invalid ticket parameters or image references" },
+    404: { description: "Category not found" },
+    409: { description: "Category inactive or duplicate submission" },
+    500: { description: "Ticket creation failed" },
+  },
+});
+
+app.openapi(createTicketRoute, async (c) => {
   let body: unknown;
   try {
     body = await c.req.json();
