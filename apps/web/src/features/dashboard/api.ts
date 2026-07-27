@@ -1,6 +1,24 @@
 import { env } from "@c2i_forum/env/web";
 import type { Language } from "@/lib/i18n-core";
 
+export interface ForumCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  isActive: boolean;
+}
+
+export async function readCategories(includeArchived: boolean): Promise<ForumCategory[]> {
+  const url = new URL("/api/forum/categories", env.VITE_SERVER_URL);
+  if (includeArchived) url.searchParams.set("includeArchived", "true");
+
+  const response = await fetch(url, { credentials: "include" });
+  if (!response.ok) throw new Error("Category request failed");
+  const body = (await response.json()) as { categories: ForumCategory[] };
+  return body.categories;
+}
+
 export function buildTicketListUrl({
   activeNav,
   activeCategory,

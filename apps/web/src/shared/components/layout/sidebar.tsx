@@ -10,7 +10,7 @@ import {
   HudUser,
   HudUsersGroup,
 } from "@/shared/components/hud/hud-icons";
-import type { ForumCategory } from "@/features/admin/category-management";
+import type { ForumCategory } from "@/features/dashboard/api";
 import { useI18n } from "@/lib/i18n";
 import { useTelemetry, logTelemetry } from "@/lib/telemetry";
 

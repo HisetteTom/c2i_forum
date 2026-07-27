@@ -6,27 +6,10 @@ import { useI18n } from "@/lib/i18n";
 import { queryClient } from "@/lib/query-client";
 import { cn } from "@c2i_forum/ui/lib/utils";
 
+import { readCategories, type ForumCategory } from "@/features/dashboard/api";
 import { HudArchives, HudPlus, HudTerminal } from "@/shared/components/hud/hud-icons";
 
-export interface ForumCategory {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  isActive: boolean;
-}
-
 const categoriesUrl = new URL("/api/forum/categories", env.VITE_SERVER_URL);
-
-async function readCategories(includeArchived: boolean): Promise<ForumCategory[]> {
-  const url = new URL(categoriesUrl);
-  if (includeArchived) url.searchParams.set("includeArchived", "true");
-
-  const response = await fetch(url, { credentials: "include" });
-  if (!response.ok) throw new Error("Category request failed");
-  const body = (await response.json()) as { categories: ForumCategory[] };
-  return body.categories;
-}
 
 async function categoryMutationError(response: Response, fallback: string) {
   const data = (await response.json().catch(() => null)) as {

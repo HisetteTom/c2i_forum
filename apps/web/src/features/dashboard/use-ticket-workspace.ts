@@ -3,9 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
 import { logTelemetry } from "@/lib/telemetry";
-import type { ForumCategory } from "@/features/admin/category-management";
 import { useSearch } from "@tanstack/react-router";
-import { buildTicketListUrl } from "@/features/dashboard/api";
+import { buildTicketListUrl, readCategories } from "@/features/dashboard/api";
 import type { StatusHistoryEntry, Ticket, TicketListResponse } from "./types";
 
 const AVAILABLE_STATUS_TRANSITIONS: Record<Ticket["status"], Ticket["status"][]> = {
@@ -121,13 +120,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   });
   const categoryQuery = useQuery({
     queryKey: ["forum-categories", "all"],
-    queryFn: async () => {
-      const url = new URL("/api/forum/categories", env.VITE_SERVER_URL);
-      url.searchParams.set("includeArchived", "true");
-      const response = await fetch(url, { credentials: "include" });
-      if (!response.ok) throw new Error("Category request failed");
-      return ((await response.json()) as { categories: ForumCategory[] }).categories;
-    },
+    queryFn: () => readCategories(true),
   });
   const categories = categoryQuery.data ?? [];
   const activeCategories = categories.filter((category) => category.isActive);
