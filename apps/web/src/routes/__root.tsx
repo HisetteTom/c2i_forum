@@ -2,9 +2,9 @@ import { Toaster } from "@c2i_forum/ui/components/sonner";
 import { HeadContent, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
-import Header from "@/components/header";
+import Header from "@/shared/components/layout/header";
 import { I18nProvider } from "@/lib/i18n";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/shared/components/layout/theme-provider";
 
 import "../index.css";
 
