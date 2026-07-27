@@ -5,6 +5,15 @@ import { user } from "@c2i_forum/db/schema/auth";
 import { asc, count, eq, sql } from "drizzle-orm";
 import { roleUpdateSchema } from "../schemas";
 
+const adminUserSelection = {
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  createdAt: user.createdAt,
+  updatedAt: user.updatedAt,
+};
+
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 app.get("/api/forum/session", (c) => {
@@ -28,14 +37,7 @@ app.get("/api/admin/users", async (c) => {
   }
 
   const users = await db
-    .select({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
-    })
+    .select(adminUserSelection)
     .from(user)
     .orderBy(asc(user.name), asc(user.email), asc(user.id));
 
@@ -69,14 +71,7 @@ app.patch("/api/admin/users/:id/role", async (c) => {
   const result = await db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(22062027)`);
     const [target] = await tx
-      .select({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
-      })
+      .select(adminUserSelection)
       .from(user)
       .where(eq(user.id, userId))
       .limit(1);
@@ -96,14 +91,7 @@ app.patch("/api/admin/users/:id/role", async (c) => {
       .update(user)
       .set({ role: parsed.data.role, updatedAt: new Date() })
       .where(eq(user.id, userId))
-      .returning({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
-      });
+      .returning(adminUserSelection);
     return updated ? { kind: "updated" as const, user: updated } : { kind: "failed" as const };
   });
 
