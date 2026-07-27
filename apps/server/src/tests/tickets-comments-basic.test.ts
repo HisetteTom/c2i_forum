@@ -75,17 +75,37 @@ describe("ticket discovery", () => {
     });
     expect(closeResponse.status).toBe(200);
 
+    const setClosedSolutionResponse = await app.request(`/api/tickets/${ticketId}/solution`, {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({ commentId: studentCommentBody.comment.id }),
+    });
     const clearClosedSolutionResponse = await app.request(`/api/tickets/${ticketId}/solution`, {
       method: "DELETE",
       headers: { origin, cookie: studentCookie },
     });
+    expect(setClosedSolutionResponse.status).toBe(409);
     expect(clearClosedSolutionResponse.status).toBe(409);
     const closedCommentResponse = await app.request(`/api/tickets/${ticketId}/comments`, {
       method: "POST",
       headers: { ...headers, cookie: studentCookie },
       body: JSON.stringify({ body: "A follow-up after closure." }),
     });
+    const closedDeleteResponse = await app.request(
+      `/api/tickets/${ticketId}/comments/${studentCommentBody.comment.id}`,
+      { method: "DELETE", headers: { origin, cookie: studentCookie } },
+    );
+    const closedEditResponse = await app.request(
+      `/api/tickets/${ticketId}/comments/${studentCommentBody.comment.id}`,
+      {
+        method: "PATCH",
+        headers: { ...headers, cookie: studentCookie },
+        body: JSON.stringify({ body: "Cannot edit closed discussion." }),
+      },
+    );
     expect(closedCommentResponse.status).toBe(409);
+    expect(closedEditResponse.status).toBe(409);
+    expect(closedDeleteResponse.status).toBe(409);
   });
   test("serializes concurrent staff replies into one initial status transition", async () => {
     const adminCookie = await createStaffCookie();

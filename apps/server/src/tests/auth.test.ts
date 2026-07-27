@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import app from "../index";
+import { isJuniaEmail } from "@c2i_forum/auth/policy";
 import { db, sql } from "./test-utils";
 import {
   headers,
@@ -14,6 +15,16 @@ import { resetDatabase } from "./test-utils";
 beforeEach(resetDatabase);
 
 describe("authenticated forum entry", () => {
+  test("applies exact Junia domain boundaries", () => {
+    expect(isJuniaEmail("  User@JUNIA.COM ")).toBe(true);
+    expect(isJuniaEmail("user@engineering.junia.com")).toBe(true);
+    expect(isJuniaEmail("user@junia.com.evil.test")).toBe(false);
+    expect(isJuniaEmail("user@notjunia.com")).toBe(false);
+    expect(isJuniaEmail("@junia.com")).toBe(false);
+    expect(isJuniaEmail("user@")).toBe(false);
+    expect(isJuniaEmail("not-an-email")).toBe(false);
+  });
+
   test("accepts Junia root and subdomain addresses with the student role", async () => {
     const rootResponse = await signUp("root-user@junia.com");
     const subdomainResponse = await signUp("subdomain-user@engineering.junia.com");
@@ -77,6 +88,16 @@ describe("authenticated forum entry", () => {
       role: "STUDENT",
     });
     expect(forumSession.user).not.toHaveProperty("password");
+  });
+
+  test("rejects a session whose User record no longer exists", async () => {
+    const signUpResponse = await signUp("deleted-session-user@junia.com");
+    const cookie = cookieFrom(signUpResponse);
+    await db.execute(sql`DELETE FROM "user" WHERE email = 'deleted-session-user@junia.com'`);
+    const response = await app.request("/api/forum/session", {
+      headers: { origin, cookie },
+    });
+    expect(response.status).toBe(401);
   });
 
   test("signs out and rejects protected requests without a session", async () => {

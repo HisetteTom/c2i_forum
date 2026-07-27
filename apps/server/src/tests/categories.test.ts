@@ -6,11 +6,48 @@ import { resetDatabase } from "./test-utils";
 beforeEach(resetDatabase);
 
 describe("category administration", () => {
+  test("rejects invalid bootstrap authorization and requests", async () => {
+    const token = process.env.ADMIN_BOOTSTRAP_TOKEN ?? process.env.BETTER_AUTH_SECRET ?? "";
+    const invalidToken = await app.request("/api/bootstrap/admin", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ email: "missing@junia.com" }),
+    });
+    const invalidBody = await app.request("/api/bootstrap/admin", {
+      method: "POST",
+      headers: { ...headers, "x-bootstrap-token": token },
+      body: "{",
+    });
+    const invalidEmail = await app.request("/api/bootstrap/admin", {
+      method: "POST",
+      headers: { ...headers, "x-bootstrap-token": token },
+      body: JSON.stringify({ email: "outside@example.com" }),
+    });
+    const unknownUser = await app.request("/api/bootstrap/admin", {
+      method: "POST",
+      headers: { ...headers, "x-bootstrap-token": token },
+      body: JSON.stringify({ email: "missing@junia.com" }),
+    });
+
+    expect(invalidToken.status).toBe(401);
+    expect(invalidBody.status).toBe(400);
+    expect(invalidEmail.status).toBe(400);
+    expect(unknownUser.status).toBe(404);
+  });
+
   test("bootstraps exactly one first Admin without elevating registration", async () => {
     const studentResponse = await signUp("student@junia.com");
     const studentCookie = cookieFrom(studentResponse);
     const emptyResponse = await app.request("/api/forum/categories", {
       headers: { origin, cookie: studentCookie },
+    });
+    const archivedForbiddenResponse = await app.request(
+      "/api/forum/categories?includeArchived=true",
+      { headers: { origin, cookie: studentCookie } },
+    );
+    const archiveForbiddenResponse = await app.request("/api/forum/categories/missing/archive", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
     });
     const forbiddenResponse = await app.request("/api/forum/categories", {
       method: "POST",
@@ -46,6 +83,8 @@ describe("category administration", () => {
     };
 
     expect(emptyResponse.status).toBe(200);
+    expect(archivedForbiddenResponse.status).toBe(403);
+    expect(archiveForbiddenResponse.status).toBe(403);
     expect(emptyCategories.categories).toEqual([]);
     expect(forbiddenResponse.status).toBe(403);
     expect(forbidden.error.code).toBe("FORBIDDEN");
@@ -100,6 +139,79 @@ describe("category administration", () => {
     expect(response.status).toBe(201);
     const body = (await response.json()) as { category: { slug: string } };
     expect(body.category.slug).toBe("help-desk");
+  });
+
+  test("rejects malformed category requests and missing categories", async () => {
+    const adminCookie = cookieFrom(await signUp("category-errors@junia.com"));
+    await app.request("/api/bootstrap/admin", {
+      method: "POST",
+      headers: {
+        ...headers,
+        "x-bootstrap-token":
+          process.env.ADMIN_BOOTSTRAP_TOKEN ?? process.env.BETTER_AUTH_SECRET ?? "",
+      },
+      body: JSON.stringify({ email: "category-errors@junia.com" }),
+    });
+    const request = (url: string, init: RequestInit = {}) =>
+      app.request(url, { ...init, headers: { ...headers, cookie: adminCookie, ...init.headers } });
+
+    expect((await request("/api/forum/categories", { method: "POST", body: "{" })).status).toBe(
+      400,
+    );
+    expect(
+      (
+        await request("/api/forum/categories", {
+          method: "POST",
+          body: JSON.stringify({ name: "", slug: "bad" }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await request("/api/forum/categories", {
+          method: "POST",
+          body: JSON.stringify({ name: "Category", slug: "BAD" }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await request("/api/forum/categories/missing", {
+          method: "PATCH",
+          body: JSON.stringify({ name: "Renamed" }),
+        })
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await request("/api/forum/categories/missing", {
+          method: "PATCH",
+          body: "{",
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await request("/api/forum/categories/bad_slug", {
+          method: "PATCH",
+          body: JSON.stringify({ name: "Renamed" }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await request("/api/forum/categories/missing/archive", {
+          method: "POST",
+        })
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await request("/api/forum/categories/bad_slug/archive", {
+          method: "POST",
+        })
+      ).status,
+    ).toBe(400);
   });
 
   test("keeps slugs stable and archives categories instead of deleting them", async () => {

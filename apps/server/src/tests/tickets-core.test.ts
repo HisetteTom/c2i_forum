@@ -14,6 +14,33 @@ describe("ticket discovery", () => {
     expect(detailResponse.status).toBe(401);
   });
 
+  test("rejects malformed listing, cursor, detail, and create requests", async () => {
+    const studentCookie = cookieFrom(await signUp("ticket-query-errors@junia.com"));
+    const invalidQuery = await app.request("/api/tickets?limit=0", {
+      headers: { origin, cookie: studentCookie },
+    });
+    const invalidCursor = await app.request("/api/tickets?cursor=not-a-cursor", {
+      headers: { origin, cookie: studentCookie },
+    });
+    const invalidId = await app.request("/api/tickets/not-a-uuid", {
+      headers: { origin, cookie: studentCookie },
+    });
+    const missingId = await app.request("/api/tickets/00000000-0000-4000-8000-000000000099", {
+      headers: { origin, cookie: studentCookie },
+    });
+    const malformedCreate = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: "{",
+    });
+
+    expect(invalidQuery.status).toBe(400);
+    expect(invalidCursor.status).toBe(400);
+    expect(invalidId.status).toBe(400);
+    expect(missingId.status).toBe(404);
+    expect(malformedCreate.status).toBe(400);
+  });
+
   test("creates a bounded OPEN Ticket in an active Category", async () => {
     const adminCookie = await createStaffCookie();
     await createCategory(adminCookie, "networking");
@@ -129,6 +156,11 @@ describe("ticket discovery", () => {
       categorySlug: "networking",
     });
     const validBody = (await validResponse.json()) as { ticket: { id: string } };
+    const duplicateResponse = await request({
+      title: "Immutable request",
+      body: "Original support context.",
+      categorySlug: "networking",
+    });
     const patchResponse = await app.request(`/api/tickets/${validBody.ticket.id}`, {
       method: "PATCH",
       headers: { ...headers, cookie: studentCookie },
@@ -155,6 +187,7 @@ describe("ticket discovery", () => {
     expect(missingCategoryBody.error.code).toBe("CATEGORY_NOT_FOUND");
     expect(archivedCategoryBody.error.code).toBe("CATEGORY_INACTIVE");
     expect(validResponse.status).toBe(201);
+    expect(duplicateResponse.status).toBe(409);
     expect(patchResponse.status).toBe(404);
     expect(deleteResponse.status).toBe(404);
   });

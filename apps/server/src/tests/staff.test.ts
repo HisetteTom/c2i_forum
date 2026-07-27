@@ -6,6 +6,80 @@ import { resetDatabase } from "./test-utils";
 beforeEach(resetDatabase);
 
 describe("staff administration and audit", () => {
+  test("validates role requests, handles no-ops, and demotes with another Admin present", async () => {
+    const adminResponse = await signUp("role-errors-admin@junia.com");
+    const adminCookie = cookieFrom(adminResponse);
+    await app.request("/api/bootstrap/admin", {
+      method: "POST",
+      headers: {
+        ...headers,
+        "x-bootstrap-token":
+          process.env.ADMIN_BOOTSTRAP_TOKEN ?? process.env.BETTER_AUTH_SECRET ?? "",
+      },
+      body: JSON.stringify({ email: "role-errors-admin@junia.com" }),
+    });
+    const studentResponse = await signUp("role-errors-student@junia.com");
+    const student = await db.query.user.findFirst({
+      where: (fields, operators) => operators.eq(fields.email, "role-errors-student@junia.com"),
+    });
+    await signUp("role-errors-second@junia.com");
+    const secondAdmin = await db.query.user.findFirst({
+      where: (fields, operators) => operators.eq(fields.email, "role-errors-second@junia.com"),
+    });
+    if (!student || !secondAdmin) throw new Error("Role fixtures were not created");
+    await db.execute(
+      sql`UPDATE "user" SET role = 'ADMIN' WHERE email = 'role-errors-second@junia.com'`,
+    );
+
+    const forbidden = await app.request(`/api/admin/users/${student.id}/role`, {
+      method: "PATCH",
+      headers: { ...headers, cookie: cookieFrom(await signUp("role-errors-observer@junia.com")) },
+      body: JSON.stringify({ role: "TECHNICIAN" }),
+    });
+    const invalidId = await app.request("/api/admin/users/%20/role", {
+      method: "PATCH",
+      headers: { ...headers, cookie: adminCookie },
+      body: JSON.stringify({ role: "STUDENT" }),
+    });
+    const malformed = await app.request(`/api/admin/users/${student.id}/role`, {
+      method: "PATCH",
+      headers: { ...headers, cookie: adminCookie },
+      body: "{",
+    });
+    const invalidRole = await app.request(`/api/admin/users/${student.id}/role`, {
+      method: "PATCH",
+      headers: { ...headers, cookie: adminCookie },
+      body: JSON.stringify({ role: "OWNER" }),
+    });
+    const missing = await app.request(
+      "/api/admin/users/00000000-0000-4000-8000-000000000099/role",
+      {
+        method: "PATCH",
+        headers: { ...headers, cookie: adminCookie },
+        body: JSON.stringify({ role: "STUDENT" }),
+      },
+    );
+    const unchanged = await app.request(`/api/admin/users/${student.id}/role`, {
+      method: "PATCH",
+      headers: { ...headers, cookie: adminCookie },
+      body: JSON.stringify({ role: "STUDENT" }),
+    });
+    const demoted = await app.request(`/api/admin/users/${secondAdmin.id}/role`, {
+      method: "PATCH",
+      headers: { ...headers, cookie: adminCookie },
+      body: JSON.stringify({ role: "TECHNICIAN" }),
+    });
+
+    expect(studentResponse.status).toBe(200);
+    expect(forbidden.status).toBe(403);
+    expect(invalidId.status).toBe(400);
+    expect(malformed.status).toBe(400);
+    expect(invalidRole.status).toBe(400);
+    expect(missing.status).toBe(404);
+    expect(unchanged.status).toBe(409);
+    expect(demoted.status).toBe(200);
+  });
+
   test("secures role management, protects the final Admin, and exposes status history to staff", async () => {
     const adminResponse = await signUp("audit-admin@junia.com");
     await adminResponse.json();

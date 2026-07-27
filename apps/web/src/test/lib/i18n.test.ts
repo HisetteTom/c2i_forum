@@ -24,6 +24,13 @@ describe("forum language contract", () => {
   test("selects French browser preferences and falls back to English", () => {
     expect(getInitialLanguage(storage(), ["de-DE", "fr-CA"])).toBe("fr");
     expect(getInitialLanguage(storage(), ["de-DE"])).toBe("en");
+    expect(getInitialLanguage(storage({ [languageStorageKey]: "de" }), ["de-DE"])).toBe("en");
+    const failingStorage = {
+      getItem: () => {
+        throw new Error("storage unavailable");
+      },
+    } as unknown as Storage;
+    expect(getInitialLanguage(failingStorage, ["fr-FR"])).toBe("fr");
   });
 
   test("persists an explicit language selection", () => {

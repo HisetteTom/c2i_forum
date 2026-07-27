@@ -3,7 +3,7 @@ import app from "../index";
 import { db, sql, headers, origin, signUp, cookieFrom } from "./test-utils";
 import { createStaffCookie, createCategory } from "./ticket-fixtures";
 import sharp from "sharp";
-import { getImageStorage } from "../images";
+import { getImageStorage, setImageStorageForTests } from "../images";
 import { resetDatabase } from "./test-utils";
 
 beforeEach(resetDatabase);
@@ -93,6 +93,77 @@ describe("ticket discovery", () => {
     expect(downloadResponse.status).toBe(302);
     expect(downloadResponse.headers.get("location")).toContain("download=diagnostic.png");
   });
+  test("returns storage unavailable when upload authorization cannot reach storage", async () => {
+    const adminCookie = await createStaffCookie();
+    await createCategory(adminCookie, "image-storage-errors");
+    const studentCookie = cookieFrom(await signUp("image-storage-errors@junia.com"));
+    setImageStorageForTests({
+      createUploadUrl: async () => {
+        throw new Error("storage offline");
+      },
+      createDownloadUrl: async () => "memory://unused",
+      get: async () => {
+        throw new Error("unused");
+      },
+      put: async () => undefined,
+      head: async () => ({ contentLength: 0 }),
+      delete: async () => undefined,
+    });
+    const response = await app.request("/api/images/authorize", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({ fileName: "offline.png", contentType: "image/png", size: 1 }),
+    });
+    expect(response.status).toBe(503);
+  });
+
+  test("validates image metadata, identifiers, and cleanup authorization", async () => {
+    const adminCookie = await createStaffCookie();
+    await createCategory(adminCookie, "image-errors");
+    const studentCookie = cookieFrom(await signUp("image-errors@junia.com"));
+    const request = (url: string, init: RequestInit = {}) =>
+      app.request(url, {
+        ...init,
+        headers: { ...headers, cookie: studentCookie, ...init.headers },
+      });
+
+    expect((await request("/api/images/authorize", { method: "POST", body: "{" })).status).toBe(
+      400,
+    );
+    expect(
+      (
+        await request("/api/images/authorize", {
+          method: "POST",
+          body: JSON.stringify({ fileName: "x.svg", contentType: "image/svg+xml", size: 1 }),
+        })
+      ).status,
+    ).toBe(400);
+    expect((await request("/api/images/not-a-uuid/complete", { method: "POST" })).status).toBe(400);
+    expect((await request("/api/images/not-a-uuid/url")).status).toBe(400);
+    expect((await request("/api/images/not-a-uuid/download")).status).toBe(400);
+    expect(
+      (
+        await request("/api/images/00000000-0000-4000-8000-000000000099/complete", {
+          method: "POST",
+        })
+      ).status,
+    ).toBe(404);
+    expect((await request("/api/images/00000000-0000-4000-8000-000000000099/url")).status).toBe(
+      404,
+    );
+    expect(
+      (await request("/api/images/00000000-0000-4000-8000-000000000099/download")).status,
+    ).toBe(404);
+    expect(
+      (
+        await app.request("/api/internal/images/cleanup", {
+          method: "POST",
+          headers: { "x-bootstrap-token": "wrong" },
+        })
+      ).status,
+    ).toBe(401);
+  });
+
   test("rejects external or invalid content and cleans expired quarantine uploads", async () => {
     const unauthenticatedResponse = await app.request("/api/images/authorize", {
       method: "POST",
@@ -112,6 +183,16 @@ describe("ticket discovery", () => {
     const authorization = (await authorizationResponse.json()) as {
       image: { id: string; objectKey: string };
     };
+    const unfinishedTicketResponse = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({
+        title: "Unfinished image",
+        body: `![unfinished](attachment://${authorization.image.id})`,
+        categorySlug: "accounts",
+      }),
+    });
+    expect(unfinishedTicketResponse.status).toBe(400);
     await getImageStorage().put(authorization.image.objectKey, {
       body: new TextEncoder().encode("nope"),
       contentType: "image/png",
@@ -122,6 +203,25 @@ describe("ticket discovery", () => {
       headers: { origin, cookie: studentCookie },
     });
     expect(completeResponse.status).toBe(400);
+
+    const mismatchAuthorizationResponse = await app.request("/api/images/authorize", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({ fileName: "mismatch.png", contentType: "image/png", size: 4 }),
+    });
+    const mismatchAuthorization = (await mismatchAuthorizationResponse.json()) as {
+      image: { id: string; objectKey: string };
+    };
+    await getImageStorage().put(mismatchAuthorization.image.objectKey, {
+      body: new Uint8Array([1]),
+      contentType: "image/png",
+      contentLength: 1,
+    });
+    const mismatchCompleteResponse = await app.request(
+      `/api/images/${mismatchAuthorization.image.id}/complete`,
+      { method: "POST", headers: { origin, cookie: studentCookie } },
+    );
+    expect(mismatchCompleteResponse.status).toBe(400);
 
     const externalResponse = await app.request("/api/tickets", {
       method: "POST",
@@ -152,5 +252,14 @@ describe("ticket discovery", () => {
     });
     expect(cleanupResponse.status).toBe(200);
     expect((await cleanupResponse.json()) as { deleted: number }).toMatchObject({ deleted: 1 });
+    const emptyCleanupResponse = await app.request("/api/internal/images/cleanup", {
+      method: "POST",
+      headers: {
+        "x-bootstrap-token":
+          process.env.ADMIN_BOOTSTRAP_TOKEN ?? process.env.BETTER_AUTH_SECRET ?? "",
+      },
+    });
+    expect(emptyCleanupResponse.status).toBe(200);
+    expect((await emptyCleanupResponse.json()) as { deleted: number }).toEqual({ deleted: 0 });
   });
 });

@@ -29,6 +29,16 @@ describe("local abuse protection", () => {
     });
   });
 
+  test("rejects an oversized declared Content-Length before reading the body", async () => {
+    const cookie = await createStaffCookie();
+    const response = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie, "content-length": "70000" },
+      body: JSON.stringify({ title: "Too large", body: "small", categorySlug: "networking" }),
+    });
+    expect(response.status).toBe(413);
+  });
+
   test("rejects oversized JSON before ticket creation", async () => {
     const adminCookie = await createStaffCookie();
     await createCategory(adminCookie, "networking");

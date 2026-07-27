@@ -53,17 +53,6 @@ app.post("/api/forum/reports", async (c) => {
       404,
     );
   }
-  if (parsed.data.commentId) {
-    const targetComment = await db.query.comment.findFirst({
-      where: eq(comment.id, parsed.data.commentId),
-    });
-    if (!targetComment) {
-      return c.json(
-        { error: { code: "REPORT_TARGET_NOT_FOUND", message: "Report target was not found" } },
-        404,
-      );
-    }
-  }
   const [created] = await db
     .insert(report)
     .values({

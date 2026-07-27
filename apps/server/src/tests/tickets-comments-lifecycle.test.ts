@@ -88,6 +88,17 @@ describe("ticket discovery", () => {
       },
     );
     expect(editRedactedResponse.status).toBe(409);
+    const deleteRedactedResponse = await app.request(
+      `/api/tickets/${ticketId}/comments/${authorComment.comment.id}`,
+      { method: "DELETE", headers: { origin, cookie: authorCookie } },
+    );
+    const solutionRedactedResponse = await app.request(`/api/tickets/${ticketId}/solution`, {
+      method: "POST",
+      headers: { ...headers, cookie: authorCookie },
+      body: JSON.stringify({ commentId: authorComment.comment.id }),
+    });
+    expect(deleteRedactedResponse.status).toBe(409);
+    expect(solutionRedactedResponse.status).toBe(500);
 
     const solutionCommentResponse = await app.request(`/api/tickets/${ticketId}/comments`, {
       method: "POST",
@@ -134,6 +145,11 @@ describe("ticket discovery", () => {
       },
     );
     expect(protectedEditResponse.status).toBe(409);
+    const protectedDeleteResponse = await app.request(
+      `/api/tickets/${ticketId}/comments/${followUp.comment.id}`,
+      { method: "DELETE", headers: { origin, cookie: observerCookie } },
+    );
+    expect(protectedDeleteResponse.status).toBe(409);
 
     const clearResponse = await app.request(`/api/tickets/${ticketId}/solution`, {
       method: "DELETE",
@@ -211,6 +227,179 @@ describe("ticket discovery", () => {
       ]),
     );
   });
+  test("covers malformed discussion requests and missing lifecycle targets", async () => {
+    const adminCookie = await createStaffCookie();
+    await createCategory(adminCookie, "discussion-errors");
+    const authorCookie = cookieFrom(await signUp("discussion-errors-author@junia.com"));
+    const observerCookie = cookieFrom(await signUp("discussion-errors-observer@junia.com"));
+    const ticketResponse = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie: authorCookie },
+      body: JSON.stringify({
+        title: "Discussion errors",
+        body: "A ticket.",
+        categorySlug: "discussion-errors",
+      }),
+    });
+    const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
+    const ticketId = ticketBody.ticket.id;
+    const invalidCommentId = await app.request("/api/tickets/not-a-uuid/comments", {
+      method: "POST",
+      headers: { ...headers, cookie: authorCookie },
+      body: JSON.stringify({ body: "Comment" }),
+    });
+    const malformedComment = await app.request(`/api/tickets/${ticketId}/comments`, {
+      method: "POST",
+      headers: { ...headers, cookie: authorCookie },
+      body: "{",
+    });
+    const missingTicketComment = await app.request(
+      "/api/tickets/00000000-0000-4000-8000-000000000099/comments",
+      {
+        method: "POST",
+        headers: { ...headers, cookie: authorCookie },
+        body: JSON.stringify({ body: "Missing ticket" }),
+      },
+    );
+    const commentResponse = await app.request(`/api/tickets/${ticketId}/comments`, {
+      method: "POST",
+      headers: { ...headers, cookie: authorCookie },
+      body: JSON.stringify({ body: "Original comment" }),
+    });
+    const commentBody = (await commentResponse.json()) as { comment: { id: string } };
+    const duplicateComment = await app.request(`/api/tickets/${ticketId}/comments`, {
+      method: "POST",
+      headers: { ...headers, cookie: authorCookie },
+      body: JSON.stringify({ body: "Original comment" }),
+    });
+    const invalidMutationId = await app.request(`/api/tickets/${ticketId}/comments/not-a-uuid`, {
+      method: "PATCH",
+      headers: { ...headers, cookie: authorCookie },
+      body: JSON.stringify({ body: "Changed" }),
+    });
+    const malformedMutation = await app.request(
+      `/api/tickets/${ticketId}/comments/${commentBody.comment.id}`,
+      { method: "PATCH", headers: { ...headers, cookie: authorCookie }, body: "{" },
+    );
+    const missingMutation = await app.request(
+      `/api/tickets/${ticketId}/comments/00000000-0000-4000-8000-000000000099`,
+      {
+        method: "PATCH",
+        headers: { ...headers, cookie: authorCookie },
+        body: JSON.stringify({ body: "Changed" }),
+      },
+    );
+    const forbiddenDelete = await app.request(
+      `/api/tickets/${ticketId}/comments/${commentBody.comment.id}`,
+      { method: "DELETE", headers: { origin, cookie: observerCookie } },
+    );
+    const missingDelete = await app.request(
+      `/api/tickets/${ticketId}/comments/00000000-0000-4000-8000-000000000099`,
+      { method: "DELETE", headers: { origin, cookie: authorCookie } },
+    );
+    const invalidSolutionId = await app.request("/api/tickets/not-a-uuid/solution", {
+      method: "POST",
+      headers: { ...headers, cookie: authorCookie },
+      body: JSON.stringify({ commentId: commentBody.comment.id }),
+    });
+    const malformedSolution = await app.request(`/api/tickets/${ticketId}/solution`, {
+      method: "POST",
+      headers: { ...headers, cookie: authorCookie },
+      body: "{",
+    });
+    const forbiddenSolution = await app.request(`/api/tickets/${ticketId}/solution`, {
+      method: "POST",
+      headers: { ...headers, cookie: observerCookie },
+      body: JSON.stringify({ commentId: commentBody.comment.id }),
+    });
+    const missingSolution = await app.request(`/api/tickets/${ticketId}/solution`, {
+      method: "POST",
+      headers: { ...headers, cookie: authorCookie },
+      body: JSON.stringify({ commentId: "00000000-0000-4000-8000-000000000099" }),
+    });
+    const missingTicketSolution = await app.request(
+      "/api/tickets/00000000-0000-4000-8000-000000000099/solution",
+      {
+        method: "POST",
+        headers: { ...headers, cookie: authorCookie },
+        body: JSON.stringify({ commentId: commentBody.comment.id }),
+      },
+    );
+    const invalidClearId = await app.request("/api/tickets/not-a-uuid/solution", {
+      method: "DELETE",
+      headers: { origin, cookie: authorCookie },
+    });
+    const forbiddenClear = await app.request(`/api/tickets/${ticketId}/solution`, {
+      method: "DELETE",
+      headers: { origin, cookie: observerCookie },
+    });
+    const missingTicketClear = await app.request(
+      "/api/tickets/00000000-0000-4000-8000-000000000099/solution",
+      { method: "DELETE", headers: { origin, cookie: authorCookie } },
+    );
+    const invalidStatusId = await app.request("/api/tickets/not-a-uuid/status", {
+      method: "POST",
+      headers: { ...headers, cookie: adminCookie },
+      body: JSON.stringify({ status: "IN_PROGRESS" }),
+    });
+    const forbiddenStatus = await app.request(`/api/tickets/${ticketId}/status`, {
+      method: "POST",
+      headers: { ...headers, cookie: observerCookie },
+      body: JSON.stringify({ status: "IN_PROGRESS" }),
+    });
+    const malformedStatus = await app.request(`/api/tickets/${ticketId}/status`, {
+      method: "POST",
+      headers: { ...headers, cookie: adminCookie },
+      body: "{",
+    });
+    const unchangedStatus = await app.request(`/api/tickets/${ticketId}/status`, {
+      method: "POST",
+      headers: { ...headers, cookie: adminCookie },
+      body: JSON.stringify({ status: "OPEN" }),
+    });
+    const missingStatus = await app.request(
+      "/api/tickets/00000000-0000-4000-8000-000000000099/status",
+      {
+        method: "POST",
+        headers: { ...headers, cookie: adminCookie },
+        body: JSON.stringify({ status: "IN_PROGRESS" }),
+      },
+    );
+    const invalidHistoryId = await app.request("/api/tickets/not-a-uuid/status-history", {
+      headers: { origin, cookie: adminCookie },
+    });
+    const missingHistory = await app.request(
+      "/api/tickets/00000000-0000-4000-8000-000000000099/status-history",
+      { headers: { origin, cookie: adminCookie } },
+    );
+
+    expect(invalidCommentId.status).toBe(400);
+    expect(malformedComment.status).toBe(400);
+    expect(missingTicketComment.status).toBe(404);
+    expect(commentResponse.status).toBe(201);
+    expect(duplicateComment.status).toBe(409);
+    expect(invalidMutationId.status).toBe(400);
+    expect(malformedMutation.status).toBe(400);
+    expect(missingMutation.status).toBe(404);
+    expect(forbiddenDelete.status).toBe(403);
+    expect(missingDelete.status).toBe(404);
+    expect(invalidSolutionId.status).toBe(400);
+    expect(malformedSolution.status).toBe(400);
+    expect(forbiddenSolution.status).toBe(403);
+    expect(missingSolution.status).toBe(404);
+    expect(missingTicketSolution.status).toBe(404);
+    expect(invalidClearId.status).toBe(400);
+    expect(forbiddenClear.status).toBe(403);
+    expect(missingTicketClear.status).toBe(404);
+    expect(invalidStatusId.status).toBe(400);
+    expect(forbiddenStatus.status).toBe(403);
+    expect(malformedStatus.status).toBe(400);
+    expect(unchangedStatus.status).toBe(409);
+    expect(missingStatus.status).toBe(404);
+    expect(invalidHistoryId.status).toBe(400);
+    expect(missingHistory.status).toBe(404);
+  });
+
   test("rejects unsafe Markdown independently at the API boundary", async () => {
     const adminCookie = await createStaffCookie();
     await createCategory(adminCookie, "networking");
@@ -245,8 +434,87 @@ describe("ticket discovery", () => {
         body: JSON.stringify({ body: "![external image](https://evil.example/x.png)" }),
       },
     );
+    const missingImageResponse = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({
+        title: "Missing image reference",
+        body: "![missing](attachment://00000000-0000-4000-8000-000000000099)",
+        categorySlug: "networking",
+      }),
+    });
+    const sixImages = Array.from(
+      { length: 6 },
+      (_, index) =>
+        `![image-${index}](attachment://00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")})`,
+    ).join("\n");
+    const tooManyImagesResponse = await app.request("/api/tickets", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({
+        title: "Too many images",
+        body: sixImages,
+        categorySlug: "networking",
+      }),
+    });
+    const commentBody = (await (
+      await app.request(`/api/tickets/${ticketBody.ticket.id}/comments`, {
+        method: "POST",
+        headers: { ...headers, cookie: studentCookie },
+        body: JSON.stringify({ body: "Editable comment" }),
+      })
+    ).json()) as { comment: { id: string } };
+    const invalidUpdateImage = await app.request(
+      `/api/tickets/${ticketBody.ticket.id}/comments/${commentBody.comment.id}`,
+      {
+        method: "PATCH",
+        headers: { ...headers, cookie: studentCookie },
+        body: JSON.stringify({
+          body: "![missing](attachment://00000000-0000-4000-8000-000000000098)",
+        }),
+      },
+    );
+    const sixUpdateImages = Array.from(
+      { length: 6 },
+      (_, index) =>
+        `![image-${index}](attachment://00000000-0000-4000-8000-${String(index + 20).padStart(12, "0")})`,
+    ).join("\n");
+    const tooManyUpdateImages = await app.request(
+      `/api/tickets/${ticketBody.ticket.id}/comments/${commentBody.comment.id}`,
+      {
+        method: "PATCH",
+        headers: { ...headers, cookie: studentCookie },
+        body: JSON.stringify({ body: sixUpdateImages }),
+      },
+    );
+    const invalidDeleteId = await app.request(
+      `/api/tickets/${ticketBody.ticket.id}/comments/not-a-uuid`,
+      { method: "DELETE", headers: { origin, cookie: studentCookie } },
+    );
+    const tooManyCommentImages = await app.request(
+      `/api/tickets/${ticketBody.ticket.id}/comments`,
+      {
+        method: "POST",
+        headers: { ...headers, cookie: studentCookie },
+        body: JSON.stringify({ body: sixImages }),
+      },
+    );
+    const missingCommentImage = await app.request(`/api/tickets/${ticketBody.ticket.id}/comments`, {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({
+        body: "![missing](attachment://00000000-0000-4000-8000-000000000097)",
+      }),
+    });
 
     expect(ticketResponse.status).toBe(201);
     expect(unsafeCommentResponse.status).toBe(400);
+    expect(missingImageResponse.status).toBe(400);
+    expect(tooManyImagesResponse.status).toBe(400);
+    expect(invalidUpdateImage.status).toBe(400);
+    expect(tooManyUpdateImages.status).toBe(400);
+    expect(invalidDeleteId.status).toBe(400);
+    expect(tooManyCommentImages.status).toBe(400);
+    expect(missingCommentImage.status).toBe(400);
   });
 });

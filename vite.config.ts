@@ -1,10 +1,20 @@
+import path from "node:path";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@": path.resolve(import.meta.dirname, "apps/web/src"),
+    },
+  },
   test: {
     include: ["apps/server/src/**/*.test.ts", "apps/web/src/**/*.test.ts"],
     fileParallelism: false,
+    maxWorkers: 1,
     exclude: ["**/node_modules/**", "**/dist/**"],
+    coverage: {
+      exclude: ["packages/db/src/schema/**"],
+    },
   },
   lint: {
     ignorePatterns: [
