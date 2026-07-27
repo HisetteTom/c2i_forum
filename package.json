@@ -54,8 +54,10 @@
     "env:encrypt:production": "dotenvx encrypt -f .env.production",
     "docker:up:production": "dotenvx run -f .env.production -- docker compose up -d --build",
     "docker:down:production": "dotenvx run -f .env.production -- docker compose down",
-    "loc": "bunx sloc apps/ --exclude \"node_modules|dist|build|\\.next|\\.expo\"",
-    "loc:file": "bunx cloc apps/ --exclude-dir=node_modules,dist,build,.next,.expo --timeout 0 --by-file",
+    "loc": "bunx sloc apps/ --exclude \"node_modules|dist|build|\\.next|\\.expo|test|tests|\\.test\\.|\\.spec\\.\"",
+    "loc:file": "bunx cloc apps/ --exclude-dir=node_modules,dist,build,.next,.expo,test,tests,__tests__ --not-match-f='\\.(test|spec)\\.' --timeout 0 --by-file",
+    "loc:test": "bunx sloc apps/ --exclude \"node_modules|dist|build|\\.next|\\.expo\"",
+    "loc:test:file": "bunx cloc apps/ --exclude-dir=node_modules,dist,build,.next,.expo --timeout 0 --by-file",
     "prepare": "husky"
   },
   "dependencies": {
