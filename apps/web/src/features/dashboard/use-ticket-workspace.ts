@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { logTelemetry } from "@/lib/telemetry";
 import { useSearch } from "@tanstack/react-router";
 import { buildTicketListUrl, readCategories } from "@/features/dashboard/api";
-import type { StatusHistoryEntry, Ticket, TicketListResponse } from "./types";
+import type { Comment, StatusHistoryEntry, Ticket, TicketListResponse } from "./types";
 
 const AVAILABLE_STATUS_TRANSITIONS: Record<Ticket["status"], Ticket["status"][]> = {
   OPEN: ["IN_PROGRESS"],
@@ -291,8 +291,43 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   const handleReplySubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedTicket || !replyBody.trim() || isReplying) return;
+
+    const previousSelectedTicket = selectedTicket;
+    const previousTickets = tickets;
+    const submittedBody = replyBody;
+
+    const optimisticComment: Comment = {
+      id: `temp-${Date.now()}`,
+      body: submittedBody,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      isSolution: false,
+      isRedacted: false,
+      isAuthor: true,
+      author: { name: "You", role: sessionRole || "STUDENT" },
+      images: [],
+    };
+
+    setSelectedTicket({
+      ...selectedTicket,
+      comments: [...selectedTicket.comments, optimisticComment],
+      repliesCount: selectedTicket.repliesCount + 1,
+    });
+    setTickets((current) =>
+      current.map((ticket) =>
+        ticket.id === selectedTicket.id
+          ? {
+              ...ticket,
+              repliesCount: ticket.repliesCount + 1,
+              updatedAt: new Date().toISOString(),
+            }
+          : ticket,
+      ),
+    );
+    setReplyBody("");
     setIsReplying(true);
     setActionError(null);
+
     try {
       const response = await fetch(
         new URL(`/api/tickets/${selectedTicket.id}/comments`, env.VITE_SERVER_URL),
@@ -300,17 +335,22 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
           method: "POST",
           credentials: "include",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ body: replyBody }),
+          body: JSON.stringify({ body: submittedBody }),
         },
       );
       if (response.status === 401) {
+        setSelectedTicket(previousSelectedTicket);
+        setTickets(previousTickets);
+        setReplyBody(submittedBody);
         redirectToSignIn();
         return;
       }
       if (!response.ok) throw new Error("COMMENT_CREATE_FAILED");
-      setReplyBody("");
       await refreshTicket(selectedTicket.id);
     } catch {
+      setSelectedTicket(previousSelectedTicket);
+      setTickets(previousTickets);
+      setReplyBody(submittedBody);
       setActionError("COMMENT_CREATE_FAILED");
     } finally {
       setIsReplying(false);
@@ -339,11 +379,51 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     }
   };
 
-  const changeStatus = (status: Ticket["status"]) =>
-    runTicketAction(`/api/tickets/${selectedTicket?.id ?? ""}/status`, {
-      method: "POST",
-      body: JSON.stringify({ status }),
+  const changeStatus = async (status: Ticket["status"]) => {
+    if (!selectedTicket) return false;
+    const previousSelectedTicket = selectedTicket;
+    const previousTickets = tickets;
+
+    setSelectedTicket({
+      ...selectedTicket,
+      status,
+      updatedAt: new Date().toISOString(),
     });
+    setTickets((current) =>
+      current.map((ticket) =>
+        ticket.id === selectedTicket.id
+          ? { ...ticket, status, updatedAt: new Date().toISOString() }
+          : ticket,
+      ),
+    );
+
+    setActionError(null);
+    try {
+      const response = await fetch(
+        new URL(`/api/tickets/${selectedTicket.id}/status`, env.VITE_SERVER_URL),
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ status }),
+        },
+      );
+      if (response.status === 401) {
+        setSelectedTicket(previousSelectedTicket);
+        setTickets(previousTickets);
+        redirectToSignIn();
+        return false;
+      }
+      if (!response.ok) throw new Error("TICKET_ACTION_FAILED");
+      await refreshTicket(selectedTicket.id);
+      return true;
+    } catch {
+      setSelectedTicket(previousSelectedTicket);
+      setTickets(previousTickets);
+      setActionError("TICKET_ACTION_FAILED");
+      return false;
+    }
+  };
   const selectSolution = (commentId: string) =>
     runTicketAction(`/api/tickets/${selectedTicket?.id ?? ""}/solution`, {
       method: "POST",
