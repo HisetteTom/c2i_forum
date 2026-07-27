@@ -9,6 +9,10 @@ import {
 } from "../image-service";
 import { imageAuthorizeSchema } from "../schemas";
 
+const invalidImageIdError = {
+  error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" },
+};
+
 app.post("/api/images/authorize", async (c) => {
   let body: unknown;
   try {
@@ -39,10 +43,7 @@ app.post("/api/images/authorize", async (c) => {
 app.post("/api/images/:id/complete", async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
-    return c.json(
-      { error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" } },
-      400,
-    );
+    return c.json(invalidImageIdError, 400);
   }
   const result = await completeImage({
     id,
@@ -66,10 +67,7 @@ app.post("/api/images/:id/complete", async (c) => {
 app.get("/api/images/:id/url", async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
-    return c.json(
-      { error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" } },
-      400,
-    );
+    return c.json(invalidImageIdError, 400);
   }
   const viewer = c.get("forumSession").user;
   const result = await getImageUrl({
@@ -86,10 +84,7 @@ app.get("/api/images/:id/url", async (c) => {
 app.get("/api/images/:id/download", async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
-    return c.json(
-      { error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" } },
-      400,
-    );
+    return c.json(invalidImageIdError, 400);
   }
   const viewer = c.get("forumSession").user;
   const result = await getImageUrl({
