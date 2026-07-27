@@ -12,6 +12,10 @@ import {
 import { categorySlugPattern, shouldHoldContent, ticketCreateSchema } from "../../schemas";
 import { serializeTicket } from "../../serializers";
 
+const inactiveCategoryError = {
+  error: { code: "CATEGORY_INACTIVE", message: "Category is archived" },
+};
+
 app.post("/api/tickets", async (c) => {
   let body: unknown;
   try {
@@ -59,15 +63,7 @@ app.post("/api/tickets", async (c) => {
     );
   }
   if (!selectedCategory.isActive) {
-    return c.json(
-      {
-        error: {
-          code: "CATEGORY_INACTIVE",
-          message: "Category is archived",
-        },
-      },
-      409,
-    );
+    return c.json(inactiveCategoryError, 409);
   }
 
   const session = c.get("forumSession");
@@ -149,15 +145,7 @@ app.post("/api/tickets", async (c) => {
       return { kind: "created" as const, created };
     });
     if (result.kind === "inactive") {
-      return c.json(
-        {
-          error: {
-            code: "CATEGORY_INACTIVE",
-            message: "Category is archived",
-          },
-        },
-        409,
-      );
+      return c.json(inactiveCategoryError, 409);
     }
     const created = result.created;
 
