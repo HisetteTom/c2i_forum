@@ -45,7 +45,6 @@ export function formatTicketDate(value: string, language: Language = "en") {
     new Date(value),
   );
 }
-export const ticketDraftStorageKeyPrefix = "c2i-forum:new-ticket-draft";
 type TicketDraft = {
   title: string;
   body: string;
@@ -74,7 +73,7 @@ export function readTicketDraft(storageKey: string): TicketDraft {
 }
 
 export function ticketDraftStorageKey(userId: string) {
-  return `${ticketDraftStorageKeyPrefix}:${userId}`;
+  return `c2i-forum:new-ticket-draft:${userId}`;
 }
 const maxImageBytes = 10 * 1024 * 1024;
 
