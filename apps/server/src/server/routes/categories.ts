@@ -15,6 +15,19 @@ const invalidSlugError = {
   },
 };
 
+interface CategoryCacheEntry {
+  categories: ReturnType<typeof serializeCategory>[];
+  expiresAt: number;
+}
+let categoriesPublicCache: CategoryCacheEntry | null = null;
+let categoriesAllCache: CategoryCacheEntry | null = null;
+const CATEGORY_CACHE_TTL_MS = 5 * 60 * 1000;
+
+export function invalidateCategoryCache() {
+  categoriesPublicCache = null;
+  categoriesAllCache = null;
+}
+
 app.get("/api/forum/categories", async (c) => {
   const session = c.get("forumSession");
   const includeArchived = c.req.query("includeArchived") === "true";
@@ -22,6 +35,16 @@ app.get("/api/forum/categories", async (c) => {
 
   if (includeArchived && !isStaff) {
     return c.json(staffRequiredError, 403);
+  }
+
+  const now = Date.now();
+  if (includeArchived && categoriesAllCache && categoriesAllCache.expiresAt > now) {
+    c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+    return c.json({ categories: categoriesAllCache.categories });
+  }
+  if (!includeArchived && categoriesPublicCache && categoriesPublicCache.expiresAt > now) {
+    c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+    return c.json({ categories: categoriesPublicCache.categories });
   }
 
   const rows = includeArchived
@@ -32,8 +55,15 @@ app.get("/api/forum/categories", async (c) => {
         .where(eq(category.isActive, true))
         .orderBy(asc(category.name), asc(category.slug));
 
+  const serialized = rows.map(serializeCategory);
+  if (includeArchived) {
+    categoriesAllCache = { categories: serialized, expiresAt: now + CATEGORY_CACHE_TTL_MS };
+  } else {
+    categoriesPublicCache = { categories: serialized, expiresAt: now + CATEGORY_CACHE_TTL_MS };
+  }
+
   c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
-  return c.json({ categories: rows.map(serializeCategory) });
+  return c.json({ categories: serialized });
 });
 
 app.post("/api/forum/categories", async (c) => {
@@ -101,6 +131,7 @@ app.post("/api/forum/categories", async (c) => {
       );
     }
 
+    invalidateCategoryCache();
     return c.json({ category: serializeCategory(created) }, 201);
   } catch {
     return c.json(
@@ -182,6 +213,7 @@ app.patch("/api/forum/categories/:slug", async (c) => {
     );
   }
 
+  invalidateCategoryCache();
   return c.json({ category: serializeCategory(updated) });
 });
 
@@ -227,5 +259,6 @@ app.post("/api/forum/categories/:slug/archive", async (c) => {
     );
   }
 
+  invalidateCategoryCache();
   return c.json({ category: serializeCategory(archived) });
 });

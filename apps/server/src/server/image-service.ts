@@ -3,6 +3,7 @@ import { comment } from "@c2i_forum/db/schema/comment";
 import { image } from "@c2i_forum/db/schema/image";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { and, asc, eq, gt, inArray, isNull, lt, notInArray, or } from "drizzle-orm";
+import { z } from "zod";
 import {
   extractImageReferences,
   getImageStorage,
@@ -345,12 +346,28 @@ export async function findAttachedCommentImages(commentId: string) {
   return findAttachedImages("commentId", commentId);
 }
 
-export async function getImageUrl(input: {
+const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
+
+export async function findSignedImageUrl(input: {
   id: string;
   viewerId: string;
   viewerRole: string;
   download?: boolean;
 }): Promise<{ kind: "not-found" } | { kind: "found"; url: string; expiresIn: number }> {
+  if (!z.uuid().safeParse(input.id).success) {
+    return { kind: "not-found" };
+  }
+
+  const cacheKey = `${input.id}:${input.viewerId}:${input.download ? "dl" : "vw"}`;
+  const cached = signedUrlCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return {
+      kind: "found",
+      url: cached.url,
+      expiresIn: Math.max(1, Math.floor((cached.expiresAt - Date.now()) / 1000)),
+    };
+  }
+
   const [record] = await db
     .select()
     .from(image)
@@ -393,15 +410,25 @@ export async function getImageUrl(input: {
       return { kind: "not-found" };
     }
   }
+
+  const url = await getImageStorage().createDownloadUrl(
+    record.objectKey,
+    input.download ? record.originalName : undefined,
+  );
+  // Cache for URL TTL minus 60 second buffer
+  signedUrlCache.set(cacheKey, {
+    url,
+    expiresAt: Date.now() + (IMAGE_URL_TTL_SECONDS - 60) * 1000,
+  });
+
   return {
     kind: "found",
-    url: await getImageStorage().createDownloadUrl(
-      record.objectKey,
-      input.download ? record.originalName : undefined,
-    ),
+    url,
     expiresIn: IMAGE_URL_TTL_SECONDS,
   };
 }
+
+export { findSignedImageUrl as getImageUrl };
 
 export async function setAttachedImagesVisibility(
   tx: ImageTransaction,

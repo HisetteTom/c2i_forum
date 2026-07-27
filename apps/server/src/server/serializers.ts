@@ -69,9 +69,14 @@ export function decodeTicketCursor(value: string) {
 }
 
 const markdownImagePattern = /!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])/gi;
+const excerptCache = new Map<string, string>();
+const MAX_EXCERPT_CACHE_SIZE = 1000;
 
 export function markdownExcerpt(markdown: string) {
-  return markdown
+  const cached = excerptCache.get(markdown);
+  if (cached !== undefined) return cached;
+
+  const result = markdown
     .replace(markdownImagePattern, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/```[\s\S]*?```/g, "")
@@ -80,6 +85,13 @@ export function markdownExcerpt(markdown: string) {
     .replace(/[>*_~]/g, "")
     .replace(/\s+/g, " ")
     .trim();
+
+  if (excerptCache.size >= MAX_EXCERPT_CACHE_SIZE) {
+    const firstKey = excerptCache.keys().next().value;
+    if (firstKey !== undefined) excerptCache.delete(firstKey);
+  }
+  excerptCache.set(markdown, result);
+  return result;
 }
 
 export function serializeTicket(

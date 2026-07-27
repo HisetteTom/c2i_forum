@@ -12,14 +12,43 @@ export type AppVariables = EvlogVariables["Variables"] & { forumSession: ForumSe
 const originalGetSession = auth.api.getSession.bind(auth.api);
 const requestSessionMap = new WeakMap<object, Promise<AuthSession | null>>();
 
-auth.api.getSession = ((options: { headers: Headers }) => {
+interface CachedSession {
+  session: AuthSession | null;
+  expiresAt: number;
+}
+const sessionCache = new Map<string, CachedSession>();
+const SESSION_CACHE_TTL_MS = 2_000;
+
+export function clearSessionCache(tokenOrHeader?: string) {
+  if (tokenOrHeader) {
+    sessionCache.delete(tokenOrHeader);
+  } else {
+    sessionCache.clear();
+  }
+}
+
+auth.api.getSession = (async (options: { headers: Headers }) => {
   if (options?.headers && typeof options.headers === "object") {
+    const authHeader = options.headers.get("authorization") || options.headers.get("cookie") || "";
+    if (authHeader) {
+      const cached = sessionCache.get(authHeader);
+      if (cached && cached.expiresAt > Date.now()) {
+        return cached.session;
+      }
+    }
     let pending = requestSessionMap.get(options.headers);
     if (!pending) {
       pending = originalGetSession(options) as Promise<AuthSession | null>;
       requestSessionMap.set(options.headers, pending);
     }
-    return pending;
+    const result = await pending;
+    if (authHeader) {
+      sessionCache.set(authHeader, {
+        session: result,
+        expiresAt: Date.now() + SESSION_CACHE_TTL_MS,
+      });
+    }
+    return result;
   }
   return originalGetSession(options);
 }) as typeof auth.api.getSession;
