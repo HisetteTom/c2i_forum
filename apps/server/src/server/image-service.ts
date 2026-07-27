@@ -182,20 +182,23 @@ export async function getOwnedImageReferences(ids: string[], uploaderId: string)
   return { rows, error: null as string | null };
 }
 
-export async function attachImagesToTicket(
+type ImageAttachmentInput = {
+  ids: string[];
+  parentId: string;
+  uploaderId: string;
+  isVisible: boolean;
+};
+
+async function attachImages(
   tx: ImageTransaction,
-  input: {
-    ids: string[];
-    ticketId: string;
-    uploaderId: string;
-    isVisible: boolean;
-  },
+  parent: ImageParent,
+  input: ImageAttachmentInput,
 ) {
   if (input.ids.length === 0) return;
   await tx
     .update(image)
     .set({
-      ticketId: input.ticketId,
+      [parent]: input.parentId,
       status: "ATTACHED",
       attachedAt: new Date(),
       isVisible: input.isVisible,
@@ -208,6 +211,18 @@ export async function attachImagesToTicket(
         isNull(image.commentId),
       ),
     );
+}
+
+export function attachImagesToTicket(
+  tx: ImageTransaction,
+  input: {
+    ids: string[];
+    ticketId: string;
+    uploaderId: string;
+    isVisible: boolean;
+  },
+) {
+  return attachImages(tx, "ticketId", { ...input, parentId: input.ticketId });
 }
 
 export async function validateCommentImageReferences(
@@ -238,7 +253,7 @@ export async function validateCommentImageReferences(
   return rows.length === ids.length ? null : "Image reference is invalid";
 }
 
-export async function attachImagesToComment(
+export function attachImagesToComment(
   tx: ImageTransaction,
   input: {
     ids: string[];
@@ -247,23 +262,7 @@ export async function attachImagesToComment(
     isVisible: boolean;
   },
 ) {
-  if (input.ids.length === 0) return;
-  await tx
-    .update(image)
-    .set({
-      commentId: input.commentId,
-      isVisible: input.isVisible,
-      status: "ATTACHED",
-      attachedAt: new Date(),
-    })
-    .where(
-      and(
-        inArray(image.id, input.ids),
-        eq(image.uploaderId, input.uploaderId),
-        isNull(image.ticketId),
-        isNull(image.commentId),
-      ),
-    );
+  return attachImages(tx, "commentId", { ...input, parentId: input.commentId });
 }
 
 export async function replaceCommentImages(
