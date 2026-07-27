@@ -15,6 +15,14 @@ import {
 import { allowedStatusTransitions, shouldHoldContent } from "./schemas";
 import type { TicketStatus } from "@c2i_forum/db/schema/ticket";
 
+type DiscussionTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function lockTicket(tx: DiscussionTransaction, ticketId: string) {
+  await tx.execute(
+    sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${ticketId} FOR UPDATE`,
+  );
+}
+
 export type CreateCommentInput = {
   ticketId: string;
   authorId: string;
@@ -49,9 +57,7 @@ export async function createComment(input: CreateCommentInput) {
 
   const isStaff = input.authorRole === "ADMIN" || input.authorRole === "TECHNICIAN";
   return db.transaction(async (tx) => {
-    await tx.execute(
-      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${input.ticketId} FOR UPDATE`,
-    );
+    await lockTicket(tx, input.ticketId);
     const [current] = await tx
       .select({
         id: ticket.id,
@@ -142,9 +148,7 @@ export async function updateComment(input: {
   }
 
   return db.transaction(async (tx) => {
-    await tx.execute(
-      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${input.ticketId} FOR UPDATE`,
-    );
+    await lockTicket(tx, input.ticketId);
     const [[currentTicket], [currentComment]] = await Promise.all([
       tx
         .select({ status: ticket.status, isVisible: ticket.isVisible })
@@ -186,9 +190,7 @@ export async function deleteComment(input: {
   authorId: string;
 }) {
   return db.transaction(async (tx) => {
-    await tx.execute(
-      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${input.ticketId} FOR UPDATE`,
-    );
+    await lockTicket(tx, input.ticketId);
     const [[currentTicket], [currentComment]] = await Promise.all([
       tx
         .select({ status: ticket.status, isVisible: ticket.isVisible })
@@ -225,9 +227,7 @@ export async function setSolution(input: {
   authorId: string;
 }) {
   return db.transaction(async (tx) => {
-    await tx.execute(
-      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${input.ticketId} FOR UPDATE`,
-    );
+    await lockTicket(tx, input.ticketId);
     const [current] = await tx
       .select({
         id: ticket.id,
@@ -297,9 +297,7 @@ export async function changeTicketStatus(input: {
   actorRole?: string;
 }) {
   return db.transaction(async (tx) => {
-    await tx.execute(
-      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${input.ticketId} FOR UPDATE`,
-    );
+    await lockTicket(tx, input.ticketId);
     const [current] = await tx
       .select({ id: ticket.id, status: ticket.status, isVisible: ticket.isVisible })
       .from(ticket)
@@ -360,9 +358,7 @@ export async function getTicketStatusHistory(ticketId: string) {
 
 export async function clearSolution(input: { ticketId: string; authorId: string }) {
   return db.transaction(async (tx) => {
-    await tx.execute(
-      sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${input.ticketId} FOR UPDATE`,
-    );
+    await lockTicket(tx, input.ticketId);
     const [current] = await tx
       .select({
         id: ticket.id,
