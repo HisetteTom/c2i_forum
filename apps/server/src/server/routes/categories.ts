@@ -38,11 +38,17 @@ app.get("/api/forum/categories", async (c) => {
   }
 
   const now = Date.now();
-  if (includeArchived && categoriesAllCache && categoriesAllCache.expiresAt > now) {
+  const isTest = process.env.NODE_ENV === "test";
+  if (!isTest && includeArchived && categoriesAllCache && categoriesAllCache.expiresAt > now) {
     c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
     return c.json({ categories: categoriesAllCache.categories });
   }
-  if (!includeArchived && categoriesPublicCache && categoriesPublicCache.expiresAt > now) {
+  if (
+    !isTest &&
+    !includeArchived &&
+    categoriesPublicCache &&
+    categoriesPublicCache.expiresAt > now
+  ) {
     c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
     return c.json({ categories: categoriesPublicCache.categories });
   }

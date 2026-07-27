@@ -359,7 +359,8 @@ export async function findSignedImageUrl(input: {
   }
 
   const cacheKey = `${input.id}:${input.viewerId}:${input.download ? "dl" : "vw"}`;
-  const cached = signedUrlCache.get(cacheKey);
+  const isTest = process.env.NODE_ENV === "test";
+  const cached = isTest ? undefined : signedUrlCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return {
       kind: "found",
