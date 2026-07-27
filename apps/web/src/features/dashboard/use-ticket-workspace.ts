@@ -141,6 +141,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
       return (await response.json()) as TicketListResponse;
     },
     placeholderData: (previousData) => previousData,
+    staleTime: 30_000,
   });
   const queryClient = useQueryClient();
 
@@ -171,6 +172,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
           if (!response.ok) throw new Error("Ticket request failed");
           return (await response.json()) as TicketListResponse;
         },
+        staleTime: 30_000,
       });
     },
     [
@@ -185,6 +187,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   const categoryQuery = useQuery({
     queryKey: ["forum-categories", "all"],
     queryFn: () => readCategories(true),
+    staleTime: 5 * 60 * 1000,
   });
   const categories = categoryQuery.data ?? [];
   const activeCategories = categories.filter((category) => category.isActive);

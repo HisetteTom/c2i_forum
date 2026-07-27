@@ -1,8 +1,5 @@
 import { auth, type AuthSession } from "@c2i_forum/auth";
-import { db } from "@c2i_forum/db";
-import { user } from "@c2i_forum/db/schema/auth";
 import { report } from "@c2i_forum/db/schema/report";
-import { eq } from "drizzle-orm";
 import type { EvlogVariables } from "evlog/hono";
 import type { MiddlewareHandler } from "hono";
 
@@ -12,23 +9,30 @@ export type ForumSession = Omit<AuthSession, "user"> & {
 
 export type AppVariables = EvlogVariables["Variables"] & { forumSession: ForumSession };
 
+const originalGetSession = auth.api.getSession.bind(auth.api);
+const requestSessionMap = new WeakMap<object, Promise<AuthSession | null>>();
+
+auth.api.getSession = ((options: { headers: Headers }) => {
+  if (options?.headers && typeof options.headers === "object") {
+    let pending = requestSessionMap.get(options.headers);
+    if (!pending) {
+      pending = originalGetSession(options) as Promise<AuthSession | null>;
+      requestSessionMap.set(options.headers, pending);
+    }
+    return pending;
+  }
+  return originalGetSession(options);
+}) as typeof auth.api.getSession;
+
 export const requireForumSession: MiddlewareHandler<{ Variables: AppVariables }> = async (
   c,
   next,
 ) => {
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
-  if (!session) {
+  if (!session || !session.user) {
     return c.json({ error: { code: "UNAUTHORIZED", message: "Authentication required" } }, 401);
   }
-  const [currentUser] = await db
-    .select({ id: user.id, name: user.name, email: user.email, role: user.role })
-    .from(user)
-    .where(eq(user.id, session.user.id))
-    .limit(1);
-  if (!currentUser) {
-    return c.json({ error: { code: "UNAUTHORIZED", message: "Authentication required" } }, 401);
-  }
-  c.set("forumSession", { ...session, user: { ...session.user, ...currentUser } });
+  c.set("forumSession", session as ForumSession);
   await next();
 };
 
