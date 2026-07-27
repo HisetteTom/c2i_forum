@@ -119,9 +119,6 @@ app.patch("/api/admin/reports/:id", async (c) => {
       shouldRevoke: !isAllowed && parsed.data.decision !== "DELETED",
     };
   });
-  if (!result) {
-    return c.json({ error: { code: "REPORT_NOT_FOUND", message: "Report was not found" } }, 404);
-  }
   if (result.shouldRevoke && result.targetId) {
     await revokeAttachedImages(existing.ticketId ? "ticketId" : "commentId", result.targetId);
   }
