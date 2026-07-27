@@ -39,9 +39,8 @@ app.patch("/api/admin/reports/:id", async (c) => {
   if (!existing) {
     return c.json({ error: { code: "REPORT_NOT_FOUND", message: "Report was not found" } }, 404);
   }
-  const isAllowed = parsed.data.decision === "APPROVED";
   const isRedacted = parsed.data.decision === "REDACTED";
-  const action = isAllowed ? "APPROVED" : isRedacted ? "REDACTED" : "DELETED";
+  const action = parsed.data.decision;
   if (parsed.data.decision === "DELETED") {
     await revokeAttachedImages(
       existing.ticketId ? "ticketId" : "commentId",
@@ -116,7 +115,7 @@ app.patch("/api/admin/reports/:id", async (c) => {
     return {
       updated: updated ?? null,
       targetId,
-      shouldRevoke: !isAllowed && parsed.data.decision !== "DELETED",
+      shouldRevoke: isRedacted,
     };
   });
   if (result.shouldRevoke && result.targetId) {
