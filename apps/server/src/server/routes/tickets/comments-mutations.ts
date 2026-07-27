@@ -8,6 +8,13 @@ const invalidCommentIdError = {
   error: { code: "INVALID_COMMENT_ID", message: "Comment identifier is invalid" },
 };
 
+function serializeOwnComment(
+  comment: Parameters<typeof serializeComment>[0]["comment"],
+  author: { name: string; role: string },
+) {
+  return { comment: serializeComment({ comment, author, isAuthor: true }) };
+}
+
 app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
   const ticketId = c.req.param("id");
   const commentId = c.req.param("commentId");
@@ -71,13 +78,7 @@ app.patch("/api/tickets/:id/comments/:commentId", async (c) => {
     );
   }
 
-  return c.json({
-    comment: serializeComment({
-      comment: result.comment,
-      author: { name: session.user.name, role: session.user.role },
-      isAuthor: true,
-    }),
-  });
+  return c.json(serializeOwnComment(result.comment, session.user));
 });
 
 app.delete("/api/tickets/:id/comments/:commentId", async (c) => {
@@ -125,11 +126,5 @@ app.delete("/api/tickets/:id/comments/:commentId", async (c) => {
     );
   }
 
-  return c.json({
-    comment: serializeComment({
-      comment: result.comment,
-      author: { name: session.user.name, role: session.user.role },
-      isAuthor: true,
-    }),
-  });
+  return c.json(serializeOwnComment(result.comment, session.user));
 });
