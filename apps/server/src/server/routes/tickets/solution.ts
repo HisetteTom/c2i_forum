@@ -46,13 +46,7 @@ app.post("/api/tickets/:id/solution", async (c) => {
   if (result.kind === "comment-not-found") {
     return c.json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment was not found" } }, 404);
   }
-  if (result.kind === "comment-redacted") {
-    return c.json(
-      { error: { code: "SOLUTION_UPDATE_FAILED", message: "Solution could not be recorded" } },
-      500,
-    );
-  }
-  if (result.kind === "failed") {
+  if (result.kind === "comment-redacted" || result.kind === "failed") {
     return c.json(
       { error: { code: "SOLUTION_UPDATE_FAILED", message: "Solution could not be recorded" } },
       500,
