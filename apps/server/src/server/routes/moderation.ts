@@ -13,10 +13,14 @@ import { isAdminRole, serializeReport } from "../session";
 import { revokeAttachedImages, setAttachedImagesVisibility } from "../image-service";
 import { commentSelection, ticketSelection } from "../serializers";
 
+const adminForbiddenError = {
+  error: { code: "FORBIDDEN", message: "Admin access required" },
+};
+
 app.get("/api/admin/moderation", async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
-    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+    return c.json(adminForbiddenError, 403);
   }
   const [pendingTickets, pendingComments, openReports] = await Promise.all([
     db
@@ -101,7 +105,7 @@ app.get("/api/admin/moderation", async (c) => {
 app.get("/api/admin/moderation/audit", async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
-    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+    return c.json(adminForbiddenError, 403);
   }
   const rows = await db
     .select({
@@ -123,7 +127,7 @@ app.get("/api/admin/moderation/audit", async (c) => {
 app.post("/api/admin/moderation/:targetType/:id/decision", async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
-    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+    return c.json(adminForbiddenError, 403);
   }
   const targetType = c.req.param("targetType").toUpperCase();
   const targetId = c.req.param("id");
