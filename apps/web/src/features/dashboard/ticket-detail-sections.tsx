@@ -39,19 +39,20 @@ export function TicketDetailHeader({
   const { t } = useI18n();
 
   return (
-    <div className="p-2.5 sm:p-4 border-b border-border bg-card/10 flex items-center justify-between gap-2">
+    <div className="p-2 sm:p-4 border-b border-border bg-card/10 flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2">
         {onBack && (
           <button
             type="button"
             onClick={onBack}
-            className="px-2.5 py-1 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-[11px] font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer shrink-0"
+            className="px-2 py-1 sm:px-3 sm:py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-[11px] sm:text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer shrink-0"
           >
-            ← {t("common.backToTickets")}
+            ← <span className="hidden sm:inline">{t("common.backToTickets")}</span>
+            <span className="sm:hidden">[RETOUR]</span>
           </button>
         )}
       </div>
-      <div className="flex items-center gap-2 font-mono text-[10px]">
+      <div className="flex flex-wrap items-center justify-end gap-1.5 font-mono text-[10px]">
         {getStatusBadge(t(`status.${selectedTicket.status}`))}
         {isStaff && (
           <>
@@ -80,7 +81,7 @@ export function TicketDetailHeader({
                 className="px-2 py-1 border border-destructive/60 bg-destructive/10 text-destructive hover:bg-destructive/20 font-mono text-[9px] font-bold rounded-xs transition-[background-color,transform] cursor-pointer flex items-center gap-1 active:scale-95"
               >
                 <HudArchives className="size-3" />
-                {t("detail.archive")}
+                <span className="hidden sm:inline">{t("detail.archive")}</span>
               </button>
             )}
             <button
@@ -93,7 +94,7 @@ export function TicketDetailHeader({
                   : "border-border/60 bg-black/40 text-muted-foreground hover:text-foreground hover:border-primary/50",
               )}
             >
-              {t("detail.toggleMetadata")} {showMetadata ? "▲" : "▼"}
+              META {showMetadata ? "▲" : "▼"}
             </button>
           </>
         )}
