@@ -50,13 +50,7 @@ app.openapi(setSolutionRoute, async (c) => {
   if (!z.uuid().safeParse(ticketId).success) {
     return c.json(invalidTicketIdError, 400);
   }
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = undefined;
-  }
-  const parsed = solutionSchema.safeParse(body);
+  const parsed = solutionSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json(
       { error: { code: "INVALID_SOLUTION", message: "A valid Comment is required" } },

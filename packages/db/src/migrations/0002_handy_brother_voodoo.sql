@@ -1,0 +1,1 @@
+DROP INDEX "ticket_search_idx";

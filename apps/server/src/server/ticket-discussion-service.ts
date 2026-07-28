@@ -7,7 +7,7 @@ import { user } from "@c2i_forum/db/schema/auth";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import {
   attachImagesToComment,
-  getOwnedImageReferences,
+  validateOwnedImageReferences,
   parseContentImageReferences,
   replaceCommentImages,
   validateCommentImageReferences,
@@ -50,9 +50,12 @@ export async function createComment(input: CreateCommentInput) {
   }
 
   const isHeld = shouldHoldContent(input.body);
-  const ownedImages = await getOwnedImageReferences(imageReferences.ids, input.authorId);
-  if (ownedImages.error) {
-    return { kind: "invalid-image-reference" as const, message: ownedImages.error };
+  const imageReferenceError = await validateOwnedImageReferences(
+    imageReferences.ids,
+    input.authorId,
+  );
+  if (imageReferenceError) {
+    return { kind: "invalid-image-reference" as const, message: imageReferenceError };
   }
 
   const isStaff = input.authorRole === "ADMIN" || input.authorRole === "TECHNICIAN";
@@ -176,7 +179,7 @@ export async function updateComment(input: {
     });
     const [updated] = await tx
       .update(comment)
-      .set({ body: input.body, updatedAt: new Date() })
+      .set({ body: input.body })
       .where(eq(comment.id, input.commentId))
       .returning();
     await tx.update(ticket).set({ updatedAt: new Date() }).where(eq(ticket.id, input.ticketId));
@@ -213,7 +216,7 @@ export async function deleteComment(input: {
 
     const [redacted] = await tx
       .update(comment)
-      .set({ body: "[REDACTED]", isRedacted: true, updatedAt: new Date() })
+      .set({ body: "[REDACTED]", isRedacted: true })
       .where(eq(comment.id, input.commentId))
       .returning();
     await tx.update(ticket).set({ updatedAt: new Date() }).where(eq(ticket.id, input.ticketId));

@@ -39,13 +39,7 @@ app.openapi(resolveReportRoute, async (c) => {
       400,
     );
   }
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = undefined;
-  }
-  const parsed = reportResolutionSchema.safeParse(body);
+  const parsed = reportResolutionSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json(
       { error: { code: "INVALID_REPORT_RESOLUTION", message: "Report resolution is invalid" } },
@@ -78,7 +72,6 @@ app.openapi(resolveReportRoute, async (c) => {
           moderationStatus: "APPROVED",
           moderationMessage: null,
           isVisible: true,
-          updatedAt: new Date(),
         })
         .where(eq(ticket.id, existing.ticketId));
       await setAttachedImagesVisibility(tx, "ticketId", existing.ticketId, false);
@@ -90,7 +83,6 @@ app.openapi(resolveReportRoute, async (c) => {
           moderationStatus: "APPROVED",
           moderationMessage: null,
           isRedacted: true,
-          updatedAt: new Date(),
         })
         .where(eq(comment.id, existing.commentId));
       await tx
@@ -114,7 +106,6 @@ app.openapi(resolveReportRoute, async (c) => {
               resolution: parsed.data.reason ?? parsed.data.decision,
               resolvedById: session.user.id,
               resolvedAt: new Date(),
-              updatedAt: new Date(),
             })
             .where(eq(report.id, reportId))
             .returning();

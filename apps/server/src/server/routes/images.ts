@@ -83,13 +83,7 @@ const cleanupImagesRoute = createRoute({
 });
 
 app.openapi(authorizeImageRoute, async (c) => {
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = undefined;
-  }
-  const parsed = imageAuthorizeSchema.safeParse(body);
+  const parsed = imageAuthorizeSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json({ error: { code: "INVALID_IMAGE", message: "Image metadata is invalid" } }, 400);
   }

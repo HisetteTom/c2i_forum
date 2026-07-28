@@ -175,13 +175,7 @@ app.openapi(postModerationDecisionRoute, async (c) => {
       400,
     );
   }
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = undefined;
-  }
-  const parsed = moderationDecisionSchema.safeParse(body);
+  const parsed = moderationDecisionSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json(
       { error: { code: "INVALID_MODERATION_DECISION", message: "Moderation decision is invalid" } },
@@ -220,7 +214,6 @@ app.openapi(postModerationDecisionRoute, async (c) => {
           moderationStatus: "APPROVED",
           moderationMessage: null,
           isVisible: true,
-          updatedAt: new Date(),
         })
         .where(and(eq(ticket.id, targetId), eq(ticket.moderationStatus, "PENDING")))
         .returning();
@@ -259,7 +252,6 @@ app.openapi(postModerationDecisionRoute, async (c) => {
         moderationStatus: "APPROVED",
         moderationMessage: null,
         isRedacted,
-        updatedAt: new Date(),
       })
       .where(and(eq(comment.id, targetId), eq(comment.moderationStatus, "PENDING")))
       .returning();

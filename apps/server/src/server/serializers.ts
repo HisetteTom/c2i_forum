@@ -226,17 +226,3 @@ export async function findVisibleTicket(id: string, viewerId: string, viewerRole
     images: await findAttachedTicketImages(id),
   };
 }
-
-export type CategoryRecord = typeof category.$inferSelect;
-
-export function serializeCategory(record: CategoryRecord) {
-  return {
-    id: record.id,
-    name: record.name,
-    slug: record.slug,
-    description: record.description,
-    isActive: record.isActive,
-    createdAt: record.createdAt,
-    updatedAt: record.updatedAt,
-  };
-}

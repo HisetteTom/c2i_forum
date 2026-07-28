@@ -25,13 +25,7 @@ const createReportRoute = createRoute({
 
 app.openapi(createReportRoute, async (c) => {
   const session = c.get("forumSession");
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = undefined;
-  }
-  const parsed = reportCreateSchema.safeParse(body);
+  const parsed = reportCreateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json(
       {

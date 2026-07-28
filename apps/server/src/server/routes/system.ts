@@ -99,13 +99,7 @@ app.openapi(updateAdminUserRoleRoute, async (c) => {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = undefined;
-  }
-  const parsed = roleUpdateSchema.safeParse(body);
+  const parsed = roleUpdateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json({ error: { code: "INVALID_ROLE", message: "User role is invalid" } }, 400);
   }
@@ -131,7 +125,7 @@ app.openapi(updateAdminUserRoleRoute, async (c) => {
 
     const [updated] = await tx
       .update(user)
-      .set({ role: parsed.data.role, updatedAt: new Date() })
+      .set({ role: parsed.data.role })
       .where(eq(user.id, userId))
       .returning(adminUserSelection);
     return updated ? { kind: "updated" as const, user: updated } : { kind: "failed" as const };

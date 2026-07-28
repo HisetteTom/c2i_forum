@@ -1,14 +1,13 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import app from "../index";
-import { ABUSE_POLICY_VERSION, shouldHoldContent } from "../server/abuse-config";
+import { shouldHoldContent } from "../server/abuse-config";
 import { db, headers, signUp, cookieFrom, resetDatabase } from "./test-utils";
 import { createCategory, createStaffCookie } from "./ticket-fixtures";
 
 beforeEach(resetDatabase);
 
 describe("local abuse protection", () => {
-  test("uses a versioned bilingual filter with accent and obfuscation normalization", () => {
-    expect(ABUSE_POLICY_VERSION).toBe("2026-07-22.v1");
+  test("uses a bilingual filter with accent and obfuscation normalization", () => {
     expect(shouldHoldContent("Merdé détecté")).toBe(true);
     expect(shouldHoldContent("f.u.c.k this")).toBe(true);
     expect(shouldHoldContent("This is a shitake mushroom")).toBe(false);

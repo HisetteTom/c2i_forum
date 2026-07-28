@@ -61,10 +61,8 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@c2i_forum/env": "workspace:*",
     "dotenv": "^17.4.2",
-    "drizzle-orm": "^0.45.2",
-    "zod": "^4.4.3"
+    "drizzle-orm": "^0.45.2"
   },
   "devDependencies": {
     "@c2i_forum/config": "workspace:*",

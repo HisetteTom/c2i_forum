@@ -20,8 +20,7 @@
     "@c2i_forum/env": "workspace:*",
     "dotenv": "catalog:",
     "drizzle-orm": "^0.45.2",
-    "pg": "^8.22.0",
-    "zod": "catalog:"
+    "pg": "^8.22.0"
   },
   "devDependencies": {
     "@c2i_forum/config": "workspace:*",

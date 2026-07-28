@@ -32,13 +32,7 @@ app.openapi(createCommentRoute, async (c) => {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = undefined;
-  }
-  const parsed = commentCreateSchema.safeParse(body);
+  const parsed = commentCreateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json({ error: { code: "INVALID_COMMENT", message: "Comment body is invalid" } }, 400);
   }

@@ -160,8 +160,8 @@ export function parseContentImageReferences(markdown: string, contentName: "Tick
   return { kind: "valid" as const, ids: references.ids };
 }
 
-export async function getOwnedImageReferences(ids: string[], uploaderId: string) {
-  if (ids.length === 0) return { rows: [], error: null as string | null };
+export async function validateOwnedImageReferences(ids: string[], uploaderId: string) {
+  if (ids.length === 0) return null;
   const rows = await db
     .select()
     .from(image)
@@ -176,11 +176,10 @@ export async function getOwnedImageReferences(ids: string[], uploaderId: string)
         isNull(image.commentId),
       ),
     );
-  if (rows.length !== ids.length)
-    return { rows: [], error: "Images are missing, expired, or owned by another user" };
+  if (rows.length !== ids.length) return "Images are missing, expired, or owned by another user";
   if (rows.some((row) => row.width === null || row.height === null))
-    return { rows: [], error: "Images must finish processing before attachment" };
-  return { rows, error: null as string | null };
+    return "Images must finish processing before attachment";
+  return null;
 }
 
 type ImageAttachmentInput = {

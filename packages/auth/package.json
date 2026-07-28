@@ -14,9 +14,7 @@
     "@better-auth/expo": "catalog:",
     "@c2i_forum/db": "workspace:*",
     "@c2i_forum/env": "workspace:*",
-    "better-auth": "catalog:",
-    "dotenv": "catalog:",
-    "zod": "catalog:"
+    "better-auth": "catalog:"
   },
   "devDependencies": {
     "@c2i_forum/config": "workspace:*",

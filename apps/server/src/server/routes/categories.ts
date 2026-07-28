@@ -3,7 +3,6 @@ import { db } from "@c2i_forum/db";
 import { category } from "@c2i_forum/db/schema/category";
 import { asc, eq } from "drizzle-orm";
 import { categoryCreateSchema, categorySlugPattern, categoryUpdateSchema } from "../schemas";
-import { serializeCategory } from "../serializers";
 
 const staffRequiredError = {
   error: { code: "FORBIDDEN", message: "Staff access required" },
@@ -16,7 +15,7 @@ const invalidSlugError = {
 };
 
 interface CategoryCacheEntry {
-  categories: ReturnType<typeof serializeCategory>[];
+  categories: (typeof category.$inferSelect)[];
   expiresAt: number;
 }
 let categoriesPublicCache: CategoryCacheEntry | null = null;
@@ -127,15 +126,14 @@ app.openapi(getCategoriesRoute, async (c) => {
         .where(eq(category.isActive, true))
         .orderBy(asc(category.name), asc(category.slug));
 
-  const serialized = rows.map(serializeCategory);
   if (includeArchived) {
-    categoriesAllCache = { categories: serialized, expiresAt: now + CATEGORY_CACHE_TTL_MS };
+    categoriesAllCache = { categories: rows, expiresAt: now + CATEGORY_CACHE_TTL_MS };
   } else {
-    categoriesPublicCache = { categories: serialized, expiresAt: now + CATEGORY_CACHE_TTL_MS };
+    categoriesPublicCache = { categories: rows, expiresAt: now + CATEGORY_CACHE_TTL_MS };
   }
 
   c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
-  return c.json({ categories: serialized });
+  return c.json({ categories: rows });
 });
 
 app.openapi(createCategoryRoute, async (c) => {
@@ -145,13 +143,7 @@ app.openapi(createCategoryRoute, async (c) => {
     return c.json(staffRequiredError, 403);
   }
 
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = undefined;
-  }
-  const parsed = categoryCreateSchema.safeParse(body);
+  const parsed = categoryCreateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json(
       {
@@ -165,21 +157,6 @@ app.openapi(createCategoryRoute, async (c) => {
   }
   if (!categorySlugPattern.test(parsed.data.slug)) {
     return c.json(invalidSlugError, 400);
-  }
-
-  const duplicate = await db.query.category.findFirst({
-    where: eq(category.slug, parsed.data.slug),
-  });
-  if (duplicate) {
-    return c.json(
-      {
-        error: {
-          code: "DUPLICATE_SLUG",
-          message: "Category slug is already in use",
-        },
-      },
-      409,
-    );
   }
 
   try {
@@ -204,7 +181,7 @@ app.openapi(createCategoryRoute, async (c) => {
     }
 
     invalidateCategoryCache();
-    return c.json({ category: serializeCategory(created) }, 201);
+    return c.json({ category: created }, 201);
   } catch {
     return c.json(
       {
@@ -228,13 +205,7 @@ app.openapi(updateCategoryRoute, async (c) => {
     return c.json(invalidSlugError, 400);
   }
 
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = undefined;
-  }
-  const parsed = categoryUpdateSchema.safeParse(body);
+  const parsed = categoryUpdateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json(
       {
@@ -247,10 +218,17 @@ app.openapi(updateCategoryRoute, async (c) => {
     );
   }
 
-  const existing = await db.query.category.findFirst({
-    where: eq(category.slug, c.req.param("slug")),
-  });
-  if (!existing) {
+  const [updated] = await db
+    .update(category)
+    .set({
+      ...(parsed.data.name === undefined ? {} : { name: parsed.data.name }),
+      ...(parsed.data.description === undefined
+        ? {}
+        : { description: parsed.data.description ?? null }),
+    })
+    .where(eq(category.slug, c.req.param("slug")))
+    .returning();
+  if (!updated) {
     return c.json(
       {
         error: {
@@ -262,31 +240,8 @@ app.openapi(updateCategoryRoute, async (c) => {
     );
   }
 
-  const [updated] = await db
-    .update(category)
-    .set({
-      ...(parsed.data.name === undefined ? {} : { name: parsed.data.name }),
-      ...(parsed.data.description === undefined
-        ? {}
-        : { description: parsed.data.description ?? null }),
-      updatedAt: new Date(),
-    })
-    .where(eq(category.slug, existing.slug))
-    .returning();
-  if (!updated) {
-    return c.json(
-      {
-        error: {
-          code: "CATEGORY_UPDATE_FAILED",
-          message: "Category could not be updated",
-        },
-      },
-      500,
-    );
-  }
-
   invalidateCategoryCache();
-  return c.json({ category: serializeCategory(updated) });
+  return c.json({ category: updated });
 });
 
 app.openapi(archiveCategoryRoute, async (c) => {
@@ -299,10 +254,12 @@ app.openapi(archiveCategoryRoute, async (c) => {
     return c.json(invalidSlugError, 400);
   }
 
-  const existing = await db.query.category.findFirst({
-    where: eq(category.slug, c.req.param("slug")),
-  });
-  if (!existing) {
+  const [archived] = await db
+    .update(category)
+    .set({ isActive: false })
+    .where(eq(category.slug, c.req.param("slug")))
+    .returning();
+  if (!archived) {
     return c.json(
       {
         error: {
@@ -314,23 +271,6 @@ app.openapi(archiveCategoryRoute, async (c) => {
     );
   }
 
-  const [archived] = await db
-    .update(category)
-    .set({ isActive: false, updatedAt: new Date() })
-    .where(eq(category.slug, existing.slug))
-    .returning();
-  if (!archived) {
-    return c.json(
-      {
-        error: {
-          code: "CATEGORY_ARCHIVE_FAILED",
-          message: "Category could not be archived",
-        },
-      },
-      500,
-    );
-  }
-
   invalidateCategoryCache();
-  return c.json({ category: serializeCategory(archived) });
+  return c.json({ category: archived });
 });

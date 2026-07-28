@@ -1,5 +1,3 @@
-export const ABUSE_POLICY_VERSION = "2026-07-22.v1";
-
 /**
  * Reviewed high-confidence terms for the local MVP filter.
  * Keep this list in source control; it is intentionally not editable through the Admin UI.

@@ -14,7 +14,6 @@
   "aliases": {
     "components": "@c2i_forum/ui/components",
     "utils": "@c2i_forum/ui/lib/utils",
-    "hooks": "@c2i_forum/ui/hooks",
     "lib": "@c2i_forum/ui/lib",
     "ui": "@c2i_forum/ui/components"
   },

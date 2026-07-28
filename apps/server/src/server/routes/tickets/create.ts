@@ -6,7 +6,7 @@ import { ticket } from "@c2i_forum/db/schema/ticket";
 import { and, eq, gt } from "drizzle-orm";
 import {
   attachImagesToTicket,
-  getOwnedImageReferences,
+  validateOwnedImageReferences,
   parseContentImageReferences,
 } from "../../image-service";
 import { categorySlugPattern, shouldHoldContent, ticketCreateSchema } from "../../schemas";
@@ -33,14 +33,7 @@ const createTicketRoute = createRoute({
 });
 
 app.openapi(createTicketRoute, async (c) => {
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = undefined;
-  }
-
-  const parsed = ticketCreateSchema.safeParse(body);
+  const parsed = ticketCreateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json(
       {
@@ -116,9 +109,15 @@ app.openapi(createTicketRoute, async (c) => {
       400,
     );
   }
-  const ownedImages = await getOwnedImageReferences(imageReferences.ids, session.user.id);
-  if (ownedImages.error) {
-    return c.json({ error: { code: "INVALID_IMAGE_REFERENCE", message: ownedImages.error } }, 400);
+  const imageReferenceError = await validateOwnedImageReferences(
+    imageReferences.ids,
+    session.user.id,
+  );
+  if (imageReferenceError) {
+    return c.json(
+      { error: { code: "INVALID_IMAGE_REFERENCE", message: imageReferenceError } },
+      400,
+    );
   }
   const isHeld = shouldHoldContent(`${parsed.data.title}\n${parsed.data.body}`);
   try {

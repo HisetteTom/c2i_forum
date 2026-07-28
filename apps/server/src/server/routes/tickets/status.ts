@@ -53,13 +53,7 @@ app.openapi(changeTicketStatusRoute, async (c) => {
     return c.json({ error: { code: "FORBIDDEN", message: "Staff access required" } }, 403);
   }
 
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = undefined;
-  }
-  const parsed = statusChangeSchema.safeParse(body);
+  const parsed = statusChangeSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json({ error: { code: "INVALID_STATUS", message: "Ticket status is invalid" } }, 400);
   }
