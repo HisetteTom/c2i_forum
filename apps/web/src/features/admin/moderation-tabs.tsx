@@ -1,6 +1,7 @@
 import { memo, useState } from "react";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import { useI18n } from "@/lib/i18n";
+import { MarkdownViewer } from "@/shared/components/markdown/markdown-editor";
 
 export type QueueItem = {
   id: string;
@@ -109,9 +110,7 @@ export const ModerationTabs = memo(function ModerationTabs({
                   {item.targetPreview.title && (
                     <div className="font-bold text-foreground mb-1">{item.targetPreview.title}</div>
                   )}
-                  <div className="whitespace-pre-wrap leading-relaxed">
-                    {item.targetPreview.body}
-                  </div>
+                  <MarkdownViewer value={item.targetPreview.body} />
                 </div>
               )}
 
