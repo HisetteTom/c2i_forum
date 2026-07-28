@@ -71,20 +71,24 @@ export function NewTicketForm({
 
   return (
     <div className="flex flex-col h-full bg-card/5">
-      <div className="p-4 border-b border-border bg-card/10 flex items-center justify-between">
-        <span className="text-xs font-bold text-foreground tracking-wide font-mono">
+      <div className="p-2.5 sm:p-4 border-b border-border bg-card/10 flex items-center justify-between gap-2">
+        <span className="text-xs font-bold text-foreground tracking-wide font-mono truncate">
           {t("newTicket.title")}
         </span>
         <button
           type="button"
           onClick={onCancel}
-          className="px-3 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer"
+          className="px-2 py-1 sm:px-3 sm:py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-[11px] sm:text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer shrink-0"
         >
-          ← {t("common.backToTickets")}
+          ← <span className="hidden sm:inline">{t("common.backToTickets")}</span>
+          <span className="sm:hidden">[RETOUR]</span>
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
+      <form
+        onSubmit={handleSubmit}
+        className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-4 sm:space-y-5"
+      >
         <div className="space-y-2">
           <label
             htmlFor="ticket-title"
@@ -162,7 +166,7 @@ export function NewTicketForm({
 
         {error && (
           <div className="border border-destructive/40 bg-destructive/10 p-3 text-[10px] text-destructive font-mono">
-            // {translateError(error) || error}
+            {translateError(error) || error}
           </div>
         )}
 
