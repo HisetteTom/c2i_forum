@@ -39,20 +39,17 @@ export function TicketDetailHeader({
   const { t } = useI18n();
 
   return (
-    <div className="p-4 border-b border-border bg-card/10 flex items-center justify-between gap-3">
-      <div className="flex items-center gap-3">
+    <div className="p-2.5 sm:p-4 border-b border-border bg-card/10 flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2">
         {onBack && (
           <button
             type="button"
             onClick={onBack}
-            className="px-3 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer"
+            className="px-2.5 py-1 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-[11px] font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer shrink-0"
           >
             ← {t("common.backToTickets")}
           </button>
         )}
-        <div className="text-xs font-bold text-foreground">
-          {t("detail.inspectCore")} <span className="text-primary">{selectedTicket.id}</span>
-        </div>
       </div>
       <div className="flex items-center gap-2 font-mono text-[10px]">
         {getStatusBadge(t(`status.${selectedTicket.status}`))}
