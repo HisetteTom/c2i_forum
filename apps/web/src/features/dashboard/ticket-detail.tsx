@@ -121,12 +121,12 @@ export function TicketDetail({
 
             {actionError && (
               <div className="border border-destructive/40 bg-destructive/10 p-2 text-[10px] text-destructive font-mono">
-                // {translateError(actionError) || actionError}
+                {translateError(actionError) || actionError}
               </div>
             )}
             {selectedTicket.moderationMessage && (
               <div className="border border-primary/40 bg-primary/5 p-2 font-mono text-[10px] text-primary">
-                // {t("detail.moderationPending")}
+                {t("detail.moderationPending")}
               </div>
             )}
 

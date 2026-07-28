@@ -40,10 +40,7 @@ export function CommentThread({
       {/* Response Log Feed */}
       <div className="space-y-3 pt-2">
         <div className="text-xs font-mono font-bold text-muted-foreground/90 tracking-wider uppercase border-b border-border/40 pb-2 flex items-center justify-between">
-          <span className="flex items-center gap-2">
-            <span className="text-primary font-bold">//</span>
-            {t("comments.logs", { count: selectedTicket.comments.length })}
-          </span>
+          <span>{t("comments.logs", { count: selectedTicket.comments.length })}</span>
           <span className="text-[9px] text-muted-foreground/60 font-normal">
             {t("comments.tunnel")}
           </span>
@@ -111,7 +108,7 @@ export function CommentThread({
                 </div>
                 {comment.moderationMessage && (
                   <div className="mt-2 border border-primary/40 bg-primary/5 p-2 font-mono text-[9px] text-primary">
-                    // {t("detail.moderationPending")}
+                    {t("detail.moderationPending")}
                   </div>
                 )}
                 <div className="mt-2 flex justify-end">

@@ -176,18 +176,11 @@ export function TicketOriginalPost({
   const { t } = useI18n();
 
   return (
-    <div className="rounded-md border border-primary/40 bg-card/40 p-5 md:p-6 space-y-4 shadow-[0_0_20px_rgba(245,169,127,0.06)] relative overflow-hidden">
+    <div className="rounded-md border border-primary/40 bg-card/40 p-4 md:p-6 space-y-4 shadow-[0_0_20px_rgba(245,169,127,0.06)] relative overflow-hidden">
       <div className="absolute top-0 right-0 px-3 py-1 bg-primary/10 border-b border-l border-primary/30 font-mono text-[9px] font-bold text-primary tracking-wider uppercase rounded-bl-sm">
         [ORIGINAL_POST]
       </div>
-      <button
-        type="button"
-        onClick={onReport}
-        className="absolute bottom-3 right-3 min-h-10 px-2 font-mono text-[9px] text-muted-foreground transition-colors hover:text-destructive active:scale-[0.96]"
-      >
-        {t("report.action")}
-      </button>
-      <div className="space-y-2 pr-28">
+      <div className="space-y-2 pr-24 sm:pr-28">
         <h2 className="text-lg md:text-xl font-bold leading-tight text-foreground font-mono tracking-tight">
           {selectedTicket.title}
         </h2>
@@ -200,6 +193,14 @@ export function TicketOriginalPost({
           <span className="text-primary/90 font-bold">
             [{selectedTicket.category.slug.toUpperCase()}]
           </span>
+          <span>•</span>
+          <button
+            type="button"
+            onClick={onReport}
+            className="text-[10px] text-muted-foreground hover:text-destructive active:scale-95 transition-colors cursor-pointer font-bold"
+          >
+            [{t("report.action")}]
+          </button>
         </div>
       </div>
       <div className="pt-2 border-t border-border/40 text-base md:text-lg leading-relaxed text-foreground font-mono">
