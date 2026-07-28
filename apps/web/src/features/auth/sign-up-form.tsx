@@ -75,15 +75,26 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
 
   const grantedLines = [
     {
+      id: "identity-registered",
       text: t("auth.identityRegistered", { identity: registeredName || "USER" }),
       className: "text-[#a6da95]",
     },
     {
+      id: "security-clearance",
       text: t("auth.securityClearance", { level: 0, role: "STUDENT" }),
       className: "text-[#8bd5ca]",
     },
-    { text: t("auth.registrationCommitted"), className: "text-[#b7bdf8]" },
-    { text: t("auth.launchConsole"), className: "text-[#f5a97f] font-bold", pulse: true },
+    {
+      id: "registration-committed",
+      text: t("auth.registrationCommitted"),
+      className: "text-[#b7bdf8]",
+    },
+    {
+      id: "launch-console",
+      text: t("auth.launchConsole"),
+      className: "text-[#f5a97f] font-bold",
+      pulse: true,
+    },
   ];
 
   return (

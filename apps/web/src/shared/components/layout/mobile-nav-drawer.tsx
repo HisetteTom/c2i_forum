@@ -57,17 +57,15 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
   return (
     <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end select-none font-mono">
       {/* Semi-transparent backdrop overlay with subtle fade-in */}
-      <div
-        role="button"
-        tabIndex={-1}
+      <button
+        type="button"
         onClick={onClose}
-        onKeyDown={(e) => e.key === "Escape" && onClose()}
         aria-label="Close menu"
         className="fixed inset-0 bg-black/65 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
       />
 
       {/* Micro-animated Bottom Menu Panel (Square HUD Blueprint Style) */}
-      <div className="relative z-10 bg-card/95 border-t border-border backdrop-blur-xl max-h-[75vh] overflow-y-auto p-4 space-y-5 shadow-2xl animate-in fade-in-50 slide-in-from-bottom-6 duration-200 ease-out">
+      <div className="relative z-10 bg-card/95 border-t border-border backdrop-blur-xl max-h-[75vh] overflow-y-auto p-4 space-y-5 shadow-2xl animate-[enter_200ms_ease-out] [--tw-enter-opacity:0] [--tw-enter-translate-y:1.5rem]">
         {/* Header Bar */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <span className="text-xs font-bold text-primary tracking-wide">CONTROL_PANEL</span>

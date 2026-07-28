@@ -348,7 +348,7 @@ export async function findAttachedCommentImages(commentId: string) {
 
 const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
 
-export async function findSignedImageUrl(input: {
+async function findSignedImageUrl(input: {
   id: string;
   viewerId: string;
   viewerRole: string;

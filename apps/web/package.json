@@ -34,7 +34,6 @@
   },
   "devDependencies": {
     "@c2i_forum/config": "workspace:*",
-    "@tanstack/react-router-devtools": "^1.167.0",
     "@tanstack/router-plugin": "^1.168.19",
     "@types/node": "^22.13.14",
     "@types/react": "^19.2.17",

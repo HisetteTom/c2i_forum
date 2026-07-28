@@ -7,6 +7,7 @@ import { C2ILogo } from "@/shared/components/layout/header";
 const statusDelayClasses = ["delay-hud-1", "delay-hud-2", "delay-hud-3", "delay-hud-4"];
 
 type AuthStatusLine = {
+  id: string;
   text: ReactNode;
   className: string;
   pulse?: boolean;
@@ -115,7 +116,7 @@ export function AuthGrantedPanel({
       >
         {lines.slice(0, statusDelayClasses.length).map((line, index) => (
           <p
-            key={index}
+            key={line.id}
             className={`opacity-0 animate-hud-line ${statusDelayClasses[index]} ${line.className} flex items-center gap-1.5`}
           >
             <span className="text-primary font-bold">&gt;</span>

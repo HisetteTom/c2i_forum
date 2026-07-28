@@ -72,15 +72,22 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
 
   const grantedLines = [
     {
+      id: "identity-verified",
       text: t("auth.identityVerified", { identity: userEmail || "OPERATOR" }),
       className: "text-[#a6da95]",
     },
     {
+      id: "security-clearance",
       text: t("auth.securityClearance", { level: 0, role: "ADMIN" }),
       className: "text-[#8bd5ca]",
     },
-    { text: t("auth.sessionExchanged"), className: "text-[#b7bdf8]" },
-    { text: t("auth.launchConsole"), className: "text-[#f5a97f] font-bold", pulse: true },
+    { id: "session-exchanged", text: t("auth.sessionExchanged"), className: "text-[#b7bdf8]" },
+    {
+      id: "launch-console",
+      text: t("auth.launchConsole"),
+      className: "text-[#f5a97f] font-bold",
+      pulse: true,
+    },
   ];
 
   return (
