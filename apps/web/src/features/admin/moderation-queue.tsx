@@ -58,14 +58,15 @@ export function ModerationQueue({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="flex h-full flex-col bg-card/5 font-mono">
-      <div className="flex items-center justify-between border-b border-border bg-card/10 p-3 sm:p-4">
-        <span className="text-xs font-bold text-foreground">{t("moderation.title")}</span>
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-card/10 p-2.5 sm:p-4">
+        <span className="text-xs font-bold text-foreground truncate">{t("moderation.title")}</span>
         <button
           type="button"
           onClick={onBack}
-          className="min-h-[44px] sm:min-h-10 px-3 text-xs font-bold text-primary transition-colors hover:bg-primary/10 active:scale-[0.96]"
+          className="px-2.5 py-1 sm:px-3 sm:py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-[11px] sm:text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer shrink-0"
         >
-          ← {t("common.backToTickets")}
+          ← <span className="hidden sm:inline">{t("common.backToTickets")}</span>
+          <span className="sm:hidden">[RETOUR]</span>
         </button>
       </div>
       <div className="flex-1 space-y-5 overflow-y-auto p-3 sm:p-5">
