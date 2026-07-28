@@ -35,7 +35,7 @@ export default function Header() {
 
   return (
     <div className="border-b border-border bg-card/45 backdrop-blur-md">
-      <div className="flex flex-row items-center justify-between px-6 py-3">
+      <div className="flex flex-row items-center justify-between px-2.5 sm:px-6 py-1.5 sm:py-3">
         {/* Left Side: Logo & System Ticker */}
         <div className="flex items-center gap-6">
           <Link to="/" className="transition-transform active:scale-[0.96]">
@@ -61,9 +61,9 @@ export default function Header() {
         </div>
 
         {/* Center/Right Side: Navigation and User Actions */}
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-2 sm:gap-6">
           {!isLoginPage && (
-            <nav className="flex gap-4 font-mono text-sm">
+            <nav className="hidden md:flex gap-4 font-mono text-sm">
               {links.map(({ to, search, label, code }) => {
                 return (
                   <Link

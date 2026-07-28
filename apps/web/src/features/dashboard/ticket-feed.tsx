@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { TicketFeedStatusBar } from "./ticket-feed-status-bar";
 import {
   HudClock,
   HudCpu,
@@ -169,32 +170,16 @@ export function TicketFeed({
   const { language, t, error: translateError } = useI18n();
   return (
     <>
-      <div className="p-4 border-b border-border bg-card/15 flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <div className="text-xs text-muted-foreground tracking-wide font-bold">
-            {t("feed.databaseInspect", { count: totalCount ?? tickets.length })}
-          </div>
-          <div className="flex gap-1.5 text-[10px]">
-            {["ALL", "OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"].map((filter) => (
-              <button
-                type="button"
-                key={filter}
-                onClick={() => onStatusFilterChange(filter)}
-                className={cn(
-                  "px-2 py-1 border rounded-xs transition-[border-color,background-color,color,transform,box-shadow] duration-150 active:scale-[0.96]",
-                  statusFilter === filter
-                    ? "bg-primary/10 border-primary text-primary font-bold shadow-[0_0_6px_rgba(245,169,127,0.1)]"
-                    : "border-border/60 hover:border-border text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {t(`status.${filter}`)}
-              </button>
-            ))}
-          </div>
-        </div>
+      <div className="p-2 sm:p-4 border-b border-border bg-card/15 flex flex-col gap-2 sm:gap-3">
+        <TicketFeedStatusBar
+          statusFilter={statusFilter}
+          onStatusFilterChange={onStatusFilterChange}
+          totalCount={totalCount}
+          ticketsLength={tickets.length}
+        />
 
         {/* Input Search Console */}
-        <div className="relative flex items-center bg-card border border-border/70 rounded px-3 py-2 focus-within:border-primary/50 focus-within:shadow-[0_0_8px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow]">
+        <div className="relative flex items-center bg-card border border-border/70 rounded px-2.5 py-1.5 sm:py-2 focus-within:border-primary/50 focus-within:shadow-[0_0_8px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow]">
           <span className="text-primary font-bold mr-2 text-xs shrink-0 whitespace-nowrap">
             {t("feed.queryLabel")}
           </span>
@@ -210,7 +195,7 @@ export function TicketFeed({
       </div>
 
       {/* Ticket Listing Feed */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
+      <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 space-y-2.5 sm:space-y-3.5">
         {isLoading ? (
           <div className="h-full flex flex-col items-center justify-center p-8 border border-dashed border-border/40 rounded text-center">
             <HudLottieScanner className="size-10 mb-3" />
@@ -219,7 +204,7 @@ export function TicketFeed({
         ) : error ? (
           <div className="h-full flex items-center justify-center p-8 border border-dashed border-destructive/40 rounded text-center">
             <span className="text-xs font-bold text-destructive">
-              // {translateError(error) || t("feed.unavailable")}
+              {translateError(error) || t("feed.unavailable")}
             </span>
           </div>
         ) : tickets.length > 0 ? (

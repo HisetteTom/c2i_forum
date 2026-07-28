@@ -1,5 +1,7 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import Sidebar from "@/shared/components/layout/sidebar";
+import { MobileBottomNav } from "@/shared/components/layout/mobile-bottom-nav";
+import { MobileNavDrawer } from "@/shared/components/layout/mobile-nav-drawer";
 import { NewTicketForm } from "./new-ticket-form";
 import { TicketFeed } from "./ticket-feed";
 import { TicketDetail } from "./ticket-detail";
@@ -39,19 +41,36 @@ export function DashboardWorkspace() {
   const workspace = useTicketWorkspace({ sessionRole });
   const navigation = workspace.navigation;
   const { isStaff, isAdmin } = workspace.detail;
+
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+
+  const toggleMobileDrawer = useCallback(() => {
+    setIsMobileDrawerOpen((prev) => !prev);
+  }, []);
+
+  const closeMobileDrawer = useCallback(() => {
+    setIsMobileDrawerOpen(false);
+  }, []);
+
   return (
-    <div className="grid grid-cols-[260px_1fr] h-full overflow-hidden bg-background relative text-foreground font-mono">
+    <div className="flex flex-col md:grid md:grid-cols-[260px_1fr] h-full overflow-hidden bg-background relative text-foreground font-mono">
       <div className="absolute inset-0 pointer-events-none opacity-[0.15] bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:24px_24px]" />
-      <Sidebar
-        activeNav={navigation.activeNav}
-        setActiveNav={navigation.onNavChange}
-        activeCategory={navigation.activeCategory}
-        setActiveCategory={navigation.onCategoryChange}
-        categories={navigation.activeCategories}
-        isStaff={isStaff}
-        isAdmin={isAdmin}
-      />
-      <div className="flex flex-col h-full overflow-hidden relative z-10">
+
+      {/* Desktop Sidebar */}
+      <div className="hidden md:block h-full relative z-10">
+        <Sidebar
+          activeNav={navigation.activeNav}
+          setActiveNav={navigation.onNavChange}
+          activeCategory={navigation.activeCategory}
+          setActiveCategory={navigation.onCategoryChange}
+          categories={navigation.activeCategories}
+          isStaff={isStaff}
+          isAdmin={isAdmin}
+        />
+      </div>
+
+      {/* Main Workspace Content */}
+      <div className="flex flex-col h-full overflow-hidden relative z-10 pb-14 md:pb-0">
         <Suspense fallback={null}>
           {navigation.activeNav === "user-management" && isAdmin ? (
             <AdminUserManagement onBack={navigation.goToAllTickets} />
@@ -77,6 +96,25 @@ export function DashboardWorkspace() {
           )}
         </Suspense>
       </div>
+
+      {/* Mobile Drawer & Sticky Bottom Nav */}
+      <MobileNavDrawer
+        isOpen={isMobileDrawerOpen}
+        onClose={closeMobileDrawer}
+        activeNav={navigation.activeNav}
+        setActiveNav={navigation.onNavChange}
+        activeCategory={navigation.activeCategory}
+        setActiveCategory={navigation.onCategoryChange}
+        categories={navigation.activeCategories}
+        isStaff={isStaff}
+        isAdmin={isAdmin}
+      />
+      <MobileBottomNav
+        activeNav={navigation.activeNav}
+        onNavChange={navigation.onNavChange}
+        onToggleDrawer={toggleMobileDrawer}
+        isDrawerOpen={isMobileDrawerOpen}
+      />
     </div>
   );
 }

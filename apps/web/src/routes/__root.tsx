@@ -1,6 +1,5 @@
 import { Toaster } from "@c2i_forum/ui/components/sonner";
 import { HeadContent, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
 import Header from "@/shared/components/layout/header";
 import { I18nProvider } from "@/lib/i18n";
@@ -49,7 +48,6 @@ function RootComponent() {
           <Toaster richColors />
         </ThemeProvider>
       </I18nProvider>
-      <TanStackRouterDevtools position="bottom-left" />
     </>
   );
 }

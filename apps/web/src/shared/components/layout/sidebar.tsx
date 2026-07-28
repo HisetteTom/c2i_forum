@@ -110,7 +110,7 @@ export default function Sidebar({
   return (
     <div className="flex flex-col h-full border-r border-border bg-card/20 select-none">
       {/* 1. Terminal / Telemetry Header */}
-      <div className="p-4 border-b border-border/60">
+      <div className="hidden md:block p-4 border-b border-border/60">
         <div className="flex items-center justify-between font-mono text-xs font-semibold text-primary/80 mb-2">
           <div className="flex items-center gap-2">
             <HudTerminal className="size-3.5" />
