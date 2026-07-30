@@ -46,12 +46,15 @@ export function NewTicketForm({
     setError(null);
 
     try {
-      const response = await fetch(new URL("/api/tickets", env.VITE_SERVER_URL), {
-        method: "POST",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(draft),
-      });
+      const [response] = await Promise.all([
+        fetch(new URL("/api/tickets", env.VITE_SERVER_URL), {
+          method: "POST",
+          credentials: "include",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(draft),
+        }),
+        new Promise((resolve) => setTimeout(resolve, 850)),
+      ]);
       if (response.status === 401) {
         window.location.assign("/login");
         return;
