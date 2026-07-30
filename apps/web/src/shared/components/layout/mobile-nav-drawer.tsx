@@ -56,23 +56,26 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
 
   return (
     <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end select-none font-mono">
-      {/* Semi-transparent backdrop overlay with subtle fade-in */}
+      {/* Semi-transparent backdrop overlay with smooth fade-in */}
       <button
         type="button"
         onClick={onClose}
         aria-label="Close menu"
-        className="fixed inset-0 bg-black/65 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity animate-in fade-in duration-300 cursor-pointer"
       />
 
       {/* Micro-animated Bottom Menu Panel (Square HUD Blueprint Style) */}
-      <div className="relative z-10 bg-card/95 border-t border-border backdrop-blur-xl max-h-[75vh] overflow-y-auto p-4 space-y-5 shadow-2xl animate-[enter_200ms_ease-out] [--tw-enter-opacity:0] [--tw-enter-translate-y:1.5rem]">
+      <div className="relative z-10 bg-card/95 border-t border-border backdrop-blur-xl max-h-[75vh] overflow-y-auto p-4 space-y-5 shadow-2xl animate-in slide-in-from-bottom duration-300 cubic-bezier(0.16,1,0.3,1)">
         {/* Header Bar */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
-          <span className="text-xs font-bold text-primary tracking-wide">CONTROL_PANEL</span>
+          <span className="text-xs font-bold text-primary tracking-wide flex items-center gap-2">
+            <span className="inline-block size-2 rounded-full bg-primary animate-pulse" />
+            CONTROL_PANEL
+          </span>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] px-3 text-[11px] font-bold text-primary border border-primary/50 hover:bg-primary/10 rounded-none active:scale-95 transition-[border-color,background-color,transform]"
+            className="min-h-[36px] px-3 text-[11px] font-bold text-primary border border-primary/50 hover:bg-primary/10 rounded-none active:scale-95 transition-all duration-150 cursor-pointer"
           >
             ✕ CLOSE
           </button>

@@ -57,11 +57,11 @@ export function DashboardWorkspace() {
   }, []);
 
   return (
-    <div className="flex flex-col md:grid md:grid-cols-[260px_1fr] h-full overflow-hidden bg-background relative text-foreground font-mono">
+    <div className="flex flex-col md:flex md:flex-row h-full overflow-hidden bg-background relative text-foreground font-mono">
       <div className="absolute inset-0 pointer-events-none opacity-[0.15] bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:24px_24px]" />
 
       {/* Desktop Sidebar */}
-      <div className="hidden md:block h-full relative z-10">
+      <div className="hidden md:block h-full relative z-10 shrink-0">
         <Sidebar
           activeNav={navigation.activeNav}
           setActiveNav={navigation.onNavChange}
@@ -74,7 +74,7 @@ export function DashboardWorkspace() {
       </div>
 
       {/* Main Workspace Content */}
-      <div className="flex flex-col h-full overflow-hidden relative z-10 pb-14 md:pb-0">
+      <div className="flex-1 flex flex-col h-full overflow-hidden relative z-10 pb-14 md:pb-0 min-w-0">
         <Suspense fallback={null}>
           {navigation.activeNav === "user-management" && isAdmin ? (
             <AdminUserManagement onBack={navigation.goToAllTickets} />

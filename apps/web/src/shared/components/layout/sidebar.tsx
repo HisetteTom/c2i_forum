@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import {
   HudArchives,
@@ -24,6 +24,40 @@ interface SidebarProps {
   isAdmin?: boolean;
 }
 
+// ReactBits Decrypt / Text Scramble Effect
+function ScrambleText({ text, trigger }: { text: string; trigger?: boolean }) {
+  const [displayText, setDisplayText] = useState(text);
+  const chars = "!@#$%^&*()_+-=[]{}|;:,.<>?/~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  useEffect(() => {
+    if (!trigger) {
+      setDisplayText(text);
+      return;
+    }
+    let iteration = 0;
+    const interval = setInterval(() => {
+      setDisplayText(
+        text
+          .split("")
+          .map((char, index) => {
+            if (index < iteration) return text[index];
+            if (char === " ") return " ";
+            return chars[Math.floor(Math.random() * chars.length)];
+          })
+          .join(""),
+      );
+      if (iteration >= text.length) {
+        clearInterval(interval);
+      }
+      iteration += 1 / 3;
+    }, 20);
+
+    return () => clearInterval(interval);
+  }, [trigger, text]);
+
+  return <span>{displayText}</span>;
+}
+
 export default function Sidebar({
   activeNav = "all-tickets",
   setActiveNav,
@@ -37,6 +71,9 @@ export default function Sidebar({
   const { logs } = useTelemetry();
   const logsContainerRef = useRef<HTMLDivElement>(null);
   const displayLogs = useMemo(() => [...logs].reverse(), [logs]);
+
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
   useEffect(() => {
     if (logsContainerRef.current) {
@@ -79,36 +116,87 @@ export default function Sidebar({
   }) => {
     const Icon = item.icon;
     const isActive = activeNav === item.id;
+    const isHovered = hoveredNav === item.id;
+
     return (
       <button
         type="button"
         key={item.id}
+        onMouseEnter={() => setHoveredNav(item.id)}
+        onMouseLeave={() => setHoveredNav(null)}
         onClick={() => {
           logTelemetry(`NAV: [${item.id.toUpperCase()}]`);
           setActiveNav?.(item.id);
         }}
+        title={isCollapsed ? item.label : undefined}
         className={cn(
-          "w-full flex items-center justify-between px-3 py-2 font-mono text-xs border rounded-sm transition-[border-color,background-color,color,transform,box-shadow] duration-150 active:scale-[0.96] text-left",
+          "group relative w-full flex items-center px-3 py-2.5 font-mono text-xs border rounded-sm transition-all duration-300 ease-out active:scale-[0.97] text-left overflow-hidden cursor-pointer select-none",
+          isCollapsed ? "justify-center px-0" : "justify-between",
           isActive
-            ? "bg-primary/10 border-primary text-primary shadow-[0_0_8px_rgba(245,169,127,0.12)] font-semibold"
-            : "border-transparent hover:border-border/60 hover:bg-muted/40 text-muted-foreground hover:text-foreground",
+            ? "bg-primary/15 border-primary text-primary shadow-[0_0_15px_rgba(245,169,127,0.22)] font-semibold"
+            : "border-transparent hover:border-border/70 hover:bg-muted/40 text-muted-foreground hover:text-foreground",
         )}
       >
-        <div className="flex items-center gap-2">
-          <Icon className="size-3.5" />
-          <span>{item.label}</span>
-        </div>
+        {/* Animated Active Indicator Bar (Left Edge) */}
         <span
-          className={cn("text-[10px]", isActive ? "text-primary/70" : "text-muted-foreground/45")}
+          className={cn(
+            "absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r-full bg-primary transition-all duration-300 ease-out",
+            isActive
+              ? "h-5 opacity-100 scale-y-100 shadow-[0_0_10px_rgba(245,169,127,0.7)]"
+              : "h-0 opacity-0 scale-y-0",
+          )}
+        />
+
+        {/* Cyberpunk Border Beam Glow effect on Active/Hover */}
+        {isActive && (
+          <span className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-transparent pointer-events-none animate-pulse" />
+        )}
+
+        <div
+          className={cn(
+            "flex items-center gap-2.5 transition-transform duration-200 ease-out min-w-0",
+            !isActive && !isCollapsed && "group-hover:translate-x-1",
+          )}
         >
-          [{item.code}]
-        </span>
+          <Icon
+            className={cn(
+              "size-4 shrink-0 transition-all duration-300",
+              isActive
+                ? "text-primary scale-110 drop-shadow-[0_0_6px_rgba(245,169,127,0.5)]"
+                : "group-hover:scale-110 group-hover:text-foreground",
+            )}
+          />
+
+          {!isCollapsed && (
+            <span className="truncate">
+              <ScrambleText text={item.label} trigger={isHovered || isActive} />
+            </span>
+          )}
+        </div>
+
+        {!isCollapsed && (
+          <span
+            className={cn(
+              "text-[10px] font-mono shrink-0 transition-colors duration-200",
+              isActive
+                ? "text-primary font-bold"
+                : "text-muted-foreground/45 group-hover:text-muted-foreground/80",
+            )}
+          >
+            [{item.code}]
+          </span>
+        )}
       </button>
     );
   };
 
   return (
-    <div className="flex flex-col h-full border-r border-border bg-card/20 select-none">
+    <div
+      className={cn(
+        "flex flex-col h-full border-r border-border bg-card/20 select-none transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden",
+        isCollapsed ? "w-[72px]" : "w-[260px]",
+      )}
+    >
       {/* 1. Terminal / Telemetry Header */}
       <div className="hidden md:block p-4 border-b border-border/60">
         <div className="flex items-center justify-between font-mono text-xs font-semibold text-primary/80 mb-2">
@@ -141,66 +229,101 @@ export default function Sidebar({
       </div>
 
       {/* 2. Main Navigation */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-6">
+      <div className="flex-1 overflow-y-auto p-3 space-y-5">
         <div className="space-y-1.5">
-          <span className="block font-mono text-[10px] text-primary px-2 font-bold tracking-wider">
-            {t("nav.coreSystem")}
-          </span>
+          {!isCollapsed && (
+            <span className="block font-mono text-[10px] text-primary px-2 font-bold tracking-wider">
+              {t("nav.coreSystem")}
+            </span>
+          )}
           <nav className="space-y-1">{coreItems.map(renderNavButton)}</nav>
         </div>
 
         {/* Admin / Moderation Section */}
         {adminItems.length > 0 && (
           <div className="space-y-1.5 pt-2 border-t border-border/40">
-            <span className="block font-mono text-[10px] text-primary/80 px-2 font-bold tracking-wider">
-              {t("nav.adminModeration")}
-            </span>
+            {!isCollapsed && (
+              <span className="block font-mono text-[10px] text-primary/80 px-2 font-bold tracking-wider">
+                {t("nav.adminModeration")}
+              </span>
+            )}
             <nav className="space-y-1">{adminItems.map(renderNavButton)}</nav>
           </div>
         )}
 
         {/* 3. Category Filter */}
         <div className="space-y-1.5 pt-2 border-t border-border/40">
-          <div className="flex items-center justify-between px-2">
-            <span className="font-mono text-[10px] text-muted-foreground/60 font-bold tracking-wider">
-              {t("nav.categories")}
-            </span>
-            {activeCategory && (
-              <button
-                type="button"
-                onClick={() => {
-                  logTelemetry("FILTER: RESET_CATEGORY");
-                  setActiveCategory?.(null);
-                }}
-                className="font-mono text-[9px] text-primary hover:underline cursor-pointer active:scale-95"
-              >
-                {t("nav.reset")}
-              </button>
-            )}
-          </div>
-          <div className="relative flex items-center bg-card border border-border/70 rounded px-2.5 py-1.5 focus-within:border-primary/50 transition-[border-color]">
-            <HudFolders className="size-3.5 text-primary/80 mr-2 shrink-0" />
-            <select
-              aria-label="Category filter"
-              value={activeCategory ?? ""}
-              onChange={(e) => {
-                const val = e.target.value;
-                logTelemetry(`FILTER: CAT [${val ? val.toUpperCase() : "ALL"}]`);
-                setActiveCategory?.(val || null);
-              }}
-              className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground cursor-pointer"
-            >
-              <option value="" className="bg-card text-foreground">
-                [ALL CATEGORIES] ({categories.length})
-              </option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.slug} className="bg-card text-foreground">
-                  {cat.name} {!cat.isActive ? `(${t("common.archived")})` : ""}
-                </option>
-              ))}
-            </select>
-          </div>
+          {!isCollapsed ? (
+            <>
+              <div className="flex items-center justify-between px-2">
+                <span className="font-mono text-[10px] text-muted-foreground/60 font-bold tracking-wider">
+                  {t("nav.categories")}
+                </span>
+                {activeCategory && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logTelemetry("FILTER: RESET_CATEGORY");
+                      setActiveCategory?.(null);
+                    }}
+                    className="font-mono text-[9px] text-primary hover:underline cursor-pointer active:scale-95 transition-transform"
+                  >
+                    {t("nav.reset")}
+                  </button>
+                )}
+              </div>
+              <div className="relative flex items-center bg-card border border-border/70 rounded px-2.5 py-1.5 focus-within:border-primary/50 transition-colors">
+                <HudFolders className="size-3.5 text-primary/80 mr-2 shrink-0" />
+                <select
+                  aria-label="Category filter"
+                  value={activeCategory ?? ""}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    logTelemetry(`FILTER: CAT [${val ? val.toUpperCase() : "ALL"}]`);
+                    setActiveCategory?.(val || null);
+                  }}
+                  className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground cursor-pointer"
+                >
+                  <option value="" className="bg-card text-foreground">
+                    [ALL CATEGORIES] ({categories.length})
+                  </option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.slug} className="bg-card text-foreground">
+                      {cat.name} {!cat.isActive ? `(${t("common.archived")})` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
+          ) : (
+            <div className="flex justify-center py-1" title={t("nav.categories")}>
+              <HudFolders
+                className={cn(
+                  "size-4 text-muted-foreground hover:text-primary transition-colors cursor-pointer",
+                  activeCategory && "text-primary",
+                )}
+              />
+            </div>
+          )}
         </div>
+      </div>
+
+      {/* 4. Aceternity Style Collapse Toggle Footer */}
+      <div className="p-3 border-t border-border/60 bg-card/40 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => {
+            logTelemetry(`SIDEBAR: ${isCollapsed ? "EXPAND" : "COLLAPSE"}`);
+            setIsCollapsed((prev) => !prev);
+          }}
+          className={cn(
+            "w-full flex items-center gap-2 px-2.5 py-1.5 text-[11px] font-mono font-bold text-primary/90 hover:text-primary border border-primary/40 hover:border-primary bg-primary/5 hover:bg-primary/10 rounded transition-all duration-200 active:scale-95 cursor-pointer",
+            isCollapsed ? "justify-center" : "justify-between",
+          )}
+        >
+          {!isCollapsed && <span>COLLAPSE_HUD</span>}
+          <span className="text-xs">{isCollapsed ? "≫" : "≪"}</span>
+        </button>
       </div>
     </div>
   );
