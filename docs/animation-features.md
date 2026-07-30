@@ -7,7 +7,7 @@ This document tracks the integration of ReactBits.dev, Aceternity UI, and Appica
   - Cyberpunk active border glow and subtle layout transitions in desktop sidebar ([sidebar.tsx](file:///home/tom/Projects/c2i_forum/apps/web/src/shared/components/layout/sidebar.tsx)).
   - Smooth backdrop blur & animated slide-up panel for mobile drawer ([mobile-nav-drawer.tsx](file:///home/tom/Projects/c2i_forum/apps/web/src/shared/components/layout/mobile-nav-drawer.tsx)).
 
-- [ ] **Feature 2: Ticket Selection & Detail View Transitions (Clicking On/Off a Ticket)**
+- [x] **Feature 2: Ticket Selection & Detail View Transitions (Clicking On/Off a Ticket)**
   - View transitions / slide-and-fade animation when entering ticket details ([ticket-detail.tsx](file:///home/tom/Projects/c2i_forum/apps/web/src/features/dashboard/ticket-detail.tsx)).
   - Smooth back-to-feed transition with state preservation ([ticket-feed.tsx](file:///home/tom/Projects/c2i_forum/apps/web/src/features/dashboard/ticket-feed.tsx)).
   - ReactBits spotlight hover effects on individual ticket cards.

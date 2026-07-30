@@ -95,7 +95,7 @@ export function TicketDetail({
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-card/5">
+    <div className="flex flex-col h-full overflow-hidden bg-card/5 animate-in fade-in slide-in-from-right-4 duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
       {selectedTicket ? (
         <div className="flex flex-col h-full overflow-hidden">
           <TicketDetailHeader

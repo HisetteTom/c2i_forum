@@ -45,9 +45,12 @@ export function TicketDetailHeader({
           <button
             type="button"
             onClick={onBack}
-            className="px-2 py-1 sm:px-3 sm:py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-[11px] sm:text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer shrink-0"
+            className="group px-2 py-1 sm:px-3 sm:py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-[11px] sm:text-xs font-bold rounded-xs transition-all duration-150 active:scale-95 cursor-pointer shrink-0 flex items-center gap-1.5"
           >
-            ← <span className="hidden sm:inline">{t("common.backToTickets")}</span>
+            <span className="inline-block transition-transform duration-200 group-hover:-translate-x-1">
+              ←
+            </span>
+            <span className="hidden sm:inline">{t("common.backToTickets")}</span>
             <span className="sm:hidden">[RETOUR]</span>
           </button>
         )}

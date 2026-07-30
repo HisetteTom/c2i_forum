@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { TicketFeedStatusBar } from "./ticket-feed-status-bar";
 import {
   HudClock,
@@ -13,7 +13,7 @@ import {
 } from "@/shared/components/hud/hud-icons";
 import { HudLottieScanner } from "@/shared/components/hud/hud-lottie";
 import { cn } from "@c2i_forum/ui/lib/utils";
-import { compactTicketId, formatTicketDate } from "@/features/dashboard/api";
+import { formatTicketDate } from "@/features/dashboard/api";
 import type { TicketSummary } from "./types";
 import { useI18n } from "@/lib/i18n";
 import type { Language } from "@/lib/i18n-core";
@@ -30,7 +30,9 @@ function getCategoryIcon(category: TicketSummary["category"]) {
     { wifi: HudWifi, software: HudCpu, hardware: HudLaptop, accounts: HudKey }[
       category.slug as "wifi" | "software" | "hardware" | "accounts"
     ] ?? HudWifi;
-  return <Icon className="size-3.5 text-muted-foreground" />;
+  return (
+    <Icon className="size-4 text-primary/80 shrink-0 group-hover:text-primary transition-colors duration-150" />
+  );
 }
 
 interface TicketCardProps {
@@ -48,11 +50,22 @@ export const TicketCard = memo(function TicketCard({
   language,
   t,
 }: TicketCardProps) {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMousePosition({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    });
+  };
+
   return (
     <div
       role="button"
       tabIndex={0}
       onClick={() => onSelect(ticket.id)}
+      onMouseMove={handleMouseMove}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -60,12 +73,19 @@ export const TicketCard = memo(function TicketCard({
         }
       }}
       className={cn(
-        "p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-[border-color,background-color,transform,box-shadow] duration-200 active:scale-[0.985] group",
+        "p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-all duration-200 active:scale-[0.985] group select-none",
         isSelected
-          ? "border-primary/70 bg-primary/[0.03] shadow-[0_0_12px_rgba(245,169,127,0.08)]"
-          : "border-border/60 hover:border-primary/40 hover:bg-muted/15",
+          ? "border-primary/80 bg-primary/[0.04] shadow-[0_0_16px_rgba(245,169,127,0.14)]"
+          : "border-border/60 hover:border-primary/50 hover:bg-muted/15",
       )}
     >
+      {/* ReactBits Spotlight Cursor Highlight Glow */}
+      <div
+        className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background: `radial-gradient(350px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(245, 169, 127, 0.12), transparent 80%)`,
+        }}
+      />
       {/* Concentric Border Detail/Crosshairs */}
       {isSelected && (
         <>
@@ -74,30 +94,23 @@ export const TicketCard = memo(function TicketCard({
         </>
       )}
 
-      <div className="flex items-start justify-between gap-3 mb-2">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2.5 mb-2">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           {getCategoryIcon(ticket.category)}
-          <div className="flex items-center gap-1">
-            <span className="text-primary font-bold text-[10px] font-mono">#</span>
-            <span
-              className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors duration-150"
-              title={ticket.id}
-            >
-              {compactTicketId(ticket.id)}
-            </span>
-          </div>
+          <h3
+            className={cn(
+              "font-mono text-xs font-bold leading-snug tracking-tight truncate",
+              isSelected
+                ? "text-primary"
+                : "text-foreground group-hover:text-primary transition-colors duration-150",
+            )}
+            title={ticket.title}
+          >
+            {ticket.title}
+          </h3>
         </div>
-        {getStatusBadge(t(`status.${ticket.status}`))}
+        <div className="shrink-0">{getStatusBadge(t(`status.${ticket.status}`))}</div>
       </div>
-
-      <h3
-        className={cn(
-          "text-xs font-bold leading-tight mb-2 tracking-tight",
-          isSelected ? "text-primary" : "text-foreground",
-        )}
-      >
-        {ticket.title}
-      </h3>
 
       <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3">
         {ticket.bodyExcerpt}
