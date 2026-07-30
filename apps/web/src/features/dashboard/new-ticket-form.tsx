@@ -79,7 +79,6 @@ export function NewTicketForm({
       {/* HUD Form Header Bar */}
       <div className="p-2.5 sm:p-4 border-b border-border bg-card/10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="inline-block size-2 rounded-full bg-primary animate-ping shrink-0" />
           <span className="text-xs font-bold text-primary tracking-wide font-mono truncate">
             <DecryptedText text={t("newTicket.title")} speed={25} maxIterations={12} />
           </span>
@@ -186,21 +185,18 @@ export function NewTicketForm({
           </div>
         )}
 
-        {/* Aceternity Shimmer Glowing Submit Button */}
+        {/* HUD Submit Button */}
         <button
           type="submit"
           disabled={
             isSubmitting || !draft.title.trim() || !draft.body.trim() || !draft.categorySlug
           }
-          className="group relative w-full py-3.5 bg-primary text-primary-foreground font-bold rounded flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.98] cursor-pointer disabled:opacity-50 text-xs border border-primary/80 shadow-[0_0_12px_rgba(245,169,127,0.2)] hover:shadow-[0_0_24px_rgba(245,169,127,0.45)] font-mono overflow-hidden"
+          className="group w-full py-3 bg-primary text-primary-foreground font-bold hover:bg-primary/85 rounded flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-50 text-xs font-mono"
         >
-          {/* Animated Shimmer sweep overlay */}
-          <span className="absolute inset-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.25)_50%,transparent_75%)] bg-[length:200%_100%] opacity-0 group-hover:opacity-100 animate-[shimmer_2s_infinite] pointer-events-none" />
-
           <HudSend
             className={`size-4 ${isSubmitting ? "animate-spin" : "group-hover:translate-x-0.5 transition-transform"}`}
           />
-          <span className="relative z-10 font-mono font-bold tracking-wider">
+          <span className="font-mono font-bold tracking-wider">
             {isSubmitting ? (
               <DecryptedText text={t("newTicket.transmitting")} speed={20} maxIterations={8} />
             ) : (
