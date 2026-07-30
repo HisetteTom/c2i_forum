@@ -14,10 +14,9 @@ import {
 import { HudLottieScanner } from "@/shared/components/hud/hud-lottie";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import { compactTicketId, formatTicketDate } from "@/features/dashboard/api";
-import type { Ticket } from "./types";
+import type { TicketSummary } from "./types";
 import { useI18n } from "@/lib/i18n";
 import type { Language } from "@/lib/i18n-core";
-import { markdownExcerpt } from "@/shared/components/markdown/markdown-utils";
 
 function getStatusBadge(label: string) {
   return (
@@ -26,7 +25,7 @@ function getStatusBadge(label: string) {
     </span>
   );
 }
-function getCategoryIcon(category: Ticket["category"]) {
+function getCategoryIcon(category: TicketSummary["category"]) {
   const Icon =
     { wifi: HudWifi, software: HudCpu, hardware: HudLaptop, accounts: HudKey }[
       category.slug as "wifi" | "software" | "hardware" | "accounts"
@@ -35,7 +34,7 @@ function getCategoryIcon(category: Ticket["category"]) {
 }
 
 interface TicketCardProps {
-  ticket: Ticket;
+  ticket: TicketSummary;
   isSelected: boolean;
   onSelect: (id: string) => void;
   language: Language;
@@ -101,7 +100,7 @@ export const TicketCard = memo(function TicketCard({
       </h3>
 
       <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3">
-        {ticket.bodyExcerpt ?? markdownExcerpt(ticket.body)}
+        {ticket.bodyExcerpt}
       </p>
 
       <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground font-mono">
@@ -148,7 +147,7 @@ export function TicketFeed({
   onPageChange,
   onPrefetchPage,
 }: {
-  tickets: Ticket[];
+  tickets: TicketSummary[];
   selectedTicketId: string | null;
   onSelect: (id: string) => void;
   searchQuery: string;

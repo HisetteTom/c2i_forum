@@ -110,8 +110,8 @@ export function serializeTicket(
   return {
     id: record.ticket.id,
     title: record.ticket.title,
-    body: options?.isList ? excerpt : record.ticket.body,
     bodyExcerpt: excerpt,
+    ...(options?.isList ? {} : { body: record.ticket.body }),
     status: record.ticket.status,
     moderationMessage: record.ticket.moderationMessage,
     moderationStatus: record.ticket.moderationStatus,

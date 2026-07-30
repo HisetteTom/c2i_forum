@@ -28,11 +28,9 @@ export interface StatusHistoryEntry {
   changedBy: { id: string; name: string; role: string };
 }
 
-export interface Ticket {
+interface TicketBase {
   id: string;
   title: string;
-  body: string;
-  bodyExcerpt?: string;
   category: {
     id: string;
     name: string;
@@ -52,8 +50,17 @@ export interface Ticket {
   contentReferences: string[];
 }
 
+export interface TicketSummary extends TicketBase {
+  bodyExcerpt: string;
+}
+
+export interface Ticket extends TicketBase {
+  body: string;
+  bodyExcerpt: string;
+}
+
 export type TicketListResponse = {
-  tickets: Ticket[];
+  tickets: TicketSummary[];
   totalCount?: number;
   totalPages?: number;
   page?: number;

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import z from "zod";
 import { isJuniaEmail } from "@c2i_forum/auth/policy";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient, clearSessionQuery } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
 import Loader from "@/shared/components/hud/loader";
 import { C2ILogo } from "@/shared/components/layout/header";
@@ -42,6 +42,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
           },
           {
             onSuccess: () => {
+              clearSessionQuery();
               setRegisteredName(value.name);
               complete(() => {
                 navigate({ to: "/dashboard" });

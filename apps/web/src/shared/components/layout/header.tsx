@@ -1,5 +1,6 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useRouterState } from "@tanstack/react-router";
 
+import type { AuthSessionData } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
 import { useTelemetry } from "@/lib/telemetry";
 import { ModeToggle } from "./mode-toggle";
@@ -27,6 +28,13 @@ export default function Header() {
   const isLoginPage = location.pathname === "/login";
   const { language, t, toggleLanguage } = useI18n();
   const { isOnline, dbConnected, latencyMs } = useTelemetry();
+  const session = useRouterState({
+    select: (state): AuthSessionData | undefined => {
+      const authMatch = state.matches.find((match) => match.routeId === "/_auth");
+      return (authMatch?.context as { session?: { data?: AuthSessionData } } | undefined)?.session
+        ?.data;
+    },
+  });
   const links = [
     { to: "/dashboard", search: { nav: "all-tickets" }, label: t("common.dashboard"), code: "01" },
     { to: "/dashboard", search: { nav: "about-us" }, label: t("nav.aboutUs"), code: "02" },
@@ -96,7 +104,7 @@ export default function Header() {
               </button>
             )}
             <ModeToggle />
-            {!isLoginPage && <UserMenu />}
+            {!isLoginPage && <UserMenu session={session} />}
           </div>
         </div>
       </div>

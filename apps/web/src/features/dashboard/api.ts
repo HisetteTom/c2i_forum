@@ -1,5 +1,7 @@
 import { env } from "@c2i_forum/env/web";
+import { queryOptions } from "@tanstack/react-query";
 import type { Language } from "@/lib/i18n-core";
+import type { TicketListResponse } from "./types";
 
 export interface ForumCategory {
   id: string;
@@ -19,6 +21,29 @@ export async function readCategories(includeArchived: boolean): Promise<ForumCat
   return body.categories;
 }
 
+export const forumCategoriesQueryOptions = queryOptions({
+  queryKey: ["forum-categories", "all"],
+  queryFn: () => readCategories(true),
+  staleTime: 5 * 60 * 1000,
+});
+
+export type TicketListParams = {
+  activeNav: string;
+  activeCategory: string | null;
+  searchQuery: string;
+  statusFilter: string;
+  cursor?: string;
+  page?: number;
+};
+
+export const defaultTicketListParams: TicketListParams = {
+  activeNav: "all-tickets",
+  activeCategory: null,
+  searchQuery: "",
+  statusFilter: "ALL",
+  page: 1,
+};
+
 export function buildTicketListUrl({
   activeNav,
   activeCategory,
@@ -26,14 +51,7 @@ export function buildTicketListUrl({
   statusFilter,
   cursor,
   page,
-}: {
-  activeNav: string;
-  activeCategory: string | null;
-  searchQuery: string;
-  statusFilter: string;
-  cursor?: string;
-  page?: number;
-}) {
+}: TicketListParams) {
   const url = new URL("/api/tickets", env.VITE_SERVER_URL);
   if (activeNav === "archives") {
     url.searchParams.set("status", "CLOSED");
@@ -46,6 +64,27 @@ export function buildTicketListUrl({
   if (cursor) url.searchParams.set("cursor", cursor);
   if (page && page > 1) url.searchParams.set("page", String(page));
   return url;
+}
+
+export async function readTicketList(params: TicketListParams): Promise<TicketListResponse> {
+  const response = await fetch(buildTicketListUrl(params), { credentials: "include" });
+  if (!response.ok) throw new Error("Ticket request failed");
+  return (await response.json()) as TicketListResponse;
+}
+
+export function ticketListQueryOptions(params: TicketListParams) {
+  return queryOptions({
+    queryKey: [
+      "ticket-list",
+      params.activeNav,
+      params.activeCategory ?? "",
+      params.searchQuery.trim(),
+      params.statusFilter,
+      params.page ?? 1,
+    ],
+    queryFn: () => readTicketList(params),
+    staleTime: 30_000,
+  });
 }
 
 export function compactTicketId(id: string) {

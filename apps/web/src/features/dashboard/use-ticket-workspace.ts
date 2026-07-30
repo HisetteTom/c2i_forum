@@ -4,8 +4,18 @@ import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
 import { logTelemetry } from "@/lib/telemetry";
 import { useSearch } from "@tanstack/react-router";
-import { buildTicketListUrl, readCategories } from "@/features/dashboard/api";
-import type { Comment, StatusHistoryEntry, Ticket, TicketListResponse } from "./types";
+import {
+  buildTicketListUrl,
+  forumCategoriesQueryOptions,
+  ticketListQueryOptions,
+} from "@/features/dashboard/api";
+import type {
+  Comment,
+  StatusHistoryEntry,
+  Ticket,
+  TicketListResponse,
+  TicketSummary,
+} from "./types";
 
 const AVAILABLE_STATUS_TRANSITIONS: Record<Ticket["status"], Ticket["status"][]> = {
   OPEN: ["IN_PROGRESS"],
@@ -24,7 +34,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   const searchNav = routeSearch?.nav;
   const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
   const [currentPage, setCurrentPage] = useState(1);
-  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [tickets, setTickets] = useState<TicketSummary[]>([]);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [activeNav, setActiveNav] = useState<string>(() => searchNav || "all-tickets");
@@ -41,14 +51,6 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingCommentBody, setEditingCommentBody] = useState("");
-  const ticketQueryKey = [
-    activeNav,
-    activeCategory ?? "",
-    searchQuery.trim(),
-    statusFilter,
-    currentPage,
-  ].join("\u0000");
-
   const selectNavigation = (nav: string) => {
     setActiveNav(nav);
     setCurrentPage(1);
@@ -125,23 +127,14 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   };
 
   const ticketQuery = useQuery({
-    queryKey: ["ticket-list", ticketQueryKey],
-    queryFn: async () => {
-      const response = await fetch(
-        buildTicketListUrl({
-          activeNav,
-          activeCategory,
-          searchQuery,
-          statusFilter,
-          page: currentPage,
-        }),
-        { credentials: "include" },
-      );
-      if (!response.ok) throw new Error("Ticket request failed");
-      return (await response.json()) as TicketListResponse;
-    },
+    ...ticketListQueryOptions({
+      activeNav,
+      activeCategory,
+      searchQuery,
+      statusFilter,
+      page: currentPage,
+    }),
     placeholderData: (previousData) => previousData,
-    staleTime: 30_000,
   });
   const queryClient = useQueryClient();
 
@@ -149,31 +142,15 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     (targetPage: number) => {
       const maxPages = ticketQuery.data?.totalPages ?? 1;
       if (targetPage < 1 || targetPage > maxPages) return;
-      const targetKey = [
-        activeNav,
-        activeCategory ?? "",
-        searchQuery.trim(),
-        statusFilter,
-        targetPage,
-      ].join("\u0000");
-      void queryClient.prefetchQuery({
-        queryKey: ["ticket-list", targetKey],
-        queryFn: async () => {
-          const response = await fetch(
-            buildTicketListUrl({
-              activeNav,
-              activeCategory,
-              searchQuery,
-              statusFilter,
-              page: targetPage,
-            }),
-            { credentials: "include" },
-          );
-          if (!response.ok) throw new Error("Ticket request failed");
-          return (await response.json()) as TicketListResponse;
-        },
-        staleTime: 30_000,
-      });
+      void queryClient.prefetchQuery(
+        ticketListQueryOptions({
+          activeNav,
+          activeCategory,
+          searchQuery,
+          statusFilter,
+          page: targetPage,
+        }),
+      );
     },
     [
       activeCategory,
@@ -184,11 +161,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
       ticketQuery.data?.totalPages,
     ],
   );
-  const categoryQuery = useQuery({
-    queryKey: ["forum-categories", "all"],
-    queryFn: () => readCategories(true),
-    staleTime: 5 * 60 * 1000,
-  });
+  const categoryQuery = useQuery(forumCategoriesQueryOptions);
   const categories = categoryQuery.data ?? [];
   const activeCategories = categories.filter((category) => category.isActive);
   const isLoading = ticketQuery.isPending;
@@ -199,7 +172,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     setPaginationError(null);
     setNextCursor(null);
     setIsLoadingMore(false);
-  }, [ticketQueryKey]);
+  }, [activeCategory, activeNav, currentPage, searchQuery, statusFilter]);
 
   useEffect(() => {
     const body = ticketQuery.data;

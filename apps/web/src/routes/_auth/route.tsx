@@ -1,31 +1,27 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
-import { authClient } from "@/lib/auth-client";
-
-import { buildTicketListUrl, readCategories } from "@/features/dashboard/api";
+import {
+  defaultTicketListParams,
+  forumCategoriesQueryOptions,
+  ticketListQueryOptions,
+} from "@/features/dashboard/api";
+import { sessionQueryOptions } from "@/lib/auth-client";
+import { queryClient } from "@/lib/query-client";
 
 export const Route = createFileRoute("/_auth")({
   component: AuthLayout,
   beforeLoad: async () => {
-    const categoriesPromise = readCategories(true).catch(() => null);
-    const ticketsPromise = fetch(
-      buildTicketListUrl({
-        activeNav: "all-tickets",
-        activeCategory: null,
-        searchQuery: "",
-        statusFilter: "ALL",
-        page: 1,
-      }),
-      { credentials: "include" },
-    ).catch(() => null);
-
-    const session = await authClient.getSession();
+    const session = await queryClient.fetchQuery(sessionQueryOptions);
     if (!session.data) {
       throw redirect({
         to: "/login",
       });
     }
-    return { session, categoriesPromise, ticketsPromise };
+
+    void queryClient.prefetchQuery(forumCategoriesQueryOptions);
+    void queryClient.prefetchQuery(ticketListQueryOptions(defaultTicketListParams));
+
+    return { session };
   },
 });
 

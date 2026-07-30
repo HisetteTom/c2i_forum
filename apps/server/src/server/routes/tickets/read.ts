@@ -3,7 +3,7 @@ import { db } from "@c2i_forum/db";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { category } from "@c2i_forum/db/schema/category";
 import { user } from "@c2i_forum/db/schema/auth";
-import { and, count, desc, eq, ilike, lt, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, lt, ne, or, sql } from "drizzle-orm";
 import { ticketListQuerySchema } from "../../schemas";
 import { z } from "zod";
 import {
@@ -105,8 +105,10 @@ app.openapi(getTicketsRoute, async (c) => {
     conditions.push(eq(category.slug, parsed.data.category));
   }
   if (parsed.data.search) {
-    const search = `%${parsed.data.search}%`;
-    conditions.push(or(ilike(ticket.title, search), ilike(ticket.body, search))!);
+    conditions.push(
+      sql`to_tsvector('simple', coalesce(${ticket.title}, '') || ' ' || coalesce(${ticket.body}, ''))
+          @@ websearch_to_tsquery('simple', ${parsed.data.search})`,
+    );
   }
 
   const limit = parsed.data.limit;

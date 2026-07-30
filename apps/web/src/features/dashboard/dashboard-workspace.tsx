@@ -2,13 +2,17 @@ import { lazy, Suspense, useCallback, useState } from "react";
 import Sidebar from "@/shared/components/layout/sidebar";
 import { MobileBottomNav } from "@/shared/components/layout/mobile-bottom-nav";
 import { MobileNavDrawer } from "@/shared/components/layout/mobile-nav-drawer";
-import { NewTicketForm } from "./new-ticket-form";
 import { TicketFeed } from "./ticket-feed";
-import { TicketDetail } from "./ticket-detail";
 import { useTicketWorkspace } from "./use-ticket-workspace";
 import { ticketDraftStorageKey } from "@/features/dashboard/api";
 import { useRouteContext } from "@tanstack/react-router";
 
+const NewTicketForm = lazy(() =>
+  import("./new-ticket-form").then((module) => ({ default: module.NewTicketForm })),
+);
+const TicketDetail = lazy(() =>
+  import("./ticket-detail").then((module) => ({ default: module.TicketDetail })),
+);
 const CategoryManagement = lazy(() => import("@/features/admin/category-management"));
 const AdminUserManagement = lazy(() =>
   import("@/features/admin/admin-user-management").then((m) => ({

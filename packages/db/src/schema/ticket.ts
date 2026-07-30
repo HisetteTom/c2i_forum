@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { boolean, index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import { category } from "./category";
@@ -37,5 +38,9 @@ export const ticket = pgTable(
     index("ticket_category_activity_idx").on(table.categoryId, table.updatedAt, table.id),
     index("ticket_author_activity_idx").on(table.authorId, table.updatedAt, table.id),
     index("ticket_visibility_idx").on(table.isVisible),
+    index("ticket_search_idx").using(
+      "gin",
+      sql`to_tsvector('simple', coalesce(${table.title}, '') || ' ' || coalesce(${table.body}, ''))`,
+    ),
   ],
 );

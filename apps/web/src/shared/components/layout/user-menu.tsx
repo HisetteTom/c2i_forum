@@ -10,15 +10,14 @@ import {
 import { Skeleton } from "@c2i_forum/ui/components/skeleton";
 import { Link, useNavigate } from "@tanstack/react-router";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient, clearSessionQuery, type AuthSessionData } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
 
-export default function UserMenu() {
+export default function UserMenu({ session }: { session: AuthSessionData | undefined }) {
   const navigate = useNavigate();
   const { t } = useI18n();
-  const { data: session, isPending } = authClient.useSession();
 
-  if (isPending) {
+  if (session === undefined) {
     return <Skeleton className="h-9 w-24" />;
   }
 
@@ -63,6 +62,7 @@ export default function UserMenu() {
               authClient.signOut({
                 fetchOptions: {
                   onSuccess: () => {
+                    clearSessionQuery();
                     navigate({
                       to: "/",
                     });

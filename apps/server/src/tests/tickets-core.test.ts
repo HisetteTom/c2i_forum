@@ -352,7 +352,7 @@ describe("ticket discovery", () => {
     expect(body.ticket.author).not.toHaveProperty("email");
   });
 
-  test("truncates markdown body in list feed response while detail response returns full body", async () => {
+  test("returns only a markdown excerpt in list feed while detail returns the full body", async () => {
     const adminCookie = await createStaffCookie();
     const categoryId = await createCategory(adminCookie, "truncation-test");
     const authorId = await createUser("truncation-student@junia.com");
@@ -373,11 +373,11 @@ describe("ticket discovery", () => {
       headers: { origin, cookie: adminCookie },
     });
     const listData = (await listRes.json()) as {
-      tickets: Array<{ id: string; body: string; bodyExcerpt: string }>;
+      tickets: Array<{ id: string; body?: string; bodyExcerpt: string }>;
     };
     const listTicket = listData.tickets.find((t) => t.id === id);
     expect(listTicket).toBeDefined();
-    expect(listTicket?.body.length).toBeLessThan(longBody.length);
+    expect(listTicket).not.toHaveProperty("body");
     expect(listTicket?.bodyExcerpt).toBeDefined();
 
     const detailRes = await app.request(`/api/tickets/${id}`, {

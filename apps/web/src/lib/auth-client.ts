@@ -1,5 +1,7 @@
 import { env } from "@c2i_forum/env/web";
+import { queryOptions } from "@tanstack/react-query";
 import { createAuthClient } from "better-auth/react";
+import { queryClient } from "./query-client";
 
 function getServerUrl(url: string) {
   const normalized = url.endsWith("/") ? url.slice(0, -1) : url;
@@ -33,3 +35,15 @@ export const authClient = createAuthClient({
   // public auth path must equal the server-side mount (/api/auth everywhere)
   baseURL: new URL("/api/auth", getServerUrl(env.VITE_SERVER_URL)).toString(),
 });
+
+export const sessionQueryOptions = queryOptions({
+  queryKey: ["auth-session"],
+  queryFn: () => authClient.getSession(),
+  staleTime: 30_000,
+});
+
+export type AuthSessionData = Awaited<ReturnType<typeof authClient.getSession>>["data"];
+
+export function clearSessionQuery() {
+  queryClient.removeQueries({ queryKey: sessionQueryOptions.queryKey, exact: true });
+}

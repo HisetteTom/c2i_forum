@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import z from "zod";
 import { isJuniaEmail } from "@c2i_forum/auth/policy";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient, clearSessionQuery } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
 import Loader from "@/shared/components/hud/loader";
 import { AuthGrantedPanel, AuthHudPanel, AuthHudShell, useAuthHandoff } from "./auth-hud";
@@ -41,6 +41,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
           },
           {
             onSuccess: () => {
+              clearSessionQuery();
               complete(() => {
                 navigate({ to: "/dashboard" });
                 toast.success(t("auth.signInGranted"));
