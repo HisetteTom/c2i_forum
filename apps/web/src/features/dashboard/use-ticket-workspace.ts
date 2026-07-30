@@ -30,6 +30,7 @@ function redirectToSignIn() {
 
 export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   const { t } = useI18n();
+  const queryClient = useQueryClient();
   const routeSearch = useSearch({ strict: false }) as { nav?: string };
   const searchNav = routeSearch?.nav;
   const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
@@ -78,7 +79,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     setStatusFilter("ALL");
     setCurrentPage(1);
     setSelectedTicketId(ticketId);
-    void ticketQuery.refetch();
+    void queryClient.invalidateQueries({ queryKey: ["ticket-list"] });
   };
 
   const prevSearchNavRef = useRef(searchNav);
@@ -136,8 +137,6 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     }),
     placeholderData: (previousData) => previousData,
   });
-  const queryClient = useQueryClient();
-
   const prefetchPage = useCallback(
     (targetPage: number) => {
       const maxPages = ticketQuery.data?.totalPages ?? 1;
@@ -182,10 +181,11 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     setNextCursor(body.nextCursor);
     setPaginationError(null);
     setIsLoadingMore(false);
-    setSelectedTicketId((current) =>
-      current && body.tickets.some((ticket) => ticket.id === current) ? current : null,
-    );
-  }, [activeNav, ticketQuery.data]);
+    setSelectedTicketId((current) => {
+      if (!current || body.tickets.some((ticket) => ticket.id === current)) return current;
+      return ticketQuery.isFetching ? current : null;
+    });
+  }, [activeNav, ticketQuery.data, ticketQuery.isFetching]);
 
   const loadStatusHistory = useCallback(
     async (ticketId: string, signal?: AbortSignal) => {

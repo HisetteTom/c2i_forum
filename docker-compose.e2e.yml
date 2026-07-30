@@ -1,0 +1,19 @@
+name: c2i_forum_e2e
+
+services:
+  postgres:
+    image: postgres:18.4-alpine3.24
+    environment:
+      POSTGRES_DB: c2i_forum_e2e
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: e2e-password
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d c2i_forum_e2e"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+    restart: "no"
