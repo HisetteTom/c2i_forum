@@ -5,8 +5,8 @@ import type { ForumCategory } from "@/features/dashboard/api";
 import { env } from "@c2i_forum/env/web";
 import { emptyTicketDraft, readTicketDraft, uploadForumImage } from "@/features/dashboard/api";
 import { useI18n } from "@/lib/i18n";
-import { DecryptedText } from "@/shared/components/hud/decrypted-text";
 import { toast } from "sonner";
+import { HudDispatchModal } from "@/shared/components/hud/hud-dispatch-modal";
 
 export function NewTicketForm({
   categories,
@@ -24,6 +24,9 @@ export function NewTicketForm({
   const [canPersistDraft, setCanPersistDraft] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [currentStage, setCurrentStage] = useState(0);
+  const [submitProgress, setSubmitProgress] = useState(0);
 
   useEffect(() => {
     setCanPersistDraft(true);
@@ -43,7 +46,16 @@ export function NewTicketForm({
     event.preventDefault();
     if (isSubmitting) return;
     setIsSubmitting(true);
+    setCurrentStage(1);
+    setSubmitProgress(5);
     setError(null);
+
+    const progressInterval = setInterval(() => {
+      setSubmitProgress((prev) => Math.min(prev + 5, 95));
+    }, 80);
+
+    const s2Timer = setTimeout(() => setCurrentStage(2), 550);
+    const s3Timer = setTimeout(() => setCurrentStage(3), 1200);
 
     try {
       const [response] = await Promise.all([
@@ -53,17 +65,32 @@ export function NewTicketForm({
           headers: { "content-type": "application/json" },
           body: JSON.stringify(draft),
         }),
-        new Promise((resolve) => setTimeout(resolve, 850)),
+        new Promise((resolve) => setTimeout(resolve, 1750)),
       ]);
       if (response.status === 401) {
+        clearInterval(progressInterval);
+        clearTimeout(s2Timer);
+        clearTimeout(s3Timer);
         window.location.assign("/login");
         return;
       }
       if (!response.ok) {
+        clearInterval(progressInterval);
+        clearTimeout(s2Timer);
+        clearTimeout(s3Timer);
         setError(response.status === 409 ? "CATEGORY_ARCHIVED" : "TICKET_CREATE_FAILED");
         return;
       }
       const body = (await response.json()) as { ticket: { id: string } };
+      clearInterval(progressInterval);
+      clearTimeout(s2Timer);
+      clearTimeout(s3Timer);
+      setCurrentStage(3);
+      setSubmitProgress(100);
+
+      // Showcase 100% completion before navigating
+      await new Promise((resolve) => setTimeout(resolve, 350));
+
       localStorage.removeItem(draftStorageKey);
       setDraft({ ...emptyTicketDraft });
       toast.success("[TICKET_DISPATCHED_SUCCESSFULLY]", {
@@ -71,19 +98,27 @@ export function NewTicketForm({
       });
       onCreated(body.ticket.id);
     } catch {
+      clearInterval(progressInterval);
+      clearTimeout(s2Timer);
+      clearTimeout(s3Timer);
       setError("TICKET_CREATE_FAILED");
     } finally {
       setIsSubmitting(false);
+      setCurrentStage(0);
+      setSubmitProgress(0);
     }
   };
 
   return (
-    <div className="flex flex-col h-full bg-card/5 animate-in fade-in slide-in-from-bottom-3 duration-300 ease-out">
+    <div className="flex flex-col h-full bg-card/5 animate-in fade-in slide-in-from-bottom-3 duration-300 ease-out relative">
+      {/* Grandiose Transparent Cyberpunk Modal Overlay */}
+      <HudDispatchModal isOpen={isSubmitting} stage={currentStage} progress={submitProgress} />
+
       {/* HUD Form Header Bar */}
       <div className="p-2.5 sm:p-4 border-b border-border bg-card/10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xs font-bold text-primary tracking-wide font-mono truncate">
-            <DecryptedText text={t("newTicket.title")} speed={25} maxIterations={12} />
+            {t("newTicket.title")}
           </span>
         </div>
 
@@ -188,23 +223,16 @@ export function NewTicketForm({
           </div>
         )}
 
-        {/* HUD Submit Button */}
         <button
           type="submit"
           disabled={
             isSubmitting || !draft.title.trim() || !draft.body.trim() || !draft.categorySlug
           }
-          className="group w-full py-3 bg-primary text-primary-foreground font-bold hover:bg-primary/85 rounded flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-50 text-xs font-mono"
+          className="group w-full py-3.5 bg-primary text-primary-foreground font-bold hover:bg-primary/85 rounded flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-50 text-xs font-mono"
         >
-          <HudSend
-            className={`size-4 ${isSubmitting ? "animate-spin" : "group-hover:translate-x-0.5 transition-transform"}`}
-          />
+          <HudSend className="size-4 group-hover:translate-x-0.5 transition-transform" />
           <span className="font-mono font-bold tracking-wider">
-            {isSubmitting ? (
-              <DecryptedText text={t("newTicket.transmitting")} speed={20} maxIterations={8} />
-            ) : (
-              t("newTicket.submit")
-            )}
+            {isSubmitting ? t("newTicket.transmitting") : t("newTicket.submit")}
           </span>
         </button>
       </form>

@@ -1,8 +1,8 @@
+import { Toaster } from "@c2i_forum/ui/components/sonner";
 import { HeadContent, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 
 import Header from "@/shared/components/layout/header";
 import { I18nProvider } from "@/lib/i18n";
-import DeferredToaster from "@/shared/components/layout/deferred-toaster";
 import { ThemeProvider } from "@/shared/components/layout/theme-provider";
 
 import "../index.css";
@@ -19,13 +19,6 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       {
         name: "description",
         content: "c2i_forum is a web application",
-      },
-    ],
-    links: [
-      {
-        rel: "icon",
-        href: "/favicon.svg",
-        type: "image/svg+xml",
       },
     ],
   }),
@@ -48,7 +41,7 @@ function RootComponent() {
               <Outlet />
             </main>
           </div>
-          <DeferredToaster />
+          <Toaster richColors />
         </ThemeProvider>
       </I18nProvider>
     </>

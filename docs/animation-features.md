@@ -13,8 +13,10 @@ This document tracks the integration of ReactBits.dev, Aceternity UI, and Appica
   - ReactBits spotlight hover effects on individual ticket cards.
 
 - [x] **Feature 3: Ticket Creation & Submission HUD Effects**
-  - Text scramble / typewriter effect on ticket submission headers ([new-ticket-form.tsx](file:///home/tom/Projects/c2i_forum/apps/web/src/features/dashboard/new-ticket-form.tsx)).
-  - Aceternity-style shimmer glowing submit button with loading state transitions.
+  - **Option A (Active)**: Appica Smooth Progress Bar Fill (`[DISPATCHING 0% -> 100%]`) + Green Check Flash (`[✓ DISPATCH_CONFIRMED]`).
+  - **Option B (Alternative)**: Aceternity Laser Border Sweep (glowing laser line racing around the button border).
+  - **Option C (Alternative)**: Aceternity Multi-Step Pipeline (`VALIDATE` ➔ `ENCRYPT` ➔ `DISPATCH`).
+  - **Option D (Alternative)**: Cyberpunk Signal Pulse & Smooth Form Shrink.
   - Appica Toast animated notifications upon ticket creation.
 
 - [x] **Feature 4: Cyberpunk HUD Micro-Animations & Background Spotlight**
