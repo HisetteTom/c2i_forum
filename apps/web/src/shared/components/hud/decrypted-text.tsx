@@ -5,68 +5,47 @@ interface DecryptedTextProps {
   speed?: number;
   maxIterations?: number;
   className?: string;
-  encryptedClassName?: string;
+  animateOnMount?: boolean;
 }
 
-const HUD_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&$*@!<>{}[]";
+const CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%$@!&*<>_[]";
 
-export default function DecryptedText({
+export function DecryptedText({
   text,
-  speed = 35,
+  speed = 30,
   maxIterations = 10,
   className = "",
-  encryptedClassName = "text-primary/60",
+  animateOnMount = true,
 }: DecryptedTextProps) {
-  const [displayText, setDisplayText] = useState<Array<{ char: string; isDecrypted: boolean }>>([]);
+  const [displayText, setDisplayText] = useState(animateOnMount ? "" : text);
 
   useEffect(() => {
-    let currentIteration = 0;
-    const totalChars = text.length;
-
-    // Initialize with randomized characters
-    setDisplayText(
-      text.split("").map((char) => ({
-        char: char === " " ? " " : HUD_CHARS[Math.floor(Math.random() * HUD_CHARS.length)],
-        isDecrypted: char === " ",
-      })),
-    );
-
+    let iteration = 0;
     const interval = setInterval(() => {
-      currentIteration++;
+      setDisplayText(
+        text
+          .split("")
+          .map((char, index) => {
+            if (char === " ") return " ";
+            if (index < iteration / (maxIterations / text.length)) {
+              return text[index];
+            }
+            return CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+          })
+          .join(""),
+      );
 
-      setDisplayText(() => {
-        const revealedCount = Math.floor((currentIteration / maxIterations) * totalChars);
-
-        return text.split("").map((targetChar, index) => {
-          if (targetChar === " ") {
-            return { char: " ", isDecrypted: true };
-          }
-          if (index < revealedCount) {
-            return { char: targetChar, isDecrypted: true };
-          }
-          return {
-            char: HUD_CHARS[Math.floor(Math.random() * HUD_CHARS.length)],
-            isDecrypted: false,
-          };
-        });
-      });
-
-      if (currentIteration >= maxIterations) {
+      if (iteration >= maxIterations) {
         clearInterval(interval);
-        setDisplayText(text.split("").map((char) => ({ char, isDecrypted: true })));
+        setDisplayText(text);
       }
+      iteration += 1;
     }, speed);
 
     return () => clearInterval(interval);
   }, [text, speed, maxIterations]);
 
-  return (
-    <span className={`inline-block font-mono ${className}`}>
-      {displayText.map((item, idx) => (
-        <span key={idx} className={item.isDecrypted ? "" : encryptedClassName}>
-          {item.char}
-        </span>
-      ))}
-    </span>
-  );
+  return <span className={className}>{displayText}</span>;
 }
+
+export default DecryptedText;

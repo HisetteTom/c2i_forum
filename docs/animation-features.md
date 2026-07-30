@@ -12,7 +12,7 @@ This document tracks the integration of ReactBits.dev, Aceternity UI, and Appica
   - Smooth back-to-feed transition with state preservation ([ticket-feed.tsx](file:///home/tom/Projects/c2i_forum/apps/web/src/features/dashboard/ticket-feed.tsx)).
   - ReactBits spotlight hover effects on individual ticket cards.
 
-- [ ] **Feature 3: Ticket Creation & Submission HUD Effects**
+- [x] **Feature 3: Ticket Creation & Submission HUD Effects**
   - Text scramble / typewriter effect on ticket submission headers ([new-ticket-form.tsx](file:///home/tom/Projects/c2i_forum/apps/web/src/features/dashboard/new-ticket-form.tsx)).
   - Aceternity-style shimmer glowing submit button with loading state transitions.
   - Appica Toast animated notifications upon ticket creation.
