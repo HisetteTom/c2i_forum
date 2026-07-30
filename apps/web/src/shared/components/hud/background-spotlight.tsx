@@ -33,7 +33,7 @@ export function BackgroundSpotlight() {
         className="absolute inset-0 transition-opacity duration-300 ease-out"
         style={{
           opacity: isHovering ? 1 : 0,
-          background: `radial-gradient(350px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(245, 169, 127, 0.08), transparent 70%)`,
+          background: `radial-gradient(240px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(245, 169, 127, 0.08), transparent 70%)`,
         }}
       />
     </div>
