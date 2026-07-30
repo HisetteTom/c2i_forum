@@ -37,7 +37,7 @@
 .border-glow-card:not(:hover):not(.sweep-active)::after,
 .border-glow-card:not(:hover):not(.sweep-active) > .edge-light {
   opacity: 0;
-  transition: opacity 0.75s ease-in-out;
+  transition: opacity 0.25s ease-in;
 }
 
 /* colored mesh-gradient border */
@@ -46,38 +46,53 @@
   background:
     linear-gradient(var(--card-bg, #1e2030) 0 100%) padding-box,
     linear-gradient(rgb(255 255 255 / 0%) 0% 100%) border-box,
-    var(--gradient-one, radial-gradient(at 80% 55%, hsla(21, 86%, 73%, 1) 0px, transparent 50%)) border-box,
-    var(--gradient-two, radial-gradient(at 69% 34%, hsla(268, 86%, 79%, 1) 0px, transparent 50%)) border-box,
-    var(--gradient-three, radial-gradient(at 8% 6%, hsla(199, 66%, 69%, 1) 0px, transparent 50%)) border-box,
-    var(--gradient-four, radial-gradient(at 41% 38%, hsla(21, 86%, 73%, 1) 0px, transparent 50%)) border-box,
-    var(--gradient-five, radial-gradient(at 86% 85%, hsla(268, 86%, 79%, 1) 0px, transparent 50%)) border-box,
-    var(--gradient-six, radial-gradient(at 82% 18%, hsla(199, 66%, 69%, 1) 0px, transparent 50%)) border-box,
-    var(--gradient-seven, radial-gradient(at 51% 4%, hsla(21, 86%, 73%, 1) 0px, transparent 50%)) border-box,
+    var(--gradient-one, radial-gradient(at 80% 55%, hsla(21, 86%, 73%, 1) 0px, transparent 50%))
+      border-box,
+    var(--gradient-two, radial-gradient(at 69% 34%, hsla(268, 86%, 79%, 1) 0px, transparent 50%))
+      border-box,
+    var(--gradient-three, radial-gradient(at 8% 6%, hsla(199, 66%, 69%, 1) 0px, transparent 50%))
+      border-box,
+    var(--gradient-four, radial-gradient(at 41% 38%, hsla(21, 86%, 73%, 1) 0px, transparent 50%))
+      border-box,
+    var(--gradient-five, radial-gradient(at 86% 85%, hsla(268, 86%, 79%, 1) 0px, transparent 50%))
+      border-box,
+    var(--gradient-six, radial-gradient(at 82% 18%, hsla(199, 66%, 69%, 1) 0px, transparent 50%))
+      border-box,
+    var(--gradient-seven, radial-gradient(at 51% 4%, hsla(21, 86%, 73%, 1) 0px, transparent 50%))
+      border-box,
     var(--gradient-base, linear-gradient(#f5a97f 0 100%)) border-box;
 
-  opacity: calc((var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity)));
+  opacity: calc(
+    (var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity))
+  );
 
-  mask-image:
-    conic-gradient(
-      from var(--cursor-angle) at center,
-      black calc(var(--cone-spread) * 1%),
-      transparent calc((var(--cone-spread) + 15) * 1%),
-      transparent calc((100 - var(--cone-spread) - 15) * 1%),
-      black calc((100 - var(--cone-spread)) * 1%)
-    );
+  mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    black calc(var(--cone-spread) * 1%),
+    transparent calc((var(--cone-spread) + 15) * 1%),
+    transparent calc((100 - var(--cone-spread) - 15) * 1%),
+    black calc((100 - var(--cone-spread)) * 1%)
+  );
 }
 
 /* colored mesh-gradient background fill near edges */
 .border-glow-card::after {
   border: 1px solid transparent;
   background:
-    var(--gradient-one, radial-gradient(at 80% 55%, hsla(21, 86%, 73%, 1) 0px, transparent 50%)) padding-box,
-    var(--gradient-two, radial-gradient(at 69% 34%, hsla(268, 86%, 79%, 1) 0px, transparent 50%)) padding-box,
-    var(--gradient-three, radial-gradient(at 8% 6%, hsla(199, 66%, 69%, 1) 0px, transparent 50%)) padding-box,
-    var(--gradient-four, radial-gradient(at 41% 38%, hsla(21, 86%, 73%, 1) 0px, transparent 50%)) padding-box,
-    var(--gradient-five, radial-gradient(at 86% 85%, hsla(268, 86%, 79%, 1) 0px, transparent 50%)) padding-box,
-    var(--gradient-six, radial-gradient(at 82% 18%, hsla(199, 66%, 69%, 1) 0px, transparent 50%)) padding-box,
-    var(--gradient-seven, radial-gradient(at 51% 4%, hsla(21, 86%, 73%, 1) 0px, transparent 50%)) padding-box,
+    var(--gradient-one, radial-gradient(at 80% 55%, hsla(21, 86%, 73%, 1) 0px, transparent 50%))
+      padding-box,
+    var(--gradient-two, radial-gradient(at 69% 34%, hsla(268, 86%, 79%, 1) 0px, transparent 50%))
+      padding-box,
+    var(--gradient-three, radial-gradient(at 8% 6%, hsla(199, 66%, 69%, 1) 0px, transparent 50%))
+      padding-box,
+    var(--gradient-four, radial-gradient(at 41% 38%, hsla(21, 86%, 73%, 1) 0px, transparent 50%))
+      padding-box,
+    var(--gradient-five, radial-gradient(at 86% 85%, hsla(268, 86%, 79%, 1) 0px, transparent 50%))
+      padding-box,
+    var(--gradient-six, radial-gradient(at 82% 18%, hsla(199, 66%, 69%, 1) 0px, transparent 50%))
+      padding-box,
+    var(--gradient-seven, radial-gradient(at 51% 4%, hsla(21, 86%, 73%, 1) 0px, transparent 50%))
+      padding-box,
     var(--gradient-base, linear-gradient(#f5a97f 0 100%)) padding-box;
 
   mask-image:
@@ -87,10 +102,19 @@
     radial-gradient(ellipse at 33% 33%, black 5%, transparent 40%),
     radial-gradient(ellipse at 66% 33%, black 5%, transparent 40%),
     radial-gradient(ellipse at 33% 66%, black 5%, transparent 40%),
-    conic-gradient(from var(--cursor-angle) at center, transparent 5%, black 15%, black 85%, transparent 95%);
+    conic-gradient(
+      from var(--cursor-angle) at center,
+      transparent 5%,
+      black 15%,
+      black 85%,
+      transparent 95%
+    );
 
   mask-composite: subtract, add, add, add, add, add;
-  opacity: calc(var(--fill-opacity, 0.5) * (var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity)));
+  opacity: calc(
+    var(--fill-opacity, 0.5) * (var(--edge-proximity) - var(--color-sensitivity)) /
+      (100 - var(--color-sensitivity))
+  );
   mix-blend-mode: soft-light;
 }
 
@@ -100,12 +124,17 @@
   pointer-events: none;
   z-index: 1;
 
-  mask-image:
-    conic-gradient(
-      from var(--cursor-angle) at center, black 2.5%, transparent 10%, transparent 90%, black 97.5%
-    );
+  mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    black 2.5%,
+    transparent 10%,
+    transparent 90%,
+    black 97.5%
+  );
 
-  opacity: calc((var(--edge-proximity) - var(--edge-sensitivity)) / (100 - var(--edge-sensitivity)));
+  opacity: calc(
+    (var(--edge-proximity) - var(--edge-sensitivity)) / (100 - var(--edge-sensitivity))
+  );
   mix-blend-mode: plus-lighter;
 }
 

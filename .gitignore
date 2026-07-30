@@ -50,6 +50,7 @@ coverage
 .nyc_output
 playwright-report
 test-results
+/reports/lighthouse/
 
 # Misc
 *.tgz

@@ -65,41 +65,12 @@ function buildGradientVars(colors: string[]): Record<string, string> {
   return vars;
 }
 
-function easeOutCubic(x: number) {
-  return 1 - Math.pow(1 - x, 3);
-}
-function easeInCubic(x: number) {
-  return x * x * x;
+function easeOutCubic(value: number) {
+  return 1 - Math.pow(1 - value, 3);
 }
 
-interface AnimateOpts {
-  start?: number;
-  end?: number;
-  duration?: number;
-  delay?: number;
-  ease?: (t: number) => number;
-  onUpdate: (v: number) => void;
-  onEnd?: () => void;
-}
-
-function animateValue({
-  start = 0,
-  end = 100,
-  duration = 1000,
-  delay = 0,
-  ease = easeOutCubic,
-  onUpdate,
-  onEnd,
-}: AnimateOpts) {
-  const t0 = performance.now() + delay;
-  function tick() {
-    const elapsed = performance.now() - t0;
-    const t = Math.min(elapsed / duration, 1);
-    onUpdate(start + (end - start) * ease(t));
-    if (t < 1) requestAnimationFrame(tick);
-    else if (onEnd) onEnd();
-  }
-  setTimeout(() => requestAnimationFrame(tick), delay);
+function easeInCubic(value: number) {
+  return value * value * value;
 }
 
 const BorderGlow: React.FC<BorderGlowProps> = ({
@@ -117,103 +88,104 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
   fillOpacity = 0.5,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const pointerPosition = useRef({ clientX: 0, clientY: 0 });
+  const pointerFrame = useRef<number | null>(null);
 
-  const getCenterOfElement = useCallback((el: HTMLElement) => {
-    const { width, height } = el.getBoundingClientRect();
-    return [width / 2, height / 2];
-  }, []);
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    pointerPosition.current = { clientX: e.clientX, clientY: e.clientY };
+    if (pointerFrame.current !== null) return;
 
-  const getEdgeProximity = useCallback(
-    (el: HTMLElement, x: number, y: number) => {
-      const [cx, cy] = getCenterOfElement(el);
-      const dx = x - cx;
-      const dy = y - cy;
-      let kx = Infinity;
-      let ky = Infinity;
-      if (dx !== 0) kx = cx / Math.abs(dx);
-      if (dy !== 0) ky = cy / Math.abs(dy);
-      return Math.min(Math.max(1 / Math.min(kx, ky), 0), 1);
-    },
-    [getCenterOfElement],
-  );
-
-  const getCursorAngle = useCallback(
-    (el: HTMLElement, x: number, y: number) => {
-      const [cx, cy] = getCenterOfElement(el);
-      const dx = x - cx;
-      const dy = y - cy;
-      if (dx === 0 && dy === 0) return 0;
-      const radians = Math.atan2(dy, dx);
-      let degrees = radians * (180 / Math.PI) + 90;
-      if (degrees < 0) degrees += 360;
-      return degrees;
-    },
-    [getCenterOfElement],
-  );
-
-  const handlePointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
+    pointerFrame.current = requestAnimationFrame(() => {
+      pointerFrame.current = null;
       const card = cardRef.current;
       if (!card) return;
 
       const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const edge = getEdgeProximity(card, x, y);
-      const angle = getCursorAngle(card, x, y);
+      const x = pointerPosition.current.clientX - rect.left;
+      const y = pointerPosition.current.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const deltaX = x - centerX;
+      const deltaY = y - centerY;
+      const scaleX = deltaX === 0 ? Infinity : centerX / Math.abs(deltaX);
+      const scaleY = deltaY === 0 ? Infinity : centerY / Math.abs(deltaY);
+      const edge = Math.min(Math.max(1 / Math.min(scaleX, scaleY), 0), 1);
+      const angle = (Math.atan2(deltaY, deltaX) * 180) / Math.PI + 90;
 
       card.style.setProperty("--edge-proximity", `${(edge * 100).toFixed(3)}`);
-      card.style.setProperty("--cursor-angle", `${angle.toFixed(3)}deg`);
-    },
-    [getEdgeProximity, getCursorAngle],
-  );
+      card.style.setProperty(
+        "--cursor-angle",
+        `${(angle < 0 ? angle + 360 : angle).toFixed(3)}deg`,
+      );
+    });
+  }, []);
 
   useEffect(() => {
-    if (!animated || !cardRef.current) return;
+    return () => {
+      if (pointerFrame.current !== null) cancelAnimationFrame(pointerFrame.current);
+    };
+  }, []);
+
+  useEffect(() => {
     const card = cardRef.current;
+    if (!animated || !card || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
     const angleStart = 110;
     const angleEnd = 465;
+    const angleMidpoint = angleStart + (angleEnd - angleStart) / 2;
+    const startedAt = performance.now();
+    let animationFrame = 0;
+
     card.classList.add("sweep-active");
     card.style.setProperty("--cursor-angle", `${angleStart}deg`);
+    card.style.setProperty("--edge-proximity", "0");
 
-    animateValue({
-      duration: 500,
-      onUpdate: (v) => card.style.setProperty("--edge-proximity", `${v}`),
-    });
-    animateValue({
-      ease: easeInCubic,
-      duration: 1500,
-      end: 50,
-      onUpdate: (v) => {
+    const animateSweep = (now: number) => {
+      const elapsed = now - startedAt;
+
+      if (elapsed <= 500) {
+        card.style.setProperty(
+          "--edge-proximity",
+          `${easeOutCubic(Math.max(elapsed, 0) / 500) * 100}`,
+        );
+      } else if (elapsed >= 2500) {
+        const fadeProgress = Math.min((elapsed - 2500) / 1500, 1);
+        card.style.setProperty("--edge-proximity", `${100 - easeInCubic(fadeProgress) * 100}`);
+      } else {
+        card.style.setProperty("--edge-proximity", "100");
+      }
+
+      if (elapsed <= 1500) {
+        const angleProgress = easeInCubic(Math.max(elapsed, 0) / 1500);
         card.style.setProperty(
           "--cursor-angle",
-          `${(angleEnd - angleStart) * (v / 100) + angleStart}deg`,
+          `${angleStart + (angleMidpoint - angleStart) * angleProgress}deg`,
         );
-      },
-    });
-    animateValue({
-      ease: easeOutCubic,
-      delay: 1500,
-      duration: 2250,
-      start: 50,
-      end: 100,
-      onUpdate: (v) => {
+      } else {
+        const angleProgress = easeOutCubic(Math.min((elapsed - 1500) / 2250, 1));
         card.style.setProperty(
           "--cursor-angle",
-          `${(angleEnd - angleStart) * (v / 100) + angleStart}deg`,
+          `${angleMidpoint + (angleEnd - angleMidpoint) * angleProgress}deg`,
         );
-      },
-    });
-    animateValue({
-      ease: easeInCubic,
-      delay: 2500,
-      duration: 1500,
-      start: 100,
-      end: 0,
-      onUpdate: (v) => card.style.setProperty("--edge-proximity", `${v}`),
-      onEnd: () => card.classList.remove("sweep-active"),
-    });
+      }
+
+      if (elapsed < 4000) {
+        animationFrame = requestAnimationFrame(animateSweep);
+      } else {
+        card.style.setProperty("--edge-proximity", "0");
+        card.classList.remove("sweep-active");
+      }
+    };
+
+    animationFrame = requestAnimationFrame(animateSweep);
+
+    return () => {
+      cancelAnimationFrame(animationFrame);
+      card.style.setProperty("--edge-proximity", "0");
+      card.classList.remove("sweep-active");
+    };
   }, [animated]);
 
   const glowVars = buildGlowVars(glowColor, glowIntensity);

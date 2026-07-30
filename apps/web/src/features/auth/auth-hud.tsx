@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 
 import BorderGlow from "@/shared/components/hud/BorderGlow";
 import DecryptedText from "@/shared/components/hud/decrypted-text";
-import { C2ILogo } from "@/shared/components/layout/header";
+import { C2ILogo } from "@/shared/components/layout/c2i-logo";
 
 const statusDelayClasses = ["delay-hud-1", "delay-hud-2", "delay-hud-3", "delay-hud-4"];
 

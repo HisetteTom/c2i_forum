@@ -11,7 +11,7 @@ import { isJuniaEmail } from "@c2i_forum/auth/policy";
 import { authClient, clearSessionQuery } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
 import Loader from "@/shared/components/hud/loader";
-import { C2ILogo } from "@/shared/components/layout/header";
+import { C2ILogo } from "@/shared/components/layout/c2i-logo";
 import { AuthGrantedPanel, AuthHudPanel, AuthHudShell, useAuthHandoff } from "./auth-hud";
 
 export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () => void }) {

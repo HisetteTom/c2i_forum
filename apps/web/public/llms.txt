@@ -1,0 +1,5 @@
+# C2I Support Forum
+
+The C2I Support Forum is the authenticated technical-support portal for JUNIA students and staff.
+
+- [Sign in or register](/login)
