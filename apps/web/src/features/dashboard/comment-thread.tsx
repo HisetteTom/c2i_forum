@@ -48,24 +48,30 @@ export function CommentThread({
 
         <div className="space-y-3 pl-2 md:pl-4 border-l border-border/20">
           {selectedTicket.comments.length > 0 ? (
-            selectedTicket.comments.map((comment) => (
+            selectedTicket.comments.map((comment, index) => (
               <div
                 key={comment.id}
+                style={{ animationDelay: `${index * 60}ms` }}
                 className={cn(
-                  "p-3 rounded-r-md border-y border-r text-xs md:text-sm leading-relaxed font-mono transition-colors",
-                  isStaffRole(comment.author.role)
-                    ? "bg-primary/[0.04] border-l-2 border-l-primary border-primary/25 ml-2 md:ml-4"
-                    : "bg-black/20 border-l-2 border-l-border/60 border-border/40 ml-2 md:ml-4 hover:border-l-primary/50",
+                  "p-3 rounded-r-md border-y border-r text-xs md:text-sm leading-relaxed font-mono transition-all duration-200 animate-in fade-in slide-in-from-bottom-2 fill-mode-backwards group/comment",
+                  comment.isSolution
+                    ? "bg-[#a6da95]/[0.06] border-l-2 border-l-[#a6da95] border-[#a6da95]/30 ml-2 md:ml-4 shadow-[0_0_12px_rgba(166,218,149,0.12)]"
+                    : isStaffRole(comment.author.role)
+                      ? "bg-primary/[0.04] border-l-2 border-l-primary border-primary/25 ml-2 md:ml-4 hover:border-primary/50 hover:shadow-[0_0_12px_rgba(245,169,127,0.08)]"
+                      : "bg-black/20 border-l-2 border-l-border/60 border-border/40 ml-2 md:ml-4 hover:border-l-primary/50 hover:border-border/70 hover:bg-black/30",
                 )}
               >
                 {comment.isSolution && (
-                  <div className="mb-2 flex items-center justify-between border border-[#a6da95]/30 bg-[#a6da95]/5 px-2 py-1 font-mono text-[10px] text-[#a6da95]">
-                    <span>{t("comments.solution")}</span>
+                  <div className="mb-2 flex items-center justify-between border border-[#a6da95]/40 bg-[#a6da95]/10 px-2.5 py-1 font-mono text-[10px] text-[#a6da95] font-bold rounded-xs shadow-[0_0_8px_rgba(166,218,149,0.15)] animate-in fade-in duration-300">
+                    <span className="flex items-center gap-1.5">
+                      <span className="inline-block size-1.5 rounded-full bg-[#a6da95] animate-pulse" />
+                      ✓ {t("comments.solution")}
+                    </span>
                     {selectedTicket.isAuthor && selectedTicket.status !== "CLOSED" && (
                       <button
                         type="button"
                         onClick={() => void onClearSolution()}
-                        className="text-[9px] hover:text-foreground"
+                        className="text-[9px] hover:text-foreground active:scale-95 transition-all cursor-pointer"
                       >
                         {t("comments.clear")}
                       </button>
@@ -163,14 +169,14 @@ export function CommentThread({
                         onClick={() => {
                           onBeginCommentEdit(comment.id, comment.body);
                         }}
-                        className="border border-border/60 px-2 py-1 text-muted-foreground hover:border-primary/50 hover:text-primary"
+                        className="border border-border/60 px-2 py-1 text-muted-foreground hover:border-primary/50 hover:text-primary active:scale-95 transition-all cursor-pointer rounded-xs"
                       >
                         {t("common.edit")}
                       </button>
                       <button
                         type="button"
                         onClick={() => void onDeleteComment(comment.id)}
-                        className="border border-destructive/40 px-2 py-1 text-destructive hover:bg-destructive/10"
+                        className="border border-destructive/40 px-2 py-1 text-destructive hover:bg-destructive/10 active:scale-95 transition-all cursor-pointer rounded-xs"
                       >
                         {t("comments.redact")}
                       </button>
@@ -186,7 +192,7 @@ export function CommentThread({
                     <button
                       type="button"
                       onClick={() => void onSelectSolution(comment.id)}
-                      className="mt-2 border border-[#a6da95]/30 px-2 py-1 font-mono text-[8px] text-[#a6da95] hover:bg-[#a6da95]/10"
+                      className="mt-2 border border-[#a6da95]/40 bg-[#a6da95]/5 px-2 py-1 font-mono text-[8px] font-bold text-[#a6da95] hover:bg-[#a6da95]/15 active:scale-95 transition-all cursor-pointer rounded-xs shadow-[0_0_8px_rgba(166,218,149,0.1)]"
                     >
                       {selectedTicket.status === "RESOLVED"
                         ? t("comments.replaceSolution")
