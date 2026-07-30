@@ -17,6 +17,6 @@ This document tracks the integration of ReactBits.dev, Aceternity UI, and Appica
   - Aceternity-style shimmer glowing submit button with loading state transitions.
   - Appica Toast animated notifications upon ticket creation.
 
-- [ ] **Feature 4: Cyberpunk HUD Micro-Animations & Background Spotlight**
+- [x] **Feature 4: Cyberpunk HUD Micro-Animations & Background Spotlight**
   - Appica cursor-following spotlight background grid overlay.
   - Interactive micro-animations for comment threads, upvote counters, and status badges.

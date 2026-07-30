@@ -83,7 +83,7 @@ export const TicketCard = memo(function TicketCard({
       <div
         className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         style={{
-          background: `radial-gradient(350px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(245, 169, 127, 0.12), transparent 80%)`,
+          background: `radial-gradient(350px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(245, 169, 127, 0.22), transparent 80%)`,
         }}
       />
       {/* Concentric Border Detail/Crosshairs */}

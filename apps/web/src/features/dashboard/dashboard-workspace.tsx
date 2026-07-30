@@ -6,6 +6,7 @@ import { TicketFeed } from "./ticket-feed";
 import { useTicketWorkspace } from "./use-ticket-workspace";
 import { ticketDraftStorageKey } from "@/features/dashboard/api";
 import { useRouteContext } from "@tanstack/react-router";
+import { BackgroundSpotlight } from "@/shared/components/hud/background-spotlight";
 
 const NewTicketForm = lazy(() =>
   import("./new-ticket-form").then((module) => ({ default: module.NewTicketForm })),
@@ -58,7 +59,7 @@ export function DashboardWorkspace() {
 
   return (
     <div className="flex flex-col md:flex md:flex-row h-full overflow-hidden bg-background relative text-foreground font-mono">
-      <div className="absolute inset-0 pointer-events-none opacity-[0.15] bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:24px_24px]" />
+      <BackgroundSpotlight />
 
       {/* Desktop Sidebar */}
       <div className="hidden md:block h-full relative z-10 shrink-0">
