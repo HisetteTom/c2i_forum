@@ -45,13 +45,16 @@ export function TicketDetailHeader({
           <button
             type="button"
             onClick={onBack}
-            className="group inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-[11px] sm:text-xs font-bold rounded-xs transition-all duration-150 active:scale-95 cursor-pointer shrink-0"
+            className="group relative inline-flex items-center justify-center px-3 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 hover:border-primary text-primary font-mono text-[11px] sm:text-xs font-bold rounded-xs transition-all duration-200 shadow-[0_0_10px_rgba(245,169,127,0.1)] hover:shadow-[0_0_14px_rgba(245,169,127,0.25)] active:scale-95 cursor-pointer shrink-0 overflow-hidden"
           >
-            <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover:-translate-x-1 leading-none text-xs">
-              ←
+            <span className="absolute inset-0 bg-gradient-to-r from-primary/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+            <span className="relative z-10 flex items-center gap-1.5">
+              <span className="text-[10px] text-primary/80 group-hover:text-primary transition-colors">
+                ≪
+              </span>
+              <span className="hidden sm:inline">{t("common.backToTickets")}</span>
+              <span className="sm:hidden">[RETOUR]</span>
             </span>
-            <span className="hidden sm:inline leading-none">{t("common.backToTickets")}</span>
-            <span className="sm:hidden leading-none">[RETOUR]</span>
           </button>
         )}
       </div>
