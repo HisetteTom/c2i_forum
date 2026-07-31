@@ -98,7 +98,7 @@ export function serializeTicket(
   record: {
     ticket: TicketRecord;
     author: { name: string; role: string };
-    category: { id: string; name: string; slug: string; description: string | null };
+    category: { id: string; name: string; slug: string; description: string | null; icon: string };
     comments?: SerializedComment[];
     images?: SerializedImage[];
     isAuthor?: boolean;
@@ -150,6 +150,7 @@ export const ticketSelection = {
     name: category.name,
     slug: category.slug,
     description: category.description,
+    icon: category.icon,
   },
   repliesCount: sql<number>`(
     SELECT count(*)::int

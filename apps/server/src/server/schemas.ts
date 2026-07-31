@@ -7,17 +7,23 @@ import { z } from "zod";
 export { moderationHoldTerms, normalizeModerationText, shouldHoldContent } from "./abuse-config";
 
 export const categorySlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const categoryIconSchema = z.string().trim().min(1).max(64).regex(categorySlugPattern);
 export const categoryCreateSchema = z.object({
   name: z.string().trim().min(1).max(120),
   slug: z.string().trim().min(1).max(80),
   description: z.string().trim().max(500).nullable().optional(),
+  icon: categoryIconSchema.default("folders"),
 });
 export const categoryUpdateSchema = z
   .object({
     name: z.string().trim().min(1).max(120).optional(),
     description: z.string().trim().max(500).nullable().optional(),
+    icon: categoryIconSchema.optional(),
   })
-  .refine((value) => value.name !== undefined || value.description !== undefined);
+  .refine(
+    (value) =>
+      value.name !== undefined || value.description !== undefined || value.icon !== undefined,
+  );
 export const ticketStatusSchema = z.enum(ticketStatusValues);
 export const ticketListQuerySchema = z.object({
   status: ticketStatusSchema.optional(),

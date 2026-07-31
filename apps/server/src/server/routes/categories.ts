@@ -21,6 +21,7 @@ interface CategoryCacheEntry {
 let categoriesPublicCache: CategoryCacheEntry | null = null;
 let categoriesAllCache: CategoryCacheEntry | null = null;
 const CATEGORY_CACHE_TTL_MS = 5 * 60 * 1000;
+const CATEGORY_RESPONSE_CACHE_CONTROL = "private, no-store";
 
 export function invalidateCategoryCache() {
   categoriesPublicCache = null;
@@ -105,7 +106,7 @@ app.openapi(getCategoriesRoute, async (c) => {
   const now = Date.now();
   const isTest = process.env.NODE_ENV === "test";
   if (!isTest && includeArchived && categoriesAllCache && categoriesAllCache.expiresAt > now) {
-    c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+    c.header("Cache-Control", CATEGORY_RESPONSE_CACHE_CONTROL);
     return c.json({ categories: categoriesAllCache.categories });
   }
   if (
@@ -114,7 +115,7 @@ app.openapi(getCategoriesRoute, async (c) => {
     categoriesPublicCache &&
     categoriesPublicCache.expiresAt > now
   ) {
-    c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+    c.header("Cache-Control", CATEGORY_RESPONSE_CACHE_CONTROL);
     return c.json({ categories: categoriesPublicCache.categories });
   }
 
@@ -132,7 +133,7 @@ app.openapi(getCategoriesRoute, async (c) => {
     categoriesPublicCache = { categories: rows, expiresAt: now + CATEGORY_CACHE_TTL_MS };
   }
 
-  c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+  c.header("Cache-Control", CATEGORY_RESPONSE_CACHE_CONTROL);
   return c.json({ categories: rows });
 });
 
@@ -149,7 +150,7 @@ app.openapi(createCategoryRoute, async (c) => {
       {
         error: {
           code: "INVALID_CATEGORY",
-          message: "Category name, slug, and description are invalid",
+          message: "Category name, slug, description, or icon is invalid",
         },
       },
       400,
@@ -166,6 +167,7 @@ app.openapi(createCategoryRoute, async (c) => {
         name: parsed.data.name,
         slug: parsed.data.slug,
         description: parsed.data.description ?? null,
+        icon: parsed.data.icon,
       })
       .returning();
     if (!created) {
@@ -211,7 +213,7 @@ app.openapi(updateCategoryRoute, async (c) => {
       {
         error: {
           code: "INVALID_CATEGORY",
-          message: "Category name or description is invalid",
+          message: "Category name, description, or icon is invalid",
         },
       },
       400,
@@ -225,6 +227,7 @@ app.openapi(updateCategoryRoute, async (c) => {
       ...(parsed.data.description === undefined
         ? {}
         : { description: parsed.data.description ?? null }),
+      ...(parsed.data.icon === undefined ? {} : { icon: parsed.data.icon }),
     })
     .where(eq(category.slug, c.req.param("slug")))
     .returning();

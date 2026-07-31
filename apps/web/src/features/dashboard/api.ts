@@ -8,6 +8,7 @@ export interface ForumCategory {
   name: string;
   slug: string;
   description: string | null;
+  icon: string;
   isActive: boolean;
 }
 

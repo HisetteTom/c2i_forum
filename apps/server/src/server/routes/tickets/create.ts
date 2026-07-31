@@ -177,6 +177,7 @@ app.openapi(createTicketRoute, async (c) => {
             name: selectedCategory.name,
             slug: selectedCategory.slug,
             description: selectedCategory.description,
+            icon: selectedCategory.icon,
           },
         }),
       },

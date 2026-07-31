@@ -11,6 +11,7 @@ export const e2eCategory = {
   name: "E2E Network",
   slug: "e2e-network",
   description: "Deterministic category for browser tests",
+  icon: "network",
 } as const;
 
 export const authStatePath = join(

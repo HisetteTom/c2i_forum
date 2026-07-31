@@ -36,6 +36,7 @@ interface TicketBase {
     name: string;
     slug: string;
     description: string | null;
+    icon: string;
   };
   status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
   author: { name: string; role: string };

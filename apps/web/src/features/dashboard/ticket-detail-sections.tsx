@@ -8,6 +8,7 @@ import { formatTicketDate } from "@/features/dashboard/api";
 import type { StatusHistoryEntry, Ticket } from "./types";
 import { HudArchives } from "@/shared/components/hud/hud-icons";
 import { HudBackButton } from "@/shared/components/hud/hud-back-button";
+import { CategoryIcon } from "@/shared/components/category/category-icon";
 import { logTelemetry } from "@/lib/telemetry";
 
 function getStatusBadge(label: string) {
@@ -180,8 +181,9 @@ export function TicketOriginalPost({
           <span>•</span>
           <span>{formatTicketDate(selectedTicket.createdAt, language)}</span>
           <span>•</span>
-          <span className="text-primary/90 font-bold">
-            [{selectedTicket.category.slug.toUpperCase()}]
+          <span className="flex items-center gap-1 text-primary/90 font-bold">
+            <CategoryIcon name={selectedTicket.category.icon} className="size-3.5" />[
+            {selectedTicket.category.slug.toUpperCase()}]
           </span>
           <span>•</span>
           <button

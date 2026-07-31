@@ -56,6 +56,16 @@ async function seed() {
       },
     ])
     .returning();
+  await db.execute(
+    sql.raw(
+      `UPDATE "category" SET "icon" = CASE "slug"
+        WHEN 'wifi' THEN 'wifi-high'
+        WHEN 'software' THEN 'cpu'
+        WHEN 'hardware' THEN 'desktop'
+        WHEN 'accounts' THEN 'key'
+        ELSE "icon" END`,
+    ),
+  );
 
   const adminEmail = "tom.hisette@student.junia.com";
   const adminPassword = "p4shryfH";
@@ -193,6 +203,7 @@ async function seed() {
         updatedAt,
       })
       .returning();
+    if (!newTicket) throw new Error("Failed to seed ticket");
 
     // Create status history entry
     await db.insert(ticketStatusHistory).values({
@@ -236,6 +247,7 @@ async function seed() {
           updatedAt: commentDate,
         })
         .returning();
+      if (!newComment) throw new Error("Failed to seed comment");
 
       if (
         (targetStatus === "RESOLVED" || targetStatus === "CLOSED") &&

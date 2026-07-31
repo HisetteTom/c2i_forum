@@ -2,15 +2,12 @@ import { memo, useState } from "react";
 import { TicketFeedStatusBar } from "./ticket-feed-status-bar";
 import {
   HudClock,
-  HudCpu,
-  HudKey,
-  HudLaptop,
   HudMessage,
   HudSearch,
   HudTerminal,
   HudUser,
-  HudWifi,
 } from "@/shared/components/hud/hud-icons";
+import { CategoryIcon } from "@/shared/components/category/category-icon";
 import { HudLottieScanner } from "@/shared/components/hud/hud-lottie";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import { formatTicketDate } from "@/features/dashboard/api";
@@ -26,12 +23,11 @@ function getStatusBadge(label: string) {
   );
 }
 function getCategoryIcon(category: TicketSummary["category"]) {
-  const Icon =
-    { wifi: HudWifi, software: HudCpu, hardware: HudLaptop, accounts: HudKey }[
-      category.slug as "wifi" | "software" | "hardware" | "accounts"
-    ] ?? HudWifi;
   return (
-    <Icon className="size-4 text-primary/80 shrink-0 group-hover:text-primary transition-colors duration-150" />
+    <CategoryIcon
+      name={category.icon}
+      className="size-4 text-primary/80 transition-colors duration-150 group-hover:text-primary"
+    />
   );
 }
 

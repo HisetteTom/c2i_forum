@@ -30,6 +30,7 @@ describe("category administration", () => {
     const forbidden = (await forbiddenResponse.json()) as { error: { code: string } };
 
     expect(emptyResponse.status).toBe(200);
+    expect(emptyResponse.headers.get("cache-control")).toBe("private, no-store");
     expect(archivedForbiddenResponse.status).toBe(403);
     expect(archiveForbiddenResponse.status).toBe(403);
     expect(emptyCategories.categories).toEqual([]);
@@ -57,8 +58,8 @@ describe("category administration", () => {
     });
 
     expect(response.status).toBe(201);
-    const body = (await response.json()) as { category: { slug: string } };
-    expect(body.category.slug).toBe("help-desk");
+    const body = (await response.json()) as { category: { slug: string; icon: string } };
+    expect(body.category).toMatchObject({ slug: "help-desk", icon: "folders" });
   });
 
   test("rejects malformed category requests and missing categories", async () => {
@@ -85,6 +86,14 @@ describe("category administration", () => {
         await request("/api/forum/categories", {
           method: "POST",
           body: JSON.stringify({ name: "Category", slug: "BAD" }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await request("/api/forum/categories", {
+          method: "POST",
+          body: JSON.stringify({ name: "Category", slug: "category", icon: "bad icon!" }),
         })
       ).status,
     ).toBe(400);
@@ -144,6 +153,7 @@ describe("category administration", () => {
         name: "Network Access",
         slug: "network-access",
         description: "Campus connectivity",
+        icon: "wifi-high",
       }),
     });
     const duplicateResponse = await app.request("/api/forum/categories", {
@@ -154,7 +164,7 @@ describe("category administration", () => {
     const renameResponse = await app.request("/api/forum/categories/network-access", {
       method: "PATCH",
       headers: { ...headers, cookie: adminCookie },
-      body: JSON.stringify({ name: "Connectivity" }),
+      body: JSON.stringify({ name: "Connectivity", icon: "database" }),
     });
     const archiveResponse = await app.request("/api/forum/categories/network-access/archive", {
       method: "POST",
@@ -170,24 +180,30 @@ describe("category administration", () => {
       method: "DELETE",
       headers: { origin, cookie: adminCookie },
     });
-    const created = (await createResponse.json()) as { category: { slug: string } };
+    const created = (await createResponse.json()) as { category: { slug: string; icon: string } };
     const invalidSlug = (await invalidSlugResponse.json()) as { error: { code: string } };
     const duplicate = (await duplicateResponse.json()) as { error: { code: string } };
-    const renamed = (await renameResponse.json()) as { category: { name: string; slug: string } };
+    const renamed = (await renameResponse.json()) as {
+      category: { name: string; slug: string; icon: string };
+    };
     const archived = (await archiveResponse.json()) as { category: { isActive: boolean } };
     const active = (await activeResponse.json()) as { categories: Array<{ slug: string }> };
     const all = (await allResponse.json()) as {
-      categories: Array<{ name: string; slug: string; isActive: boolean }>;
+      categories: Array<{ name: string; slug: string; icon: string; isActive: boolean }>;
     };
 
     expect(createResponse.status).toBe(201);
-    expect(created.category.slug).toBe("network-access");
+    expect(created.category).toMatchObject({ slug: "network-access", icon: "wifi-high" });
     expect(duplicateResponse.status).toBe(409);
     expect(invalidSlugResponse.status).toBe(400);
     expect(invalidSlug.error.code).toBe("INVALID_SLUG");
     expect(duplicate.error.code).toBe("DUPLICATE_SLUG");
     expect(renameResponse.status).toBe(200);
-    expect(renamed.category).toMatchObject({ name: "Connectivity", slug: "network-access" });
+    expect(renamed.category).toMatchObject({
+      name: "Connectivity",
+      slug: "network-access",
+      icon: "database",
+    });
     expect(archiveResponse.status).toBe(200);
     expect(archived.category.isActive).toBe(false);
     expect(active.categories).toEqual([]);
@@ -195,6 +211,7 @@ describe("category administration", () => {
       expect.objectContaining({
         name: "Connectivity",
         slug: "network-access",
+        icon: "database",
         isActive: false,
       }),
     ]);

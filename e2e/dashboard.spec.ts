@@ -112,4 +112,54 @@ test.describe("authenticated ticket workspace", () => {
     await expect(page.getByText("Created by the isolated Playwright browser suite.")).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
+
+  test("creates and changes a category icon on mobile", async ({ page }) => {
+    const pageErrors = collectPageErrors(page);
+    const categoryName = "E2E Hardware Lab";
+    const scriptUrls: string[] = [];
+    page.on("request", (request) => {
+      if (request.resourceType() === "script") scriptUrls.push(request.url());
+    });
+
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: /^CATEGORIES/ }).click();
+    await expect(page.getByText("CATEGORY_TAXONOMY_CONTROL", { exact: true })).toBeVisible();
+    expect(scriptUrls.some((url) => url.includes("category-icon-picker"))).toBe(false);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "CHOOSE_ICON", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "CATEGORY_ICON_LIBRARY" });
+    await expect(dialog).toBeVisible();
+    await expect
+      .poll(() => scriptUrls.some((url) => url.includes("category-icon-picker")))
+      .toBe(true);
+    await expect.poll(async () => (await dialog.boundingBox())?.width).toBe(390);
+
+    await page.getByPlaceholder("Search icons...").fill("database");
+    await page.getByRole("button", { name: "Database", exact: true }).click();
+    await page.getByRole("button", { name: "USE_ICON", exact: true }).click();
+
+    await page.getByPlaceholder("Display name").fill(categoryName);
+    await page.getByPlaceholder("stable-slug").fill("e2e-hardware-lab");
+    await page.getByRole("button", { name: "CREATE", exact: true }).click();
+
+    const categoryCard = page.getByLabel(`Category name: ${categoryName}`).locator("xpath=../..");
+    await expect(categoryCard.locator('[data-category-icon="database"]')).toBeVisible();
+
+    await categoryCard.getByRole("button", { name: `CHANGE_ICON: ${categoryName}` }).click();
+    await page.getByPlaceholder("Search icons...").fill("processor");
+    await page.getByRole("button", { name: "Processor", exact: true }).click();
+    await page.getByRole("button", { name: "USE_ICON", exact: true }).click();
+    await expect(categoryCard.locator('[data-category-icon="cpu"]')).toBeVisible();
+
+    await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.request().method() === "PATCH" &&
+          response.url().endsWith("/api/forum/categories/e2e-hardware-lab"),
+      ),
+      categoryCard.getByRole("button", { name: "SAVE", exact: true }).click(),
+    ]);
+    expect(pageErrors).toEqual([]);
+  });
 });

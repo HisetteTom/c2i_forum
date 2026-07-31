@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { env } from "@c2i_forum/env/web";
@@ -9,7 +9,13 @@ import { cn } from "@c2i_forum/ui/lib/utils";
 import { readCategories, type ForumCategory } from "@/features/dashboard/api";
 import { HudArchives, HudPlus, HudTerminal } from "@/shared/components/hud/hud-icons";
 import { HudBackButton } from "@/shared/components/hud/hud-back-button";
+import { CategoryIcon } from "@/shared/components/category/category-icon";
+import {
+  DEFAULT_CATEGORY_ICON,
+  type CategoryIconName,
+} from "@/shared/components/category/category-icon-catalog";
 
+const CategoryIconPicker = lazy(() => import("./category-icon-picker"));
 const categoriesUrl = new URL("/api/forum/categories", env.VITE_SERVER_URL);
 
 async function categoryMutationError(response: Response, fallback: string) {
@@ -29,6 +35,8 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
+  const [icon, setIcon] = useState<CategoryIconName>(DEFAULT_CATEGORY_ICON);
+  const [pickerTarget, setPickerTarget] = useState<"create" | string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [isMutating, setIsMutating] = useState(false);
   const loading = categoryQuery.isPending || isMutating;
@@ -43,7 +51,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
     if (categoryQuery.isError) setMessage("CATEGORY_LINK_FAILURE");
   }, [categoryQuery.isError]);
 
-  const createCategory = async (event: React.FormEvent) => {
+  const createCategory = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (loading) return;
     setIsMutating(true);
@@ -54,7 +62,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, slug: cleanSlug, description: description || null }),
+        body: JSON.stringify({ name, slug: cleanSlug, description: description || null, icon }),
       });
 
       if (!response.ok) {
@@ -65,6 +73,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
       setName("");
       setSlug("");
       setDescription("");
+      setIcon(DEFAULT_CATEGORY_ICON);
       await refresh();
     } catch {
       setMessage("CATEGORY_CREATE_REJECTED");
@@ -78,13 +87,17 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
       method: "PATCH",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: category.name, description: category.description }),
+      body: JSON.stringify({
+        name: category.name,
+        description: category.description,
+        icon: category.icon,
+      }),
     });
     if (!response.ok) {
       setMessage(await categoryMutationError(response, "CATEGORY_UPDATE_REJECTED"));
       return;
     }
-    await refresh();
+    await Promise.all([refresh(), queryClient.invalidateQueries({ queryKey: ["ticket-list"] })]);
   };
 
   const archiveCategory = async (category: ForumCategory) => {
@@ -123,7 +136,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder={t("category.namePlaceholder")}
-            className="w-full border border-border/60 bg-black/30 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs outline-none focus:border-primary"
+            className="w-full border border-border/60 bg-black/30 px-2.5 py-1.5 text-base outline-none focus:border-primary sm:px-3 sm:py-2 sm:text-xs"
           />
           <input
             required
@@ -131,18 +144,28 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
             onChange={(event) => setSlug(event.target.value)}
             placeholder={t("category.slugPlaceholder")}
             pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-            className="w-full border border-border/60 bg-black/30 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs outline-none focus:border-primary"
+            className="w-full border border-border/60 bg-black/30 px-2.5 py-1.5 text-base outline-none focus:border-primary sm:px-3 sm:py-2 sm:text-xs"
           />
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder={t("category.descriptionPlaceholder")}
             rows={3}
-            className="w-full resize-none border border-border/60 bg-black/30 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs outline-none focus:border-primary sm:rows-4"
+            className="w-full resize-none border border-border/60 bg-black/30 px-2.5 py-1.5 text-base outline-none focus:border-primary sm:rows-4 sm:px-3 sm:py-2 sm:text-xs"
           />
           <button
+            type="button"
+            aria-label={t("category.chooseIcon")}
+            onClick={() => setPickerTarget("create")}
+            className="flex min-h-11 w-full items-center gap-2 border border-border/60 bg-black/20 px-3 text-xs font-bold text-muted-foreground transition-colors hover:border-primary hover:text-primary active:scale-[0.96]"
+          >
+            <CategoryIcon name={icon} className="size-5 text-primary" />
+            {t("category.chooseIcon")}
+          </button>
+          <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2 bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/85 cursor-pointer transition-colors"
+            disabled={loading}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 bg-primary px-3 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <HudTerminal className="size-3.5" />
             {t("common.create")}
@@ -188,13 +211,24 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
                           ),
                       )
                     }
-                    className="min-w-0 flex-1 border border-transparent bg-transparent px-1 text-xs sm:text-sm font-bold outline-none focus:border-primary"
+                    className="min-w-0 flex-1 border border-transparent bg-transparent px-1 text-base font-bold outline-none focus:border-primary sm:text-sm"
                   />
                   <span className="text-[10px] text-muted-foreground shrink-0">
                     {category.isActive ? t("common.active") : t("common.archived")}
                   </span>
                 </div>
-                <div className="text-[10px] text-primary/70">/{category.slug}</div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[10px] text-primary/70">/{category.slug}</div>
+                  <button
+                    type="button"
+                    aria-label={`${t("category.changeIcon")}: ${category.name}`}
+                    onClick={() => setPickerTarget(category.id)}
+                    className="flex min-h-11 items-center gap-2 border border-border/60 px-3 text-[10px] font-bold text-muted-foreground transition-colors hover:border-primary hover:text-primary active:scale-[0.96] sm:min-h-10"
+                  >
+                    <CategoryIcon name={category.icon} className="size-4 text-primary" />
+                    {t("category.changeIcon")}
+                  </button>
+                </div>
                 <textarea
                   aria-label={`Category description for ${category.name}`}
                   value={category.description ?? ""}
@@ -210,13 +244,13 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
                     )
                   }
                   rows={2}
-                  className="w-full resize-none border border-border/40 bg-black/20 px-2 py-1 text-xs outline-none focus:border-primary"
+                  className="w-full resize-none border border-border/40 bg-black/20 px-2 py-1 text-base outline-none focus:border-primary sm:text-xs"
                 />
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => void updateCategory(category)}
-                    className="flex items-center gap-1 border border-border/60 px-2.5 py-1 text-[10px] font-bold text-muted-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer"
+                    className="flex min-h-11 cursor-pointer items-center gap-1 border border-border/60 px-3 text-[10px] font-bold text-muted-foreground transition-colors hover:border-primary hover:text-primary active:scale-[0.96] sm:min-h-10"
                   >
                     <HudTerminal className="size-3" /> {t("common.save")}
                   </button>
@@ -224,7 +258,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
                     <button
                       type="button"
                       onClick={() => void archiveCategory(category)}
-                      className="flex items-center gap-1 border border-border/60 px-2.5 py-1 text-[10px] font-bold text-muted-foreground hover:border-destructive hover:text-destructive transition-colors cursor-pointer"
+                      className="flex min-h-11 cursor-pointer items-center gap-1 border border-border/60 px-3 text-[10px] font-bold text-muted-foreground transition-colors hover:border-destructive hover:text-destructive active:scale-[0.96] sm:min-h-10"
                     >
                       <HudArchives className="size-3" /> {t("common.archive")}
                     </button>
@@ -235,6 +269,37 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
           )}
         </div>
       </div>
+
+      {pickerTarget && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 text-xs text-primary">
+              {t("category.loadingIcons")}
+            </div>
+          }
+        >
+          <CategoryIconPicker
+            value={
+              pickerTarget === "create"
+                ? icon
+                : (categories.find((category) => category.id === pickerTarget)?.icon ??
+                  DEFAULT_CATEGORY_ICON)
+            }
+            onSelect={(selectedIcon) => {
+              if (pickerTarget === "create") {
+                setIcon(selectedIcon);
+                return;
+              }
+              queryClient.setQueryData<ForumCategory[]>(["forum-categories", "all"], (current) =>
+                current?.map((category) =>
+                  category.id === pickerTarget ? { ...category, icon: selectedIcon } : category,
+                ),
+              );
+            }}
+            onClose={() => setPickerTarget(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
