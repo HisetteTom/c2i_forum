@@ -1,5 +1,6 @@
 import { useI18n } from "@/lib/i18n";
 import { HudTerminal, HudMessage, HudUser } from "@/shared/components/hud/hud-icons";
+import { HudBackButton } from "@/shared/components/hud/hud-back-button";
 
 export function AboutUs({ onBack }: { onBack: () => void }) {
   const { language } = useI18n();
@@ -8,24 +9,18 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex flex-col h-full overflow-y-auto bg-card/5 font-mono">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border bg-card/10 p-4">
-        <div>
-          <div className="text-xs font-bold text-foreground">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-card/10 p-2.5 sm:p-4">
+        <div className="truncate">
+          <div className="text-xs font-bold text-foreground truncate">
             {isFr ? "// A_PROPOS_DE_NOUS" : "// ABOUT_US"}
           </div>
-          <div className="mt-1 text-[10px] text-muted-foreground">
+          <div className="mt-0.5 text-[10px] text-muted-foreground truncate">
             {isFr
               ? "Présentation du service C2I & Informations de contact"
               : "C2I Support Forum Overview & Contact Information"}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-3 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer"
-        >
-          {isFr ? "← RETOUR AUX TICKETS" : "← BACK TO TICKETS"}
-        </button>
+        <HudBackButton onClick={onBack} />
       </div>
 
       {/* Main Content */}

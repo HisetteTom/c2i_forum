@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { env } from "@c2i_forum/env/web";
 import { HudSearch } from "@/shared/components/hud/hud-icons";
+import { HudBackButton } from "@/shared/components/hud/hud-back-button";
 import { useI18n } from "@/lib/i18n";
 
 export type ManagedUser = {
@@ -105,18 +106,14 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="flex h-full flex-col bg-card/5 font-mono">
-      <div className="flex items-center justify-between border-b border-border bg-card/10 p-4">
-        <div>
-          <div className="text-xs font-bold text-foreground">{t("admin.title")}</div>
-          <div className="mt-1 text-[10px] text-muted-foreground">{t("admin.subtitle")}</div>
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-card/10 p-2.5 sm:p-4">
+        <div className="truncate">
+          <div className="text-xs font-bold text-foreground truncate">{t("admin.title")}</div>
+          <div className="mt-0.5 text-[10px] text-muted-foreground truncate">
+            {t("admin.subtitle")}
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="min-h-10 border border-primary/50 bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition-[background-color,transform] hover:bg-primary/20 active:scale-[0.96]"
-        >
-          {t("common.backToTickets")}
-        </button>
+        <HudBackButton onClick={onBack} />
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto p-4">

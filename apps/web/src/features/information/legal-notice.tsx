@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import { HudBackButton } from "@/shared/components/hud/hud-back-button";
 
 export function LegalNotice({ onBack }: { onBack: () => void }) {
   const { language } = useI18n();
@@ -7,24 +8,18 @@ export function LegalNotice({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex flex-col h-full overflow-y-auto bg-card/5 font-mono">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border bg-card/10 p-4">
-        <div>
-          <div className="text-xs font-bold text-foreground">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-card/10 p-2.5 sm:p-4">
+        <div className="truncate">
+          <div className="text-xs font-bold text-foreground truncate">
             {isFr ? "// MENTIONS_LEGALES_&_COOKIES" : "// LEGAL_NOTICE_&_PRIVACY"}
           </div>
-          <div className="mt-1 text-[10px] text-muted-foreground">
+          <div className="mt-0.5 text-[10px] text-muted-foreground truncate">
             {isFr
               ? "Politique de confidentialité, cookies et traitement des données"
               : "Privacy policy, cookies disclosure, and data handling"}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-3 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer"
-        >
-          {isFr ? "← RETOUR AUX TICKETS" : "← BACK TO TICKETS"}
-        </button>
+        <HudBackButton onClick={onBack} />
       </div>
 
       {/* Main Content */}

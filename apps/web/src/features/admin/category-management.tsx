@@ -8,6 +8,7 @@ import { cn } from "@c2i_forum/ui/lib/utils";
 
 import { readCategories, type ForumCategory } from "@/features/dashboard/api";
 import { HudArchives, HudPlus, HudTerminal } from "@/shared/components/hud/hud-icons";
+import { HudBackButton } from "@/shared/components/hud/hud-back-button";
 
 const categoriesUrl = new URL("/api/forum/categories", env.VITE_SERVER_URL);
 
@@ -100,24 +101,18 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="flex h-full flex-col bg-card/5 font-mono">
-      <div className="flex items-center justify-between border-b border-border bg-card/10 p-4">
-        <div className="flex items-center gap-2 text-xs font-bold text-primary">
-          <HudTerminal className="size-3.5" />
-          {t("category.title")}
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-card/10 p-2.5 sm:p-4">
+        <div className="flex items-center gap-2 text-xs font-bold text-primary truncate">
+          <HudTerminal className="size-3.5 shrink-0" />
+          <span className="truncate">{t("category.title")}</span>
         </div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-3 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer"
-        >
-          ← {t("common.backToTickets")}
-        </button>
+        <HudBackButton onClick={onBack} />
       </div>
 
-      <div className="grid flex-1 gap-4 overflow-y-auto p-5 xl:grid-cols-[minmax(280px,360px)_1fr]">
+      <div className="grid flex-1 gap-3.5 sm:gap-4 overflow-y-auto p-3 sm:p-5 xl:grid-cols-[minmax(280px,360px)_1fr]">
         <form
           onSubmit={createCategory}
-          className="h-fit space-y-3 border border-border/60 bg-black/20 p-4"
+          className="h-fit space-y-2.5 sm:space-y-3 border border-border/60 bg-black/20 p-3 sm:p-4"
         >
           <div className="flex items-center gap-2 text-[10px] font-bold text-primary">
             <HudPlus className="size-3" />
@@ -128,7 +123,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder={t("category.namePlaceholder")}
-            className="w-full border border-border/60 bg-black/30 px-3 py-2 text-xs outline-none focus:border-primary"
+            className="w-full border border-border/60 bg-black/30 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs outline-none focus:border-primary"
           />
           <input
             required
@@ -136,18 +131,18 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
             onChange={(event) => setSlug(event.target.value)}
             placeholder={t("category.slugPlaceholder")}
             pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-            className="w-full border border-border/60 bg-black/30 px-3 py-2 text-xs outline-none focus:border-primary"
+            className="w-full border border-border/60 bg-black/30 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs outline-none focus:border-primary"
           />
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder={t("category.descriptionPlaceholder")}
-            rows={4}
-            className="w-full resize-none border border-border/60 bg-black/30 px-3 py-2 text-xs outline-none focus:border-primary"
+            rows={3}
+            className="w-full resize-none border border-border/60 bg-black/30 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs outline-none focus:border-primary sm:rows-4"
           />
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2 bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/85"
+            className="flex w-full items-center justify-center gap-2 bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/85 cursor-pointer transition-colors"
           >
             <HudTerminal className="size-3.5" />
             {t("common.create")}
@@ -176,11 +171,11 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
               <div
                 key={category.id}
                 className={cn(
-                  "space-y-2 border border-border/60 bg-card/20 p-4",
+                  "space-y-2 border border-border/60 bg-card/20 p-3 sm:p-4",
                   !category.isActive && "opacity-60",
                 )}
               >
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-2">
                   <input
                     aria-label={`Category name: ${category.name}`}
                     value={category.name}
@@ -193,9 +188,9 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
                           ),
                       )
                     }
-                    className="min-w-0 flex-1 border border-transparent bg-transparent px-1 text-sm font-bold outline-none focus:border-primary"
+                    className="min-w-0 flex-1 border border-transparent bg-transparent px-1 text-xs sm:text-sm font-bold outline-none focus:border-primary"
                   />
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[10px] text-muted-foreground shrink-0">
                     {category.isActive ? t("common.active") : t("common.archived")}
                   </span>
                 </div>
@@ -221,7 +216,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
                   <button
                     type="button"
                     onClick={() => void updateCategory(category)}
-                    className="flex items-center gap-1 border border-border/60 px-2 py-1 text-[10px] text-muted-foreground hover:border-primary hover:text-primary"
+                    className="flex items-center gap-1 border border-border/60 px-2.5 py-1 text-[10px] font-bold text-muted-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer"
                   >
                     <HudTerminal className="size-3" /> {t("common.save")}
                   </button>
@@ -229,7 +224,7 @@ export default function CategoryManagement({ onBack }: { onBack: () => void }) {
                     <button
                       type="button"
                       onClick={() => void archiveCategory(category)}
-                      className="flex items-center gap-1 border border-border/60 px-2 py-1 text-[10px] text-muted-foreground hover:border-destructive hover:text-destructive"
+                      className="flex items-center gap-1 border border-border/60 px-2.5 py-1 text-[10px] font-bold text-muted-foreground hover:border-destructive hover:text-destructive transition-colors cursor-pointer"
                     >
                       <HudArchives className="size-3" /> {t("common.archive")}
                     </button>

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { HudSend } from "@/shared/components/hud/hud-icons";
+import { HudBackButton } from "@/shared/components/hud/hud-back-button";
 import { MarkdownEditor } from "@/shared/components/markdown/markdown-editor";
 import type { ForumCategory } from "@/features/dashboard/api";
 import { env } from "@c2i_forum/env/web";
@@ -122,20 +123,7 @@ export function NewTicketForm({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={onCancel}
-          className="group relative inline-flex items-center justify-center px-3 py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 hover:border-primary text-primary font-mono text-[11px] sm:text-xs font-bold rounded-xs transition-all duration-200 shadow-[0_0_10px_rgba(245,169,127,0.1)] hover:shadow-[0_0_14px_rgba(245,169,127,0.25)] active:scale-95 cursor-pointer shrink-0 overflow-hidden"
-        >
-          <span className="absolute inset-0 bg-gradient-to-r from-primary/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-          <span className="relative z-10 flex items-center gap-1.5">
-            <span className="text-[10px] text-primary/80 group-hover:text-primary transition-colors">
-              ≪
-            </span>
-            <span className="hidden sm:inline">{t("common.backToTickets")}</span>
-            <span className="sm:hidden">[RETOUR]</span>
-          </span>
-        </button>
+        <HudBackButton onClick={onCancel} />
       </div>
 
       <form

@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
+import { HudBackButton } from "@/shared/components/hud/hud-back-button";
 import { ModerationTabs, type QueueItem, type AuditEntry } from "./moderation-tabs";
 
 async function fetchModerationData() {
@@ -60,14 +61,7 @@ export function ModerationQueue({ onBack }: { onBack: () => void }) {
     <div className="flex h-full flex-col bg-card/5 font-mono">
       <div className="flex items-center justify-between gap-2 border-b border-border bg-card/10 p-2.5 sm:p-4">
         <span className="text-xs font-bold text-foreground truncate">{t("moderation.title")}</span>
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-2.5 py-1 sm:px-3 sm:py-1.5 border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary font-mono text-[11px] sm:text-xs font-bold rounded-xs transition-[background-color,transform] active:scale-95 cursor-pointer shrink-0"
-        >
-          ← <span className="hidden sm:inline">{t("common.backToTickets")}</span>
-          <span className="sm:hidden">[RETOUR]</span>
-        </button>
+        <HudBackButton onClick={onBack} />
       </div>
       <div className="flex-1 space-y-5 overflow-y-auto p-3 sm:p-5">
         {loading ? (
