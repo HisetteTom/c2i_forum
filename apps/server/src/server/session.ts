@@ -40,6 +40,10 @@ export function isAdminRole(role: string) {
   return role === "ADMIN";
 }
 
+export function isStaffRole(role: string) {
+  return role === "ADMIN" || role === "TECHNICIAN";
+}
+
 export function serializeReport(record: {
   report: typeof report.$inferSelect;
   reporter: { name: string; role: string };

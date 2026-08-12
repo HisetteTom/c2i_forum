@@ -1,6 +1,7 @@
 import { db } from "@c2i_forum/db";
 import { comment } from "@c2i_forum/db/schema/comment";
 import { moderationAudit } from "@c2i_forum/db/schema/moderation-audit";
+import { notification } from "@c2i_forum/db/schema/notification";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { ticketStatusHistory } from "@c2i_forum/db/schema/ticket-status-history";
 import { user } from "@c2i_forum/db/schema/auth";
@@ -116,6 +117,14 @@ export async function createComment(input: CreateCommentInput) {
       .update(ticket)
       .set({ status: nextStatus, updatedAt: now })
       .where(eq(ticket.id, input.ticketId));
+    if (current.authorId !== input.authorId && !isHeld) {
+      await tx.insert(notification).values({
+        recipientId: current.authorId,
+        ticketId: input.ticketId,
+        type: "TICKET_COMMENTED",
+        message: "A new comment was added to your ticket.",
+      });
+    }
     if (nextStatus !== current.status) {
       await tx.insert(ticketStatusHistory).values({
         ticketId: input.ticketId,
@@ -302,7 +311,12 @@ export async function changeTicketStatus(input: {
   return db.transaction(async (tx) => {
     await lockTicket(tx, input.ticketId);
     const [current] = await tx
-      .select({ id: ticket.id, status: ticket.status, isVisible: ticket.isVisible })
+      .select({
+        id: ticket.id,
+        authorId: ticket.authorId,
+        status: ticket.status,
+        isVisible: ticket.isVisible,
+      })
       .from(ticket)
       .where(eq(ticket.id, input.ticketId))
       .limit(1);
@@ -328,6 +342,14 @@ export async function changeTicketStatus(input: {
       toStatus: input.status,
       changedById: input.actorId,
     });
+    if (current.authorId !== input.actorId) {
+      await tx.insert(notification).values({
+        recipientId: current.authorId,
+        ticketId: input.ticketId,
+        type: "TICKET_STATUS_CHANGED",
+        message: `Your ticket status changed to ${input.status}.`,
+      });
+    }
     return { kind: "updated" as const, ticket: updated };
   });
 }

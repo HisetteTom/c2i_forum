@@ -10,8 +10,8 @@ export function HudDispatchModal({ isOpen, stage, progress }: HudDispatchModalPr
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
-      <div className="relative w-full max-w-md bg-card border border-primary/60 rounded-lg p-6 font-mono space-y-5 animate-in zoom-in-95 duration-200 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in transition-opacity duration-300">
+      <div className="relative w-full max-w-md bg-card border border-primary/60 rounded-lg p-6 font-mono space-y-5 animate-in zoom-in-95 transition-[opacity,transform] duration-200 overflow-hidden">
         {/* HUD Header */}
         <div className="flex items-center justify-between border-b border-border/50 pb-3">
           <div className="flex items-center gap-2">
@@ -28,7 +28,7 @@ export function HudDispatchModal({ isOpen, stage, progress }: HudDispatchModalPr
         {/* 3-Stage Pipeline Cards - Clean flat HUD without glow */}
         <div className="grid grid-cols-3 gap-2 text-[10px]">
           <div
-            className={`p-2.5 border rounded-xs text-center transition-all duration-300 ${
+            className={`p-2.5 border rounded-xs text-center transition-[background-color,border-color,color,box-shadow,transform] duration-300 ${
               stage >= 1
                 ? "border-primary bg-primary/20 text-primary font-bold"
                 : "border-border/40 text-muted-foreground/60 bg-black/20"
@@ -38,7 +38,7 @@ export function HudDispatchModal({ isOpen, stage, progress }: HudDispatchModalPr
           </div>
 
           <div
-            className={`p-2.5 border rounded-xs text-center transition-all duration-300 ${
+            className={`p-2.5 border rounded-xs text-center transition-[background-color,border-color,color,box-shadow,transform] duration-300 ${
               stage >= 2
                 ? "border-primary bg-primary/20 text-primary font-bold"
                 : "border-border/40 text-muted-foreground/60 bg-black/20"
@@ -48,7 +48,7 @@ export function HudDispatchModal({ isOpen, stage, progress }: HudDispatchModalPr
           </div>
 
           <div
-            className={`p-2.5 border rounded-xs text-center transition-all duration-300 ${
+            className={`p-2.5 border rounded-xs text-center transition-[background-color,border-color,color,box-shadow,transform] duration-300 ${
               stage >= 3
                 ? "border-[#a6da95] bg-[#a6da95]/20 text-[#a6da95] font-bold"
                 : "border-border/40 text-muted-foreground/60 bg-black/20"
@@ -75,8 +75,8 @@ export function HudDispatchModal({ isOpen, stage, progress }: HudDispatchModalPr
           {/* Clean Progress fill track */}
           <div className="h-2 w-full bg-black/50 border border-border/60 rounded-full overflow-hidden p-0.5">
             <div
-              className="h-full bg-primary rounded-full transition-all duration-100 ease-out"
-              style={{ width: `${progress}%` }}
+              className="h-full w-full bg-primary rounded-full origin-left transition-transform duration-100 ease-out"
+              style={{ transform: `scaleX(${progress / 100})` }}
             />
           </div>
         </div>

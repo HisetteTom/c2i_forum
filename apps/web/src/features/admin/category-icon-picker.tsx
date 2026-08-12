@@ -30,8 +30,9 @@ export default function CategoryIconPicker({
     : CATEGORY_ICONS;
 
   useEffect(() => {
-    dialogRef.current?.showModal();
-    return () => dialogRef.current?.close();
+    const dialogNode = dialogRef.current;
+    dialogNode?.showModal();
+    return () => dialogNode?.close();
   }, []);
 
   return (

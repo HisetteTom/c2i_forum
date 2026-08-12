@@ -39,6 +39,7 @@ interface TicketBase {
     icon: string;
   };
   status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+  assigneeId: string | null;
   author: { name: string; role: string };
   isAuthor?: boolean;
   repliesCount: number;
@@ -49,6 +50,7 @@ interface TicketBase {
   comments: Comment[];
   images: ImageAsset[];
   contentReferences: string[];
+  commentsNextCursor: string | null;
 }
 
 export interface TicketSummary extends TicketBase {

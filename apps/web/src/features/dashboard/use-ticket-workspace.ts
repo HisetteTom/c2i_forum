@@ -7,6 +7,8 @@ import { useSearch } from "@tanstack/react-router";
 import {
   buildTicketListUrl,
   forumCategoriesQueryOptions,
+  readTicketDetail,
+  ticketDetailQueryOptions,
   ticketListQueryOptions,
 } from "@/features/dashboard/api";
 import type {
@@ -28,7 +30,13 @@ function redirectToSignIn() {
   if (typeof window !== "undefined") window.location.assign("/login");
 }
 
-export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
+export function useTicketWorkspace({
+  sessionRole,
+  sessionUserId,
+}: {
+  sessionRole?: string;
+  sessionUserId?: string;
+}) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const routeSearch = useSearch({ strict: false }) as { nav?: string };
@@ -41,6 +49,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   const [activeNav, setActiveNav] = useState<string>(() => searchNav || "all-tickets");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -52,6 +61,10 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingCommentBody, setEditingCommentBody] = useState("");
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setDebouncedSearchQuery(searchQuery.trim()), 300);
+    return () => window.clearTimeout(timeout);
+  }, [searchQuery]);
   const selectNavigation = (nav: string) => {
     setActiveNav(nav);
     setCurrentPage(1);
@@ -131,7 +144,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     ...ticketListQueryOptions({
       activeNav,
       activeCategory,
-      searchQuery,
+      searchQuery: debouncedSearchQuery,
       statusFilter,
       page: currentPage,
     }),
@@ -145,7 +158,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
         ticketListQueryOptions({
           activeNav,
           activeCategory,
-          searchQuery,
+          searchQuery: debouncedSearchQuery,
           statusFilter,
           page: targetPage,
         }),
@@ -155,12 +168,12 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
       activeCategory,
       activeNav,
       queryClient,
-      searchQuery,
+      debouncedSearchQuery,
       statusFilter,
       ticketQuery.data?.totalPages,
     ],
   );
-  const categoryQuery = useQuery(forumCategoriesQueryOptions);
+  const categoryQuery = useQuery(forumCategoriesQueryOptions(isStaff));
   const categories = categoryQuery.data ?? [];
   const activeCategories = categories.filter((category) => category.isActive);
   const isLoading = ticketQuery.isPending;
@@ -171,7 +184,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     setPaginationError(null);
     setNextCursor(null);
     setIsLoadingMore(false);
-  }, [activeCategory, activeNav, currentPage, searchQuery, statusFilter]);
+  }, [activeCategory, activeNav, currentPage, debouncedSearchQuery, statusFilter]);
 
   useEffect(() => {
     const body = ticketQuery.data;
@@ -212,15 +225,12 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     const targetTicketId = selectedTicketId;
     async function loadDetail() {
       try {
-        const response = await fetch(
-          new URL(`/api/tickets/${targetTicketId}`, env.VITE_SERVER_URL),
-          { credentials: "include", signal: controller.signal },
-        );
-        if (!response.ok) throw new Error("Ticket detail request failed");
-        const body = (await response.json()) as { ticket: Ticket };
-        const history = await loadStatusHistory(targetTicketId, controller.signal);
+        const [ticket, history] = await Promise.all([
+          queryClient.fetchQuery(ticketDetailQueryOptions(targetTicketId)),
+          loadStatusHistory(targetTicketId, controller.signal),
+        ]);
         if (active) {
-          setSelectedTicket(body.ticket);
+          setSelectedTicket(ticket);
           setStatusHistory(history);
         }
       } catch (requestError: unknown) {
@@ -237,31 +247,69 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
       active = false;
       controller.abort();
     };
-  }, [selectedTicketId, isStaff, loadStatusHistory]);
+  }, [selectedTicketId, isStaff, loadStatusHistory, queryClient]);
 
   const refreshTicket = async (ticketId: string) => {
-    const [response, history] = await Promise.all([
-      fetch(new URL(`/api/tickets/${ticketId}`, env.VITE_SERVER_URL), {
-        credentials: "include",
-      }),
+    await queryClient.invalidateQueries({ queryKey: ["ticket-detail", ticketId] });
+    const [ticketDetail, history] = await Promise.all([
+      queryClient.fetchQuery(ticketDetailQueryOptions(ticketId)),
       loadStatusHistory(ticketId),
     ]);
-    if (!response.ok) throw new Error("Ticket detail request failed");
-    const body = (await response.json()) as { ticket: Ticket };
-    setSelectedTicket(body.ticket);
+    setSelectedTicket(ticketDetail);
     setStatusHistory(history);
     setTickets((current) =>
       current.map((ticket) =>
         ticket.id === ticketId
           ? {
               ...ticket,
-              status: body.ticket.status,
-              updatedAt: body.ticket.updatedAt,
-              repliesCount: body.ticket.repliesCount,
+              status: ticketDetail.status,
+              updatedAt: ticketDetail.updatedAt,
+              repliesCount: ticketDetail.repliesCount,
             }
           : ticket,
       ),
     );
+    queryClient.setQueriesData<TicketListResponse>({ queryKey: ["ticket-list"] }, (data) => {
+      if (!data) return data;
+      return {
+        ...data,
+        tickets: data.tickets.map((ticket) =>
+          ticket.id === ticketId
+            ? {
+                ...ticket,
+                status: ticketDetail.status,
+                assigneeId: ticketDetail.assigneeId,
+                updatedAt: ticketDetail.updatedAt,
+                repliesCount: ticketDetail.repliesCount,
+              }
+            : ticket,
+        ),
+      };
+    });
+  };
+
+  const loadMoreComments = async () => {
+    if (!selectedTicket?.commentsNextCursor) return;
+    setActionError(null);
+    try {
+      const nextPage = await readTicketDetail(
+        selectedTicket.id,
+        undefined,
+        selectedTicket.commentsNextCursor,
+      );
+      setSelectedTicket((current) => {
+        if (!current || current.id !== nextPage.id) return current;
+        const merged = {
+          ...current,
+          comments: [...current.comments, ...nextPage.comments],
+          commentsNextCursor: nextPage.commentsNextCursor,
+        };
+        queryClient.setQueryData(ticketDetailQueryOptions(current.id).queryKey, merged);
+        return merged;
+      });
+    } catch {
+      setActionError("COMMENTS_LOAD_FAILED");
+    }
   };
 
   const handleReplySubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -400,6 +448,19 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
       return false;
     }
   };
+
+  const toggleClaim = async () => {
+    if (!selectedTicket) return false;
+    const previousTicket = selectedTicket;
+    const isCurrentlyClaimedBySelf = selectedTicket.assigneeId === sessionUserId;
+    setSelectedTicket({
+      ...selectedTicket,
+      assigneeId: isCurrentlyClaimedBySelf ? null : (sessionUserId ?? null),
+    });
+    const ok = await runTicketAction(`/api/tickets/${selectedTicket.id}/claim`, { method: "POST" });
+    if (!ok) setSelectedTicket(previousTicket);
+    return ok;
+  };
   const selectSolution = (commentId: string) =>
     runTicketAction(`/api/tickets/${selectedTicket?.id ?? ""}/solution`, {
       method: "POST",
@@ -495,14 +556,18 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
     },
     detail: {
       selectedTicket,
-      isStaff,
-      isAdmin: sessionRole === "ADMIN",
+      viewer: {
+        isStaff,
+        isAdmin: sessionRole === "ADMIN",
+        isClaimedByViewer: Boolean(selectedTicket?.assigneeId === sessionUserId),
+      },
       statusHistory,
       actionError,
       onActionError: setActionError,
       auditLabels,
       availableStatusTransitions: AVAILABLE_STATUS_TRANSITIONS,
       onChangeStatus: changeStatus,
+      onToggleClaim: toggleClaim,
       onSelectSolution: selectSolution,
       onClearSolution: clearSolution,
       onDeleteComment: deleteComment,
@@ -523,6 +588,7 @@ export function useTicketWorkspace({ sessionRole }: { sessionRole?: string }) {
       isReplying,
       onSubmitReply: handleReplySubmit,
       onReportTarget: reportTarget,
+      onLoadMoreComments: loadMoreComments,
     },
   };
 }

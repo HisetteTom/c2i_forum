@@ -3,6 +3,7 @@ import { db } from "@c2i_forum/db";
 import { sql } from "drizzle-orm";
 import "./server/routes/images";
 import "./server/routes/system";
+import "./server/routes/notifications";
 import "./server/routes/categories";
 import "./server/routes/reports";
 import "./server/routes/moderation";
@@ -11,6 +12,7 @@ import "./server/routes/tickets/create";
 import "./server/routes/tickets/comments-create";
 import "./server/routes/tickets/comments-mutations";
 import "./server/routes/tickets/status";
+import "./server/routes/tickets/triage";
 import "./server/routes/tickets/solution";
 import "./server/routes/tickets/read";
 

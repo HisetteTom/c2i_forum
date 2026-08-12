@@ -23,6 +23,7 @@ export const ticket = pgTable(
       .notNull()
       .references(() => category.id, { onDelete: "restrict" }),
     status: ticketStatus("status").default("OPEN").notNull(),
+    assigneeId: text("assignee_id").references(() => user.id, { onDelete: "set null" }),
     moderationStatus: moderationStatus("moderation_status").default("APPROVED").notNull(),
     moderationMessage: text("moderation_message"),
     isVisible: boolean("is_visible").default(true).notNull(),
@@ -35,6 +36,7 @@ export const ticket = pgTable(
   (table) => [
     index("ticket_activity_idx").on(table.updatedAt, table.id),
     index("ticket_status_activity_idx").on(table.status, table.updatedAt, table.id),
+    index("ticket_assignee_status_idx").on(table.assigneeId, table.status, table.updatedAt),
     index("ticket_category_activity_idx").on(table.categoryId, table.updatedAt, table.id),
     index("ticket_author_activity_idx").on(table.authorId, table.updatedAt, table.id),
     index("ticket_visibility_idx").on(table.isVisible),

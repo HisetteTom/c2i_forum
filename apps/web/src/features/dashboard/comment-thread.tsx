@@ -19,6 +19,7 @@ export function CommentThread({
   onEditingCommentBodyChange,
   onActionError,
   onReportComment,
+  onLoadMoreComments,
 }: {
   selectedTicket: Ticket;
   onSelectSolution: (commentId: string) => Promise<boolean>;
@@ -32,6 +33,7 @@ export function CommentThread({
   onEditingCommentBodyChange: (body: string) => void;
   onActionError: (value: string | null) => void;
   onReportComment: (commentId: string) => void;
+  onLoadMoreComments: () => Promise<void>;
 }) {
   const { language, t } = useI18n();
   const hasActiveSolution = selectedTicket.comments.some((comment) => comment.isSolution);
@@ -53,7 +55,7 @@ export function CommentThread({
                 key={comment.id}
                 style={{ animationDelay: `${index * 60}ms` }}
                 className={cn(
-                  "p-3 rounded-r-md border-y border-r text-xs md:text-sm leading-relaxed font-mono transition-all duration-200 animate-in fade-in slide-in-from-bottom-2 fill-mode-backwards group/comment",
+                  "p-3 rounded-r-md border-y border-r text-xs md:text-sm leading-relaxed font-mono transition-[background-color,border-color,color,box-shadow,transform] duration-200 animate-in fade-in slide-in-from-bottom-2 fill-mode-backwards group/comment",
                   comment.isSolution
                     ? "bg-[#a6da95]/[0.06] border-l-2 border-l-[#a6da95] border-[#a6da95]/30 ml-2 md:ml-4 shadow-[0_0_12px_rgba(166,218,149,0.12)]"
                     : isStaffRole(comment.author.role)
@@ -61,46 +63,48 @@ export function CommentThread({
                       : "bg-black/20 border-l-2 border-l-border/60 border-border/40 ml-2 md:ml-4 hover:border-l-primary/50 hover:border-border/70 hover:bg-black/30",
                 )}
               >
-                {comment.isSolution && (
-                  <div className="mb-2 flex items-center justify-between border border-[#a6da95]/40 bg-[#a6da95]/10 px-2.5 py-1 font-mono text-[10px] text-[#a6da95] font-bold rounded-xs shadow-[0_0_8px_rgba(166,218,149,0.15)] animate-in fade-in duration-300">
-                    <span className="flex items-center gap-1.5">
-                      <span className="inline-block size-1.5 rounded-full bg-[#a6da95] animate-pulse" />
-                      ✓ {t("comments.solution")}
-                    </span>
-                    {selectedTicket.isAuthor && selectedTicket.status !== "CLOSED" && (
-                      <button
-                        type="button"
-                        onClick={() => void onClearSolution()}
-                        className="text-[9px] hover:text-foreground active:scale-95 transition-all cursor-pointer"
-                      >
-                        {t("comments.clear")}
-                      </button>
-                    )}
-                  </div>
-                )}
                 <div className="flex items-center justify-between gap-1.5 font-mono text-[10px] md:text-xs text-muted-foreground mb-1.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="px-1 py-0.2 rounded bg-card/60 text-muted-foreground text-[9px] font-bold">
-                      [REPLY]
-                    </span>
+                    {comment.isSolution ? (
+                      <span className="px-1 py-0.2 rounded bg-[#a6da95]/15 border border-[#a6da95]/30 text-[#a6da95] text-[9px] font-bold tracking-wider">
+                        {t("comments.solution")}
+                      </span>
+                    ) : (
+                      <span className="px-1 py-0.2 rounded bg-card/60 text-muted-foreground text-[9px] font-bold">
+                        [REPLY]
+                      </span>
+                    )}
                     <span className="font-semibold text-foreground truncate max-w-[150px]">
                       {comment.author.name}
                     </span>
                     <span>•</span>
                     <span>{formatTicketDate(comment.createdAt, language)}</span>
                   </div>
-                  {isStaffRole(comment.author.role) && (
-                    <div
-                      className={cn(
-                        "flex items-center gap-1 font-mono text-[9px] font-bold border px-1 py-0.5 rounded-xs",
-                        comment.author.role === "ADMIN"
-                          ? "text-[#ed8796] border-[#ed8796]/30"
-                          : "text-[#a6da95] border-[#a6da95]/30",
+                  <div className="flex items-center gap-2">
+                    {comment.isSolution &&
+                      selectedTicket.isAuthor &&
+                      selectedTicket.status !== "CLOSED" && (
+                        <button
+                          type="button"
+                          onClick={() => void onClearSolution()}
+                          className="text-[9px] font-mono text-[#a6da95]/70 hover:text-[#a6da95] active:scale-95 transition-[color,transform] cursor-pointer"
+                        >
+                          [{t("comments.clear")}]
+                        </button>
                       )}
-                    >
-                      {comment.author.role === "ADMIN" ? t("comments.admin") : t("comments.tech")}
-                    </div>
-                  )}
+                    {isStaffRole(comment.author.role) && (
+                      <div
+                        className={cn(
+                          "flex items-center gap-1 font-mono text-[9px] font-bold border px-1 py-0.5 rounded-xs",
+                          comment.author.role === "ADMIN"
+                            ? "text-[#ed8796] border-[#ed8796]/30"
+                            : "text-[#a6da95] border-[#a6da95]/30",
+                        )}
+                      >
+                        {comment.author.role === "ADMIN" ? t("comments.admin") : t("comments.tech")}
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div className="text-sm md:text-base text-foreground/95">
                   <MarkdownViewer
@@ -169,16 +173,17 @@ export function CommentThread({
                         onClick={() => {
                           onBeginCommentEdit(comment.id, comment.body);
                         }}
-                        className="border border-border/60 px-2 py-1 text-muted-foreground hover:border-primary/50 hover:text-primary active:scale-95 transition-all cursor-pointer rounded-xs"
+                        className="border border-border/60 px-2 py-1 text-muted-foreground hover:border-primary/50 hover:text-primary active:scale-95 transition-[border-color,color,transform] cursor-pointer rounded-xs"
                       >
                         {t("common.edit")}
                       </button>
                       <button
                         type="button"
                         onClick={() => void onDeleteComment(comment.id)}
-                        className="border border-destructive/40 px-2 py-1 text-destructive hover:bg-destructive/10 active:scale-95 transition-all cursor-pointer rounded-xs"
+                        className="relative overflow-hidden hold-delete-button border border-destructive/40 px-2 py-1 text-destructive hover:bg-destructive/10 active:scale-95 transition-[background-color,transform] cursor-pointer rounded-xs"
                       >
-                        {t("comments.redact")}
+                        <span className="pointer-events-none absolute inset-0 bg-destructive/30 hold-delete-overlay" />
+                        <span className="relative z-10">{t("comments.redact")}</span>
                       </button>
                     </div>
                   )
@@ -192,7 +197,7 @@ export function CommentThread({
                     <button
                       type="button"
                       onClick={() => void onSelectSolution(comment.id)}
-                      className="mt-2 border border-[#a6da95]/40 bg-[#a6da95]/5 px-2 py-1 font-mono text-[8px] font-bold text-[#a6da95] hover:bg-[#a6da95]/15 active:scale-95 transition-all cursor-pointer rounded-xs shadow-[0_0_8px_rgba(166,218,149,0.1)]"
+                      className="mt-2 border border-[#a6da95]/40 bg-[#a6da95]/5 px-2 py-1 font-mono text-[8px] font-bold text-[#a6da95] hover:bg-[#a6da95]/15 active:scale-95 transition-[background-color,transform] cursor-pointer rounded-xs shadow-[0_0_8px_rgba(166,218,149,0.1)]"
                     >
                       {selectedTicket.status === "RESOLVED"
                         ? t("comments.replaceSolution")
@@ -207,6 +212,15 @@ export function CommentThread({
             </div>
           )}
         </div>
+        {selectedTicket.commentsNextCursor && (
+          <button
+            type="button"
+            onClick={() => void onLoadMoreComments()}
+            className="border border-primary/40 bg-primary/5 px-3 py-2 font-mono text-[9px] font-bold text-primary transition-[background-color,border-color] hover:bg-primary/10"
+          >
+            LOAD_MORE_COMMENTS
+          </button>
+        )}
       </div>
     </>
   );

@@ -341,8 +341,34 @@ export async function findAttachedTicketImages(ticketId: string) {
   return findAttachedImages("ticketId", ticketId);
 }
 
-export async function findAttachedCommentImages(commentId: string) {
-  return findAttachedImages("commentId", commentId);
+export async function findAttachedCommentImagesByCommentId(commentIds: string[]) {
+  const uniqueCommentIds = [...new Set(commentIds)];
+  const imagesByCommentId = new Map<string, SerializedImage[]>();
+  if (uniqueCommentIds.length === 0) return imagesByCommentId;
+
+  const rows = await db
+    .select()
+    .from(image)
+    .where(
+      and(
+        inArray(image.commentId, uniqueCommentIds),
+        eq(image.status, "ATTACHED"),
+        eq(image.isVisible, true),
+      ),
+    )
+    .orderBy(asc(image.createdAt), asc(image.id));
+  const serialized = await Promise.all(rows.map(serializeImage));
+
+  for (let index = 0; index < rows.length; index += 1) {
+    const imageRecord = rows[index];
+    const imageValue = serialized[index];
+    if (!imageRecord?.commentId || !imageValue) continue;
+    const values = imagesByCommentId.get(imageRecord.commentId) ?? [];
+    values.push(imageValue);
+    imagesByCommentId.set(imageRecord.commentId, values);
+  }
+
+  return imagesByCommentId;
 }
 
 const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();

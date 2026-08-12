@@ -6,7 +6,7 @@ import { moderationAudit } from "@c2i_forum/db/schema/moderation-audit";
 import { report } from "@c2i_forum/db/schema/report";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { user } from "@c2i_forum/db/schema/auth";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { moderationDecisionSchema } from "../schemas";
 import { isAdminRole, serializeReport } from "../session";
 import { revokeAttachedImages, setAttachedImagesVisibility } from "../image-service";
@@ -84,34 +84,45 @@ app.openapi(getModerationQueueRoute, async (c) => {
       .where(eq(report.status, "OPEN"))
       .orderBy(asc(report.createdAt), asc(report.id)),
   ]);
-  const reports = await Promise.all(
-    openReports.map(async (record) => {
-      const targetPreview = record.report.ticketId
-        ? await db
-            .select({ title: ticket.title, body: ticket.body })
-            .from(ticket)
-            .where(eq(ticket.id, record.report.ticketId))
-            .then((rows) => rows[0] ?? null)
-        : await db
-            .select({ body: comment.body })
-            .from(comment)
-            .where(eq(comment.id, record.report.commentId!))
-            .then((rows) => rows[0] ?? null);
-      return {
-        id: record.report.id,
-        source: "REPORT" as const,
-        createdAt: record.report.createdAt,
-        target: serializeReport(record).target,
-        targetPreview,
-        author: record.reporter,
-        report: {
-          reason: record.report.reason,
-          detail: record.report.detail,
-          reporter: record.reporter,
-        },
-      };
-    }),
+  const ticketIds = openReports.flatMap((record) =>
+    record.report.ticketId ? [record.report.ticketId] : [],
   );
+  const commentIds = openReports.flatMap((record) =>
+    record.report.commentId ? [record.report.commentId] : [],
+  );
+  const [reportTickets, reportComments] = await Promise.all([
+    ticketIds.length > 0
+      ? db
+          .select({ id: ticket.id, title: ticket.title, body: ticket.body })
+          .from(ticket)
+          .where(inArray(ticket.id, ticketIds))
+      : Promise.resolve([]),
+    commentIds.length > 0
+      ? db
+          .select({ id: comment.id, body: comment.body })
+          .from(comment)
+          .where(inArray(comment.id, commentIds))
+      : Promise.resolve([]),
+  ]);
+  const ticketPreviewById = new Map(
+    reportTickets.map(({ id, title, body }) => [id, { title, body }]),
+  );
+  const commentPreviewById = new Map(reportComments.map(({ id, body }) => [id, { body }]));
+  const reports = openReports.map((record) => ({
+    id: record.report.id,
+    source: "REPORT" as const,
+    createdAt: record.report.createdAt,
+    target: serializeReport(record).target,
+    targetPreview: record.report.ticketId
+      ? (ticketPreviewById.get(record.report.ticketId) ?? null)
+      : (commentPreviewById.get(record.report.commentId!) ?? null),
+    author: record.reporter,
+    report: {
+      reason: record.report.reason,
+      detail: record.report.detail,
+      reporter: record.reporter,
+    },
+  }));
   const held = [
     ...pendingTickets.map((record) => ({
       id: `held:${record.ticket.id}`,

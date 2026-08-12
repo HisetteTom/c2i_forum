@@ -2,26 +2,31 @@ import { useEffect, useRef, useState } from "react";
 
 export function BackgroundSpotlight() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [mousePosition, setMousePosition] = useState({ x: -1000, y: -1000 });
   const [isHovering, setIsHovering] = useState(false);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        setMousePosition({
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top,
-        });
-      } else {
-        setMousePosition({ x: e.clientX, y: e.clientY });
-      }
-      if (!isHovering) setIsHovering(true);
+    let animationFrame: number | null = null;
+    let latestEvent: MouseEvent | null = null;
+    const handleMouseMove = (event: MouseEvent) => {
+      latestEvent = event;
+      if (animationFrame !== null) return;
+      animationFrame = requestAnimationFrame(() => {
+        animationFrame = null;
+        const container = containerRef.current;
+        if (!container || !latestEvent) return;
+        const rect = container.getBoundingClientRect();
+        container.style.setProperty("--spotlight-x", `${latestEvent.clientX - rect.left}px`);
+        container.style.setProperty("--spotlight-y", `${latestEvent.clientY - rect.top}px`);
+      });
+      setIsHovering(true);
     };
 
     window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [isHovering]);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+    };
+  }, []);
 
   return (
     <div ref={containerRef} className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
@@ -33,7 +38,8 @@ export function BackgroundSpotlight() {
         className="absolute inset-0 transition-opacity duration-300 ease-out"
         style={{
           opacity: isHovering ? 1 : 0,
-          background: `radial-gradient(240px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(245, 169, 127, 0.08), transparent 70%)`,
+          background:
+            "radial-gradient(240px circle at var(--spotlight-x, -1000px) var(--spotlight-y, -1000px), rgba(245, 169, 127, 0.08), transparent 70%)",
         }}
       />
     </div>

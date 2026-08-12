@@ -21,23 +21,24 @@ function getStatusBadge(label: string) {
 
 export function TicketDetailHeader({
   selectedTicket,
-  isStaff,
-  isAdmin,
+  viewer,
   showMetadata,
   availableStatusTransitions,
   onChangeStatus,
+  onToggleClaim,
   onToggleMetadata,
   onBack,
 }: {
   selectedTicket: Ticket;
-  isStaff: boolean;
-  isAdmin: boolean;
+  viewer: { isStaff: boolean; isAdmin: boolean; isClaimedByViewer: boolean };
   showMetadata: boolean;
   availableStatusTransitions: Record<Ticket["status"], Ticket["status"][]>;
   onChangeStatus: (status: Ticket["status"]) => Promise<boolean>;
+  onToggleClaim: () => Promise<boolean>;
   onToggleMetadata: () => void;
   onBack?: () => void;
 }) {
+  const { isStaff, isAdmin, isClaimedByViewer } = viewer;
   const { t } = useI18n();
 
   return (
@@ -62,6 +63,13 @@ export function TicketDetailHeader({
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              onClick={() => void onToggleClaim()}
+              className="border border-primary/50 bg-primary/10 px-2 py-1 text-[9px] font-bold text-primary transition-[background-color,transform] hover:bg-primary/20 active:scale-95"
+            >
+              {isClaimedByViewer ? "RELEASE" : "CLAIM"}
+            </button>
             {isAdmin && selectedTicket.status !== "CLOSED" && (
               <button
                 type="button"

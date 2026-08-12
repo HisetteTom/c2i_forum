@@ -114,7 +114,7 @@
 }
 
 .animate-hud-line {
-  animation: hudLineReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: hudLineReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes hudScanSweep {
@@ -148,11 +148,11 @@
 }
 
 .animate-hud-zoom-blur {
-  animation: hudZoomOutBlur 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: hudZoomOutBlur 500ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .animate-hud-scan-sweep {
-  animation: hudScanSweep 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: hudScanSweep 500ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .delay-hud-1 {
@@ -166,4 +166,74 @@
 }
 .delay-hud-4 {
   animation-delay: 750ms;
+}
+.delay-hud-5 {
+  animation-delay: 950ms;
+}
+
+/* Badge Spring Pop Animation */
+@keyframes badgeSpringPop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-badge-pop {
+  animation: badgeSpringPop 220ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Hold to Delete Laser Fill Pattern */
+.hold-delete-overlay {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 160ms ease-out;
+}
+
+.hold-delete-button:active .hold-delete-overlay {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.2s linear;
+}
+
+/* Telemetry Stream Entry Animation */
+.telemetry-log-item {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@starting-style {
+  .telemetry-log-item {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Status Badge State Morphing */
+.status-badge-morph {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, filter 150ms ease;
+}
+
+/* View Transitions for Ticket Detail Morph */
+::view-transition-old(ticket-detail-view),
+::view-transition-new(ticket-detail-view) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
 }

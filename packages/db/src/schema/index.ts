@@ -6,3 +6,4 @@ export * from "./ticket-status-history";
 export * from "./image";
 export * from "./report";
 export * from "./moderation-audit";
+export * from "./notification";

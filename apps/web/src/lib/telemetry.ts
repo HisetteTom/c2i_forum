@@ -1,23 +1,36 @@
 import { useSyncExternalStore } from "react";
 import { env } from "@c2i_forum/env/web";
 
+export interface TelemetryLogEntry {
+  id: string;
+  text: string;
+}
+
 export interface TelemetryState {
   isOnline: boolean;
   dbConnected: boolean;
   latencyMs: number | null;
-  logs: string[];
+  logs: TelemetryLogEntry[];
 }
 
 type TelemetryListener = (state: TelemetryState) => void;
+
+let logCounter = 0;
+
+function createLogEntry(message: string): TelemetryLogEntry {
+  logCounter += 1;
+  const timestamp = new Date().toLocaleTimeString("fr-FR", { hour12: false });
+  return {
+    id: `log-${logCounter}`,
+    text: `[${timestamp}] ${message}`,
+  };
+}
 
 let currentState: TelemetryState = {
   isOnline: true,
   dbConnected: true,
   latencyMs: 12,
-  logs: [
-    `[${new Date().toLocaleTimeString("fr-FR", { hour12: false })}] SYS_INIT: TELEMETRY_ACTIVE`,
-    `[${new Date().toLocaleTimeString("fr-FR", { hour12: false })}] AUTH_GATE: READY`,
-  ],
+  logs: [createLogEntry("SYS_INIT: TELEMETRY_ACTIVE"), createLogEntry("AUTH_GATE: READY")],
 };
 
 const listeners = new Set<TelemetryListener>();
@@ -30,8 +43,7 @@ function notify() {
 }
 
 export function logTelemetry(message: string) {
-  const timestamp = new Date().toLocaleTimeString("fr-FR", { hour12: false });
-  const entry = `[${timestamp}] ${message}`;
+  const entry = createLogEntry(message);
   currentState = {
     ...currentState,
     logs: [entry, ...currentState.logs.slice(0, 19)],

@@ -14,14 +14,14 @@ import {
 
 export function TicketDetail({
   selectedTicket,
-  isStaff,
-  isAdmin = false,
+  viewer,
   statusHistory,
   actionError,
   onActionError,
   auditLabels,
   availableStatusTransitions,
   onChangeStatus,
+  onToggleClaim,
   onSelectSolution,
   onClearSolution,
   onDeleteComment,
@@ -37,16 +37,17 @@ export function TicketDetail({
   onSubmitReply,
   onBack,
   onReportTarget,
+  onLoadMoreComments,
 }: {
   selectedTicket: Ticket | null;
-  isStaff: boolean;
-  isAdmin?: boolean;
+  viewer: { isStaff: boolean; isAdmin?: boolean; isClaimedByViewer: boolean };
   statusHistory: StatusHistoryEntry[];
   actionError: string | null;
   onActionError: (value: string | null) => void;
   auditLabels: { title: string; created: string };
   availableStatusTransitions: Record<Ticket["status"], Ticket["status"][]>;
   onChangeStatus: (status: Ticket["status"]) => Promise<boolean>;
+  onToggleClaim: () => Promise<boolean>;
   onSelectSolution: (commentId: string) => Promise<boolean>;
   onClearSolution: () => Promise<boolean>;
   onDeleteComment: (commentId: string) => Promise<boolean>;
@@ -67,7 +68,9 @@ export function TicketDetail({
     reason: string;
     detail?: string;
   }) => Promise<boolean>;
+  onLoadMoreComments: () => Promise<void>;
 }) {
+  const { isStaff, isAdmin = false, isClaimedByViewer } = viewer;
   const { language, t, error: translateError } = useI18n();
   const [showMetadata, setShowMetadata] = useState(false);
   const [reportTarget, setReportTarget] = useState<{
@@ -99,15 +102,15 @@ export function TicketDetail({
       {selectedTicket ? (
         <div
           key={selectedTicket.id}
-          className="flex flex-col h-full overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-300 ease-out"
+          className="flex flex-col h-full overflow-hidden animate-in fade-in slide-in-from-bottom-2 transition-opacity duration-300 ease-out"
         >
           <TicketDetailHeader
             selectedTicket={selectedTicket}
-            isStaff={isStaff}
-            isAdmin={isAdmin}
+            viewer={{ isStaff, isAdmin, isClaimedByViewer }}
             showMetadata={showMetadata}
             availableStatusTransitions={availableStatusTransitions}
             onChangeStatus={onChangeStatus}
+            onToggleClaim={onToggleClaim}
             onToggleMetadata={() => setShowMetadata((prev) => !prev)}
             onBack={onBack}
           />
@@ -153,6 +156,7 @@ export function TicketDetail({
               onEditingCommentBodyChange={onEditingCommentBodyChange}
               onActionError={onActionError}
               onReportComment={(commentId) => setReportTarget({ commentId })}
+              onLoadMoreComments={onLoadMoreComments}
             />
 
             {reportTarget && (

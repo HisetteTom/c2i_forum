@@ -19,6 +19,7 @@ async function seed() {
   const { ticket } = await import("../packages/db/src/schema/ticket");
   const { comment } = await import("../packages/db/src/schema/comment");
   const { ticketStatusHistory } = await import("../packages/db/src/schema/ticket-status-history");
+  const { notification } = await import("../packages/db/src/schema/notification");
   const { eq, sql } = await import("drizzle-orm");
 
   console.log("\x1b[36m%s\x1b[0m", "[SEED] Clearing database...");
@@ -26,7 +27,7 @@ async function seed() {
   // Clear all database tables in cascade order
   await db.execute(
     sql.raw(
-      'TRUNCATE TABLE "moderation_audit", "report", "image", "comment", "ticket_status_history", "ticket", "category", "session", "account", "verification", "user" CASCADE',
+      'TRUNCATE TABLE "notification", "moderation_audit", "report", "image", "comment", "ticket_status_history", "ticket", "category", "session", "account", "verification", "user" CASCADE',
     ),
   );
 
@@ -124,7 +125,12 @@ async function seed() {
     if (u) createdUsers.push(u);
   }
 
-  console.log("\x1b[33m%s\x1b[0m", "[SEED] Generating 100 tickets with comments & history...");
+  const staffUsers = createdUsers.filter((u) => u.role === "ADMIN" || u.role === "TECHNICIAN");
+
+  console.log(
+    "\x1b[33m%s\x1b[0m",
+    "[SEED] Generating 100 tickets with assignees, comments & history...",
+  );
 
   const statusList = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const;
 
@@ -164,6 +170,15 @@ async function seed() {
   };
 
   const now = new Date();
+  const seededTickets: Array<{
+    id: string;
+    title: string;
+    authorId: string;
+    assigneeId: string | null;
+    status: (typeof statusList)[number];
+    createdAt: Date;
+    updatedAt: Date;
+  }> = [];
 
   for (let i = 0; i < 100; i++) {
     const selectedCategory = faker.helpers.arrayElement(categories);
@@ -173,8 +188,28 @@ async function seed() {
     const baseTitle = faker.helpers.arrayElement(categoryTitles);
     const title = i < 24 ? baseTitle : `${baseTitle} #${i + 1}`;
 
-    const author = faker.helpers.arrayElement(createdUsers);
+    // Ensure ~15% of tickets are authored by Tom Hisette
+    const isTomAuthor = i % 7 === 0;
+    const author = isTomAuthor ? adminRecord : faker.helpers.arrayElement(createdUsers);
     const targetStatus = faker.helpers.arrayElement(statusList);
+
+    // Determine if ticket is claimed by a technician
+    let assigneeId: string | null = null;
+    const shouldBeClaimed = targetStatus !== "OPEN" || faker.number.int({ min: 1, max: 100 }) <= 30;
+
+    if (shouldBeClaimed) {
+      // 40% chance claimed by Tom Hisette (admin/tech), 60% chance by another tech
+      const isTomClaimed = faker.number.int({ min: 1, max: 100 }) <= 40;
+      if (isTomClaimed) {
+        assigneeId = adminRecord.id;
+      } else {
+        const otherTechs = staffUsers.filter((u) => u.id !== adminRecord.id);
+        const selectedTech = faker.helpers.arrayElement(
+          otherTechs.length ? otherTechs : staffUsers,
+        );
+        assigneeId = selectedTech.id;
+      }
+    }
 
     // Random creation date in the last 40 days
     const daysAgo = faker.number.int({ min: 1, max: 40 });
@@ -197,6 +232,7 @@ async function seed() {
         authorId: author.id,
         categoryId: selectedCategory.id,
         status: targetStatus,
+        assigneeId,
         moderationStatus: "APPROVED",
         isVisible: true,
         createdAt,
@@ -204,6 +240,16 @@ async function seed() {
       })
       .returning();
     if (!newTicket) throw new Error("Failed to seed ticket");
+
+    seededTickets.push({
+      id: newTicket.id,
+      title: newTicket.title,
+      authorId: author.id,
+      assigneeId,
+      status: targetStatus,
+      createdAt,
+      updatedAt,
+    });
 
     // Create status history entry
     await db.insert(ticketStatusHistory).values({
@@ -215,7 +261,9 @@ async function seed() {
     });
 
     if (targetStatus !== "OPEN") {
-      const techOrAdmin = createdUsers.find((u) => u.role !== "STUDENT") || adminRecord;
+      const techOrAdmin = assigneeId
+        ? createdUsers.find((u) => u.id === assigneeId) || adminRecord
+        : staffUsers[0] || adminRecord;
       await db.insert(ticketStatusHistory).values({
         ticketId: newTicket.id,
         fromStatus: "OPEN",
@@ -264,10 +312,88 @@ async function seed() {
     }
   }
 
+  console.log("\x1b[33m%s\x1b[0m", "[SEED] Generating notifications for Tom Hisette account...");
+
+  // Generate realistic notifications for Tom Hisette (adminRecord)
+  const tomAuthoredTickets = seededTickets.filter((t) => t.authorId === adminRecord.id);
+  const tomClaimedTickets = seededTickets.filter(
+    (t) => t.assigneeId === adminRecord.id && t.authorId !== adminRecord.id,
+  );
+  const notificationsToInsert: Array<{
+    recipientId: string;
+    ticketId: string;
+    type: "TICKET_COMMENTED" | "TICKET_STATUS_CHANGED" | "TICKET_ASSIGNED";
+    message: string;
+    readAt: Date | null;
+    createdAt: Date;
+  }> = [];
+
+  // 1. Assigned notifications (Tom's tickets claimed by tech or Tom assigned to a ticket)
+  tomAuthoredTickets.slice(0, 4).forEach((t, idx) => {
+    if (t.assigneeId) {
+      notificationsToInsert.push({
+        recipientId: adminRecord.id,
+        ticketId: t.id,
+        type: "TICKET_ASSIGNED",
+        message: "A technician claimed your ticket.",
+        readAt: idx < 2 ? new Date(t.updatedAt.getTime() + 1000 * 60 * 10) : null,
+        createdAt: new Date(t.createdAt.getTime() + 1000 * 60 * 30),
+      });
+    }
+  });
+
+  tomClaimedTickets.slice(0, 4).forEach((t, idx) => {
+    notificationsToInsert.push({
+      recipientId: adminRecord.id,
+      ticketId: t.id,
+      type: "TICKET_ASSIGNED",
+      message: `You were assigned to ticket: ${t.title}`,
+      readAt: idx < 2 ? new Date(t.updatedAt.getTime() + 1000 * 60 * 15) : null,
+      createdAt: new Date(t.createdAt.getTime() + 1000 * 60 * 45),
+    });
+  });
+
+  // 2. Status change notifications on Tom's authored tickets
+  tomAuthoredTickets.slice(0, 3).forEach((t, idx) => {
+    if (t.status !== "OPEN") {
+      notificationsToInsert.push({
+        recipientId: adminRecord.id,
+        ticketId: t.id,
+        type: "TICKET_STATUS_CHANGED",
+        message: `Your ticket status changed to ${t.status}.`,
+        readAt: idx === 0 ? new Date(t.updatedAt.getTime() + 1000 * 60 * 20) : null,
+        createdAt: t.updatedAt,
+      });
+    }
+  });
+
+  // 3. Comment notifications on Tom's tickets
+  tomAuthoredTickets.slice(0, 4).forEach((t, idx) => {
+    notificationsToInsert.push({
+      recipientId: adminRecord.id,
+      ticketId: t.id,
+      type: "TICKET_COMMENTED",
+      message: "A new comment was added to your ticket.",
+      readAt: idx < 2 ? new Date(t.updatedAt.getTime() + 1000 * 60 * 5) : null,
+      createdAt: new Date(t.createdAt.getTime() + 1000 * 60 * 60),
+    });
+  });
+
+  if (notificationsToInsert.length > 0) {
+    await db.insert(notification).values(notificationsToInsert);
+  }
+
   console.log("\x1b[32m%s\x1b[0m", "\n✔ Database cleared and seeded successfully!");
   console.log("\x1b[32m%s\x1b[0m", `✔ Admin Account: ${adminEmail} (password: ${adminPassword})`);
   console.log("\x1b[32m%s\x1b[0m", "✔ 20 Mock Users created (password: password123)");
-  console.log("\x1b[32m%s\x1b[0m", "✔ 100 Tickets with realistic comments and history generated!");
+  console.log(
+    "\x1b[32m%s\x1b[0m",
+    "✔ 100 Tickets with claimed technicians, comments & history generated!",
+  );
+  console.log(
+    "\x1b[32m%s\x1b[0m",
+    `✔ ${notificationsToInsert.length} Notifications generated for Tom Hisette!`,
+  );
 }
 
 seed().catch((error) => {

@@ -33,14 +33,14 @@ export const TicketFeedStatusBar = memo(function TicketFeedStatusBar({
               key={filter}
               onClick={() => onStatusFilterChange(filter)}
               className={cn(
-                "group relative min-h-[36px] sm:min-h-0 px-2.5 py-1.5 sm:py-1 border rounded-xs whitespace-nowrap transition-all duration-200 active:scale-95 text-[10px] shrink-0 font-mono cursor-pointer overflow-hidden",
+                "group relative min-h-[36px] sm:min-h-0 px-2.5 py-1.5 sm:py-1 border rounded-xs whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-95 text-[10px] shrink-0 font-mono cursor-pointer overflow-hidden",
                 isSelected
                   ? "bg-primary/15 border-primary text-primary font-bold shadow-[0_0_12px_rgba(245,169,127,0.2)]"
                   : "border-border/60 hover:border-primary/50 text-muted-foreground hover:text-foreground hover:bg-muted/20",
               )}
             >
               {isSelected && (
-                <span className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-transparent pointer-events-none" />
+                <span className="absolute inset-0 bg-linear-to-r from-primary/10 via-transparent to-transparent pointer-events-none" />
               )}
               <span className="relative z-10">{t(`status.${filter}`)}</span>
             </button>

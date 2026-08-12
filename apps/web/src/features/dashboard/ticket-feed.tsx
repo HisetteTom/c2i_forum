@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useEffect, useRef } from "react";
 import { TicketFeedStatusBar } from "./ticket-feed-status-bar";
 import {
   HudClock,
@@ -17,7 +17,7 @@ import type { Language } from "@/lib/i18n-core";
 
 function getStatusBadge(label: string) {
   return (
-    <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold border border-border/30">
+    <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold border border-border/30 status-badge-morph">
       [{label}]
     </span>
   );
@@ -46,18 +46,33 @@ export const TicketCard = memo(function TicketCard({
   language,
   t,
 }: TicketCardProps) {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const cardRef = useRef<HTMLDivElement>(null);
+  const pointerFrame = useRef<number | null>(null);
+  const pointerPosition = useRef({ clientX: 0, clientY: 0 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setMousePosition({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
+    pointerPosition.current = { clientX: e.clientX, clientY: e.clientY };
+    if (pointerFrame.current !== null) return;
+    pointerFrame.current = requestAnimationFrame(() => {
+      pointerFrame.current = null;
+      const card = cardRef.current;
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--spotlight-x", `${pointerPosition.current.clientX - rect.left}px`);
+      card.style.setProperty("--spotlight-y", `${pointerPosition.current.clientY - rect.top}px`);
     });
   };
 
+  useEffect(
+    () => () => {
+      if (pointerFrame.current !== null) cancelAnimationFrame(pointerFrame.current);
+    },
+    [],
+  );
+
   return (
     <div
+      ref={cardRef}
       role="button"
       tabIndex={0}
       onClick={() => onSelect(ticket.id)}
@@ -69,7 +84,7 @@ export const TicketCard = memo(function TicketCard({
         }
       }}
       className={cn(
-        "p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-all duration-200 active:scale-[0.985] group select-none",
+        "p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.985] group select-none",
         isSelected
           ? "border-primary/80 bg-primary/[0.04] shadow-[0_0_16px_rgba(245,169,127,0.14)]"
           : "border-border/60 hover:border-primary/50 hover:bg-muted/15",
@@ -79,14 +94,17 @@ export const TicketCard = memo(function TicketCard({
       <div
         className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         style={{
-          background: `radial-gradient(140px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(245, 169, 127, 0.1), transparent 80%)`,
+          background:
+            "radial-gradient(140px circle at var(--spotlight-x, 0px) var(--spotlight-y, 0px), rgba(245, 169, 127, 0.1), transparent 80%)",
         }}
       />
       {/* Concentric Border Detail/Crosshairs */}
       {isSelected && (
         <>
-          <div className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-primary" />
-          <div className="absolute bottom-0 left-0 w-1.5 h-1.5 border-b border-l border-primary" />
+          <div className="absolute -top-px -left-px w-2 h-2 border-t border-l border-primary pointer-events-none z-10" />
+          <div className="absolute -top-px -right-px w-2 h-2 border-t border-r border-primary pointer-events-none z-10" />
+          <div className="absolute -bottom-px -left-px w-2 h-2 border-b border-l border-primary pointer-events-none z-10" />
+          <div className="absolute -bottom-px -right-px w-2 h-2 border-b border-r border-primary pointer-events-none z-10" />
         </>
       )}
 

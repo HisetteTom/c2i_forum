@@ -179,6 +179,8 @@ app.doc("/doc", {
 app.use("/api/images", requireForumSession);
 app.use("/api/images/*", requireForumSession);
 app.use("/api/forum/*", requireForumSession);
+app.use("/api/notifications", requireForumSession);
+app.use("/api/notifications/*", requireForumSession);
 app.use("/api/tickets", requireForumSession);
 app.use("/api/tickets/*", requireForumSession);
 app.use("/api/admin", requireForumSession);

@@ -1,7 +1,7 @@
 import { env } from "@c2i_forum/env/web";
 import { queryOptions } from "@tanstack/react-query";
 import type { Language } from "@/lib/i18n-core";
-import type { TicketListResponse } from "./types";
+import type { Ticket, TicketListResponse } from "./types";
 
 export interface ForumCategory {
   id: string;
@@ -10,6 +10,40 @@ export interface ForumCategory {
   description: string | null;
   icon: string;
   isActive: boolean;
+}
+
+export type ForumNotification = {
+  id: string;
+  ticketId: string;
+  type: "TICKET_COMMENTED" | "TICKET_STATUS_CHANGED" | "TICKET_ASSIGNED";
+  message: string;
+  readAt: string | null;
+  createdAt: string;
+};
+
+export async function readNotifications(signal?: AbortSignal): Promise<ForumNotification[]> {
+  const response = await fetch(new URL("/api/notifications", env.VITE_SERVER_URL), {
+    credentials: "include",
+    signal,
+  });
+  if (!response.ok) throw new Error("Notification request failed");
+  return ((await response.json()) as { items: ForumNotification[] }).items;
+}
+
+export function notificationsQueryOptions() {
+  return queryOptions({
+    queryKey: ["notifications"],
+    queryFn: ({ signal }) => readNotifications(signal),
+    staleTime: 30_000,
+  });
+}
+
+export async function markNotificationRead(notificationId: string) {
+  const response = await fetch(
+    new URL(`/api/notifications/${notificationId}/read`, env.VITE_SERVER_URL),
+    { method: "PATCH", credentials: "include" },
+  );
+  if (!response.ok) throw new Error("Notification update failed");
 }
 
 export async function readCategories(includeArchived: boolean): Promise<ForumCategory[]> {
@@ -22,11 +56,13 @@ export async function readCategories(includeArchived: boolean): Promise<ForumCat
   return body.categories;
 }
 
-export const forumCategoriesQueryOptions = queryOptions({
-  queryKey: ["forum-categories", "all"],
-  queryFn: () => readCategories(true),
-  staleTime: 5 * 60 * 1000,
-});
+export function forumCategoriesQueryOptions(includeArchived = false) {
+  return queryOptions({
+    queryKey: ["forum-categories", includeArchived ? "all" : "active"],
+    queryFn: () => readCategories(includeArchived),
+    staleTime: 5 * 60 * 1000,
+  });
+}
 
 export type TicketListParams = {
   activeNav: string;
@@ -67,8 +103,11 @@ export function buildTicketListUrl({
   return url;
 }
 
-export async function readTicketList(params: TicketListParams): Promise<TicketListResponse> {
-  const response = await fetch(buildTicketListUrl(params), { credentials: "include" });
+export async function readTicketList(
+  params: TicketListParams,
+  signal?: AbortSignal,
+): Promise<TicketListResponse> {
+  const response = await fetch(buildTicketListUrl(params), { credentials: "include", signal });
   if (!response.ok) throw new Error("Ticket request failed");
   return (await response.json()) as TicketListResponse;
 }
@@ -83,7 +122,30 @@ export function ticketListQueryOptions(params: TicketListParams) {
       params.statusFilter,
       params.page ?? 1,
     ],
-    queryFn: () => readTicketList(params),
+    queryFn: ({ signal }) => readTicketList(params, signal),
+    staleTime: 30_000,
+  });
+}
+
+export async function readTicketDetail(
+  ticketId: string,
+  signal?: AbortSignal,
+  commentsCursor?: string,
+): Promise<Ticket> {
+  const url = new URL(`/api/tickets/${ticketId}`, env.VITE_SERVER_URL);
+  if (commentsCursor) url.searchParams.set("commentsCursor", commentsCursor);
+  const response = await fetch(url, {
+    credentials: "include",
+    signal,
+  });
+  if (!response.ok) throw new Error("Ticket detail request failed");
+  return ((await response.json()) as { ticket: Ticket }).ticket;
+}
+
+export function ticketDetailQueryOptions(ticketId: string) {
+  return queryOptions({
+    queryKey: ["ticket-detail", ticketId],
+    queryFn: ({ signal }) => readTicketDetail(ticketId, signal),
     staleTime: 30_000,
   });
 }

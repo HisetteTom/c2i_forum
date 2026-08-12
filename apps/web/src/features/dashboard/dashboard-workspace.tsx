@@ -14,6 +14,9 @@ const NewTicketForm = lazy(() =>
 const TicketDetail = lazy(() =>
   import("./ticket-detail").then((module) => ({ default: module.TicketDetail })),
 );
+const NotificationInbox = lazy(() =>
+  import("./notification-inbox").then((module) => ({ default: module.NotificationInbox })),
+);
 const CategoryManagement = lazy(() => import("@/features/admin/category-management"));
 const AdminUserManagement = lazy(() =>
   import("@/features/admin/admin-user-management").then((m) => ({
@@ -43,9 +46,9 @@ export function DashboardWorkspace() {
   const session = context?.session;
   const sessionUser = session?.data?.user;
   const sessionRole = sessionUser?.role;
-  const workspace = useTicketWorkspace({ sessionRole });
+  const workspace = useTicketWorkspace({ sessionRole, sessionUserId: sessionUser?.id });
   const navigation = workspace.navigation;
-  const { isStaff, isAdmin } = workspace.detail;
+  const { isStaff, isAdmin } = workspace.detail.viewer;
 
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
 
@@ -93,6 +96,11 @@ export function DashboardWorkspace() {
               draftStorageKey={ticketDraftStorageKey(sessionUser?.id ?? "anonymous")}
               onCancel={navigation.goToAllTickets}
               onCreated={workspace.navigation.openCreatedTicket}
+            />
+          ) : navigation.activeNav === "notifications" ? (
+            <NotificationInbox
+              onBack={navigation.goToAllTickets}
+              onSelectTicket={workspace.navigation.openCreatedTicket}
             />
           ) : workspace.feed.selectedTicketId ? (
             <TicketDetail {...workspace.detail} onBack={navigation.clearSelection} />

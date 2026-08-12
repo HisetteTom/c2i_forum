@@ -63,16 +63,32 @@ app.openapi(createReportRoute, async (c) => {
       404,
     );
   }
-  const [created] = await db
-    .insert(report)
-    .values({
-      reporterId: session.user.id,
-      ticketId: parsed.data.ticketId ?? null,
-      commentId: parsed.data.commentId ?? null,
-      reason: parsed.data.reason,
-      detail: parsed.data.detail ?? null,
-    })
-    .returning();
+  let created: typeof report.$inferSelect | undefined;
+  try {
+    [created] = await db
+      .insert(report)
+      .values({
+        reporterId: session.user.id,
+        ticketId: parsed.data.ticketId ?? null,
+        commentId: parsed.data.commentId ?? null,
+        reason: parsed.data.reason,
+        detail: parsed.data.detail ?? null,
+      })
+      .returning();
+  } catch (error: unknown) {
+    if (error && typeof error === "object" && "code" in error && error.code === "23505") {
+      return c.json(
+        {
+          error: {
+            code: "DUPLICATE_REPORT",
+            message: "An open report already exists for this target",
+          },
+        },
+        409,
+      );
+    }
+    throw error;
+  }
   if (!created) {
     return c.json(
       { error: { code: "REPORT_CREATE_FAILED", message: "Report could not be created" } },

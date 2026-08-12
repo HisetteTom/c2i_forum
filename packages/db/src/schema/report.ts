@@ -1,5 +1,14 @@
 import { sql } from "drizzle-orm";
-import { check, index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  check,
+  index,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
 import { comment } from "./comment";
@@ -42,5 +51,11 @@ export const report = pgTable(
     index("report_status_created_idx").on(table.status, table.createdAt, table.id),
     index("report_ticket_idx").on(table.ticketId, table.createdAt),
     index("report_comment_idx").on(table.commentId, table.createdAt),
+    uniqueIndex("report_reporter_ticket_open_unique")
+      .on(table.reporterId, table.ticketId)
+      .where(sql`${table.status} = 'OPEN'`),
+    uniqueIndex("report_reporter_comment_open_unique")
+      .on(table.reporterId, table.commentId)
+      .where(sql`${table.status} = 'OPEN'`),
   ],
 );

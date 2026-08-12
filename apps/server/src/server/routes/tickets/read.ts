@@ -8,6 +8,7 @@ import { ticketListQuerySchema } from "../../schemas";
 import { z } from "zod";
 import {
   decodeTicketCursor,
+  decodeCommentCursor,
   encodeTicketCursor,
   findVisibleTicket,
   serializeTicket,
@@ -45,6 +46,7 @@ const getTicketByIdRoute = createRoute({
   summary: "Get ticket details by ID",
   request: {
     params: z.object({ id: z.string() }),
+    query: z.object({ commentsCursor: z.string().optional() }),
   },
   responses: {
     200: { description: "Ticket detail" },
@@ -130,10 +132,12 @@ app.openapi(getTicketsRoute, async (c) => {
 
   const rowsQueryConditions = [...conditions];
   if (cursor) {
+    const cursorUpdatedAt = cursor.updatedAt.replace("T", " ").replace("Z", "");
+    const cursorTimestamp = sql`${sql.param(cursorUpdatedAt)}::timestamp`;
     rowsQueryConditions.push(
       or(
-        lt(ticket.updatedAt, new Date(cursor.updatedAt)),
-        and(eq(ticket.updatedAt, new Date(cursor.updatedAt)), lt(ticket.id, cursor.id)),
+        sql`${ticket.updatedAt} < ${cursorTimestamp}`,
+        and(sql`${ticket.updatedAt} = ${cursorTimestamp}`, lt(ticket.id, cursor.id)),
       )!,
     );
   }
@@ -182,7 +186,15 @@ app.openapi(getTicketByIdRoute, async (c) => {
   }
 
   const viewer = c.get("forumSession").user;
-  const row = await findVisibleTicket(id, viewer.id, viewer.role);
+  const commentsCursorValue = c.req.query("commentsCursor");
+  const commentsCursor = commentsCursorValue ? decodeCommentCursor(commentsCursorValue) : null;
+  if (commentsCursorValue && !commentsCursor) {
+    return c.json(
+      { error: { code: "INVALID_COMMENTS_CURSOR", message: "Comments cursor is invalid" } },
+      400,
+    );
+  }
+  const row = await findVisibleTicket(id, viewer.id, viewer.role, commentsCursor);
 
   if (!row) {
     return c.json(

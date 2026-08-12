@@ -65,14 +65,14 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
       />
 
       {/* Micro-animated Bottom Menu Panel (Square HUD Blueprint Style) */}
-      <div className="relative z-10 bg-card/95 border-t border-border backdrop-blur-xl max-h-[75vh] overflow-y-auto p-4 space-y-5 shadow-2xl animate-in slide-in-from-bottom duration-300 cubic-bezier(0.16,1,0.3,1)">
+      <div className="relative z-10 bg-card/95 border-t border-border backdrop-blur-xl max-h-[75vh] overflow-y-auto p-4 space-y-5 shadow-2xl animate-in slide-in-from-bottom transition-transform duration-300 cubic-bezier(0.16,1,0.3,1)">
         {/* Header Bar */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <span className="text-xs font-bold text-primary tracking-wide">CONTROL_PANEL</span>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] px-3 text-[11px] font-bold text-primary border border-primary/50 hover:bg-primary/10 rounded-none active:scale-95 transition-all duration-150 cursor-pointer"
+            className="min-h-[36px] px-3 text-[11px] font-bold text-primary border border-primary/50 hover:bg-primary/10 rounded-none active:scale-95 transition-[background-color,border-color,transform] duration-150 cursor-pointer"
           >
             ✕ CLOSE
           </button>

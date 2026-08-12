@@ -5,11 +5,11 @@ import { category } from "@c2i_forum/db/schema/category";
 import { user } from "@c2i_forum/db/schema/auth";
 import { and, asc, eq, ne, or, sql } from "drizzle-orm";
 import {
-  findAttachedCommentImages,
+  findAttachedCommentImagesByCommentId,
   findAttachedTicketImages,
   type SerializedImage,
 } from "./image-service";
-import { ticketCursorSchema } from "./schemas";
+import { commentCursorSchema, ticketCursorSchema } from "./schemas";
 
 export type { SerializedImage } from "./image-service";
 
@@ -68,15 +68,30 @@ export function decodeTicketCursor(value: string) {
   }
 }
 
+export function encodeCommentCursor(record: { cursorCreatedAt: string; id: string }) {
+  return btoa(JSON.stringify({ createdAt: record.cursorCreatedAt, id: record.id }))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/=+$/, "");
+}
+
+export function decodeCommentCursor(value: string) {
+  try {
+    const padded = value
+      .replaceAll("-", "+")
+      .replaceAll("_", "/")
+      .padEnd(Math.ceil(value.length / 4) * 4, "=");
+    const parsed = commentCursorSchema.safeParse(JSON.parse(atob(padded)));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
 const markdownImagePattern = /!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])/gi;
-const excerptCache = new Map<string, string>();
-const MAX_EXCERPT_CACHE_SIZE = 1000;
 
 export function markdownExcerpt(markdown: string) {
-  const cached = excerptCache.get(markdown);
-  if (cached !== undefined) return cached;
-
-  const result = markdown
+  return markdown
     .replace(markdownImagePattern, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/```[\s\S]*?```/g, "")
@@ -85,13 +100,6 @@ export function markdownExcerpt(markdown: string) {
     .replace(/[>*_~]/g, "")
     .replace(/\s+/g, " ")
     .trim();
-
-  if (excerptCache.size >= MAX_EXCERPT_CACHE_SIZE) {
-    const firstKey = excerptCache.keys().next().value;
-    if (firstKey !== undefined) excerptCache.delete(firstKey);
-  }
-  excerptCache.set(markdown, result);
-  return result;
 }
 
 export function serializeTicket(
@@ -100,6 +108,7 @@ export function serializeTicket(
     author: { name: string; role: string };
     category: { id: string; name: string; slug: string; description: string | null; icon: string };
     comments?: SerializedComment[];
+    commentsNextCursor?: string | null;
     images?: SerializedImage[];
     isAuthor?: boolean;
     repliesCount?: number;
@@ -113,6 +122,7 @@ export function serializeTicket(
     bodyExcerpt: excerpt,
     ...(options?.isList ? {} : { body: record.ticket.body }),
     status: record.ticket.status,
+    assigneeId: record.ticket.assigneeId,
     moderationMessage: record.ticket.moderationMessage,
     moderationStatus: record.ticket.moderationStatus,
     createdAt: record.ticket.createdAt,
@@ -124,6 +134,7 @@ export function serializeTicket(
     contentReferences: record.images?.map((item) => item.id) ?? [],
     comments: record.comments ?? [],
     repliesCount: record.repliesCount ?? record.comments?.length ?? 0,
+    commentsNextCursor: record.commentsNextCursor ?? null,
   };
 }
 
@@ -135,6 +146,7 @@ export const ticketSelection = {
     authorId: ticket.authorId,
     categoryId: ticket.categoryId,
     status: ticket.status,
+    assigneeId: ticket.assigneeId,
     isVisible: ticket.isVisible,
     moderationStatus: ticket.moderationStatus,
     moderationMessage: ticket.moderationMessage,
@@ -176,7 +188,12 @@ export const commentSelection = {
     role: user.role,
   },
 };
-export async function findVisibleTicket(id: string, viewerId: string, viewerRole: string) {
+export async function findVisibleTicket(
+  id: string,
+  viewerId: string,
+  viewerRole: string,
+  commentsCursor?: { createdAt: string; id: string } | null,
+) {
   const isAdmin = viewerRole === "ADMIN";
   const [row] = await db
     .select(ticketSelection)
@@ -198,32 +215,67 @@ export async function findVisibleTicket(id: string, viewerId: string, viewerRole
 
   if (!row) return null;
 
+  const commentConditions = [
+    eq(comment.ticketId, id),
+    isAdmin
+      ? sql`true`
+      : or(
+          eq(comment.moderationStatus, "APPROVED"),
+          eq(comment.authorId, viewerId),
+          eq(comment.isRedacted, true),
+        ),
+  ];
+  if (commentsCursor) {
+    const cursorCreatedAt = commentsCursor.createdAt.replace("T", " ").replace("Z", "");
+    const cursorTimestamp = sql`${sql.param(cursorCreatedAt)}::timestamp`;
+    commentConditions.push(
+      or(
+        sql`${comment.createdAt} > ${cursorTimestamp}`,
+        and(
+          sql`${comment.createdAt} = ${cursorTimestamp}`,
+          sql`${comment.id} > ${commentsCursor.id}`,
+        ),
+      )!,
+    );
+  }
   const comments = await db
-    .select(commentSelection)
+    .select({
+      ...commentSelection,
+      cursorCreatedAt: sql<string>`to_char(${comment.createdAt}, 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
+    })
     .from(comment)
     .innerJoin(user, eq(comment.authorId, user.id))
-    .where(
-      and(
-        eq(comment.ticketId, id),
-        isAdmin
-          ? sql`true`
-          : or(
-              eq(comment.moderationStatus, "APPROVED"),
-              eq(comment.authorId, viewerId),
-              eq(comment.isRedacted, true),
-            ),
-      ),
-    )
+    .where(and(...commentConditions))
     .orderBy(asc(comment.createdAt), asc(comment.id));
+
+  const hasNextCommentsPage = comments.length > 50;
+  if (hasNextCommentsPage) comments.pop();
+  const lastComment = comments.at(-1);
+
+  const visibleCommentIds: string[] = [];
+  for (const record of comments) {
+    if (!record.comment.isRedacted) visibleCommentIds.push(record.comment.id);
+  }
+  const [commentImagesByCommentId, ticketImages] = await Promise.all([
+    findAttachedCommentImagesByCommentId(visibleCommentIds),
+    findAttachedTicketImages(id),
+  ]);
 
   return {
     ...row,
-    comments: await Promise.all(
-      comments.map(async (record) => ({
-        ...serializeComment({ ...record, isAuthor: record.comment.authorId === viewerId }),
-        images: record.comment.isRedacted ? [] : await findAttachedCommentImages(record.comment.id),
-      })),
-    ),
-    images: await findAttachedTicketImages(id),
+    comments: comments.map((record) => ({
+      ...serializeComment({ ...record, isAuthor: record.comment.authorId === viewerId }),
+      images: record.comment.isRedacted
+        ? []
+        : (commentImagesByCommentId.get(record.comment.id) ?? []),
+    })),
+    images: ticketImages,
+    commentsNextCursor:
+      hasNextCommentsPage && lastComment
+        ? encodeCommentCursor({
+            cursorCreatedAt: lastComment.cursorCreatedAt,
+            id: lastComment.comment.id,
+          })
+        : null,
   };
 }

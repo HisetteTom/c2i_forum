@@ -16,7 +16,9 @@ export const Route = createFileRoute("/_auth")({
       });
     }
 
-    void queryClient.prefetchQuery(dashboardApi.forumCategoriesQueryOptions);
+    const role = (session.data.user as { role?: string }).role;
+    const isStaff = role === "ADMIN" || role === "TECHNICIAN";
+    void queryClient.prefetchQuery(dashboardApi.forumCategoriesQueryOptions(isStaff));
     void queryClient.prefetchQuery(
       dashboardApi.ticketListQueryOptions(dashboardApi.defaultTicketListParams),
     );

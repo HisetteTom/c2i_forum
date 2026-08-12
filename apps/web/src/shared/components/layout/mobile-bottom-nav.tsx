@@ -87,6 +87,7 @@ export const MobileBottomNav = memo(function MobileBottomNav({
                 "moderation",
                 "user-management",
                 "archives",
+                "notifications",
                 "about-us",
                 "legal-notice",
               ].includes(activeNav)
