@@ -134,7 +134,7 @@ async function seed() {
 
   const statusList = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const;
 
-  const ticketTitlesByCategory: Record<string, string[]> = {
+  const ticketTitlesByCategory = {
     wifi: [
       "Wi-Fi disconnects every 10 minutes in Amphi A",
       "Unable to authenticate on eduroam with JUNIA credentials",
@@ -167,7 +167,7 @@ async function seed() {
       "Student card RFID not unlocking lab access door",
       "Moodle login redirect loop on Chrome browser",
     ],
-  };
+  } as const satisfies Record<string, readonly string[]>;
 
   const now = new Date();
   const seededTickets: Array<{

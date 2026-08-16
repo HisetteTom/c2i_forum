@@ -10,7 +10,7 @@ export const origin = "http://localhost:3001";
 export const headers = { "content-type": "application/json", origin };
 
 export type AuthResponse = {
-  user: { role: string; name?: string; email?: string; [key: string]: unknown };
+  user: { role: string; name?: string; email?: string };
 };
 export type ForumSessionResponse = AuthResponse & { session: { expiresAt: string } };
 

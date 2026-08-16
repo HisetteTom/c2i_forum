@@ -21,14 +21,16 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() =>
     getInitialLanguage(
-      typeof window === "undefined" ? undefined : window.localStorage,
-      typeof navigator === "undefined" ? [] : [...navigator.languages, navigator.language],
+      "window" in globalThis ? globalThis.window.localStorage : undefined,
+      "navigator" in globalThis
+        ? [...globalThis.navigator.languages, globalThis.navigator.language]
+        : [],
     ),
   );
 
   const setLanguage = (nextLanguage: Language) => {
     setLanguageState(nextLanguage);
-    if (typeof window !== "undefined") persistLanguage(window.localStorage, nextLanguage);
+    if ("window" in globalThis) persistLanguage(globalThis.window.localStorage, nextLanguage);
   };
 
   useEffect(() => {

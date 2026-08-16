@@ -29,13 +29,14 @@ const unsafeLinkStartPattern = /\[([^\]]*)\]\(\s*(?:<\s*)?(?:javascript|data|vbs
 const externalImagePattern =
   /<img\b[^>]*\bsrc\s*=\s*["']?(?!attachment:\/\/)[^\s"'>]+|!\[[^\]]*\]\(\s*(?:<\s*)?(?!attachment:\/\/)/i;
 
-async function fetchImageUrl(imageId: string) {
+async function fetchImageUrl(imageId: string): Promise<string | null> {
   const response = await fetch(new URL(`/api/images/${imageId}/url`, env.VITE_SERVER_URL), {
     credentials: "include",
   });
   if (!response.ok) return null;
-  const result = (await response.json()) as { url?: unknown };
-  return typeof result.url === "string" ? result.url : null;
+  // SAFETY: Image URL endpoint returns a JSON payload containing an optional url string.
+  const result = (await response.json()) as { url?: string };
+  return result.url ?? null;
 }
 
 function isSafeHttpUrl(value: string) {
@@ -93,13 +94,14 @@ function sanitizeMarkdown(markdown: string, imageUrls: Record<string, string> = 
   return removeUnsafeLinks(withoutExternalImages);
 }
 
-function countImageNodes(node: unknown): number {
-  if (!node || typeof node !== "object") return 0;
-  const record = node as { type?: unknown; content?: unknown };
-  const ownImage = record.type === "image" ? 1 : 0;
-  if (!Array.isArray(record.content)) return ownImage;
+type EditorJsonNode = { type?: string; content?: EditorJsonNode[] };
+
+function countImageNodes(node: EditorJsonNode | null | undefined): number {
+  if (!node) return 0;
+  const ownImage = node.type === "image" ? 1 : 0;
+  if (!Array.isArray(node.content)) return ownImage;
   return (
-    ownImage + record.content.reduce<number>((total, child) => total + countImageNodes(child), 0)
+    ownImage + node.content.reduce<number>((total, child) => total + countImageNodes(child), 0)
   );
 }
 
@@ -114,19 +116,17 @@ function updateEditorMarkdown(
 }
 
 function AttachmentImageNode({ node }: NodeViewProps) {
-  const attachmentId =
-    typeof node.attrs.src === "string" ? node.attrs.src.match(attachmentPattern)?.[1] : undefined;
-  const previewSource =
-    typeof node.attrs.previewSrc === "string" && node.attrs.previewSrc
-      ? node.attrs.previewSrc
-      : null;
+  const rawSrc = String(node.attrs.src ?? "");
+  const rawPreview = String(node.attrs.previewSrc ?? "");
+  const attachmentId = rawSrc.match(attachmentPattern)?.[1];
+  const previewSource = rawPreview || null;
   const { data: refreshedSource } = useQuery({
     queryKey: ["attachment-image-url", attachmentId],
     queryFn: () => fetchImageUrl(attachmentId ?? ""),
     enabled: Boolean(attachmentId && !previewSource),
   });
 
-  const source = previewSource ?? refreshedSource ?? (attachmentId ? null : node.attrs.src);
+  const source = previewSource ?? refreshedSource ?? (attachmentId ? null : rawSrc);
 
   return (
     <NodeViewWrapper
@@ -357,7 +357,7 @@ export function MarkdownEditor({
         class: `tiptap ${minHeight} w-full rounded border border-border/70 bg-black/30 p-3 font-mono text-xs leading-relaxed text-foreground outline-none focus-within:border-primary/50`,
         "aria-label": placeholder,
         "data-placeholder": placeholder,
-        ...(id ? { id } : {}),
+        id: id ?? "",
       },
       handlePaste: (_view, event) => {
         const pastedText = event.clipboardData?.getData("text/plain") ?? "";
@@ -602,7 +602,7 @@ function ImagePreviewDialog({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeIndex, images.length, onClose, onIndexChange]);
 
-  if (!active || typeof document === "undefined") return null;
+  if (!active || !("document" in globalThis)) return null;
   const imageUrl = refreshedUrls[active.id] ?? active.url;
   const downloadUrl = new URL(`/api/images/${active.id}/download`, env.VITE_SERVER_URL).toString();
   const refreshImageUrl = () => {

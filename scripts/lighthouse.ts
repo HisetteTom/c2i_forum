@@ -309,6 +309,7 @@ try {
       const sessionCheckResponse = await sessionCheckPage.goto(sessionUrl);
       const sessionRequest = await sessionRequestPromise;
       const sessionRequestHeaders = await sessionRequest.allHeaders();
+      // SAFETY: get-session endpoint returns JSON payload with user object if authenticated.
       const sessionCheck = (await sessionCheckResponse?.json()) as { user?: unknown } | undefined;
       const storedCookies = await authenticatedContext.cookies(apiOrigin);
       await sessionCheckPage.close();
@@ -334,6 +335,7 @@ try {
 
     const htmlReport = `${reportBase}.report.html`;
     const jsonReport = `${reportBase}.report.json`;
+    // SAFETY: Lighthouse CLI outputs a JSON report conforming to the LighthouseReport interface.
     const report = JSON.parse(await readFile(jsonReport, "utf8")) as LighthouseReport;
     if (new URL(report.finalDisplayedUrl).pathname !== target.pathname) {
       throw new Error(

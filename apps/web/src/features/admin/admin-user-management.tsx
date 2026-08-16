@@ -47,6 +47,7 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error("USER_MANAGEMENT_UNAVAILABLE");
+        // SAFETY: Server users endpoint returns JSON payload with ManagedUser array.
         const body = (await response.json()) as { users: ManagedUser[] };
         if (active) setUsers(body.users);
       } catch (requestError: unknown) {
@@ -78,11 +79,13 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
         },
       );
       if (!response.ok) {
+        // SAFETY: Server error responses return standard { error?: { code?: string } } structure.
         const body = (await response.json().catch(() => null)) as {
           error?: { code?: string };
         } | null;
         throw new Error(body?.error?.code ?? "ROLE_UPDATE_FAILED");
       }
+      // SAFETY: Server role update endpoint returns JSON payload with updated ManagedUser.
       const body = (await response.json()) as { user: ManagedUser };
       setUsers((current) => current.map((user) => (user.id === userId ? body.user : user)));
     } catch (requestError) {
@@ -175,9 +178,11 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
                   aria-label={`${t("common.role")} ${user.email}`}
                   value={user.role}
                   disabled={updatingId === user.id}
-                  onChange={(event) =>
-                    void updateRole(user.id, event.target.value as ManagedUser["role"])
-                  }
+                  onChange={(event) => {
+                    // SAFETY: Select element options are strictly populated from ROLES array.
+                    const nextRole = event.target.value as ManagedUser["role"];
+                    void updateRole(user.id, nextRole);
+                  }}
                   className="min-h-10 border border-border/60 bg-black/40 px-2 text-[10px] text-foreground outline-none transition-[border-color,box-shadow] focus:border-primary/60 focus:shadow-[0_0_6px_rgba(245,169,127,0.12)] disabled:cursor-wait disabled:opacity-60"
                 >
                   {ROLES.map((role) => (

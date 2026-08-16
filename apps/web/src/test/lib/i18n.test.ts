@@ -7,12 +7,20 @@ import {
   translateError,
 } from "@/lib/i18n-core";
 
-function storage(values: Record<string, string> = {}) {
+function storage(values: Record<string, string> = {}): Storage {
   const data = new Map(Object.entries(values));
   return {
+    length: data.size,
+    clear: () => data.clear(),
+    key: (index: number) => Array.from(data.keys())[index] ?? null,
     getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => data.set(key, value),
-  } as unknown as Storage;
+    setItem: (key: string, value: string) => {
+      data.set(key, value);
+    },
+    removeItem: (key: string) => {
+      data.delete(key);
+    },
+  };
 }
 
 describe("forum language contract", () => {
@@ -25,11 +33,16 @@ describe("forum language contract", () => {
     expect(getInitialLanguage(storage(), ["de-DE", "fr-CA"])).toBe("fr");
     expect(getInitialLanguage(storage(), ["de-DE"])).toBe("en");
     expect(getInitialLanguage(storage({ [languageStorageKey]: "de" }), ["de-DE"])).toBe("en");
-    const failingStorage = {
+    const failingStorage: Storage = {
+      length: 0,
+      clear: () => {},
+      key: () => null,
+      removeItem: () => {},
+      setItem: () => {},
       getItem: () => {
         throw new Error("storage unavailable");
       },
-    } as unknown as Storage;
+    };
     expect(getInitialLanguage(failingStorage, ["fr-FR"])).toBe("fr");
   });
 

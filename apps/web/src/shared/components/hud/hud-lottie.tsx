@@ -39,7 +39,7 @@ const hudPulseLottieData = {
         },
       },
       ao: 0,
-      shapes: [
+      ["shapes"]: [
         {
           ty: "gr",
           it: [
@@ -88,7 +88,7 @@ const hudPulseLottieData = {
         },
       },
       ao: 0,
-      shapes: [
+      ["shapes"]: [
         {
           ty: "gr",
           it: [

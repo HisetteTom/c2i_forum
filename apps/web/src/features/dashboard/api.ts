@@ -1,5 +1,6 @@
 import { env } from "@c2i_forum/env/web";
 import { queryOptions } from "@tanstack/react-query";
+import { z } from "zod";
 import type { Language } from "@/lib/i18n-core";
 import type { Ticket, TicketListResponse } from "./types";
 
@@ -27,6 +28,7 @@ export async function readNotifications(signal?: AbortSignal): Promise<ForumNoti
     signal,
   });
   if (!response.ok) throw new Error("Notification request failed");
+  // SAFETY: Server notifications endpoint returns { items: ForumNotification[] }.
   return ((await response.json()) as { items: ForumNotification[] }).items;
 }
 
@@ -46,12 +48,39 @@ export async function markNotificationRead(notificationId: string) {
   if (!response.ok) throw new Error("Notification update failed");
 }
 
+export async function markAllNotificationsRead() {
+  const response = await fetch(new URL("/api/notifications/read-all", env.VITE_SERVER_URL), {
+    method: "PATCH",
+    credentials: "include",
+  });
+  if (!response.ok) throw new Error("Mark all notifications read failed");
+}
+
+export async function deleteNotification(notificationId: string) {
+  const response = await fetch(
+    new URL(`/api/notifications/${notificationId}`, env.VITE_SERVER_URL),
+    { method: "DELETE", credentials: "include" },
+  );
+  if (!response.ok) throw new Error("Notification delete failed");
+}
+
+export async function clearReadNotifications(filter: "read" | "all" = "read") {
+  const url = new URL("/api/notifications", env.VITE_SERVER_URL);
+  url.searchParams.set("filter", filter);
+  const response = await fetch(url, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!response.ok) throw new Error("Clear notifications failed");
+}
+
 export async function readCategories(includeArchived: boolean): Promise<ForumCategory[]> {
   const url = new URL("/api/forum/categories", env.VITE_SERVER_URL);
   if (includeArchived) url.searchParams.set("includeArchived", "true");
 
   const response = await fetch(url, { credentials: "include" });
   if (!response.ok) throw new Error("Category request failed");
+  // SAFETY: Server categories endpoint returns { categories: ForumCategory[] }.
   const body = (await response.json()) as { categories: ForumCategory[] };
   return body.categories;
 }
@@ -90,9 +119,7 @@ export function buildTicketListUrl({
   page,
 }: TicketListParams) {
   const url = new URL("/api/tickets", env.VITE_SERVER_URL);
-  if (activeNav === "archives") {
-    url.searchParams.set("status", "CLOSED");
-  } else if (statusFilter !== "ALL") {
+  if (statusFilter !== "ALL") {
     url.searchParams.set("status", statusFilter);
   }
   if (activeNav === "my-tickets") url.searchParams.set("mine", "true");
@@ -109,6 +136,7 @@ export async function readTicketList(
 ): Promise<TicketListResponse> {
   const response = await fetch(buildTicketListUrl(params), { credentials: "include", signal });
   if (!response.ok) throw new Error("Ticket request failed");
+  // SAFETY: Server ticket list endpoint returns TicketListResponse structure.
   return (await response.json()) as TicketListResponse;
 }
 
@@ -139,6 +167,7 @@ export async function readTicketDetail(
     signal,
   });
   if (!response.ok) throw new Error("Ticket detail request failed");
+  // SAFETY: Server ticket detail endpoint returns { ticket: Ticket }.
   return ((await response.json()) as { ticket: Ticket }).ticket;
 }
 
@@ -175,21 +204,19 @@ type TicketDraft = {
 };
 export const emptyTicketDraft: TicketDraft = { title: "", body: "", categorySlug: "" };
 
+const ticketDraftSchema = z.object({
+  title: z.string().catch(""),
+  body: z.string().catch(""),
+  categorySlug: z.string().catch(""),
+});
+
 export function readTicketDraft(storageKey: string): TicketDraft {
-  if (typeof localStorage === "undefined") return { ...emptyTicketDraft };
+  if (!("localStorage" in globalThis)) return { ...emptyTicketDraft };
   try {
     const rawDraft = localStorage.getItem(storageKey);
     if (!rawDraft) return { ...emptyTicketDraft };
-    const draft = JSON.parse(rawDraft) as {
-      title?: unknown;
-      body?: unknown;
-      categorySlug?: unknown;
-    };
-    return {
-      title: typeof draft.title === "string" ? draft.title : "",
-      body: typeof draft.body === "string" ? draft.body : "",
-      categorySlug: typeof draft.categorySlug === "string" ? draft.categorySlug : "",
-    };
+    const parsed = ticketDraftSchema.safeParse(JSON.parse(rawDraft));
+    return parsed.success ? parsed.data : { ...emptyTicketDraft };
   } catch {
     return { ...emptyTicketDraft };
   }
@@ -218,6 +245,7 @@ export async function uploadForumImage(file: File): Promise<UploadedForumImage> 
     }),
   });
   if (!authorizationResponse.ok) throw new Error("IMAGE_AUTHORIZE_FAILED");
+  // SAFETY: Image authorization endpoint returns image id and presigned upload configuration.
   const authorization = (await authorizationResponse.json()) as {
     image: { id: string };
     upload: { url: string; method: "PUT"; headers: Record<string, string> };

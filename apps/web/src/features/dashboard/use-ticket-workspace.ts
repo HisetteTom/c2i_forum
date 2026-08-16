@@ -3,9 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
 import { logTelemetry } from "@/lib/telemetry";
-import { useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
-  buildTicketListUrl,
   forumCategoriesQueryOptions,
   readTicketDetail,
   ticketDetailQueryOptions,
@@ -19,15 +18,15 @@ import type {
   TicketSummary,
 } from "./types";
 
-const AVAILABLE_STATUS_TRANSITIONS: Record<Ticket["status"], Ticket["status"][]> = {
+const AVAILABLE_STATUS_TRANSITIONS = {
   OPEN: ["IN_PROGRESS"],
   IN_PROGRESS: ["RESOLVED"],
   RESOLVED: ["CLOSED", "OPEN", "IN_PROGRESS"],
   CLOSED: ["OPEN", "IN_PROGRESS"],
-};
+} as const satisfies Record<Ticket["status"], readonly Ticket["status"][]>;
 
 function redirectToSignIn() {
-  if (typeof window !== "undefined") window.location.assign("/login");
+  if ("window" in globalThis) globalThis.window.location.assign("/login");
 }
 
 export function useTicketWorkspace({
@@ -39,6 +38,8 @@ export function useTicketWorkspace({
 }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  // SAFETY: Dashboard search params may optionally contain the active nav tab.
   const routeSearch = useSearch({ strict: false }) as { nav?: string };
   const searchNav = routeSearch?.nav;
   const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
@@ -51,24 +52,27 @@ export function useTicketWorkspace({
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [statusHistory, setStatusHistory] = useState<StatusHistoryEntry[]>([]);
-  const ticketQueryGenerationRef = useRef(0);
-  const [paginationError, setPaginationError] = useState<string | null>(null);
   const [replyBody, setReplyBody] = useState("");
   const [isReplying, setIsReplying] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingCommentBody, setEditingCommentBody] = useState("");
+
   useEffect(() => {
     const timeout = window.setTimeout(() => setDebouncedSearchQuery(searchQuery.trim()), 300);
     return () => window.clearTimeout(timeout);
   }, [searchQuery]);
+  // ponytail: sync active navigation to router search params
   const selectNavigation = (nav: string) => {
     setActiveNav(nav);
     setCurrentPage(1);
     setSelectedTicketId(null);
+    void navigate({
+      to: "/dashboard",
+      search: { nav },
+      replace: true,
+    });
   };
   const selectCategory = (category: string | null) => {
     setActiveCategory(category);
@@ -83,15 +87,45 @@ export function useTicketWorkspace({
     setStatusFilter(status);
     setCurrentPage(1);
   };
-  const selectTicket = useCallback((ticketId: string) => setSelectedTicketId(ticketId), []);
-  const clearSelection = () => setSelectedTicketId(null);
+  const [returnNav, setReturnNav] = useState<string | null>(null);
+
+  const selectTicket = useCallback((ticketId: string) => {
+    setReturnNav(null);
+    setSelectedTicketId(ticketId);
+  }, []);
+
+  const openNotificationTicket = useCallback((ticketId: string) => {
+    setReturnNav("notifications");
+    setSelectedTicketId(ticketId);
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    setSelectedTicketId(null);
+    if (returnNav) {
+      setActiveNav(returnNav);
+      const targetNav = returnNav;
+      setReturnNav(null);
+      void navigate({
+        to: "/dashboard",
+        search: { nav: targetNav },
+        replace: true,
+      });
+    }
+  }, [returnNav, navigate]);
+
   const openCreatedTicket = (ticketId: string) => {
+    setReturnNav(null);
     setActiveNav("all-tickets");
     setActiveCategory(null);
     setSearchQuery("");
     setStatusFilter("ALL");
     setCurrentPage(1);
     setSelectedTicketId(ticketId);
+    void navigate({
+      to: "/dashboard",
+      search: { nav: "all-tickets" },
+      replace: true,
+    });
     void queryClient.invalidateQueries({ queryKey: ["ticket-list"] });
   };
 
@@ -106,39 +140,6 @@ export function useTicketWorkspace({
       }
     }
   }, [searchNav]);
-
-  const loadMoreTickets = async () => {
-    if (!nextCursor || isLoadingMore) return;
-
-    const queryGeneration = ticketQueryGenerationRef.current;
-    setIsLoadingMore(true);
-    setPaginationError(null);
-    try {
-      const response = await fetch(
-        buildTicketListUrl({
-          activeNav,
-          activeCategory,
-          searchQuery,
-          statusFilter,
-          cursor: nextCursor,
-        }),
-        { credentials: "include" },
-      );
-      if (!response.ok) throw new Error("Ticket request failed");
-      const body = (await response.json()) as TicketListResponse;
-      if (ticketQueryGenerationRef.current === queryGeneration) {
-        logTelemetry(`TICKETS: FETCH_NEXT (${body.tickets.length} items)`);
-        setTickets((current) => [...current, ...body.tickets]);
-        setNextCursor(body.nextCursor);
-      }
-    } catch {
-      if (ticketQueryGenerationRef.current === queryGeneration) {
-        setPaginationError("NEXT_PAGE_UNAVAILABLE");
-      }
-    } finally {
-      setIsLoadingMore(false);
-    }
-  };
 
   const ticketQuery = useQuery({
     ...ticketListQueryOptions({
@@ -180,20 +181,10 @@ export function useTicketWorkspace({
   const error = ticketQuery.isError ? "TICKET_FEED_UNAVAILABLE" : null;
 
   useEffect(() => {
-    ticketQueryGenerationRef.current += 1;
-    setPaginationError(null);
-    setNextCursor(null);
-    setIsLoadingMore(false);
-  }, [activeCategory, activeNav, currentPage, debouncedSearchQuery, statusFilter]);
-
-  useEffect(() => {
     const body = ticketQuery.data;
     if (!body) return;
     logTelemetry(`QUERY: ${activeNav.toUpperCase()} (${body.tickets.length} records)`);
     setTickets(body.tickets);
-    setNextCursor(body.nextCursor);
-    setPaginationError(null);
-    setIsLoadingMore(false);
     setSelectedTicketId((current) => {
       if (!current || body.tickets.some((ticket) => ticket.id === current)) return current;
       return ticketQuery.isFetching ? current : null;
@@ -208,6 +199,7 @@ export function useTicketWorkspace({
         { credentials: "include", signal },
       );
       if (!response.ok) throw new Error("Status history request failed");
+      // SAFETY: Status history endpoint returns JSON with history array matching StatusHistoryEntry[].
       const body = (await response.json()) as { history: StatusHistoryEntry[] };
       return body.history;
     },
@@ -528,6 +520,7 @@ export function useTicketWorkspace({
       onSearchChange: handleSearchChange,
       onStatusFilterChange: handleStatusFilterChange,
       openCreatedTicket,
+      openNotificationTicket,
       goToAllTickets: () => selectNavigation("all-tickets"),
       clearSelection,
     },
@@ -539,12 +532,11 @@ export function useTicketWorkspace({
       onSearchChange: handleSearchChange,
       statusFilter,
       onStatusFilterChange: handleStatusFilterChange,
+      activeCategory,
+      onCategoryChange: selectCategory,
+      categories: activeCategories,
       isLoading,
       error,
-      paginationError,
-      nextCursor,
-      isLoadingMore,
-      onLoadMore: () => void loadMoreTickets(),
       currentPage,
       totalPages: ticketQuery.data?.totalPages ?? 1,
       totalCount: ticketQuery.data?.totalCount ?? tickets.length,

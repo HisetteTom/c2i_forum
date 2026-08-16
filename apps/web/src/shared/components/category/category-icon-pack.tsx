@@ -50,7 +50,7 @@ import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 
 import type { CategoryIconName } from "./category-icon-catalog";
 
-const icons: Record<CategoryIconName, PhosphorIcon> = {
+const icons = {
   "wifi-high": WifiHigh,
   network: Network,
   globe: Globe,
@@ -99,7 +99,7 @@ const icons: Record<CategoryIconName, PhosphorIcon> = {
   "apple-logo": AppleLogo,
   "linux-logo": LinuxLogo,
   lifebuoy: Lifebuoy,
-};
+} as const satisfies Record<CategoryIconName, PhosphorIcon>;
 
 export default function CategoryIconPack({
   name,

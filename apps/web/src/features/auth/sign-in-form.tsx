@@ -21,7 +21,7 @@ export default function SignInForm({
   onPreloadSignUp,
   onSwitchToSignUp,
 }: {
-  onPreloadSignUp: () => Promise<unknown>;
+  onPreloadSignUp: () => Promise<void>;
   onSwitchToSignUp: () => void;
 }) {
   const navigate = useNavigate({
@@ -63,6 +63,9 @@ export default function SignInForm({
         { email, password },
         {
           onSuccess: () => {
+            try {
+              sessionStorage.setItem("c2i_just_logged_in", "true");
+            } catch {}
             clearSessionQuery();
             complete(() => {
               navigate({ to: "/dashboard" });

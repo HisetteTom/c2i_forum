@@ -20,12 +20,12 @@ export const QUARANTINE_TTL_MS = 24 * 60 * 60 * 1000;
 export const allowedImageTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
 export type AllowedImageType = (typeof allowedImageTypes)[number];
 
-const formatByMime: Record<AllowedImageType, "jpeg" | "png" | "webp" | "gif"> = {
+const formatByMime = {
   "image/jpeg": "jpeg",
   "image/png": "png",
   "image/webp": "webp",
   "image/gif": "gif",
-};
+} as const satisfies Record<AllowedImageType, "jpeg" | "png" | "webp" | "gif">;
 
 export type StoredObject = {
   body: Uint8Array;
@@ -79,9 +79,9 @@ class S3ImageStorage implements ImageObjectStorage {
     this.bucketReady ??= this.client
       .send(new HeadBucketCommand({ Bucket: this.bucket }))
       .then(() => undefined)
-      .catch(async (error: unknown) => {
-        if (!(error instanceof S3ServiceException) || error.$metadata.httpStatusCode !== 404) {
-          throw error;
+      .catch(async (cause: unknown) => {
+        if (!(cause instanceof S3ServiceException) || cause.$metadata.httpStatusCode !== 404) {
+          throw cause;
         }
         await this.client.send(new CreateBucketCommand({ Bucket: this.bucket }));
       })
@@ -126,17 +126,16 @@ class S3ImageStorage implements ImageObjectStorage {
       ?.replace(/[\\/\r\n]/g, "-")
       .replaceAll('"', "'")
       .trim();
-    const signedUrl = await getSignedUrl(
-      this.client,
-      new GetObjectCommand({
-        Bucket: this.bucket,
-        Key: key,
-        ...(safeDownloadName
-          ? { ResponseContentDisposition: `attachment; filename="${safeDownloadName}"` }
-          : {}),
-      }),
-      { expiresIn: IMAGE_URL_TTL_SECONDS },
-    );
+    const commandParams: ConstructorParameters<typeof GetObjectCommand>[0] = {
+      Bucket: this.bucket,
+      Key: key,
+    };
+    if (safeDownloadName) {
+      commandParams.ResponseContentDisposition = `attachment; filename="${safeDownloadName}"`;
+    }
+    const signedUrl = await getSignedUrl(this.client, new GetObjectCommand(commandParams), {
+      expiresIn: IMAGE_URL_TTL_SECONDS,
+    });
     return formatPresignedUrlForClient(signedUrl);
   }
 
@@ -254,22 +253,24 @@ export function imageObjectKey(id: string) {
 }
 
 export function isAllowedImageType(value: string): value is AllowedImageType {
+  // SAFETY: allowedImageTypes contains string literal elements corresponding to AllowedImageType union.
   return (allowedImageTypes as readonly string[]).includes(value);
 }
 
 export function extractImageReferences(markdown: string) {
   const references = new Set<string>();
+  const emptyIds: string[] = [];
   const externalImagePattern = /!\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))/g;
   for (const match of markdown.matchAll(externalImagePattern)) {
     const source = match[1] ?? match[2];
     /* c8 ignore next -- the regex only yields a match when a source exists. */
-    if (!source) return { error: "Image reference is invalid", ids: [] as string[] };
+    if (!source) return { error: "Image reference is invalid", ids: emptyIds };
     if (!source.startsWith("attachment://")) {
-      return { error: "External image URLs are not allowed", ids: [] as string[] };
+      return { error: "External image URLs are not allowed", ids: emptyIds };
     }
     const id = source.slice("attachment://".length);
     if (!/^[0-9a-f-]{36}$/i.test(id)) {
-      return { error: "Image reference is invalid", ids: [] as string[] };
+      return { error: "Image reference is invalid", ids: emptyIds };
     }
     references.add(id);
   }

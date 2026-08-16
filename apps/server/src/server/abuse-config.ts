@@ -15,7 +15,7 @@ export const moderationHoldTerms = [
   "salope",
 ] as const;
 
-const leetReplacements: Record<string, string> = {
+const leetReplacements = {
   "0": "o",
   "1": "i",
   "3": "e",
@@ -24,14 +24,20 @@ const leetReplacements: Record<string, string> = {
   "7": "t",
   "@": "a",
   $: "s",
-};
+} as const satisfies Record<string, string>;
 
 export function normalizeModerationText(value: string) {
   return value
     .normalize("NFKD")
     .replace(/\p{Mark}/gu, "")
     .toLowerCase()
-    .replace(/[013457@$]/g, (character) => leetReplacements[character] ?? character);
+    .replace(/[013457@$]/g, (character) => {
+      if (character in leetReplacements) {
+        // SAFETY: The in operator check guarantees character is a key of leetReplacements.
+        return leetReplacements[character as keyof typeof leetReplacements];
+      }
+      return character;
+    });
 }
 
 /**

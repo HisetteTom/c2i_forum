@@ -56,5 +56,6 @@ export type CategoryIconName = (typeof CATEGORY_ICONS)[number]["name"];
 const categoryIconNames = new Set<string>(CATEGORY_ICONS.map((icon) => icon.name));
 
 export function resolveCategoryIcon(name: string): CategoryIconName {
+  // SAFETY: categoryIconNames set membership guarantees name belongs to CategoryIconName union.
   return categoryIconNames.has(name) ? (name as CategoryIconName) : DEFAULT_CATEGORY_ICON;
 }

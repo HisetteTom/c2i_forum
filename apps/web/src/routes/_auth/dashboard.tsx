@@ -1,11 +1,12 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
 import { DashboardWorkspace } from "@/features/dashboard/dashboard-workspace";
 
-function validateDashboardSearch(search: Record<string, unknown>) {
-  return typeof search.nav === "string" ? { nav: search.nav } : {};
-}
+const dashboardSearchSchema = z.object({
+  nav: z.string().optional(),
+});
 
 export const Route = createFileRoute("/_auth/dashboard")({
-  validateSearch: validateDashboardSearch,
+  validateSearch: (search) => dashboardSearchSchema.parse(search),
   component: DashboardWorkspace,
 });

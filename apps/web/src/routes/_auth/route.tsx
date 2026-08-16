@@ -16,6 +16,7 @@ export const Route = createFileRoute("/_auth")({
       });
     }
 
+    // SAFETY: Database user session guarantees the presence of role on user.
     const role = (session.data.user as { role?: string }).role;
     const isStaff = role === "ADMIN" || role === "TECHNICIAN";
     void queryClient.prefetchQuery(dashboardApi.forumCategoriesQueryOptions(isStaff));

@@ -28,7 +28,9 @@ describe("authenticated forum entry", () => {
   test("accepts Junia root and subdomain addresses with the student role", async () => {
     const rootResponse = await signUp("root-user@junia.com");
     const subdomainResponse = await signUp("subdomain-user@engineering.junia.com");
+    // SAFETY: Auth signup endpoint returns AuthResponse schema.
     const rootBody = (await rootResponse.json()) as AuthResponse;
+    // SAFETY: Auth signup endpoint returns AuthResponse schema.
     const subdomainBody = (await subdomainResponse.json()) as AuthResponse;
 
     expect(rootResponse.status).toBe(200);
@@ -41,6 +43,7 @@ describe("authenticated forum entry", () => {
     const lookalikeResponse = await signUp("student@notjunia.com");
     const shortPasswordResponse = await signUp("student@junia.com", "short");
     const boundaryResponse = await signUp("boundary@junia.com", "12345678");
+    // SAFETY: Auth signup endpoint returns AuthResponse schema.
     const boundaryBody = (await boundaryResponse.json()) as AuthResponse;
 
     expect(lookalikeResponse.status).toBe(400);
@@ -76,7 +79,9 @@ describe("authenticated forum entry", () => {
     const forumSessionResponse = await app.request("/api/forum/session", {
       headers: { origin, cookie },
     });
+    // SAFETY: Better-Auth get-session returns AuthResponse.
     const session = (await sessionResponse.json()) as AuthResponse;
+    // SAFETY: Forum session endpoint returns ForumSessionResponse.
     const forumSession = (await forumSessionResponse.json()) as ForumSessionResponse;
 
     expect(sessionResponse.status).toBe(200);

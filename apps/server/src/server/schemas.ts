@@ -88,12 +88,12 @@ export const solutionSchema = z.object({
 export const statusChangeSchema = z.object({
   status: ticketStatusSchema,
 });
-export const allowedStatusTransitions: Record<TicketStatus, readonly TicketStatus[]> = {
+export const allowedStatusTransitions = {
   OPEN: ["IN_PROGRESS"],
   IN_PROGRESS: ["RESOLVED"],
   RESOLVED: ["CLOSED", "OPEN", "IN_PROGRESS"],
   CLOSED: ["OPEN", "IN_PROGRESS"],
-};
+} satisfies Record<TicketStatus, readonly TicketStatus[]>;
 export const ticketCursorSchema = z.object({
   updatedAt: z.iso.datetime(),
   id: z.uuid(),

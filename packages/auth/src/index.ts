@@ -21,6 +21,12 @@ export interface AuthSession {
   };
 }
 
+import { z } from "zod";
+
+const signInEmailSchema = z.object({
+  email: z.string().optional(),
+});
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -64,10 +70,8 @@ export const auth = betterAuth({
         return;
       }
 
-      const body = (await context.request.clone().json()) as {
-        email?: unknown;
-      };
-      if (typeof body.email !== "string" || isJuniaEmail(body.email)) {
+      const parsed = signInEmailSchema.safeParse(await context.request.clone().json());
+      if (!parsed.success || !parsed.data.email || isJuniaEmail(parsed.data.email)) {
         return;
       }
 

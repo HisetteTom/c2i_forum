@@ -12,10 +12,12 @@ export type AppVariables = EvlogVariables["Variables"] & { forumSession: ForumSe
 const originalGetSession = auth.api.getSession.bind(auth.api);
 const requestSessionMap = new WeakMap<object, Promise<AuthSession | null>>();
 
+// SAFETY: Wrapper adheres to Better-Auth getSession signature while memoizing by request headers.
 auth.api.getSession = ((options: { headers: Headers }) => {
-  if (options?.headers && typeof options.headers === "object") {
+  if (options?.headers instanceof Headers) {
     let pending = requestSessionMap.get(options.headers);
     if (!pending) {
+      // SAFETY: originalGetSession returns a Promise resolving to the session or null.
       pending = originalGetSession(options) as Promise<AuthSession | null>;
       requestSessionMap.set(options.headers, pending);
     }
@@ -32,6 +34,7 @@ export const requireForumSession: MiddlewareHandler<{ Variables: AppVariables }>
   if (!session || !session.user) {
     return c.json({ error: { code: "UNAUTHORIZED", message: "Authentication required" } }, 401);
   }
+  // SAFETY: The database guarantees user role is populated on authenticated session objects.
   c.set("forumSession", session as ForumSession);
   await next();
 };

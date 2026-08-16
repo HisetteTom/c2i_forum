@@ -220,15 +220,16 @@ app.openapi(updateCategoryRoute, async (c) => {
     );
   }
 
+  const updateValues: Partial<typeof category.$inferInsert> = {};
+  if (parsed.data.name !== undefined) updateValues.name = parsed.data.name;
+  if (parsed.data.description !== undefined) {
+    updateValues.description = parsed.data.description ?? null;
+  }
+  if (parsed.data.icon !== undefined) updateValues.icon = parsed.data.icon;
+
   const [updated] = await db
     .update(category)
-    .set({
-      ...(parsed.data.name === undefined ? {} : { name: parsed.data.name }),
-      ...(parsed.data.description === undefined
-        ? {}
-        : { description: parsed.data.description ?? null }),
-      ...(parsed.data.icon === undefined ? {} : { icon: parsed.data.icon }),
-    })
+    .set(updateValues)
     .where(eq(category.slug, c.req.param("slug")))
     .returning();
   if (!updated) {

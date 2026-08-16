@@ -1,6 +1,8 @@
 import type { ComponentProps } from "react";
 import {
   Archive,
+  Bell,
+  Check,
   ChatCircleText,
   Clock,
   Cpu,
@@ -13,6 +15,7 @@ import {
   ShieldWarning,
   Terminal,
   TerminalWindow,
+  Trash,
   User,
   UsersThree,
   WifiHigh,
@@ -87,4 +90,16 @@ export function HudSend({ className, weight = "bold", ...props }: IconProps) {
   return (
     <PaperPlaneRight className={cn("size-4 shrink-0", className)} weight={weight} {...props} />
   );
+}
+
+export function HudBell({ className, weight = "bold", ...props }: IconProps) {
+  return <Bell className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
+export function HudCheck({ className, weight = "bold", ...props }: IconProps) {
+  return <Check className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
+}
+
+export function HudTrash({ className, weight = "bold", ...props }: IconProps) {
+  return <Trash className={cn("size-4 shrink-0", className)} weight={weight} {...props} />;
 }

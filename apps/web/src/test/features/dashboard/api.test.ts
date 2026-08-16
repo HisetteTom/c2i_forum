@@ -15,19 +15,22 @@ const originalLocalStorage = globalThis.localStorage;
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
-  if (originalLocalStorage === undefined)
+  if (originalLocalStorage === undefined) {
+    // SAFETY: Global test cleanup resets localStorage property.
     delete (globalThis as { localStorage?: Storage }).localStorage;
-  else globalThis.localStorage = originalLocalStorage;
+  } else {
+    globalThis.localStorage = originalLocalStorage;
+  }
 });
 
 describe("dashboard API helpers", () => {
   test("builds ticket list URLs for navigation and filters", () => {
     expect(
       buildTicketListUrl({
-        activeNav: "archives",
+        activeNav: "all-tickets",
         activeCategory: "hardware",
         searchQuery: "  printer  ",
-        statusFilter: "OPEN",
+        statusFilter: "CLOSED",
         cursor: "next-page",
       }).search,
     ).toBe("?status=CLOSED&category=hardware&search=printer&cursor=next-page");
@@ -53,6 +56,7 @@ describe("dashboard API helpers", () => {
     const fetchMock = vi
       .fn()
       .mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ categories: [] }))));
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = fetchMock as typeof fetch;
 
     await expect(readCategories(true)).resolves.toEqual([]);
@@ -62,6 +66,7 @@ describe("dashboard API helpers", () => {
   });
 
   test("rejects failed category requests", async () => {
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(new Response(null, { status: 500 })) as typeof fetch;
@@ -100,6 +105,7 @@ describe("dashboard API helpers", () => {
   });
 
   test("uses an empty draft when localStorage is unavailable", () => {
+    // SAFETY: Simulating browser environment where localStorage is absent.
     delete (globalThis as { localStorage?: Storage }).localStorage;
     expect(readTicketDraft("missing")).toEqual(emptyTicketDraft);
   });
@@ -108,6 +114,7 @@ describe("dashboard API helpers", () => {
 describe("uploadForumImage", () => {
   test("rejects an image larger than 10 MB before making a request", async () => {
     const fetchMock = vi.fn();
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = fetchMock as typeof fetch;
     await expect(
       uploadForumImage(new File([new Uint8Array(10 * 1024 * 1024 + 1)], "large.png")),
@@ -149,6 +156,7 @@ describe("uploadForumImage", () => {
         .mockResolvedValueOnce(new Response(null, { status: 200 }))
         .mockResolvedValueOnce(new Response(null, { status: 400 }));
     }
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = fetchMock as typeof fetch;
 
     await expect(uploadForumImage(new File(["image"], "diagnostic.png"))).rejects.toThrow(message);
@@ -168,6 +176,7 @@ describe("uploadForumImage", () => {
       )
       .mockResolvedValueOnce(new Response(null, { status: 200 }))
       .mockResolvedValueOnce(new Response(null, { status: 200 }));
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = fetchMock as typeof fetch;
 
     await expect(

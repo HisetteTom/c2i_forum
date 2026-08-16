@@ -20,31 +20,24 @@ const signInSchema = z.object({
   password: z.string().min(1, "Password is required").min(8, "Use at least 8 characters"),
 });
 
-function getErrorMessage(error: unknown): string | null {
-  if (!error) return null;
-
-  if (typeof error === "string") {
-    return error;
-  }
-
-  if (Array.isArray(error)) {
-    for (const issue of error) {
-      const message = getErrorMessage(issue);
-      if (message) {
-        return message;
+const errorPayloadSchema: z.ZodType<string | null> = z.lazy(() =>
+  z.union([
+    z.string(),
+    z.object({ message: z.string() }).transform((val) => val.message),
+    z.array(z.unknown()).transform((arr) => {
+      for (const item of arr) {
+        const parsed = errorPayloadSchema.safeParse(item);
+        if (parsed.success && parsed.data) return parsed.data;
       }
-    }
-    return null;
-  }
+      return null;
+    }),
+  ]),
+);
 
-  if (typeof error === "object" && error !== null) {
-    const maybeError = error as { message?: unknown };
-    if (typeof maybeError.message === "string") {
-      return maybeError.message;
-    }
-  }
-
-  return null;
+function getErrorMessage(cause: unknown): string | null {
+  if (!cause) return null;
+  const parsed = errorPayloadSchema.safeParse(cause);
+  return parsed.success ? parsed.data : null;
 }
 
 function SignIn() {

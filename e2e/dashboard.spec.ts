@@ -56,13 +56,11 @@ test.describe("authenticated ticket workspace", () => {
     expect(scriptUrls.some((url) => url.includes("markdown-editor"))).toBe(false);
 
     const initialJavaScriptBytes = await page.evaluate(() =>
-      performance
-        .getEntriesByType("resource")
-        .filter((entry) => entry.name.includes("/assets/") && entry.name.endsWith(".js"))
-        .reduce(
-          (total, entry) => total + ((entry as PerformanceResourceTiming).encodedBodySize || 0),
-          0,
-        ),
+      performance.getEntriesByType("resource").reduce((total, entry) => {
+        // SAFETY: getEntriesByType("resource") returns PerformanceResourceTiming entries.
+        const resource = entry as PerformanceResourceTiming;
+        return total + (resource.encodedBodySize || 0);
+      }, 0),
     );
     expect(initialJavaScriptBytes).toBeLessThan(1_500_000);
 

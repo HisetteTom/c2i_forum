@@ -75,8 +75,13 @@ app.openapi(createReportRoute, async (c) => {
         detail: parsed.data.detail ?? null,
       })
       .returning();
-  } catch (error: unknown) {
-    if (error && typeof error === "object" && "code" in error && error.code === "23505") {
+  } catch (cause: unknown) {
+    // SAFETY: Database unique violation errors are Error instances with a Postgres code property.
+    if (
+      cause instanceof Error &&
+      "code" in cause &&
+      (cause as { code: unknown }).code === "23505"
+    ) {
       return c.json(
         {
           error: {
@@ -87,7 +92,7 @@ app.openapi(createReportRoute, async (c) => {
         409,
       );
     }
-    throw error;
+    throw cause;
   }
   if (!created) {
     return c.json(

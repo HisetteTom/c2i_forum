@@ -1,32 +1,22 @@
 import { memo, useEffect, useRef } from "react";
-import { TicketFeedStatusBar } from "./ticket-feed-status-bar";
-import {
-  HudClock,
-  HudMessage,
-  HudSearch,
-  HudTerminal,
-  HudUser,
-} from "@/shared/components/hud/hud-icons";
+import { TicketFeedFilterBar } from "./ticket-feed-filter-bar";
+import { TicketCardSkeleton } from "./dashboard-skeleton";
+import { HudClock, HudMessage, HudTerminal, HudUser } from "@/shared/components/hud/hud-icons";
 import { CategoryIcon } from "@/shared/components/category/category-icon";
-import { HudLottieScanner } from "@/shared/components/hud/hud-lottie";
 import { cn } from "@c2i_forum/ui/lib/utils";
-import { formatTicketDate } from "@/features/dashboard/api";
+import { formatTicketDate, type ForumCategory } from "@/features/dashboard/api";
 import type { TicketSummary } from "./types";
 import { useI18n } from "@/lib/i18n";
 import type { Language } from "@/lib/i18n-core";
+import { logTelemetry } from "@/lib/telemetry";
 
-function getStatusBadge(label: string) {
-  return (
-    <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold border border-border/30 status-badge-morph">
-      [{label}]
-    </span>
-  );
-}
+import { StatusBadge } from "@/shared/components/hud/status-badge";
+
 function getCategoryIcon(category: TicketSummary["category"]) {
   return (
     <CategoryIcon
       name={category.icon}
-      className="size-4 text-primary/80 transition-colors duration-150 group-hover:text-primary"
+      className="size-3.5 text-primary shrink-0 transition-colors duration-150 group-hover:text-primary"
     />
   );
 }
@@ -84,7 +74,7 @@ export const TicketCard = memo(function TicketCard({
         }
       }}
       className={cn(
-        "p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.985] group select-none",
+        "p-3.5 sm:p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.985] group select-none flex flex-col gap-2",
         isSelected
           ? "border-primary/80 bg-primary/[0.04] shadow-[0_0_16px_rgba(245,169,127,0.14)]"
           : "border-border/60 hover:border-primary/50 hover:bg-muted/15",
@@ -108,46 +98,54 @@ export const TicketCard = memo(function TicketCard({
         </>
       )}
 
-      <div className="flex items-center justify-between gap-2.5 mb-2">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+      {/* Top Reddit-style metadata row: Category, Status, Author, Date tightly packed */}
+      <div className="flex items-center gap-1.5 font-mono text-[10.5px] text-muted-foreground flex-wrap">
+        <div className="flex items-center gap-1 text-primary font-bold shrink-0">
           {getCategoryIcon(ticket.category)}
-          <h3
-            className={cn(
-              "font-mono text-xs font-bold leading-snug tracking-tight truncate",
-              isSelected
-                ? "text-primary"
-                : "text-foreground group-hover:text-primary transition-colors duration-150",
-            )}
-            title={ticket.title}
-          >
-            {ticket.title}
-          </h3>
+          <span className="text-[10px] tracking-tight">[{ticket.category.slug.toUpperCase()}]</span>
         </div>
-        <div className="shrink-0">{getStatusBadge(t(`status.${ticket.status}`))}</div>
+        <span className="text-border/80 shrink-0 select-none">•</span>
+        <StatusBadge status={ticket.status} label={t(`status.${ticket.status}`)} />
+        <span className="text-border/80 shrink-0 select-none">•</span>
+        <div className="flex items-center gap-1 truncate max-w-[130px] sm:max-w-[170px] text-foreground/90 font-medium shrink-0">
+          <HudUser className="size-3 text-muted-foreground/80 shrink-0" />
+          <span className="truncate">{ticket.author.name}</span>
+        </div>
+        <span className="text-border/80 shrink-0 select-none">•</span>
+        <div className="flex items-center gap-1 text-muted-foreground/75 shrink-0">
+          <HudClock className="size-3 text-muted-foreground/70 shrink-0" />
+          <span className="tabular-nums">{formatTicketDate(ticket.updatedAt, language)}</span>
+        </div>
       </div>
 
-      <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mb-3">
+      {/* Hero Title (Even bigger font, high contrast) */}
+      <h3
+        className={cn(
+          "font-mono text-base sm:text-[17px] md:text-lg font-bold leading-snug tracking-tight line-clamp-2",
+          isSelected
+            ? "text-primary"
+            : "text-foreground group-hover:text-primary transition-colors duration-150",
+        )}
+        title={ticket.title}
+      >
+        {ticket.title}
+      </h3>
+
+      {/* Body excerpt (Smaller, refined secondary font) */}
+      <p className="text-[11px] text-muted-foreground/85 line-clamp-2 leading-relaxed font-mono font-normal">
         {ticket.bodyExcerpt}
       </p>
 
-      <div className="flex items-center justify-between border-t border-border/30 pt-2.5 text-[10px] text-muted-foreground font-mono">
-        <div className="flex items-center gap-1.5 truncate max-w-[200px]">
-          <HudUser className="size-3 text-muted-foreground/80 shrink-0" />
-          <span className="truncate font-medium text-foreground/90">{ticket.author.name}</span>
-        </div>
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="flex items-center gap-1">
-            <HudMessage className="size-3 text-muted-foreground/80" />
-            <span className="tabular-nums font-medium text-foreground/90">
-              {ticket.repliesCount}
-            </span>
-          </div>
-          <div className="flex items-center gap-1">
-            <HudClock className="size-3 text-muted-foreground/80" />
-            <span className="font-medium text-foreground/90">
-              {formatTicketDate(ticket.updatedAt, language)}
-            </span>
-          </div>
+      {/* Footer / Replies count */}
+      <div className="flex items-center justify-between pt-1 border-t border-border/20 font-mono text-[10px]">
+        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-xs bg-black/25 border border-border/40 text-muted-foreground group-hover:border-primary/30 transition-colors">
+          <HudMessage className="size-3 text-muted-foreground/80" />
+          <span className="tabular-nums font-semibold text-foreground/90">
+            {ticket.repliesCount}
+          </span>
+          <span className="text-[9px] text-muted-foreground/70">
+            {ticket.repliesCount === 1 ? "REPLY" : "REPLIES"}
+          </span>
         </div>
       </div>
     </div>
@@ -162,12 +160,11 @@ export function TicketFeed({
   onSearchChange,
   statusFilter,
   onStatusFilterChange,
+  activeCategory = null,
+  onCategoryChange = () => {},
+  categories = [],
   isLoading,
   error,
-  paginationError,
-  nextCursor: _nextCursor,
-  isLoadingMore: _isLoadingMore,
-  onLoadMore: _onLoadMore,
   currentPage = 1,
   totalPages = 1,
   totalCount,
@@ -181,12 +178,11 @@ export function TicketFeed({
   onSearchChange: (value: string) => void;
   statusFilter: string;
   onStatusFilterChange: (value: string) => void;
+  activeCategory?: string | null;
+  onCategoryChange?: (category: string | null) => void;
+  categories?: ForumCategory[];
   isLoading: boolean;
   error: string | null;
-  paginationError: string | null;
-  nextCursor: string | null;
-  isLoadingMore: boolean;
-  onLoadMore: () => void;
   currentPage?: number;
   totalPages?: number;
   totalCount?: number;
@@ -196,37 +192,28 @@ export function TicketFeed({
   const { language, t, error: translateError } = useI18n();
   return (
     <>
-      <div className="p-2 sm:p-4 border-b border-border bg-card/15 flex flex-col gap-2 sm:gap-3">
-        <TicketFeedStatusBar
+      <div className="p-2 sm:p-4 border-b border-border bg-card/15">
+        <TicketFeedFilterBar
+          searchQuery={searchQuery}
+          onSearchChange={onSearchChange}
           statusFilter={statusFilter}
           onStatusFilterChange={onStatusFilterChange}
+          activeCategory={activeCategory}
+          onCategoryChange={onCategoryChange}
+          categories={categories}
           totalCount={totalCount}
           ticketsLength={tickets.length}
         />
-
-        {/* Input Search Console */}
-        <div className="relative flex items-center bg-card border border-border/70 rounded px-2.5 py-1.5 sm:py-2 focus-within:border-primary/50 focus-within:shadow-[0_0_8px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow]">
-          <span className="text-primary font-bold mr-2 text-xs shrink-0 whitespace-nowrap">
-            {t("feed.queryLabel")}
-          </span>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t("feed.searchPlaceholder")}
-            className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/70"
-          />
-          <HudSearch className="size-3.5 text-muted-foreground/80" />
-        </div>
       </div>
 
       {/* Ticket Listing Feed */}
       <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 space-y-2.5 sm:space-y-3.5">
         {isLoading ? (
-          <div className="h-full flex flex-col items-center justify-center p-8 border border-dashed border-border/40 rounded text-center">
-            <HudLottieScanner className="size-10 mb-3" />
-            <span className="text-xs font-bold text-muted-foreground">{t("feed.querying")}</span>
-          </div>
+          <>
+            {Array.from({ length: 5 }, (_, i) => (
+              <TicketCardSkeleton key={i} />
+            ))}
+          </>
         ) : error ? (
           <div className="h-full flex items-center justify-center p-8 border border-dashed border-destructive/40 rounded text-center">
             <span className="text-xs font-bold text-destructive">
@@ -245,56 +232,63 @@ export function TicketFeed({
                 t={t}
               />
             ))}
-            {paginationError && (
-              <div className="border border-destructive/30 bg-destructive/5 px-3 py-2 text-[10px] font-mono text-destructive">
-                // {translateError(paginationError) || t("feed.nextUnavailable")}
-              </div>
-            )}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-border/40 pt-4 mt-3 font-mono">
-                <button
-                  type="button"
-                  disabled={currentPage <= 1}
-                  onClick={() => onPageChange?.(currentPage - 1)}
-                  onMouseEnter={() => onPrefetchPage?.(currentPage - 1)}
-                  className="px-2.5 py-1 border border-border/60 rounded text-[11px] font-bold transition-[border-color,background-color,color,transform] duration-150 hover:border-primary/50 hover:bg-primary/10 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-30"
-                >
-                  &larr; {language === "fr" ? "PRÉC" : "PREV"}
-                </button>
+            {/* Pagination Controls with Background Query Prefetch on Hover */}
+            <div className="flex items-center justify-between border-t border-border/40 pt-4 mt-3 font-mono text-xs select-none">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => onPageChange?.(currentPage - 1)}
+                onMouseEnter={() => {
+                  if (currentPage > 1) {
+                    onPrefetchPage?.(currentPage - 1);
+                    logTelemetry(`PREFETCH: PAGE [${currentPage - 1}]`);
+                  }
+                }}
+                className="inline-flex items-center justify-center h-8 px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-all duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+              >
+                [{language === "fr" ? "PRÉC" : "PREV"}]
+              </button>
 
-                <div className="flex items-center gap-1 overflow-x-auto max-w-[280px] py-0.5">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
-                    const isSelected = p === currentPage;
-                    return (
-                      <button
-                        type="button"
-                        key={p}
-                        onClick={() => onPageChange?.(p)}
-                        onMouseEnter={() => onPrefetchPage?.(p)}
-                        className={cn(
-                          "min-w-[28px] h-7 px-1.5 border rounded text-[11px] font-bold font-mono transition-[border-color,background-color,color,box-shadow,transform] duration-150 active:scale-[0.95]",
-                          isSelected
-                            ? "bg-primary/15 border-primary text-primary shadow-[0_0_8px_rgba(245,169,127,0.2)]"
-                            : "border-border/60 hover:border-primary/40 hover:bg-muted/20 text-muted-foreground hover:text-foreground",
-                        )}
-                      >
-                        {p}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  disabled={currentPage >= totalPages}
-                  onClick={() => onPageChange?.(currentPage + 1)}
-                  onMouseEnter={() => onPrefetchPage?.(currentPage + 1)}
-                  className="px-2.5 py-1 border border-border/60 rounded text-[11px] font-bold transition-[border-color,background-color,color,transform] duration-150 hover:border-primary/50 hover:bg-primary/10 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-30"
-                >
-                  {language === "fr" ? "SUIV" : "NEXT"} &rarr;
-                </button>
+              <div className="flex items-center gap-1.5 overflow-x-auto max-w-[280px] py-0.5">
+                {Array.from({ length: Math.max(totalPages, 1) }, (_, i) => i + 1).map((p) => {
+                  const isSelected = p === currentPage;
+                  return (
+                    <button
+                      type="button"
+                      key={p}
+                      onClick={() => onPageChange?.(p)}
+                      onMouseEnter={() => {
+                        onPrefetchPage?.(p);
+                        logTelemetry(`PREFETCH: PAGE [${p}]`);
+                      }}
+                      className={cn(
+                        "min-w-[32px] h-8 px-2 border rounded font-mono text-xs font-bold transition-all duration-150 active:scale-[0.95] cursor-pointer",
+                        isSelected
+                          ? "bg-primary/20 border-primary text-primary"
+                          : "bg-card border-border/60 hover:border-primary/50 hover:bg-muted/20 text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {p < 10 ? `0${p}` : p}
+                    </button>
+                  );
+                })}
               </div>
-            )}
+
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => onPageChange?.(currentPage + 1)}
+                onMouseEnter={() => {
+                  if (currentPage < totalPages) {
+                    onPrefetchPage?.(currentPage + 1);
+                    logTelemetry(`PREFETCH: PAGE [${currentPage + 1}]`);
+                  }
+                }}
+                className="inline-flex items-center justify-center h-8 px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-all duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+              >
+                [{language === "fr" ? "SUIV" : "NEXT"}]
+              </button>
+            </div>
           </>
         ) : (
           <div className="h-full flex flex-col items-center justify-center p-8 border border-dashed border-border/40 rounded text-center">

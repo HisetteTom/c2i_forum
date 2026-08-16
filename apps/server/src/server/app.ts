@@ -12,6 +12,7 @@ import { cleanupQuarantinedImages } from "./image-service";
 import { abuseProtection } from "./abuse-protection";
 
 initLogger({ env: { service: "c2i_forum-server" } });
+// SAFETY: BetterAuth instance from @c2i_forum/auth conforms to evlog BetterAuthInstance interface.
 const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
   exclude: ["/api/auth/**"],
   maskEmail: true,
@@ -194,8 +195,8 @@ app.use("/api/forum/reports", abuseProtection("reportCreate"));
 if (env.NODE_ENV === "production") {
   setInterval(
     () => {
-      void cleanupQuarantinedImages().catch((error: unknown) =>
-        console.error("IMAGE_CLEANUP_ERROR", error),
+      void cleanupQuarantinedImages().catch((cause: unknown) =>
+        console.error("IMAGE_CLEANUP_ERROR", cause),
       );
     },
     60 * 60 * 1000,

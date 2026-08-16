@@ -25,12 +25,14 @@ describe("ticket triage and notifications", () => {
         categorySlug: "triage",
       }),
     });
+    // SAFETY: Ticket creation endpoint returns created ticket with ID.
     const { ticket } = (await created.json()) as { ticket: { id: string } };
 
     const claim = await app.request(`/api/tickets/${ticket.id}/claim`, {
       method: "POST",
       headers: { ...headers, cookie: technicianCookie },
     });
+    // SAFETY: Ticket claim endpoint returns ticket with assignee ID.
     const claimBody = (await claim.json()) as { ticket: { assigneeId: string | null } };
     expect(claim.status).toBe(200);
     expect(claimBody.ticket.assigneeId).not.toBeNull();
@@ -45,6 +47,7 @@ describe("ticket triage and notifications", () => {
     const inbox = await app.request("/api/notifications", {
       headers: { ...headers, cookie: authorCookie },
     });
+    // SAFETY: Notifications inbox endpoint returns items array.
     const inboxBody = (await inbox.json()) as {
       items: Array<{ id: string; type: string; readAt: string | null }>;
     };
@@ -58,6 +61,27 @@ describe("ticket triage and notifications", () => {
       headers: { ...headers, cookie: authorCookie },
     });
     expect(markRead.status).toBe(200);
+
+    // Test mark all read
+    const markAll = await app.request("/api/notifications/read-all", {
+      method: "PATCH",
+      headers: { ...headers, cookie: authorCookie },
+    });
+    expect(markAll.status).toBe(200);
+
+    // Test delete single notification
+    const deleteOne = await app.request(`/api/notifications/${inboxBody.items[0]?.id}`, {
+      method: "DELETE",
+      headers: { ...headers, cookie: authorCookie },
+    });
+    expect(deleteOne.status).toBe(200);
+
+    // Test clear remaining read notifications
+    const clearRead = await app.request("/api/notifications?filter=read", {
+      method: "DELETE",
+      headers: { ...headers, cookie: authorCookie },
+    });
+    expect(clearRead.status).toBe(200);
   });
 
   test("bounds ticket detail comments and follows the next cursor", async () => {
@@ -76,6 +100,7 @@ describe("ticket triage and notifications", () => {
         categorySlug: "pagination",
       }),
     });
+    // SAFETY: Ticket creation endpoint returns created ticket with ID.
     const { ticket } = (await created.json()) as { ticket: { id: string } };
     await db.execute(sql`
       INSERT INTO "comment" (ticket_id, author_id, body, created_at, updated_at)
@@ -88,6 +113,7 @@ describe("ticket triage and notifications", () => {
     const firstPage = await app.request(`/api/tickets/${ticket.id}`, {
       headers: { ...headers, cookie: authorCookie },
     });
+    // SAFETY: Ticket detail endpoint returns ticket with comments array and next cursor.
     const firstBody = (await firstPage.json()) as {
       ticket: { comments: unknown[]; commentsNextCursor: string | null };
     };
@@ -99,6 +125,7 @@ describe("ticket triage and notifications", () => {
       `/api/tickets/${ticket.id}?commentsCursor=${encodeURIComponent(firstBody.ticket.commentsNextCursor ?? "")}`,
       { headers: { ...headers, cookie: authorCookie } },
     );
+    // SAFETY: Ticket detail endpoint returns ticket with comments array and next cursor.
     const secondBody = (await secondPage.json()) as {
       ticket: { comments: unknown[]; commentsNextCursor: string | null };
     };

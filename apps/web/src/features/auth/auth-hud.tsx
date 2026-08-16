@@ -26,6 +26,7 @@ export function useAuthHandoff() {
     setStage("granted");
     window.setTimeout(() => setIsExiting(true), 1350);
     window.setTimeout(() => {
+      // SAFETY: Modern browsers implement document.startViewTransition for page transitions.
       const documentWithViewTransition = document as Document & {
         startViewTransition?: (callback: () => void) => void;
       };

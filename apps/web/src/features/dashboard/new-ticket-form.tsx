@@ -82,6 +82,7 @@ export function NewTicketForm({
         setError(response.status === 409 ? "CATEGORY_ARCHIVED" : "TICKET_CREATE_FAILED");
         return;
       }
+      // SAFETY: Server ticket creation endpoint returns { ticket: { id: string } } on success.
       const body = (await response.json()) as { ticket: { id: string } };
       clearInterval(progressInterval);
       clearTimeout(s2Timer);

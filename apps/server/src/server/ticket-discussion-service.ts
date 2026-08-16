@@ -14,6 +14,7 @@ import {
   validateCommentImageReferences,
 } from "./image-service";
 import { allowedStatusTransitions, shouldHoldContent } from "./schemas";
+import { notificationBus } from "./notification-bus";
 import type { TicketStatus } from "@c2i_forum/db/schema/ticket";
 
 type DiscussionTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -118,12 +119,18 @@ export async function createComment(input: CreateCommentInput) {
       .set({ status: nextStatus, updatedAt: now })
       .where(eq(ticket.id, input.ticketId));
     if (current.authorId !== input.authorId && !isHeld) {
-      await tx.insert(notification).values({
-        recipientId: current.authorId,
-        ticketId: input.ticketId,
-        type: "TICKET_COMMENTED",
-        message: "A new comment was added to your ticket.",
-      });
+      const [inserted] = await tx
+        .insert(notification)
+        .values({
+          recipientId: current.authorId,
+          ticketId: input.ticketId,
+          type: "TICKET_COMMENTED",
+          message: "A new comment was added to your ticket.",
+        })
+        .returning();
+      if (inserted) {
+        notificationBus.emitNotification(inserted);
+      }
     }
     if (nextStatus !== current.status) {
       await tx.insert(ticketStatusHistory).values({
@@ -322,8 +329,9 @@ export async function changeTicketStatus(input: {
       .limit(1);
     if (!current || !current.isVisible) return { kind: "not-found" as const };
     if (current.status === input.status) return { kind: "unchanged" as const };
+    const allowedTargets: readonly TicketStatus[] = allowedStatusTransitions[current.status];
     const isAllowedTransition =
-      allowedStatusTransitions[current.status].includes(input.status) ||
+      allowedTargets.includes(input.status) ||
       (input.status === "CLOSED" && input.actorRole === "ADMIN");
     if (!isAllowedTransition) {
       return { kind: "invalid-transition" as const };
@@ -343,12 +351,18 @@ export async function changeTicketStatus(input: {
       changedById: input.actorId,
     });
     if (current.authorId !== input.actorId) {
-      await tx.insert(notification).values({
-        recipientId: current.authorId,
-        ticketId: input.ticketId,
-        type: "TICKET_STATUS_CHANGED",
-        message: `Your ticket status changed to ${input.status}.`,
-      });
+      const [inserted] = await tx
+        .insert(notification)
+        .values({
+          recipientId: current.authorId,
+          ticketId: input.ticketId,
+          type: "TICKET_STATUS_CHANGED",
+          message: `Your ticket status changed to ${input.status}.`,
+        })
+        .returning();
+      if (inserted) {
+        notificationBus.emitNotification(inserted);
+      }
     }
     return { kind: "updated" as const, ticket: updated };
   });

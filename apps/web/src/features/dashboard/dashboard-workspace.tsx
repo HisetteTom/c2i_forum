@@ -1,9 +1,11 @@
-import { lazy, Suspense, useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import Sidebar from "@/shared/components/layout/sidebar";
 import { MobileBottomNav } from "@/shared/components/layout/mobile-bottom-nav";
 import { MobileNavDrawer } from "@/shared/components/layout/mobile-nav-drawer";
 import { TicketFeed } from "./ticket-feed";
+import { DashboardSkeleton } from "./dashboard-skeleton";
 import { useTicketWorkspace } from "./use-ticket-workspace";
+import { useNotificationStream } from "./use-notification-stream";
 import { ticketDraftStorageKey } from "@/features/dashboard/api";
 import { useRouteContext } from "@tanstack/react-router";
 import { BackgroundSpotlight } from "@/shared/components/hud/background-spotlight";
@@ -40,6 +42,7 @@ const LegalNotice = lazy(() =>
 );
 
 export function DashboardWorkspace() {
+  // SAFETY: Route context under /_auth provides session data containing user id and role.
   const context = useRouteContext({ strict: false }) as {
     session?: { data?: { user?: { id?: string; role?: string } } };
   };
@@ -50,7 +53,30 @@ export function DashboardWorkspace() {
   const navigation = workspace.navigation;
   const { isStaff, isAdmin } = workspace.detail.viewer;
 
+  useNotificationStream({
+    enabled: Boolean(sessionUser?.id),
+    onSelectTicket: workspace.navigation.openNotificationTicket,
+  });
+
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  const [isFirstLoginSettling, setIsFirstLoginSettling] = useState(() => {
+    try {
+      return sessionStorage.getItem("c2i_just_logged_in") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (isFirstLoginSettling) {
+      try {
+        sessionStorage.removeItem("c2i_just_logged_in");
+      } catch {}
+      if (!workspace.feed.isLoading) {
+        setIsFirstLoginSettling(false);
+      }
+    }
+  }, [isFirstLoginSettling, workspace.feed.isLoading]);
 
   const toggleMobileDrawer = useCallback(() => {
     setIsMobileDrawerOpen((prev) => !prev);
@@ -69,9 +95,6 @@ export function DashboardWorkspace() {
         <Sidebar
           activeNav={navigation.activeNav}
           setActiveNav={navigation.onNavChange}
-          activeCategory={navigation.activeCategory}
-          setActiveCategory={navigation.onCategoryChange}
-          categories={navigation.activeCategories}
           isStaff={isStaff}
           isAdmin={isAdmin}
         />
@@ -79,8 +102,10 @@ export function DashboardWorkspace() {
 
       {/* Main Workspace Content */}
       <div className="flex-1 flex flex-col h-full overflow-hidden relative z-10 pb-14 md:pb-0 min-w-0">
-        <Suspense fallback={null}>
-          {navigation.activeNav === "user-management" && isAdmin ? (
+        <Suspense fallback={<DashboardSkeleton />}>
+          {isFirstLoginSettling && workspace.feed.isLoading ? (
+            <DashboardSkeleton />
+          ) : navigation.activeNav === "user-management" && isAdmin ? (
             <AdminUserManagement onBack={navigation.goToAllTickets} />
           ) : navigation.activeNav === "categories" && isStaff ? (
             <CategoryManagement onBack={navigation.goToAllTickets} />
@@ -97,10 +122,10 @@ export function DashboardWorkspace() {
               onCancel={navigation.goToAllTickets}
               onCreated={workspace.navigation.openCreatedTicket}
             />
-          ) : navigation.activeNav === "notifications" ? (
+          ) : navigation.activeNav === "notifications" && !workspace.feed.selectedTicketId ? (
             <NotificationInbox
               onBack={navigation.goToAllTickets}
-              onSelectTicket={workspace.navigation.openCreatedTicket}
+              onSelectTicket={workspace.navigation.openNotificationTicket}
             />
           ) : workspace.feed.selectedTicketId ? (
             <TicketDetail {...workspace.detail} onBack={navigation.clearSelection} />
@@ -116,9 +141,6 @@ export function DashboardWorkspace() {
         onClose={closeMobileDrawer}
         activeNav={navigation.activeNav}
         setActiveNav={navigation.onNavChange}
-        activeCategory={navigation.activeCategory}
-        setActiveCategory={navigation.onCategoryChange}
-        categories={navigation.activeCategories}
         isStaff={isStaff}
         isAdmin={isAdmin}
       />

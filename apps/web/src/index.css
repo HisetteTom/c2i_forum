@@ -205,7 +205,9 @@
 .telemetry-log-item {
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition:
+    opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @starting-style {
@@ -215,9 +217,48 @@
   }
 }
 
+/* Telemetry Shutter Unfold & Blur-Fade In */
+@keyframes hudUnfold {
+  0% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-8px);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+.animate-hud-unfold {
+  animation: hudUnfold 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes logCascade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-log-cascade {
+  animation: logCascade 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* Status Badge State Morphing */
 .status-badge-morph {
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, filter 150ms ease;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    filter 150ms ease;
 }
 
 /* View Transitions for Ticket Detail Morph */

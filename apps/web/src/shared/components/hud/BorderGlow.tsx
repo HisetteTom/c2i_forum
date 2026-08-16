@@ -16,13 +16,15 @@ interface BorderGlowProps {
   fillOpacity?: number;
 }
 
-function parseHSL(hslStr: string): { h: number; s: number; l: number } {
+type HSL = { h: number; s: number; l: number };
+
+function parseHSL(hslStr: string): HSL {
   const match = hslStr.match(/([\d.]+)\s*([\d.]+)%?\s*([\d.]+)%?/);
   if (!match) return { h: 40, s: 80, l: 80 };
   return { h: parseFloat(match[1]), s: parseFloat(match[2]), l: parseFloat(match[3]) };
 }
 
-function buildGlowVars(glowColor: string, intensity: number): Record<string, string> {
+function buildGlowVars(glowColor: string, intensity: number) {
   const { h, s, l } = parseHSL(glowColor);
   const base = `${h}deg ${s}% ${l}%`;
   const opacities = [100, 60, 50, 40, 30, 20, 10];
@@ -54,7 +56,7 @@ const GRADIENT_KEYS = [
 ];
 const COLOR_MAP = [0, 1, 2, 0, 1, 2, 1];
 
-function buildGradientVars(colors: string[]): Record<string, string> {
+function buildGradientVars(colors: string[]) {
   const vars: Record<string, string> = {};
   for (let i = 0; i < 7; i++) {
     const c = colors[Math.min(COLOR_MAP[i], colors.length - 1)];
@@ -195,6 +197,7 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
       ref={cardRef}
       onPointerMove={handlePointerMove}
       className={`border-glow-card ${className}`}
+      // SAFETY: CSS custom properties and gradient strings are valid React CSSProperties on DOM elements.
       style={
         {
           "--card-bg": backgroundColor,

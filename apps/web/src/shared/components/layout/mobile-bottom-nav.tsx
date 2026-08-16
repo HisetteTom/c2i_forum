@@ -86,7 +86,6 @@ export const MobileBottomNav = memo(function MobileBottomNav({
                 "categories",
                 "moderation",
                 "user-management",
-                "archives",
                 "notifications",
                 "about-us",
                 "legal-notice",

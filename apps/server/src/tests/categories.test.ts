@@ -26,7 +26,9 @@ describe("category administration", () => {
       body: JSON.stringify({ name: "Networking", slug: "networking" }),
     });
 
+    // SAFETY: Categories list endpoint returns { categories: unknown[] }.
     const emptyCategories = (await emptyResponse.json()) as { categories: unknown[] };
+    // SAFETY: Forbidden response returns error object with error code string.
     const forbidden = (await forbiddenResponse.json()) as { error: { code: string } };
 
     expect(emptyResponse.status).toBe(200);
@@ -58,6 +60,7 @@ describe("category administration", () => {
     });
 
     expect(response.status).toBe(201);
+    // SAFETY: Category creation endpoint returns { category: { slug: string; icon: string } }.
     const body = (await response.json()) as { category: { slug: string; icon: string } };
     expect(body.category).toMatchObject({ slug: "help-desk", icon: "folders" });
   });
@@ -180,14 +183,21 @@ describe("category administration", () => {
       method: "DELETE",
       headers: { origin, cookie: adminCookie },
     });
+    // SAFETY: Category creation response contains category object.
     const created = (await createResponse.json()) as { category: { slug: string; icon: string } };
+    // SAFETY: Invalid slug error response contains error code.
     const invalidSlug = (await invalidSlugResponse.json()) as { error: { code: string } };
+    // SAFETY: Duplicate error response contains error code.
     const duplicate = (await duplicateResponse.json()) as { error: { code: string } };
+    // SAFETY: Renamed category response contains category object.
     const renamed = (await renameResponse.json()) as {
       category: { name: string; slug: string; icon: string };
     };
+    // SAFETY: Archive category response contains category object.
     const archived = (await archiveResponse.json()) as { category: { isActive: boolean } };
+    // SAFETY: Active categories response contains categories array.
     const active = (await activeResponse.json()) as { categories: Array<{ slug: string }> };
+    // SAFETY: All categories response contains categories array with full schema.
     const all = (await allResponse.json()) as {
       categories: Array<{ name: string; slug: string; icon: string; isActive: boolean }>;
     };

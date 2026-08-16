@@ -79,6 +79,7 @@ describe("local abuse protection", () => {
       headers: { ...headers, cookie: studentCookie },
       body: JSON.stringify(ticketPayload),
     });
+    // SAFETY: Ticket creation endpoint returns JSON with ticket object containing id.
     const firstBody = (await firstTicket.json()) as { ticket: { id: string } };
 
     const firstComment = await app.request(`/api/tickets/${firstBody.ticket.id}/comments`, {

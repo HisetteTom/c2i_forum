@@ -4,7 +4,7 @@ const rootDirectory = join(import.meta.dir, "..");
 const composeCommand = ["docker", "compose", "-f", "docker-compose.e2e.yml"];
 type CommandEnvironment = Record<string, string | undefined>;
 
-const e2eEnvironment: CommandEnvironment = {
+const e2eEnvironment = {
   ...process.env,
   DATABASE_URL: "postgresql://postgres:e2e-password@127.0.0.1:55432/c2i_forum_e2e",
   BETTER_AUTH_SECRET: "playwright-e2e-secret-with-at-least-32-characters",
@@ -14,7 +14,7 @@ const e2eEnvironment: CommandEnvironment = {
   NODE_ENV: "test",
   PLAYWRIGHT_BROWSERS_PATH:
     process.env.PLAYWRIGHT_BROWSERS_PATH ?? join(rootDirectory, ".cache/ms-playwright"),
-};
+} as const satisfies CommandEnvironment;
 
 async function run(command: string[], env: CommandEnvironment = process.env) {
   console.log(`\n$ ${command.join(" ")}`);

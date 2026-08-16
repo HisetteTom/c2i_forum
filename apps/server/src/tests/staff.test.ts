@@ -102,6 +102,7 @@ describe("staff administration and audit", () => {
     const listResponse = await app.request("/api/admin/users", {
       headers: { origin, cookie: adminCookie },
     });
+    // SAFETY: Admin users list endpoint returns users array.
     const listBody = (await listResponse.json()) as {
       users: Array<{ email: string; role: string }>;
     };
@@ -146,6 +147,7 @@ describe("staff administration and audit", () => {
         categorySlug: "audit",
       }),
     });
+    // SAFETY: Ticket creation endpoint returns created ticket with ID.
     const ticket = (await ticketResponse.json()) as { ticket: { id: string } };
     await app.request(`/api/tickets/${ticket.ticket.id}/status`, {
       method: "POST",
@@ -156,6 +158,7 @@ describe("staff administration and audit", () => {
     const historyResponse = await app.request(`/api/tickets/${ticket.ticket.id}/status-history`, {
       headers: { origin, cookie: technicianCookie },
     });
+    // SAFETY: Status history endpoint returns history array.
     const history = (await historyResponse.json()) as {
       history: Array<{ fromStatus: string | null; toStatus: string; changedBy: { name: string } }>;
     };
@@ -183,6 +186,7 @@ describe("staff administration and audit", () => {
         categorySlug: "audit",
       }),
     });
+    // SAFETY: Ticket creation endpoint returns created ticket with ID.
     const archiveTicket = (await archiveTicketResponse.json()) as { ticket: { id: string } };
 
     const archiveActionResponse = await app.request(
@@ -194,6 +198,7 @@ describe("staff administration and audit", () => {
       },
     );
     expect(archiveActionResponse.status).toBe(200);
+    // SAFETY: Ticket status update endpoint returns updated ticket status.
     const archiveResponseBody = (await archiveActionResponse.json()) as {
       ticket: { status: string };
     };

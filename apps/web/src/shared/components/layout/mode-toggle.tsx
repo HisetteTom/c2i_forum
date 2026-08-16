@@ -1,31 +1,34 @@
-import { Button } from "@c2i_forum/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@c2i_forum/ui/components/dropdown-menu";
+import { cn } from "@c2i_forum/ui/lib/utils";
 import { Moon, Sun } from "lucide-react";
-
 import { useTheme } from "@/shared/components/layout/theme-provider";
 import { useI18n } from "@/lib/i18n";
 
 export function ModeToggle() {
-  const { setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const { t } = useI18n();
+  const isDark = (resolvedTheme || theme) === "dark";
+
+  const handleToggle = () => {
+    setTheme(isDark ? "light" : "dark");
+  };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" size="icon" />}>
-        <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 opacity-100 transition-[transform,opacity] dark:scale-90 dark:opacity-0 dark:-rotate-90" />
-        <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-90 rotate-90 opacity-0 transition-[transform,opacity] dark:scale-100 dark:opacity-100 dark:rotate-0" />
-        <span className="sr-only">{t("common.toggleTheme")}</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => setTheme("light")}>{t("common.light")}</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("dark")}>{t("common.dark")}</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("system")}>{t("common.system")}</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <button
+      type="button"
+      onClick={handleToggle}
+      aria-label={t("common.toggleTheme")}
+      title={t("common.toggleTheme")}
+      className={cn(
+        "group relative inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-all duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
+        "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",
+      )}
+    >
+      {isDark ? (
+        <Moon className="size-3.5 text-primary shrink-0 transition-transform duration-200 group-hover:scale-110" />
+      ) : (
+        <Sun className="size-3.5 text-primary shrink-0 transition-transform duration-200 group-hover:scale-110" />
+      )}
+      <span className="truncate uppercase">[{isDark ? t("common.dark") : t("common.light")}]</span>
+    </button>
   );
 }

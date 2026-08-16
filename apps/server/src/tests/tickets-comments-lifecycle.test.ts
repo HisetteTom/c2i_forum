@@ -26,6 +26,7 @@ describe("ticket discovery", () => {
         categorySlug: "lifecycle",
       }),
     });
+    // SAFETY: Ticket creation endpoint returns created ticket.
     const ticketBody = (await ticketResponse.json()) as { ticket: { id: string; status: string } };
     const ticketId = ticketBody.ticket.id;
     expect(ticketResponse.status).toBe(201);
@@ -36,6 +37,7 @@ describe("ticket discovery", () => {
       headers: { ...headers, cookie: authorCookie },
       body: JSON.stringify({ body: "The failure happens after sleep." }),
     });
+    // SAFETY: Comment creation endpoint returns created comment.
     const authorComment = (await authorCommentResponse.json()) as { comment: { id: string } };
     expect(authorCommentResponse.status).toBe(201);
 
@@ -45,7 +47,9 @@ describe("ticket discovery", () => {
       body: JSON.stringify({ body: "I am checking the access point logs." }),
     });
     expect(staffCommentResponse.status).toBe(201);
-    expect((await staffCommentResponse.json()) as { ticket: { status: string } }).toMatchObject({
+    // SAFETY: Staff comment creation endpoint returns updated ticket status.
+    const staffCommentBody = (await staffCommentResponse.json()) as { ticket: { status: string } };
+    expect(staffCommentBody).toMatchObject({
       ticket: { status: "IN_PROGRESS" },
     });
 
@@ -73,6 +77,7 @@ describe("ticket discovery", () => {
       `/api/tickets/${ticketId}/comments/${authorComment.comment.id}`,
       { method: "DELETE", headers: { origin, cookie: authorCookie } },
     );
+    // SAFETY: Comment deletion endpoint returns redacted comment.
     const deletedBody = (await deleteResponse.json()) as {
       comment: { body: string; isRedacted: boolean };
     };
@@ -105,6 +110,7 @@ describe("ticket discovery", () => {
       headers: { ...headers, cookie: technicianCookie },
       body: JSON.stringify({ body: "The access point firmware is now updated." }),
     });
+    // SAFETY: Comment creation endpoint returns created comment.
     const solutionComment = (await solutionCommentResponse.json()) as { comment: { id: string } };
     expect(solutionCommentResponse.status).toBe(201);
 
@@ -114,7 +120,9 @@ describe("ticket discovery", () => {
       body: JSON.stringify({ commentId: solutionComment.comment.id }),
     });
     expect(solutionResponse.status).toBe(200);
-    expect((await solutionResponse.json()) as { ticket: { status: string } }).toMatchObject({
+    // SAFETY: Ticket solution endpoint returns updated ticket status.
+    const solutionBody = (await solutionResponse.json()) as { ticket: { status: string } };
+    expect(solutionBody).toMatchObject({
       ticket: { status: "RESOLVED" },
     });
 
@@ -123,6 +131,7 @@ describe("ticket discovery", () => {
       headers: { ...headers, cookie: observerCookie },
       body: JSON.stringify({ body: "Confirming the device reconnects." }),
     });
+    // SAFETY: Comment creation endpoint returns created comment.
     const followUp = (await followUpResponse.json()) as { comment: { id: string } };
     expect(followUpResponse.status).toBe(201);
 
@@ -132,7 +141,9 @@ describe("ticket discovery", () => {
       body: JSON.stringify({ commentId: followUp.comment.id }),
     });
     expect(replaceResponse.status).toBe(200);
-    expect((await replaceResponse.json()) as { ticket: { status: string } }).toMatchObject({
+    // SAFETY: Ticket solution replacement returns updated ticket status.
+    const replaceBody = (await replaceResponse.json()) as { ticket: { status: string } };
+    expect(replaceBody).toMatchObject({
       ticket: { status: "RESOLVED" },
     });
 
@@ -156,7 +167,9 @@ describe("ticket discovery", () => {
       headers: { origin, cookie: authorCookie },
     });
     expect(clearResponse.status).toBe(200);
-    expect((await clearResponse.json()) as { ticket: { status: string } }).toMatchObject({
+    // SAFETY: Clear ticket solution endpoint returns updated ticket status.
+    const clearBody = (await clearResponse.json()) as { ticket: { status: string } };
+    expect(clearBody).toMatchObject({
       ticket: { status: "RESOLVED" },
     });
     const replaceAfterClearResponse = await app.request(`/api/tickets/${ticketId}/solution`, {
@@ -200,6 +213,7 @@ describe("ticket discovery", () => {
     const detailResponse = await app.request(`/api/tickets/${ticketId}`, {
       headers: { origin, cookie: observerCookie },
     });
+    // SAFETY: Ticket detail endpoint returns ticket with comments and status.
     const detailBody = (await detailResponse.json()) as {
       ticket: {
         status: string;
@@ -241,6 +255,7 @@ describe("ticket discovery", () => {
         categorySlug: "discussion-errors",
       }),
     });
+    // SAFETY: Ticket creation endpoint returns created ticket.
     const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
     const ticketId = ticketBody.ticket.id;
     const invalidCommentId = await app.request("/api/tickets/not-a-uuid/comments", {
@@ -266,6 +281,7 @@ describe("ticket discovery", () => {
       headers: { ...headers, cookie: authorCookie },
       body: JSON.stringify({ body: "Original comment" }),
     });
+    // SAFETY: Comment creation endpoint returns created comment.
     const commentBody = (await commentResponse.json()) as { comment: { id: string } };
     const duplicateComment = await app.request(`/api/tickets/${ticketId}/comments`, {
       method: "POST",
@@ -425,6 +441,7 @@ describe("ticket discovery", () => {
         categorySlug: "networking",
       }),
     });
+    // SAFETY: Ticket creation endpoint returns created ticket.
     const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
     const unsafeCommentResponse = await app.request(
       `/api/tickets/${ticketBody.ticket.id}/comments`,
@@ -457,13 +474,13 @@ describe("ticket discovery", () => {
         categorySlug: "networking",
       }),
     });
-    const commentBody = (await (
-      await app.request(`/api/tickets/${ticketBody.ticket.id}/comments`, {
-        method: "POST",
-        headers: { ...headers, cookie: studentCookie },
-        body: JSON.stringify({ body: "Editable comment" }),
-      })
-    ).json()) as { comment: { id: string } };
+    const commentCreatedRes = await app.request(`/api/tickets/${ticketBody.ticket.id}/comments`, {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({ body: "Editable comment" }),
+    });
+    // SAFETY: Comment creation endpoint returns created comment.
+    const commentBody = (await commentCreatedRes.json()) as { comment: { id: string } };
     const invalidUpdateImage = await app.request(
       `/api/tickets/${ticketBody.ticket.id}/comments/${commentBody.comment.id}`,
       {

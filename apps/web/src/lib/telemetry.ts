@@ -13,120 +13,71 @@ export interface TelemetryState {
   logs: TelemetryLogEntry[];
 }
 
-type TelemetryListener = (state: TelemetryState) => void;
-
 let logCounter = 0;
-
-function createLogEntry(message: string): TelemetryLogEntry {
-  logCounter += 1;
-  const timestamp = new Date().toLocaleTimeString("fr-FR", { hour12: false });
-  return {
-    id: `log-${logCounter}`,
-    text: `[${timestamp}] ${message}`,
-  };
-}
-
-let currentState: TelemetryState = {
+let state: TelemetryState = {
   isOnline: true,
   dbConnected: true,
   latencyMs: 12,
-  logs: [createLogEntry("SYS_INIT: TELEMETRY_ACTIVE"), createLogEntry("AUTH_GATE: READY")],
+  logs: [
+    {
+      id: "log-1",
+      text: `[${new Date().toLocaleTimeString("fr-FR", { hour12: false })}] SYS_INIT: TELEMETRY_ACTIVE`,
+    },
+  ],
 };
 
-const listeners = new Set<TelemetryListener>();
-let globalInterval: ReturnType<typeof setInterval> | null = null;
-
-function notify() {
-  for (const listener of listeners) {
-    listener(currentState);
-  }
-}
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
 
 export function logTelemetry(message: string) {
-  const entry = createLogEntry(message);
-  currentState = {
-    ...currentState,
-    logs: [entry, ...currentState.logs.slice(0, 19)],
+  logCounter += 1;
+  const time = new Date().toLocaleTimeString("fr-FR", { hour12: false });
+  state = {
+    ...state,
+    logs: [{ id: `log-${logCounter}`, text: `[${time}] ${message}` }, ...state.logs.slice(0, 19)],
   };
-  notify();
+  emit();
 }
 
-export async function pingServerHealth() {
-  if (typeof document !== "undefined" && document.hidden) {
-    return;
-  }
-
+async function ping() {
+  if ("document" in globalThis && globalThis.document.hidden) return;
   const start = performance.now();
   try {
-    const url = new URL("/readyz", env.VITE_SERVER_URL);
-    const res = await fetch(url.toString(), {
+    const res = await fetch(new URL("/readyz", env.VITE_SERVER_URL).toString(), {
       credentials: "include",
       signal: AbortSignal.timeout(3000),
     });
-    const elapsed = Math.round(performance.now() - start);
-
-    if (res.ok) {
-      const data = (await res.json()) as { status?: string };
-      const dbConnected = data.status === "ready";
-      currentState = {
-        ...currentState,
-        isOnline: true,
-        dbConnected,
-        latencyMs: elapsed,
-      };
-    } else {
-      currentState = {
-        ...currentState,
-        isOnline: false,
-        dbConnected: false,
-        latencyMs: null,
-      };
-    }
-  } catch {
-    currentState = {
-      ...currentState,
-      isOnline: false,
-      dbConnected: false,
-      latencyMs: null,
+    // SAFETY: The /readyz endpoint returns a JSON payload with an optional status field.
+    const data = (await res.json()) as { status?: string };
+    state = {
+      ...state,
+      isOnline: res.ok,
+      dbConnected: data?.status === "ready",
+      latencyMs: Math.round(performance.now() - start),
     };
+  } catch {
+    state = { ...state, isOnline: false, dbConnected: false, latencyMs: null };
   }
-  notify();
+  emit();
 }
 
-function handleVisibilityChange() {
-  if (typeof document !== "undefined" && !document.hidden && listeners.size > 0) {
-    void pingServerHealth();
-  }
-}
-
-function subscribe(listener: TelemetryListener) {
+function subscribe(listener: () => void) {
   listeners.add(listener);
+  let timer: ReturnType<typeof setInterval> | null = null;
   if (listeners.size === 1) {
-    if (typeof document !== "undefined") {
-      document.addEventListener("visibilitychange", handleVisibilityChange);
-    }
-    void pingServerHealth();
-    globalInterval = setInterval(pingServerHealth, 60000);
+    void ping();
+    timer = setInterval(ping, 60000);
   }
-
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0) {
-      if (typeof document !== "undefined") {
-        document.removeEventListener("visibilitychange", handleVisibilityChange);
-      }
-      if (globalInterval) {
-        clearInterval(globalInterval);
-        globalInterval = null;
-      }
-    }
+    if (timer) clearInterval(timer);
   };
 }
 
-function getSnapshot() {
-  return currentState;
-}
-
 export function useTelemetry(): TelemetryState {
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => state,
+  );
 }

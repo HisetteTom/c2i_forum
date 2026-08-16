@@ -45,7 +45,7 @@ export function TicketDetail({
   actionError: string | null;
   onActionError: (value: string | null) => void;
   auditLabels: { title: string; created: string };
-  availableStatusTransitions: Record<Ticket["status"], Ticket["status"][]>;
+  availableStatusTransitions: Record<Ticket["status"], readonly Ticket["status"][]>;
   onChangeStatus: (status: Ticket["status"]) => Promise<boolean>;
   onToggleClaim: () => Promise<boolean>;
   onSelectSolution: (commentId: string) => Promise<boolean>;

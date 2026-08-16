@@ -7,6 +7,8 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { findVisibleTicket, serializeTicket } from "../../serializers";
 import { isStaffRole } from "../../session";
 
+import { notificationBus } from "../../notification-bus";
+
 const ticketParams = z.object({ id: z.string() });
 
 const claimTicketRoute = createRoute({
@@ -49,12 +51,18 @@ app.openapi(claimTicketRoute, async (c) => {
       .set({ assigneeId: current.assigneeId ? null : session.user.id })
       .where(eq(ticket.id, ticketId));
     if (!current.assigneeId && current.authorId !== session.user.id) {
-      await tx.insert(notification).values({
-        recipientId: current.authorId,
-        ticketId,
-        type: "TICKET_ASSIGNED",
-        message: "A technician claimed your ticket.",
-      });
+      const [inserted] = await tx
+        .insert(notification)
+        .values({
+          recipientId: current.authorId,
+          ticketId,
+          type: "TICKET_ASSIGNED",
+          message: "A technician claimed your ticket.",
+        })
+        .returning();
+      if (inserted) {
+        notificationBus.emitNotification(inserted);
+      }
     }
     return "updated" as const;
   });

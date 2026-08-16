@@ -1,7 +1,7 @@
 export type Language = "en" | "fr";
 export const languageStorageKey = "c2i-forum:language:v1";
 
-const messages: Record<Language, Record<string, string>> = {
+const messages = {
   en: {
     "common.dashboard": "DASHBOARD",
     "common.signIn": "Sign in",
@@ -62,7 +62,6 @@ const messages: Record<Language, Record<string, string>> = {
     "nav.notifications": "SIGNALS",
     "nav.myTickets": "MY_TICKETS",
     "nav.newTicket": "NEW_TICKET",
-    "nav.archives": "ARCHIVES",
     "nav.aboutUs": "ABOUT_US",
     "nav.legalNotice": "LEGAL_NOTICE",
     "nav.categories": "CATEGORIES",
@@ -90,7 +89,6 @@ const messages: Record<Language, Record<string, string>> = {
     "detail.timestamp": "TIMESTAMP:",
     "detail.status": "STATUS:",
     "detail.transition": "TRANSITION",
-    "detail.archive": "[ARCHIVE]",
     "detail.toggleMetadata": "[TELEMETRY_LOGS]",
     "detail.auditTitle": "// STATUS HISTORY",
     "detail.closedReadonly": "// CLOSED_TICKET_READ_ONLY",
@@ -283,7 +281,6 @@ const messages: Record<Language, Record<string, string>> = {
     "nav.notifications": "SIGNAUX",
     "nav.myTickets": "MES_TICKETS",
     "nav.newTicket": "NOUVEAU_TICKET",
-    "nav.archives": "ARCHIVES",
     "nav.aboutUs": "A_PROPOS_DE_NOUS",
     "nav.legalNotice": "MENTIONS_LÉGALES",
     "nav.categories": "CATÉGORIES",
@@ -311,7 +308,6 @@ const messages: Record<Language, Record<string, string>> = {
     "detail.timestamp": "HORODATAGE :",
     "detail.status": "STATUT :",
     "detail.transition": "TRANSITION",
-    "detail.archive": "[ARCHIVER]",
     "detail.toggleMetadata": "[LOGS_TÉLÉMÉTRIE]",
     "detail.auditTitle": "// HISTORIQUE DES STATUTS",
     "detail.closedReadonly": "// TICKET_FERMÉ_LECTURE_SEULE",
@@ -444,7 +440,7 @@ const messages: Record<Language, Record<string, string>> = {
     "role.TECHNICIAN": "TECHNICIEN",
     "role.ADMIN": "ADMIN",
   },
-};
+} as const satisfies Record<Language, Record<string, string>>;
 
 export function getInitialLanguage(
   storage: Storage | undefined,
@@ -465,7 +461,19 @@ export function translate(
   key: string,
   values?: Record<string, string | number>,
 ) {
-  let value = messages[language][key] ?? messages.en[key] ?? key;
+  const langDict = messages[language];
+  const enDict = messages.en;
+  const directValue =
+    key in langDict
+      ? // SAFETY: The in operator guarantees key exists in the language dictionary.
+        langDict[key as keyof typeof langDict]
+      : undefined;
+  const fallbackValue =
+    key in enDict
+      ? // SAFETY: The in operator guarantees key exists in the English dictionary.
+        enDict[key as keyof typeof enDict]
+      : undefined;
+  let value = directValue ?? fallbackValue ?? key;
   for (const [name, replacement] of Object.entries(values ?? {})) {
     value = value.replaceAll(`{${name}}`, String(replacement));
   }

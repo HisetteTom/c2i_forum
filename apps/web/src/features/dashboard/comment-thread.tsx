@@ -63,22 +63,36 @@ export function CommentThread({
                       : "bg-black/20 border-l-2 border-l-border/60 border-border/40 ml-2 md:ml-4 hover:border-l-primary/50 hover:border-border/70 hover:bg-black/30",
                 )}
               >
-                <div className="flex items-center justify-between gap-1.5 font-mono text-[10px] md:text-xs text-muted-foreground mb-1.5">
-                  <div className="flex items-center gap-1.5">
+                <div className="flex items-center justify-between gap-1.5 font-mono text-[10px] sm:text-[11px] text-muted-foreground mb-1.5 flex-wrap">
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     {comment.isSolution ? (
-                      <span className="px-1 py-0.2 rounded bg-[#a6da95]/15 border border-[#a6da95]/30 text-[#a6da95] text-[9px] font-bold tracking-wider">
+                      <span className="px-1.5 py-0.5 rounded-xs bg-[#a6da95]/15 border border-[#a6da95]/40 text-[#a6da95] text-[9px] font-bold tracking-wider">
                         {t("comments.solution")}
                       </span>
                     ) : (
-                      <span className="px-1 py-0.2 rounded bg-card/60 text-muted-foreground text-[9px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded-xs bg-card/60 border border-border/40 text-muted-foreground text-[9px] font-bold">
                         [REPLY]
                       </span>
                     )}
-                    <span className="font-semibold text-foreground truncate max-w-[150px]">
+                    <span className="font-semibold text-foreground truncate max-w-[160px]">
                       {comment.author.name}
                     </span>
-                    <span>•</span>
-                    <span>{formatTicketDate(comment.createdAt, language)}</span>
+                    {isStaffRole(comment.author.role) && (
+                      <div
+                        className={cn(
+                          "flex items-center gap-1 font-mono text-[9px] font-bold border px-1 py-0.5 rounded-xs",
+                          comment.author.role === "ADMIN"
+                            ? "text-[#ed8796] border-[#ed8796]/30 bg-[#ed8796]/10"
+                            : "text-[#a6da95] border-[#a6da95]/30 bg-[#a6da95]/10",
+                        )}
+                      >
+                        {comment.author.role === "ADMIN" ? t("comments.admin") : t("comments.tech")}
+                      </div>
+                    )}
+                    <span className="text-border/80 select-none">•</span>
+                    <span className="text-muted-foreground/75 tabular-nums">
+                      {formatTicketDate(comment.createdAt, language)}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     {comment.isSolution &&
@@ -87,26 +101,14 @@ export function CommentThread({
                         <button
                           type="button"
                           onClick={() => void onClearSolution()}
-                          className="text-[9px] font-mono text-[#a6da95]/70 hover:text-[#a6da95] active:scale-95 transition-[color,transform] cursor-pointer"
+                          className="text-[9px] font-mono text-[#a6da95]/70 hover:text-[#a6da95] active:scale-[0.96] transition-[color,transform] cursor-pointer"
                         >
                           [{t("comments.clear")}]
                         </button>
                       )}
-                    {isStaffRole(comment.author.role) && (
-                      <div
-                        className={cn(
-                          "flex items-center gap-1 font-mono text-[9px] font-bold border px-1 py-0.5 rounded-xs",
-                          comment.author.role === "ADMIN"
-                            ? "text-[#ed8796] border-[#ed8796]/30"
-                            : "text-[#a6da95] border-[#a6da95]/30",
-                        )}
-                      >
-                        {comment.author.role === "ADMIN" ? t("comments.admin") : t("comments.tech")}
-                      </div>
-                    )}
                   </div>
                 </div>
-                <div className="text-sm md:text-base text-foreground/95">
+                <div className="text-xs sm:text-[13px] leading-relaxed text-foreground/90 font-mono">
                   <MarkdownViewer
                     value={comment.body}
                     className={comment.isRedacted ? "italic text-muted-foreground" : ""}

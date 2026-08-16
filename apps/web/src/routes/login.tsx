@@ -15,7 +15,12 @@ function RouteComponent() {
   const [showSignIn, setShowSignIn] = useState(true);
 
   return showSignIn ? (
-    <SignInForm onPreloadSignUp={loadSignUpForm} onSwitchToSignUp={() => setShowSignIn(false)} />
+    <SignInForm
+      onPreloadSignUp={async () => {
+        await loadSignUpForm();
+      }}
+      onSwitchToSignUp={() => setShowSignIn(false)}
+    />
   ) : (
     <Suspense fallback={<Loader />}>
       <SignUpForm onSwitchToSignIn={() => setShowSignIn(true)} />

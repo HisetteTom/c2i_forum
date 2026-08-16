@@ -48,44 +48,35 @@ export function serializeComment(record: {
   };
 }
 
+import type { z } from "zod";
+
+function encodeCursor<T>(data: T): string {
+  return Buffer.from(JSON.stringify(data)).toString("base64url");
+}
+
+function decodeCursor<T>(value: string, schema: z.ZodType<T>): T | null {
+  try {
+    const parsed = schema.safeParse(JSON.parse(Buffer.from(value, "base64url").toString("utf8")));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
 export function encodeTicketCursor(record: Pick<TicketRecord, "updatedAt" | "id">) {
-  return btoa(JSON.stringify({ updatedAt: record.updatedAt.toISOString(), id: record.id }))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
+  return encodeCursor({ updatedAt: record.updatedAt.toISOString(), id: record.id });
 }
 
 export function decodeTicketCursor(value: string) {
-  try {
-    const padded = value
-      .replaceAll("-", "+")
-      .replaceAll("_", "/")
-      .padEnd(Math.ceil(value.length / 4) * 4, "=");
-    const parsed = ticketCursorSchema.safeParse(JSON.parse(atob(padded)));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  return decodeCursor(value, ticketCursorSchema);
 }
 
 export function encodeCommentCursor(record: { cursorCreatedAt: string; id: string }) {
-  return btoa(JSON.stringify({ createdAt: record.cursorCreatedAt, id: record.id }))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
+  return encodeCursor({ createdAt: record.cursorCreatedAt, id: record.id });
 }
 
 export function decodeCommentCursor(value: string) {
-  try {
-    const padded = value
-      .replaceAll("-", "+")
-      .replaceAll("_", "/")
-      .padEnd(Math.ceil(value.length / 4) * 4, "=");
-    const parsed = commentCursorSchema.safeParse(JSON.parse(atob(padded)));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  return decodeCursor(value, commentCursorSchema);
 }
 
 const markdownImagePattern = /!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])/gi;
@@ -116,11 +107,10 @@ export function serializeTicket(
   options?: { isList?: boolean },
 ) {
   const excerpt = markdownExcerpt(record.ticket.body).slice(0, 300);
-  return {
+  const base = {
     id: record.ticket.id,
     title: record.ticket.title,
     bodyExcerpt: excerpt,
-    ...(options?.isList ? {} : { body: record.ticket.body }),
     status: record.ticket.status,
     assigneeId: record.ticket.assigneeId,
     moderationMessage: record.ticket.moderationMessage,
@@ -135,6 +125,15 @@ export function serializeTicket(
     comments: record.comments ?? [],
     repliesCount: record.repliesCount ?? record.comments?.length ?? 0,
     commentsNextCursor: record.commentsNextCursor ?? null,
+  };
+
+  if (options?.isList) {
+    return base;
+  }
+
+  return {
+    ...base,
+    body: record.ticket.body,
   };
 }
 
@@ -246,7 +245,8 @@ export async function findVisibleTicket(
     .from(comment)
     .innerJoin(user, eq(comment.authorId, user.id))
     .where(and(...commentConditions))
-    .orderBy(asc(comment.createdAt), asc(comment.id));
+    .orderBy(asc(comment.createdAt), asc(comment.id))
+    .limit(51);
 
   const hasNextCommentsPage = comments.length > 50;
   if (hasNextCommentsPage) comments.pop();

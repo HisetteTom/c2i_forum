@@ -218,14 +218,18 @@ app.openapi(postModerationDecisionRoute, async (c) => {
         });
         return { type: "TICKET" as const, deleted: true };
       }
+      const ticketUpdateData: Partial<typeof ticket.$inferInsert> = {
+        moderationStatus: "APPROVED",
+        moderationMessage: null,
+        isVisible: true,
+      };
+      if (isRedacted) {
+        ticketUpdateData.title = "[REDACTED]";
+        ticketUpdateData.body = "[REDACTED]";
+      }
       const [updated] = await tx
         .update(ticket)
-        .set({
-          ...(isRedacted ? { title: "[REDACTED]", body: "[REDACTED]" } : {}),
-          moderationStatus: "APPROVED",
-          moderationMessage: null,
-          isVisible: true,
-        })
+        .set(ticketUpdateData)
         .where(and(eq(ticket.id, targetId), eq(ticket.moderationStatus, "PENDING")))
         .returning();
       if (!updated) return null;
@@ -256,14 +260,17 @@ app.openapi(postModerationDecisionRoute, async (c) => {
       });
       return { type: "COMMENT" as const, deleted: true };
     }
+    const commentUpdateData: Partial<typeof comment.$inferInsert> = {
+      moderationStatus: "APPROVED",
+      moderationMessage: null,
+      isRedacted,
+    };
+    if (isRedacted) {
+      commentUpdateData.body = "[REDACTED]";
+    }
     const [updated] = await tx
       .update(comment)
-      .set({
-        ...(isRedacted ? { body: "[REDACTED]" } : {}),
-        moderationStatus: "APPROVED",
-        moderationMessage: null,
-        isRedacted,
-      })
+      .set(commentUpdateData)
       .where(and(eq(comment.id, targetId), eq(comment.moderationStatus, "PENDING")))
       .returning();
     if (!updated) return null;

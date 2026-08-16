@@ -6,18 +6,10 @@ import { cn } from "@c2i_forum/ui/lib/utils";
 import type { FormEvent } from "react";
 import { formatTicketDate } from "@/features/dashboard/api";
 import type { StatusHistoryEntry, Ticket } from "./types";
-import { HudArchives } from "@/shared/components/hud/hud-icons";
 import { HudBackButton } from "@/shared/components/hud/hud-back-button";
 import { CategoryIcon } from "@/shared/components/category/category-icon";
-import { logTelemetry } from "@/lib/telemetry";
 
-function getStatusBadge(label: string) {
-  return (
-    <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold border border-border/30">
-      [{label}]
-    </span>
-  );
-}
+import { StatusBadge } from "@/shared/components/hud/status-badge";
 
 export function TicketDetailHeader({
   selectedTicket,
@@ -32,27 +24,31 @@ export function TicketDetailHeader({
   selectedTicket: Ticket;
   viewer: { isStaff: boolean; isAdmin: boolean; isClaimedByViewer: boolean };
   showMetadata: boolean;
-  availableStatusTransitions: Record<Ticket["status"], Ticket["status"][]>;
+  availableStatusTransitions: Record<Ticket["status"], readonly Ticket["status"][]>;
   onChangeStatus: (status: Ticket["status"]) => Promise<boolean>;
   onToggleClaim: () => Promise<boolean>;
   onToggleMetadata: () => void;
   onBack?: () => void;
 }) {
-  const { isStaff, isAdmin, isClaimedByViewer } = viewer;
+  const { isStaff, isClaimedByViewer } = viewer;
   const { t } = useI18n();
 
   return (
     <div className="p-2 sm:p-4 border-b border-border bg-card/10 flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2">{onBack && <HudBackButton onClick={onBack} />}</div>
       <div className="flex flex-wrap items-center justify-end gap-1.5 font-mono text-[10px]">
-        {getStatusBadge(t(`status.${selectedTicket.status}`))}
+        <StatusBadge status={selectedTicket.status} label={t(`status.${selectedTicket.status}`)} />
         {isStaff && (
           <>
             <select
               aria-label={t("detail.status")}
               value=""
-              onChange={(event) => void onChangeStatus(event.target.value as Ticket["status"])}
-              className="border border-border/60 bg-black/40 px-1.5 py-1 text-[9px] text-foreground cursor-pointer hover:border-primary/50"
+              onChange={(event) => {
+                // SAFETY: Options are rendered from availableStatusTransitions, ensuring valid Ticket["status"].
+                const nextStatus = event.target.value as Ticket["status"];
+                void onChangeStatus(nextStatus);
+              }}
+              className="border border-border/60 bg-black/40 px-1.5 py-1 text-[9px] text-foreground cursor-pointer hover:border-primary/50 rounded-xs"
             >
               <option value="" disabled>
                 {t("detail.transition")}
@@ -66,28 +62,15 @@ export function TicketDetailHeader({
             <button
               type="button"
               onClick={() => void onToggleClaim()}
-              className="border border-primary/50 bg-primary/10 px-2 py-1 text-[9px] font-bold text-primary transition-[background-color,transform] hover:bg-primary/20 active:scale-95"
+              className="border border-primary/50 bg-primary/10 px-2 py-1 text-[9px] font-bold text-primary transition-[background-color,transform] duration-150 hover:bg-primary/20 active:scale-[0.96] rounded-xs"
             >
               {isClaimedByViewer ? "RELEASE" : "CLAIM"}
             </button>
-            {isAdmin && selectedTicket.status !== "CLOSED" && (
-              <button
-                type="button"
-                onClick={() => {
-                  logTelemetry("TICKET: ARCHIVE");
-                  void onChangeStatus("CLOSED");
-                }}
-                className="px-2 py-1 border border-destructive/60 bg-destructive/10 text-destructive hover:bg-destructive/20 font-mono text-[9px] font-bold rounded-xs transition-[background-color,transform] cursor-pointer flex items-center gap-1 active:scale-95"
-              >
-                <HudArchives className="size-3" />
-                <span className="hidden sm:inline">{t("detail.archive")}</span>
-              </button>
-            )}
             <button
               type="button"
               onClick={onToggleMetadata}
               className={cn(
-                "px-2 py-1 border font-mono text-[9px] rounded-xs transition-[background-color,border-color,color,box-shadow] cursor-pointer",
+                "px-2 py-1 border font-mono text-[9px] rounded-xs transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:scale-[0.96] cursor-pointer",
                 showMetadata
                   ? "border-primary bg-primary/20 text-primary font-bold shadow-[0_0_10px_rgba(245,169,127,0.15)]"
                   : "border-border/60 bg-black/40 text-muted-foreground hover:text-foreground hover:border-primary/50",
@@ -175,35 +158,45 @@ export function TicketOriginalPost({
   const { t } = useI18n();
 
   return (
-    <div className="rounded-md border border-primary/40 bg-card/40 p-4 md:p-6 space-y-4 shadow-[0_0_20px_rgba(245,169,127,0.06)] relative overflow-hidden">
-      <div className="absolute top-0 right-0 px-3 py-1 bg-primary/10 border-b border-l border-primary/30 font-mono text-[9px] font-bold text-primary tracking-wider uppercase rounded-bl-sm">
+    <div className="rounded-md border border-primary/40 bg-card/40 p-4 sm:p-5 space-y-3 shadow-[0_0_20px_rgba(245,169,127,0.06)] relative overflow-hidden">
+      <div className="absolute top-0 right-0 px-3 py-1 bg-primary/10 border-b border-l border-primary/30 font-mono text-[9px] font-bold text-primary tracking-wider uppercase rounded-bl-sm select-none">
         [ORIGINAL_POST]
       </div>
-      <div className="space-y-2 pr-24 sm:pr-28">
-        <h2 className="text-lg md:text-xl font-bold leading-tight text-foreground font-mono tracking-tight">
-          {selectedTicket.title}
-        </h2>
-        <div className="flex items-center flex-wrap gap-2 font-mono text-[10.5px] text-muted-foreground">
-          <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary font-bold">[OP]</span>
-          <span className="font-semibold text-foreground">{selectedTicket.author.name}</span>
-          <span>•</span>
-          <span>{formatTicketDate(selectedTicket.createdAt, language)}</span>
-          <span>•</span>
-          <span className="flex items-center gap-1 text-primary/90 font-bold">
-            <CategoryIcon name={selectedTicket.category.icon} className="size-3.5" />[
-            {selectedTicket.category.slug.toUpperCase()}]
-          </span>
-          <span>•</span>
-          <button
-            type="button"
-            onClick={onReport}
-            className="text-[10px] text-muted-foreground hover:text-destructive active:scale-95 transition-colors cursor-pointer font-bold"
-          >
-            [{t("report.action")}]
-          </button>
-        </div>
+
+      {/* Reddit-style compact top metadata row: Category, Status, OP, Date, Report closely together */}
+      <div className="flex items-center flex-wrap gap-1.5 font-mono text-[10.5px] text-muted-foreground pr-24 sm:pr-28">
+        <span className="flex items-center gap-1 text-primary/90 font-bold">
+          <CategoryIcon name={selectedTicket.category.icon} className="size-3.5 text-primary" />[
+          {selectedTicket.category.slug.toUpperCase()}]
+        </span>
+        <span className="text-border/80 select-none">•</span>
+        <StatusBadge status={selectedTicket.status} label={t(`status.${selectedTicket.status}`)} />
+        <span className="text-border/80 select-none">•</span>
+        <span className="px-1.5 py-0.5 rounded-xs bg-primary/15 text-primary font-bold text-[9px]">
+          [OP]
+        </span>
+        <span className="font-semibold text-foreground">{selectedTicket.author.name}</span>
+        <span className="text-border/80 select-none">•</span>
+        <span className="text-muted-foreground/80">
+          {formatTicketDate(selectedTicket.createdAt, language)}
+        </span>
+        <span className="text-border/80 select-none">•</span>
+        <button
+          type="button"
+          onClick={onReport}
+          className="text-[10px] text-muted-foreground hover:text-destructive active:scale-[0.96] transition-colors cursor-pointer font-bold"
+        >
+          [{t("report.action")}]
+        </button>
       </div>
-      <div className="pt-2 border-t border-border/40 text-base md:text-lg leading-relaxed text-foreground font-mono">
+
+      {/* Prominent Large Title */}
+      <h2 className="text-2xl sm:text-3xl font-extrabold sm:font-bold leading-tight sm:leading-snug text-foreground font-mono tracking-tight break-words">
+        {selectedTicket.title}
+      </h2>
+
+      {/* Refined Post Body */}
+      <div className="pt-3 border-t border-border/30 text-xs sm:text-sm leading-relaxed text-foreground/90 font-mono">
         <MarkdownViewer
           value={selectedTicket.body}
           imageUrls={selectedImageUrls}
