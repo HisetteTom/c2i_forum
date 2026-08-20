@@ -45,9 +45,9 @@ export function initSentry(router?: TanStackRouterInstance): boolean {
         blockAllMedia: false,
       }),
     ],
-    tracesSampleRate: 1.0,
+    tracesSampleRate: import.meta.env.PROD ? 0.2 : 1.0,
     tracePropagationTargets: ["localhost:3000", "localhost:3001", "127.0.0.1:3000", /^\//],
-    replaysSessionSampleRate: 1.0,
+    replaysSessionSampleRate: import.meta.env.PROD ? 0.1 : 1.0,
     replaysOnErrorSampleRate: 1.0,
   });
 

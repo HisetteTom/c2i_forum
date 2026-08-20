@@ -18,55 +18,57 @@ async function runSession(sessionIndex: number) {
   console.log(`\x1b[36m[Session ${sessionIndex + 1}/${SESSIONS}]\x1b[0m Starting session...`);
 
   // 1. Initial Page Load (triggers TTFB, FCP, LCP)
-  await page.goto(BASE_URL, { waitUntil: "networkidle" });
-  await page.waitForTimeout(1000);
+  try {
+    await page.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: 5000 });
+    await page.waitForTimeout(300);
+  } catch {}
 
   // 2. User interactions on homepage (triggers INP, CLS)
-  await page.mouse.wheel(0, 400);
-  await page.waitForTimeout(500);
-  await page.mouse.wheel(0, -200);
+  try {
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(200);
+    await page.mouse.wheel(0, -200);
 
-  // Click around interactive elements
-  const buttons = await page.$$("button, a");
-  if (buttons.length > 0) {
-    const target = buttons[Math.min(buttons.length - 1, sessionIndex % buttons.length)];
-    try {
-      await target.hover();
-      await page.waitForTimeout(300);
-      await target.click({ timeout: 2000 });
-    } catch {
-      // Ignore click intercept if covered
+    const buttons = await page.$$("button, a");
+    if (buttons.length > 0) {
+      const target = buttons[Math.min(buttons.length - 1, sessionIndex % buttons.length)];
+      await target.hover().catch(() => {});
+      await page.waitForTimeout(100);
+      await target.click({ timeout: 1500 }).catch(() => {});
     }
-  }
-  await page.waitForTimeout(1000);
+    await page.waitForTimeout(300);
+  } catch {}
 
   // 3. Navigate to /login (hard reload to generate additional pageload Web Vitals)
-  await page.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
-  await page.waitForTimeout(1000);
+  try {
+    await page.goto(`${BASE_URL}/login`, { waitUntil: "domcontentloaded", timeout: 5000 });
+    await page.waitForTimeout(300);
 
-  // Input interactions to trigger INP
-  const inputs = await page.$$("input");
-  if (inputs.length > 0) {
-    await inputs[0].click();
-    await inputs[0].fill(`user_${sessionIndex}@student.junia.com`);
-    await page.waitForTimeout(400);
-  }
+    const inputs = await page.$$("input");
+    if (inputs.length > 0) {
+      await inputs[0].click({ timeout: 1500 }).catch(() => {});
+      await inputs[0].fill(`user_${sessionIndex}@student.junia.com`).catch(() => {});
+      await page.waitForTimeout(200);
+    }
+  } catch {}
 
-  // 4. Navigate to /dashboard and interact with navigation & feeds
-  await page.goto(`${BASE_URL}/dashboard`, { waitUntil: "networkidle" });
-  await page.waitForTimeout(1000);
-  const dashboardButtons = await page.$$("button[type='button']");
-  if (dashboardButtons.length > 0) {
-    const btn = dashboardButtons[sessionIndex % dashboardButtons.length];
-    try {
-      await btn.click({ timeout: 2000 });
-      await page.waitForTimeout(500);
-    } catch {}
-  }
+  // 4. Navigate to /dashboard (or click into it) to interact with dashboard components
+  try {
+    await page.goto(`${BASE_URL}/dashboard`, { waitUntil: "domcontentloaded", timeout: 5000 });
+    await page.waitForTimeout(300);
+    const dashboardButtons = await page.$$("button[type='button']");
+    if (dashboardButtons.length > 0) {
+      const btn = dashboardButtons[sessionIndex % dashboardButtons.length];
+      await btn.click({ timeout: 1500 }).catch(() => {});
+      await page.waitForTimeout(200);
+    }
+  } catch {}
 
   // 5. Navigate back to / with SPA transition or reload
-  await page.goto(BASE_URL, { waitUntil: "networkidle" });
-  await page.waitForTimeout(1500);
+  try {
+    await page.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: 5000 });
+    await page.waitForTimeout(300);
+  } catch {}
 
   // Flush Sentry buffer before closing
   await page.evaluate(() => {

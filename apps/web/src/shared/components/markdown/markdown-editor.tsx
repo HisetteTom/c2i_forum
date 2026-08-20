@@ -143,6 +143,8 @@ function AttachmentImageNode({ node }: NodeViewProps) {
         <img
           src={source}
           alt={node.attrs.alt ?? ""}
+          loading="lazy"
+          decoding="async"
           className="max-h-80 max-w-full cursor-zoom-in rounded-sm outline outline-1 outline-white/10 transition-[opacity,transform] duration-150 hover:opacity-95"
         />
       ) : (
@@ -542,6 +544,8 @@ function AttachedImageThumbnail({
           <img
             src={source}
             alt={image.originalName}
+            loading="lazy"
+            decoding="async"
             onError={refreshImageUrl}
             className="max-h-80 max-w-full outline outline-1 outline-white/10"
           />
@@ -639,7 +643,7 @@ function ImagePreviewDialog({
             )}
             <a
               href={downloadUrl}
-              className="min-h-10 border border-primary/50 px-2 py-1.5 text-primary transition-[background-color,transform] duration-150 hover:bg-primary/10 active:scale-[0.96]"
+              className="min-h-10 border border-primary/50 px-2 py-1.5 text-primary transition-[background-color,transform] duration-150 hover:bg-primary/15 active:scale-[0.96]"
             >
               {t("imageViewer.download")}
             </a>
@@ -656,6 +660,7 @@ function ImagePreviewDialog({
           <img
             src={imageUrl}
             alt={active.originalName}
+            decoding="async"
             onError={refreshImageUrl}
             className="max-h-[calc(100vh-11rem)] max-w-full object-contain outline outline-1 outline-white/10"
           />

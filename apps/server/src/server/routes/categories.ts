@@ -22,7 +22,8 @@ interface CategoryCacheEntry {
 let categoriesPublicCache: CategoryCacheEntry | null = null;
 let categoriesAllCache: CategoryCacheEntry | null = null;
 const CATEGORY_CACHE_TTL_MS = 5 * 60 * 1000;
-const CATEGORY_RESPONSE_CACHE_CONTROL = "private, no-store";
+const CATEGORY_PUBLIC_CACHE_CONTROL = "public, max-age=60, stale-while-revalidate=300";
+const CATEGORY_PRIVATE_CACHE_CONTROL = "private, no-store";
 
 export function invalidateCategoryCache() {
   traceCacheInvalidate("categories", () => {
@@ -114,7 +115,7 @@ app.openapi(getCategoriesRoute, async (c) => {
       categoriesAllCache && categoriesAllCache.expiresAt > now ? categoriesAllCache : null,
     );
     if (cached) {
-      c.header("Cache-Control", CATEGORY_RESPONSE_CACHE_CONTROL);
+      c.header("Cache-Control", CATEGORY_PRIVATE_CACHE_CONTROL);
       return c.json({ categories: cached.categories });
     }
   }
@@ -124,31 +125,32 @@ app.openapi(getCategoriesRoute, async (c) => {
       categoriesPublicCache && categoriesPublicCache.expiresAt > now ? categoriesPublicCache : null,
     );
     if (cached) {
-      c.header("Cache-Control", CATEGORY_RESPONSE_CACHE_CONTROL);
+      c.header("Cache-Control", CATEGORY_PUBLIC_CACHE_CONTROL);
       return c.json({ categories: cached.categories });
     }
   }
 
-  const rows = includeArchived
-    ? await db.select().from(category).orderBy(asc(category.name), asc(category.slug))
-    : await db
-        .select()
-        .from(category)
-        .where(eq(category.isActive, true))
-        .orderBy(asc(category.name), asc(category.slug));
+  const records = await db
+    .select()
+    .from(category)
+    .where(includeArchived ? undefined : eq(category.isActive, true))
+    .orderBy(asc(category.name), asc(category.slug));
 
-  if (includeArchived) {
-    traceCachePut("categories:all", () => {
-      categoriesAllCache = { categories: rows, expiresAt: now + CATEGORY_CACHE_TTL_MS };
-    });
-  } else {
-    traceCachePut("categories:public", () => {
-      categoriesPublicCache = { categories: rows, expiresAt: now + CATEGORY_CACHE_TTL_MS };
+  if (!isTest) {
+    traceCachePut(includeArchived ? "categories:all" : "categories:public", () => {
+      if (includeArchived) {
+        categoriesAllCache = { categories: records, expiresAt: now + CATEGORY_CACHE_TTL_MS };
+      } else {
+        categoriesPublicCache = { categories: records, expiresAt: now + CATEGORY_CACHE_TTL_MS };
+      }
     });
   }
 
-  c.header("Cache-Control", CATEGORY_RESPONSE_CACHE_CONTROL);
-  return c.json({ categories: rows });
+  c.header(
+    "Cache-Control",
+    includeArchived ? CATEGORY_PRIVATE_CACHE_CONTROL : CATEGORY_PUBLIC_CACHE_CONTROL,
+  );
+  return c.json({ categories: records });
 });
 
 app.openapi(createCategoryRoute, async (c) => {

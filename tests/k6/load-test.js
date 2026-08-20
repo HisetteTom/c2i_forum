@@ -16,8 +16,8 @@ export const options = {
 const BASE_URL = __ENV.TARGET_URL || "http://localhost:3000";
 
 export default function () {
-  group("Health & System Status", () => {
-    const res = http.get(`${BASE_URL}/api/health`);
+  group("Session Status", () => {
+    const res = http.get(`${BASE_URL}/api/forum/session`);
     check(res, {
       "status is 200": (r) => r.status === 200,
       "TTFB < 100ms": (r) => r.timings.waiting < 100,
