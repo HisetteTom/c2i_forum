@@ -152,6 +152,8 @@ export const TicketCard = memo(function TicketCard({
   );
 });
 
+const EMPTY_CATEGORIES: ForumCategory[] = [];
+
 export function TicketFeed({
   tickets,
   selectedTicketId,
@@ -162,7 +164,7 @@ export function TicketFeed({
   onStatusFilterChange,
   activeCategory = null,
   onCategoryChange = () => {},
-  categories = [],
+  categories = EMPTY_CATEGORIES,
   isLoading,
   error,
   currentPage = 1,
@@ -244,7 +246,7 @@ export function TicketFeed({
                     logTelemetry(`PREFETCH: PAGE [${currentPage - 1}]`);
                   }
                 }}
-                className="inline-flex items-center justify-center h-8 px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-all duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                className="inline-flex items-center justify-center h-8 px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               >
                 [{language === "fr" ? "PRÉC" : "PREV"}]
               </button>
@@ -262,7 +264,7 @@ export function TicketFeed({
                         logTelemetry(`PREFETCH: PAGE [${p}]`);
                       }}
                       className={cn(
-                        "min-w-[32px] h-8 px-2 border rounded font-mono text-xs font-bold transition-all duration-150 active:scale-[0.95] cursor-pointer",
+                        "min-w-[32px] h-8 px-2 border rounded font-mono text-xs font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.95] cursor-pointer",
                         isSelected
                           ? "bg-primary/20 border-primary text-primary"
                           : "bg-card border-border/60 hover:border-primary/50 hover:bg-muted/20 text-muted-foreground hover:text-foreground",
@@ -284,7 +286,7 @@ export function TicketFeed({
                     logTelemetry(`PREFETCH: PAGE [${currentPage + 1}]`);
                   }
                 }}
-                className="inline-flex items-center justify-center h-8 px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-all duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                className="inline-flex items-center justify-center h-8 px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               >
                 [{language === "fr" ? "SUIV" : "NEXT"}]
               </button>

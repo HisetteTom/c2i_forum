@@ -1,28 +1,68 @@
-import { copyFileSync, existsSync } from "node:fs";
+import { copyFileSync, existsSync, writeFileSync } from "node:fs";
 import { spawn } from "bun";
-import { Client } from "pg";
 import * as dotenv from "dotenv";
+import { Client } from "pg";
 
+// 1. Initialize root .env if missing
 if (!existsSync(".env") && existsSync(".env.example")) {
   copyFileSync(".env.example", ".env");
+  console.log("\x1b[32m%s\x1b[0m", "[Setup] Created .env from .env.example");
 }
 
-dotenv.config({ path: "apps/server/.env" });
+// 2. Load environment variables
 dotenv.config({ path: ".env" });
+dotenv.config({ path: "apps/server/.env" });
 
-const dbUrl = process.env.DATABASE_URL || "postgresql://postgres:password@127.0.0.1:5432/c2i_forum";
+const host = process.env.POSTGRES_HOST || "127.0.0.1";
+const port = process.env.POSTGRES_PORT || "5433";
+const user = process.env.POSTGRES_USER || "postgres";
+const password = process.env.POSTGRES_PASSWORD || "password";
+const dbName = process.env.POSTGRES_DB || "c2i_forum";
+const computedDbUrl = `postgresql://${user}:${encodeURIComponent(password)}@${host}:${port}/${dbName}`;
 
-async function runCommand(command: string, args: string[], cwd?: string) {
+const dbUrl = process.env.DATABASE_URL || computedDbUrl;
+process.env.DATABASE_URL = dbUrl;
+
+// 3. Ensure apps/server/.env exists and has required keys
+if (!existsSync("apps/server/.env")) {
+  const serverEnvContent = [
+    `BETTER_AUTH_SECRET=${process.env.BETTER_AUTH_SECRET || "QTQ6d9s0apzmhDXWaPHBRqyu1MgEoJPN"}`,
+    `BETTER_AUTH_URL=http://localhost:3000`,
+    `CORS_ORIGIN=http://localhost:3001`,
+    ``,
+    `RUSTFS_ENDPOINT=http://localhost:${process.env.RUSTFS_PORT || "9002"}`,
+    `RUSTFS_ACCESS_KEY=${process.env.RUSTFS_ACCESS_KEY || "replace-with-a-rustfs-access-key"}`,
+    `RUSTFS_SECRET_KEY=${process.env.RUSTFS_SECRET_KEY || "replace-with-a-rustfs-secret-key"}`,
+    `RUSTFS_BUCKET=${process.env.RUSTFS_BUCKET || "c2i-forum-images"}`,
+    ``,
+    `DATABASE_URL=${dbUrl}`,
+    ``,
+  ].join("\n");
+  writeFileSync("apps/server/.env", serverEnvContent);
+  console.log("\x1b[32m%s\x1b[0m", "[Setup] Created apps/server/.env");
+}
+
+// 4. Ensure apps/web/.env exists
+if (!existsSync("apps/web/.env")) {
+  const webEnvContent = [`VITE_SERVER_URL=http://localhost:3000`, ``].join("\n");
+  writeFileSync("apps/web/.env", webEnvContent);
+  console.log("\x1b[32m%s\x1b[0m", "[Setup] Created apps/web/.env");
+}
+
+async function runCommand(command: string, args: string[], envOverrides?: Record<string, string>) {
   console.log(`\x1b[34m%s\x1b[0m`, `> ${command} ${args.join(" ")}`);
   const proc = spawn([command, ...args], {
     stdout: "inherit",
     stderr: "inherit",
     stdin: "inherit",
-    cwd,
+    env: {
+      ...process.env,
+      ...envOverrides,
+    },
   });
   const exitCode = await proc.exited;
   if (exitCode !== 0) {
-    throw new Error(`Command ${command} failed with exit code ${exitCode}`);
+    throw new Error(`Command ${command} ${args.join(" ")} failed with exit code ${exitCode}`);
   }
 }
 
@@ -78,18 +118,20 @@ async function getComposeCommand(): Promise<{ command: string; args: string[] }>
   throw new Error("Neither Docker nor Podman compose capability was found in your PATH.");
 }
 
-async function waitForDb() {
-  console.log("\x1b[33m%s\x1b[0m", "Waiting for database to be ready...");
+async function waitForPostgres() {
+  console.log(
+    "\x1b[33m%s\x1b[0m",
+    `[PostgreSQL] Waiting for database at ${host}:${port}/${dbName}...`,
+  );
 
   const attempt = async (retries: number): Promise<void> => {
     let client: Client | null = null;
     try {
-      client = new Client({
-        connectionString: dbUrl,
-      });
+      client = new Client({ connectionString: dbUrl });
       await client.connect();
       await client.query("SELECT 1");
       await client.end();
+      console.log("\x1b[32m%s\x1b[0m", "[PostgreSQL] Database connection verified.");
     } catch (e) {
       if (client) {
         try {
@@ -97,10 +139,10 @@ async function waitForDb() {
         } catch {}
       }
       if (retries <= 0) {
-        console.error("Database connection error:", e);
-        throw new Error("Database connection timed out");
+        console.error("[PostgreSQL] Connection timed out:", e);
+        throw new Error("PostgreSQL connection timed out");
       }
-      console.log(`Retrying... (${retries} retries left)`);
+      console.log(`[PostgreSQL] Retrying connection... (${retries} retries left)`);
       await new Promise((resolve) => setTimeout(resolve, 2000));
       return attempt(retries - 1);
     }
@@ -109,32 +151,59 @@ async function waitForDb() {
   await attempt(15);
 }
 
+async function waitForRustfs() {
+  const rustfsPort = process.env.RUSTFS_PORT || "9002";
+  const healthUrl = `http://127.0.0.1:${rustfsPort}/health`;
+  console.log("\x1b[33m%s\x1b[0m", `[RustFS] Checking storage health at ${healthUrl}...`);
+
+  for (let i = 10; i >= 0; i--) {
+    try {
+      const res = await fetch(healthUrl);
+      if (res.ok || res.status === 200) {
+        console.log("\x1b[32m%s\x1b[0m", "[RustFS] Storage service is ready.");
+        return;
+      }
+    } catch {
+      // ignore until retry limit
+    }
+    if (i > 0) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+  }
+  console.log("\x1b[33m%s\x1b[0m", "[RustFS] Notice: Health probe timed out, continuing...");
+}
+
 async function main() {
-  console.log("\x1b[36m%s\x1b[0m", "Starting c2i_forum Database Setup...");
+  console.log("\x1b[36m%s\x1b[0m", "========================================");
+  console.log("\x1b[36m%s\x1b[0m", "  c2i_forum Full Environment Setup      ");
+  console.log("\x1b[36m%s\x1b[0m", "========================================");
 
   const composeCmd = await getComposeCommand();
   const engineName = composeCmd.command.includes("podman") ? "Podman" : "Docker";
 
-  console.log("\x1b[33m%s\x1b[0m", `Starting ${engineName} containers...`);
+  console.log(
+    "\x1b[33m%s\x1b[0m",
+    `[Compose] Starting ${engineName} services (postgres 18, rustfs)...`,
+  );
   await runCommand(composeCmd.command, [...composeCmd.args, "up", "postgres", "rustfs", "-d"]);
 
-  await waitForDb();
+  await waitForPostgres();
+  await waitForRustfs();
 
-  console.log("\x1b[33m%s\x1b[0m", "Applying database migrations...");
-  await runCommand("bun", ["run", "db:migrate"]);
+  console.log("\x1b[33m%s\x1b[0m", "[Migrations] Applying database migrations via Drizzle...");
+  await runCommand("bun", ["run", "db:migrate"], { DATABASE_URL: dbUrl });
 
-  console.log("\x1b[33m%s\x1b[0m", "Seeding database...");
-  await runCommand("bun", ["run", "db:seed"]);
+  console.log("\x1b[33m%s\x1b[0m", "[Seed] Seeding database with initial categories and data...");
+  await runCommand("bun", ["run", "db:seed"], { DATABASE_URL: dbUrl });
 
-  console.log(
-    "\x1b[32m%s\x1b[0m",
-    "\nSetup complete! You can now run 'bun run dev' to start the application.",
-  );
+  console.log("\x1b[32m%s\x1b[0m", "========================================");
+  console.log("\x1b[32m%s\x1b[0m", " Setup complete! Run 'bun run dev' to start all dev servers.");
+  console.log("\x1b[32m%s\x1b[0m", "========================================");
   process.exit(0);
 }
 
 main().catch((err) => {
-  console.error("\x1b[31m%s\x1b[0m", "Setup failed:");
+  console.error("\x1b[31m%s\x1b[0m", "\nSetup failed:");
   console.error(err);
   process.exit(1);
 });

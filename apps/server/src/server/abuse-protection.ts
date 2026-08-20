@@ -82,6 +82,32 @@ export function abuseProtection(policyName: AbuseRatePolicy): MiddlewareHandler 
   };
 }
 
+export const RATE_LIMIT_PRUNE_INTERVAL_MS = 5 * 60 * 1000;
+export const RATE_LIMIT_MAX_WINDOW_MS = 15 * 60 * 1000;
+
+export function pruneExpiredRateEntries(
+  now = Date.now(),
+  maxWindowMs = RATE_LIMIT_MAX_WINDOW_MS,
+): number {
+  let prunedCount = 0;
+  for (const [key, entry] of rateLedger.entries()) {
+    if (now - entry.startedAt >= maxWindowMs) {
+      rateLedger.delete(key);
+      prunedCount += 1;
+    }
+  }
+  return prunedCount;
+}
+
+const ratePruneTimer = setInterval(() => {
+  pruneExpiredRateEntries();
+}, RATE_LIMIT_PRUNE_INTERVAL_MS);
+ratePruneTimer.unref?.();
+
+export function getRateLedgerSize(): number {
+  return rateLedger.size;
+}
+
 export function resetAbuseProtection() {
   rateLedger.clear();
 }

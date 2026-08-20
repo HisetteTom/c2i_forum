@@ -4,6 +4,7 @@ import { comment } from "@c2i_forum/db/schema/comment";
 import { category } from "@c2i_forum/db/schema/category";
 import { user } from "@c2i_forum/db/schema/auth";
 import { and, asc, eq, ne, or, sql } from "drizzle-orm";
+import type { z } from "zod";
 import {
   findAttachedCommentImagesByCommentId,
   findAttachedTicketImages,
@@ -12,9 +13,9 @@ import {
 import { commentCursorSchema, ticketCursorSchema } from "./schemas";
 
 export type { SerializedImage } from "./image-service";
-
 export type TicketRecord = typeof ticket.$inferSelect;
 export type CommentRecord = typeof comment.$inferSelect;
+
 export type SerializedComment = {
   id: string;
   body: string;
@@ -28,56 +29,48 @@ export type SerializedComment = {
   author: { name: string; role: string };
   images: SerializedImage[];
 };
-export function serializeComment(record: {
+
+export function serializeComment({
+  comment: c,
+  author,
+  isAuthor = false,
+}: {
   comment: CommentRecord;
   author: { name: string; role: string };
   isAuthor?: boolean;
 }): SerializedComment {
   return {
-    id: record.comment.id,
-    body: record.comment.isRedacted ? "[REDACTED]" : record.comment.body,
-    moderationStatus: record.comment.moderationStatus,
-    moderationMessage: record.comment.moderationMessage,
-    isSolution: record.comment.isSolution,
-    isRedacted: record.comment.isRedacted,
-    isAuthor: record.isAuthor ?? false,
-    createdAt: record.comment.createdAt,
-    updatedAt: record.comment.updatedAt,
-    author: record.author,
+    id: c.id,
+    body: c.isRedacted ? "[REDACTED]" : c.body,
+    moderationStatus: c.moderationStatus,
+    moderationMessage: c.moderationMessage,
+    isSolution: c.isSolution,
+    isRedacted: c.isRedacted,
+    isAuthor,
+    createdAt: c.createdAt,
+    updatedAt: c.updatedAt,
+    author,
     images: [],
   };
 }
 
-import type { z } from "zod";
-
-function encodeCursor<T>(data: T): string {
-  return Buffer.from(JSON.stringify(data)).toString("base64url");
-}
-
-function decodeCursor<T>(value: string, schema: z.ZodType<T>): T | null {
+const encodeCursor = <T>(data: T) => Buffer.from(JSON.stringify(data)).toString("base64url");
+const decodeCursor = <T>(val: string, schema: z.ZodType<T>): T | null => {
   try {
-    const parsed = schema.safeParse(JSON.parse(Buffer.from(value, "base64url").toString("utf8")));
-    return parsed.success ? parsed.data : null;
+    const res = schema.safeParse(JSON.parse(Buffer.from(val, "base64url").toString()));
+    return res.success ? res.data : null;
   } catch {
     return null;
   }
-}
+};
 
-export function encodeTicketCursor(record: Pick<TicketRecord, "updatedAt" | "id">) {
-  return encodeCursor({ updatedAt: record.updatedAt.toISOString(), id: record.id });
-}
+export const encodeTicketCursor = (r: Pick<TicketRecord, "updatedAt" | "id">) =>
+  encodeCursor({ updatedAt: r.updatedAt.toISOString(), id: r.id });
+export const decodeTicketCursor = (val: string) => decodeCursor(val, ticketCursorSchema);
 
-export function decodeTicketCursor(value: string) {
-  return decodeCursor(value, ticketCursorSchema);
-}
-
-export function encodeCommentCursor(record: { cursorCreatedAt: string; id: string }) {
-  return encodeCursor({ createdAt: record.cursorCreatedAt, id: record.id });
-}
-
-export function decodeCommentCursor(value: string) {
-  return decodeCursor(value, commentCursorSchema);
-}
+export const encodeCommentCursor = (r: { cursorCreatedAt: string; id: string }) =>
+  encodeCursor({ createdAt: r.cursorCreatedAt, id: r.id });
+export const decodeCommentCursor = (val: string) => decodeCursor(val, commentCursorSchema);
 
 const markdownImagePattern = /!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])/gi;
 
@@ -106,11 +99,10 @@ export function serializeTicket(
   },
   options?: { isList?: boolean },
 ) {
-  const excerpt = markdownExcerpt(record.ticket.body).slice(0, 300);
   const base = {
     id: record.ticket.id,
     title: record.ticket.title,
-    bodyExcerpt: excerpt,
+    bodyExcerpt: markdownExcerpt(record.ticket.body).slice(0, 300),
     status: record.ticket.status,
     assigneeId: record.ticket.assigneeId,
     moderationMessage: record.ticket.moderationMessage,
@@ -127,14 +119,7 @@ export function serializeTicket(
     commentsNextCursor: record.commentsNextCursor ?? null,
   };
 
-  if (options?.isList) {
-    return base;
-  }
-
-  return {
-    ...base,
-    body: record.ticket.body,
-  };
+  return options?.isList ? base : { ...base, body: record.ticket.body };
 }
 
 export const ticketSelection = {
@@ -152,10 +137,7 @@ export const ticketSelection = {
     createdAt: ticket.createdAt,
     updatedAt: ticket.updatedAt,
   },
-  author: {
-    name: user.name,
-    role: user.role,
-  },
+  author: { name: user.name, role: user.role },
   category: {
     id: category.id,
     name: category.name,
@@ -163,12 +145,9 @@ export const ticketSelection = {
     description: category.description,
     icon: category.icon,
   },
-  repliesCount: sql<number>`(
-    SELECT count(*)::int
-    FROM ${comment}
-    WHERE ${comment.ticketId} = ${ticket.id}
-  )`,
+  repliesCount: sql<number>`(SELECT count(*)::int FROM ${comment} WHERE ${comment.ticketId} = ${ticket.id})`,
 };
+
 export const commentSelection = {
   comment: {
     id: comment.id,
@@ -182,11 +161,9 @@ export const commentSelection = {
     createdAt: comment.createdAt,
     updatedAt: comment.updatedAt,
   },
-  author: {
-    name: user.name,
-    role: user.role,
-  },
+  author: { name: user.name, role: user.role },
 };
+
 export async function findVisibleTicket(
   id: string,
   viewerId: string,
@@ -237,6 +214,7 @@ export async function findVisibleTicket(
       )!,
     );
   }
+
   const comments = await db
     .select({
       ...commentSelection,
@@ -248,15 +226,17 @@ export async function findVisibleTicket(
     .orderBy(asc(comment.createdAt), asc(comment.id))
     .limit(51);
 
-  const hasNextCommentsPage = comments.length > 50;
-  if (hasNextCommentsPage) comments.pop();
+  const hasNext = comments.length > 50;
+  if (hasNext) comments.pop();
   const lastComment = comments.at(-1);
 
   const visibleCommentIds: string[] = [];
-  for (const record of comments) {
-    if (!record.comment.isRedacted) visibleCommentIds.push(record.comment.id);
+  for (const c of comments) {
+    if (!c.comment.isRedacted) {
+      visibleCommentIds.push(c.comment.id);
+    }
   }
-  const [commentImagesByCommentId, ticketImages] = await Promise.all([
+  const [commentImages, ticketImages] = await Promise.all([
     findAttachedCommentImagesByCommentId(visibleCommentIds),
     findAttachedTicketImages(id),
   ]);
@@ -265,13 +245,11 @@ export async function findVisibleTicket(
     ...row,
     comments: comments.map((record) => ({
       ...serializeComment({ ...record, isAuthor: record.comment.authorId === viewerId }),
-      images: record.comment.isRedacted
-        ? []
-        : (commentImagesByCommentId.get(record.comment.id) ?? []),
+      images: record.comment.isRedacted ? [] : (commentImages.get(record.comment.id) ?? []),
     })),
     images: ticketImages,
     commentsNextCursor:
-      hasNextCommentsPage && lastComment
+      hasNext && lastComment
         ? encodeCommentCursor({
             cursorCreatedAt: lastComment.cursorCreatedAt,
             id: lastComment.comment.id,

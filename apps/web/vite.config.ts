@@ -12,6 +12,14 @@ export default defineConfig({
       "/api": "http://localhost:3000",
     },
   },
+  preview: {
+    port: 3001,
+    proxy: {
+      "/ui": "http://localhost:3000",
+      "/doc": "http://localhost:3000",
+      "/api": "http://localhost:3000",
+    },
+  },
   resolve: {
     tsconfigPaths: true,
   },

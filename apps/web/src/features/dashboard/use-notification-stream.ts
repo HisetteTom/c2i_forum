@@ -19,7 +19,7 @@ export function useNotificationStream({
     const streamUrl = new URL("/api/notifications/stream", env.VITE_SERVER_URL).toString();
     const eventSource = new EventSource(streamUrl, { withCredentials: true });
 
-    eventSource.addEventListener("notification", (event) => {
+    const handleNotification = (event: MessageEvent) => {
       try {
         // SAFETY: Notification SSE stream emits JSON-encoded ForumNotification objects.
         const item = JSON.parse(event.data) as ForumNotification;
@@ -38,9 +38,12 @@ export function useNotificationStream({
       } catch (err) {
         console.error("Failed to parse notification event", err);
       }
-    });
+    };
+
+    eventSource.addEventListener("notification", handleNotification);
 
     return () => {
+      eventSource.removeEventListener("notification", handleNotification);
       eventSource.close();
     };
   }, [enabled, onSelectTicket, queryClient]);

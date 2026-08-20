@@ -48,6 +48,8 @@
     "db:generate": "vp run --filter @c2i_forum/db db:generate",
     "db:migrate": "vp run --filter @c2i_forum/db db:migrate",
     "db:seed": "bun run scripts/seed.ts",
+    "simulate": "bun run scripts/simulate.ts",
+    "stress": "bun run scripts/stress.ts",
     "db:start": "docker compose up -d postgres",
     "db:watch": "docker compose up postgres",
     "db:stop": "docker compose stop postgres",
@@ -56,6 +58,10 @@
     "docker:up": "docker compose up -d --build",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
+    "monitoring:up": "docker compose -f docker-compose.monitoring.yml up -d",
+    "monitoring:stop": "docker compose -f docker-compose.monitoring.yml stop",
+    "monitoring:down": "docker compose -f docker-compose.monitoring.yml down",
+    "monitoring:logs": "docker compose -f docker-compose.monitoring.yml logs -f",
     "env:encrypt:production": "dotenvx encrypt -f .env.production",
     "docker:up:production": "dotenvx run -f .env.production -- docker compose up -d --build",
     "docker:down:production": "dotenvx run -f .env.production -- docker compose down",
@@ -64,10 +70,6 @@
     "loc:test": "bunx sloc apps/ --exclude \"node_modules|dist|build|\\.next|\\.expo\"",
     "loc:test:file": "bunx cloc apps/ --exclude-dir=node_modules,dist,build,.next,.expo --timeout 0 --by-file",
     "prepare": "husky"
-  },
-  "dependencies": {
-    "dotenv": "^17.4.2",
-    "drizzle-orm": "^0.45.2"
   },
   "devDependencies": {
     "@c2i_forum/config": "workspace:*",

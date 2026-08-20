@@ -23,6 +23,11 @@ services:
       retries: 5
       start_period: 10s
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
 
   server:
     build:
@@ -59,6 +64,11 @@ services:
       retries: 10
       start_period: 30s
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
 
   postgres:
     image: postgres:18.4-alpine3.24
@@ -70,13 +80,18 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - c2i_forum_postgres_data:/var/lib/
+      - c2i_forum_postgres_data:/var/lib
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d c2i_forum"]
       interval: 10s
       timeout: 5s
       retries: 5
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
 
   rustfs:
     image: rustfs/rustfs:latest
@@ -97,6 +112,11 @@ services:
       retries: 10
       start_period: 10s
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
 
 volumes:
   c2i_forum_postgres_data:

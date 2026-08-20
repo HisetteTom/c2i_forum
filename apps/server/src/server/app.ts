@@ -10,7 +10,10 @@ import { cors } from "hono/cors";
 import { requireForumSession, type AppVariables } from "./session";
 import { cleanupQuarantinedImages } from "./image-service";
 import { abuseProtection } from "./abuse-protection";
+import { initSentry, captureException, sentryTracingMiddleware } from "./sentry";
+import { metricsMiddleware } from "./metrics";
 
+initSentry();
 initLogger({ env: { service: "c2i_forum-server" } });
 // SAFETY: BetterAuth instance from @c2i_forum/auth conforms to evlog BetterAuthInstance interface.
 const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
@@ -18,6 +21,18 @@ const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
   maskEmail: true,
 });
 export const app = new OpenAPIHono<{ Variables: AppVariables }>();
+
+app.onError((err, c) => {
+  captureException(err);
+  console.error("Unhandled error:", err);
+  return c.json(
+    { error: { code: "INTERNAL_SERVER_ERROR", message: "Internal server error" } },
+    500,
+  );
+});
+
+app.use(sentryTracingMiddleware);
+app.use(metricsMiddleware);
 app.use(evlog());
 app.use("*", async (c, next) => {
   await identifyUser(c.get("log"), c.req.raw.headers, c.req.path);
@@ -28,7 +43,7 @@ app.use(
   cors({
     origin: env.CORS_ORIGIN,
     allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization"],
+    allowHeaders: ["Content-Type", "Authorization", "sentry-trace", "baggage", "X-Requested-With"],
     credentials: true,
   }),
 );

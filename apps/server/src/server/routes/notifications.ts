@@ -5,6 +5,13 @@ import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { createRoute, z } from "@hono/zod-openapi";
 import { streamSSE } from "hono/streaming";
 import { notificationBus } from "../notification-bus";
+import {
+  activeNotificationStreams,
+  closeAllNotificationStreams,
+  getActiveNotificationStreamsCount,
+} from "../notification-streams";
+
+export { closeAllNotificationStreams, getActiveNotificationStreamsCount };
 
 const getNotificationsRoute = createRoute({
   method: "get",
@@ -158,12 +165,32 @@ app.get("/api/notifications/stream", async (c) => {
   const recipientId = session.user.id;
 
   return streamSSE(c, async (stream) => {
+    let isClosed = false;
+    let unsubscribe: (() => void) | undefined;
+    let pingInterval: ReturnType<typeof setInterval> | undefined;
+
+    const cleanup = () => {
+      if (isClosed) return;
+      isClosed = true;
+      if (unsubscribe) unsubscribe();
+      if (pingInterval) clearInterval(pingInterval);
+      activeNotificationStreams.delete(cleanup);
+      try {
+        void stream.close();
+      } catch {
+        // Stream may already be closed
+      }
+    };
+
+    activeNotificationStreams.add(cleanup);
+    stream.onAbort(cleanup);
+
     await stream.writeSSE({
       event: "connected",
       data: JSON.stringify({ userId: recipientId }),
     });
 
-    const unsubscribe = notificationBus.subscribeUser(recipientId, async (data) => {
+    unsubscribe = notificationBus.subscribeUser(recipientId, async (data) => {
       try {
         await stream.writeSSE({
           event: "notification",
@@ -178,25 +205,20 @@ app.get("/api/notifications/stream", async (c) => {
           }),
         });
       } catch {
-        // Stream closed
+        cleanup();
       }
     });
 
-    const pingInterval = setInterval(async () => {
+    pingInterval = setInterval(async () => {
       try {
         await stream.writeSSE({
           event: "ping",
           data: "{}",
         });
       } catch {
-        clearInterval(pingInterval);
+        cleanup();
       }
     }, 25000);
-
-    stream.onAbort(() => {
-      unsubscribe();
-      clearInterval(pingInterval);
-    });
 
     await new Promise<void>((resolve) => {
       stream.onAbort(resolve);

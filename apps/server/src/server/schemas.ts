@@ -1,4 +1,4 @@
-import { extractImageReferences, isAllowedImageType, MAX_IMAGE_BYTES } from "../images";
+import { extractImageReferences, isAllowedImageType, MAX_IMAGE_BYTES } from "./image-service";
 import { reportReasonValues } from "@c2i_forum/db/schema/report";
 import { ticketStatusValues, type TicketStatus } from "@c2i_forum/db/schema/ticket";
 import { userRoleValues } from "@c2i_forum/db/schema/auth";

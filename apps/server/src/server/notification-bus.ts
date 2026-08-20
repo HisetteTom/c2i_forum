@@ -1,4 +1,3 @@
-import { EventEmitter } from "node:events";
 import type { NotificationType } from "@c2i_forum/db/schema/notification";
 
 export interface NotificationPayload {
@@ -11,24 +10,20 @@ export interface NotificationPayload {
   createdAt: Date;
 }
 
-class NotificationBus extends EventEmitter {
-  constructor() {
-    super();
-    // Allow large numbers of concurrent SSE connections without warning
-    this.setMaxListeners(1000);
-  }
+type Listener = (payload: NotificationPayload) => void;
+const subscribers = new Map<string, Set<Listener>>();
 
+export const notificationBus = {
   emitNotification(payload: NotificationPayload): void {
-    this.emit(`user:${payload.recipientId}`, payload);
-  }
-
-  subscribeUser(recipientId: string, callback: (payload: NotificationPayload) => void): () => void {
-    const channel = `user:${recipientId}`;
-    this.on(channel, callback);
+    subscribers.get(payload.recipientId)?.forEach((cb) => cb(payload));
+  },
+  subscribeUser(recipientId: string, callback: Listener): () => void {
+    const list = subscribers.get(recipientId) ?? new Set();
+    list.add(callback);
+    subscribers.set(recipientId, list);
     return () => {
-      this.off(channel, callback);
+      list.delete(callback);
+      if (list.size === 0) subscribers.delete(recipientId);
     };
-  }
-}
-
-export const notificationBus = new NotificationBus();
+  },
+};

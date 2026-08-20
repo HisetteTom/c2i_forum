@@ -3,6 +3,7 @@ import { db } from "@c2i_forum/db";
 import { category } from "@c2i_forum/db/schema/category";
 import { asc, eq } from "drizzle-orm";
 import { categoryCreateSchema, categorySlugPattern, categoryUpdateSchema } from "../schemas";
+import { traceCacheGet, traceCachePut, traceCacheInvalidate } from "../sentry";
 
 const staffRequiredError = {
   error: { code: "FORBIDDEN", message: "Staff access required" },
@@ -24,8 +25,10 @@ const CATEGORY_CACHE_TTL_MS = 5 * 60 * 1000;
 const CATEGORY_RESPONSE_CACHE_CONTROL = "private, no-store";
 
 export function invalidateCategoryCache() {
-  categoriesPublicCache = null;
-  categoriesAllCache = null;
+  traceCacheInvalidate("categories", () => {
+    categoriesPublicCache = null;
+    categoriesAllCache = null;
+  });
 }
 
 import { createRoute, z } from "@hono/zod-openapi";
@@ -105,18 +108,25 @@ app.openapi(getCategoriesRoute, async (c) => {
 
   const now = Date.now();
   const isTest = process.env.NODE_ENV === "test";
-  if (!isTest && includeArchived && categoriesAllCache && categoriesAllCache.expiresAt > now) {
-    c.header("Cache-Control", CATEGORY_RESPONSE_CACHE_CONTROL);
-    return c.json({ categories: categoriesAllCache.categories });
+
+  if (!isTest && includeArchived) {
+    const cached = traceCacheGet("categories:all", () =>
+      categoriesAllCache && categoriesAllCache.expiresAt > now ? categoriesAllCache : null,
+    );
+    if (cached) {
+      c.header("Cache-Control", CATEGORY_RESPONSE_CACHE_CONTROL);
+      return c.json({ categories: cached.categories });
+    }
   }
-  if (
-    !isTest &&
-    !includeArchived &&
-    categoriesPublicCache &&
-    categoriesPublicCache.expiresAt > now
-  ) {
-    c.header("Cache-Control", CATEGORY_RESPONSE_CACHE_CONTROL);
-    return c.json({ categories: categoriesPublicCache.categories });
+
+  if (!isTest && !includeArchived) {
+    const cached = traceCacheGet("categories:public", () =>
+      categoriesPublicCache && categoriesPublicCache.expiresAt > now ? categoriesPublicCache : null,
+    );
+    if (cached) {
+      c.header("Cache-Control", CATEGORY_RESPONSE_CACHE_CONTROL);
+      return c.json({ categories: cached.categories });
+    }
   }
 
   const rows = includeArchived
@@ -128,9 +138,13 @@ app.openapi(getCategoriesRoute, async (c) => {
         .orderBy(asc(category.name), asc(category.slug));
 
   if (includeArchived) {
-    categoriesAllCache = { categories: rows, expiresAt: now + CATEGORY_CACHE_TTL_MS };
+    traceCachePut("categories:all", () => {
+      categoriesAllCache = { categories: rows, expiresAt: now + CATEGORY_CACHE_TTL_MS };
+    });
   } else {
-    categoriesPublicCache = { categories: rows, expiresAt: now + CATEGORY_CACHE_TTL_MS };
+    traceCachePut("categories:public", () => {
+      categoriesPublicCache = { categories: rows, expiresAt: now + CATEGORY_CACHE_TTL_MS };
+    });
   }
 
   c.header("Cache-Control", CATEGORY_RESPONSE_CACHE_CONTROL);

@@ -29,7 +29,7 @@ export function TicketCardSkeleton() {
   );
 }
 
-export function TicketFeedFilterBarSkeleton() {
+function TicketFeedFilterBarSkeleton() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
@@ -49,7 +49,7 @@ export function TicketFeedFilterBarSkeleton() {
   );
 }
 
-export function TicketFeedSkeleton({ cardCount = 5 }: { cardCount?: number }) {
+function TicketFeedSkeleton({ cardCount = 5 }: { cardCount?: number }) {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div className="p-2 sm:p-4 border-b border-border bg-card/15">

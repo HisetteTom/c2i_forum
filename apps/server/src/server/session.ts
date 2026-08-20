@@ -2,6 +2,7 @@ import { auth, type AuthSession } from "@c2i_forum/auth";
 import { report } from "@c2i_forum/db/schema/report";
 import type { EvlogVariables } from "evlog/hono";
 import type { MiddlewareHandler } from "hono";
+import { setUser } from "./sentry";
 
 export type ForumSession = Omit<AuthSession, "user"> & {
   user: Omit<AuthSession["user"], "role"> & { role: string };
@@ -35,7 +36,14 @@ export const requireForumSession: MiddlewareHandler<{ Variables: AppVariables }>
     return c.json({ error: { code: "UNAUTHORIZED", message: "Authentication required" } }, 401);
   }
   // SAFETY: The database guarantees user role is populated on authenticated session objects.
-  c.set("forumSession", session as ForumSession);
+  const forumSession = session as ForumSession;
+  c.set("forumSession", forumSession);
+  setUser({
+    id: forumSession.user.id,
+    email: forumSession.user.email,
+    username: forumSession.user.name,
+    role: forumSession.user.role,
+  });
   await next();
 };
 

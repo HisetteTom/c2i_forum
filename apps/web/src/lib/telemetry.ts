@@ -47,14 +47,23 @@ async function ping() {
       credentials: "include",
       signal: AbortSignal.timeout(3000),
     });
-    // SAFETY: The /readyz endpoint returns a JSON payload with an optional status field.
-    const data = (await res.json()) as { status?: string };
-    state = {
-      ...state,
-      isOnline: res.ok,
-      dbConnected: data?.status === "ready",
-      latencyMs: Math.round(performance.now() - start),
-    };
+    if (!res.ok) {
+      state = {
+        ...state,
+        isOnline: false,
+        dbConnected: false,
+        latencyMs: Math.round(performance.now() - start),
+      };
+    } else {
+      // SAFETY: The /readyz endpoint returns a JSON payload with an optional status field.
+      const data = (await res.json()) as { status?: string };
+      state = {
+        ...state,
+        isOnline: true,
+        dbConnected: data?.status === "ready",
+        latencyMs: Math.round(performance.now() - start),
+      };
+    }
   } catch {
     state = { ...state, isOnline: false, dbConnected: false, latencyMs: null };
   }

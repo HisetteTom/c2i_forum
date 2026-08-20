@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import app from "../index";
 import { shouldHoldContent } from "../server/abuse-config";
+import {
+  getRateLedgerSize,
+  pruneExpiredRateEntries,
+  RATE_LIMIT_MAX_WINDOW_MS,
+  resetAbuseProtection,
+} from "../server/abuse-protection";
 import { db, headers, signUp, cookieFrom, resetDatabase } from "./test-utils";
 import { createCategory, createStaffCookie } from "./ticket-fixtures";
 
@@ -103,5 +109,23 @@ describe("local abuse protection", () => {
     expect(firstComment.status).toBe(201);
     expect(secondComment.status).toBe(409);
     expect(distinctComment.status).toBe(201);
+  });
+
+  test("prunes expired rate-limit ledger entries older than max retention window", async () => {
+    resetAbuseProtection();
+    const response = await signUp("prune-test@junia.com");
+    expect(response.status).toBe(200);
+    expect(getRateLedgerSize()).toBeGreaterThan(0);
+
+    // Prune with current time should not evict fresh entry
+    const prunedNow = pruneExpiredRateEntries(Date.now());
+    expect(prunedNow).toBe(0);
+    expect(getRateLedgerSize()).toBeGreaterThan(0);
+
+    // Prune with time past the 15-minute window should evict the entry
+    const futureTime = Date.now() + RATE_LIMIT_MAX_WINDOW_MS + 1000;
+    const prunedFuture = pruneExpiredRateEntries(futureTime);
+    expect(prunedFuture).toBeGreaterThan(0);
+    expect(getRateLedgerSize()).toBe(0);
   });
 });

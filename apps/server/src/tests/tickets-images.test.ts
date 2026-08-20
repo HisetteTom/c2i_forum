@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import app from "../index";
-import { db, sql, headers, origin, signUp, cookieFrom } from "./test-utils";
+import { db, sql, headers, origin, signUp, cookieFrom, resetDatabase } from "./test-utils";
 import { createStaffCookie, createCategory } from "./ticket-fixtures";
 import sharp from "sharp";
-import { getImageStorage, setImageStorageForTests } from "../images";
-import { resetDatabase } from "./test-utils";
+import { getImageStorage, setImageStorageForTests } from "../server/image-service";
 
 beforeEach(resetDatabase);
 describe("ticket discovery", () => {

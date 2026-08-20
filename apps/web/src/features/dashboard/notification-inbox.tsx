@@ -188,18 +188,21 @@ export function NotificationInbox({
               return (
                 <div
                   key={item.id}
-                  onClick={() => {
-                    if (isUnread) void handleMarkRead(item.id);
-                    if (item.ticketId && onSelectTicket) onSelectTicket(item.ticketId);
-                  }}
                   className={cn(
-                    "group relative flex items-start justify-between gap-3 p-3.5 border rounded-xs text-left transition-[background-color,border-color,box-shadow,transform] duration-200 cursor-pointer active:scale-[0.99]",
+                    "group relative flex items-start justify-between gap-3 p-3.5 border rounded-xs text-left transition-[background-color,border-color,box-shadow] duration-200",
                     isUnread
-                      ? "border-primary/60 bg-primary/10 text-foreground hover:bg-primary/15 hover:border-primary shadow-[0_0_12px_rgba(245,169,127,0.1)]"
-                      : "border-border/50 bg-card/20 text-muted-foreground hover:bg-card/35 hover:text-foreground hover:border-border",
+                      ? "border-primary/60 bg-primary/10 text-foreground shadow-[0_0_12px_rgba(245,169,127,0.1)]"
+                      : "border-border/50 bg-card/20 text-muted-foreground",
                   )}
                 >
-                  <div className="space-y-1 min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isUnread) void handleMarkRead(item.id);
+                      if (item.ticketId && onSelectTicket) onSelectTicket(item.ticketId);
+                    }}
+                    className="space-y-1 min-w-0 flex-1 text-left cursor-pointer outline-none rounded-xs focus-visible:ring-1 focus-visible:ring-primary"
+                  >
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={cn(
@@ -232,7 +235,7 @@ export function NotificationInbox({
                       <HudClock className="size-3" />
                       <time>{new Date(item.createdAt).toLocaleString()}</time>
                     </div>
-                  </div>
+                  </button>
 
                   {/* Item Actions */}
                   <div className="flex items-center gap-1.5 shrink-0 self-center">
@@ -240,8 +243,7 @@ export function NotificationInbox({
                       <button
                         type="button"
                         title="Mark as read"
-                        onClick={(e) => {
-                          e.stopPropagation();
+                        onClick={() => {
                           void handleMarkRead(item.id);
                         }}
                         className="p-1.5 border border-border/50 hover:border-primary/60 hover:bg-primary/20 text-primary rounded-xs transition-[background-color,border-color] duration-150 cursor-pointer"

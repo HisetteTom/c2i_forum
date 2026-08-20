@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import sharp from "sharp";
 import {
+  extractImageReferences,
+  getActiveSharpCount,
   getImageStorage,
+  getSharpQueueLength,
   imageObjectKey,
   isAllowedImageType,
+  MAX_CONCURRENT_SHARP,
   setImageStorageForTests,
   validateAndSanitizeImage,
-} from "../images";
-import { extractImageReferences } from "../images";
+  withSharpThrottle,
+} from "../server/image-service";
 
 beforeEach(() => setImageStorageForTests());
 
@@ -104,5 +108,26 @@ describe("image primitives", () => {
         "image/svg+xml",
       ),
     ).rejects.toThrow("not allowed");
+  });
+
+  test("throttles concurrent sharp executions to max 4", async () => {
+    let maxSeenConcurrent = 0;
+    const taskCount = 10;
+    const taskPromises = Array.from({ length: taskCount }, async () => {
+      return withSharpThrottle(async () => {
+        const current = getActiveSharpCount();
+        if (current > maxSeenConcurrent) {
+          maxSeenConcurrent = current;
+        }
+        expect(current).toBeLessThanOrEqual(MAX_CONCURRENT_SHARP);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        return current;
+      });
+    });
+
+    await Promise.all(taskPromises);
+    expect(maxSeenConcurrent).toBe(MAX_CONCURRENT_SHARP);
+    expect(getActiveSharpCount()).toBe(0);
+    expect(getSharpQueueLength()).toBe(0);
   });
 });

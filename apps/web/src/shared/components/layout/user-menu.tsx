@@ -42,7 +42,7 @@ export default function UserMenu({ session }: { session: AuthSessionData | undef
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "group relative inline-flex items-center justify-between gap-2 h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-all duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
+          "group relative inline-flex items-center justify-between gap-2 h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
           "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",
         )}
       >
@@ -56,7 +56,7 @@ export default function UserMenu({ session }: { session: AuthSessionData | undef
       <DropdownMenuContent
         align="end"
         sideOffset={6}
-        className="w-auto min-w-[260px] sm:min-w-[280px] max-w-[calc(100vw-32px)] font-mono text-xs bg-card/95 backdrop-blur-xl border border-border/80 p-1.5 shadow-lg rounded-md animate-in fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 duration-200 overflow-x-hidden"
+        className="w-auto min-w-[260px] sm:min-w-[280px] max-w-[calc(100vw-32px)] font-mono text-xs bg-card/95 backdrop-blur-xl border border-border/80 p-1.5 shadow-lg rounded-md overflow-x-hidden"
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel className="text-[10px] font-bold text-primary px-2.5 py-1 tracking-wider uppercase">
@@ -86,7 +86,7 @@ export default function UserMenu({ session }: { session: AuthSessionData | undef
 
           <DropdownMenuItem
             variant="destructive"
-            className="flex items-center justify-between px-2.5 py-2 rounded-sm cursor-pointer transition-all duration-150 group text-destructive hover:bg-destructive/15 hover:text-destructive hover:translate-x-1 font-semibold"
+            className="flex items-center justify-between px-2.5 py-2 rounded-sm cursor-pointer transition-[color,background-color,transform] duration-150 group text-destructive hover:bg-destructive/15 hover:text-destructive hover:translate-x-1 font-semibold"
             onClick={() => {
               authClient.signOut({
                 fetchOptions: {

@@ -2,7 +2,7 @@ import { db } from "@c2i_forum/db";
 import { sql } from "drizzle-orm";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 export { db, sql, ticket };
-import { setImageStorageForTests } from "../images";
+import { setImageStorageForTests } from "../server/image-service";
 import { resetAbuseProtection } from "../server/abuse-protection";
 import app from "../index";
 
@@ -31,7 +31,7 @@ export async function resetDatabase() {
   setImageStorageForTests();
   await db.execute(
     sql.raw(
-      'TRUNCATE TABLE "moderation_audit", "report", "image", "comment", "ticket", "category", "session", "account", "user", "verification" CASCADE',
+      'TRUNCATE TABLE "notification", "moderation_audit", "report", "image", "comment", "ticket", "category", "session", "account", "user", "verification" CASCADE',
     ),
   );
 }
