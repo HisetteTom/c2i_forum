@@ -23,6 +23,29 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules/@sentry")) {
+            return "vendor-sentry";
+          }
+          if (id.includes("node_modules/@phosphor-icons")) {
+            return "vendor-icons";
+          }
+          if (id.includes("node_modules/@base-ui")) {
+            return "vendor-ui";
+          }
+          if (
+            id.includes("node_modules/@tanstack/react-router") ||
+            id.includes("node_modules/@tanstack/react-query")
+          ) {
+            return "vendor-router";
+          }
+        },
+      },
+    },
+  },
   plugins: [
     tailwindcss(),
     tanstackRouter({

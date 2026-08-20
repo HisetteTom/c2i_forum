@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { env } from "@c2i_forum/env/web";
 import { useI18n } from "@/lib/i18n";
@@ -64,45 +64,62 @@ export function useTicketWorkspace({
     return () => window.clearTimeout(timeout);
   }, [searchQuery]);
   // ponytail: sync active navigation to router search params
-  const selectNavigation = (nav: string) => {
-    setActiveNav(nav);
-    setCurrentPage(1);
-    setSelectedTicketId(null);
-    void navigate({
-      to: "/dashboard",
-      search: { nav },
-      replace: true,
+  const selectNavigation = useCallback(
+    (nav: string) => {
+      startTransition(() => {
+        setActiveNav(nav);
+        setCurrentPage(1);
+        setSelectedTicketId(null);
+      });
+      void navigate({
+        to: "/dashboard",
+        search: { nav },
+        replace: true,
+      });
+    },
+    [navigate],
+  );
+  const selectCategory = useCallback((category: string | null) => {
+    startTransition(() => {
+      setActiveCategory(category);
+      setCurrentPage(1);
+      setSelectedTicketId(null);
     });
-  };
-  const selectCategory = (category: string | null) => {
-    setActiveCategory(category);
-    setCurrentPage(1);
-    setSelectedTicketId(null);
-  };
-  const handleSearchChange = (query: string) => {
+  }, []);
+  const handleSearchChange = useCallback((query: string) => {
     setSearchQuery(query);
     setCurrentPage(1);
-  };
-  const handleStatusFilterChange = (status: string) => {
-    setStatusFilter(status);
-    setCurrentPage(1);
-  };
+  }, []);
+  const handleStatusFilterChange = useCallback((status: string) => {
+    startTransition(() => {
+      setStatusFilter(status);
+      setCurrentPage(1);
+    });
+  }, []);
   const [returnNav, setReturnNav] = useState<string | null>(null);
 
   const selectTicket = useCallback((ticketId: string) => {
-    setReturnNav(null);
-    setSelectedTicketId(ticketId);
+    startTransition(() => {
+      setReturnNav(null);
+      setSelectedTicketId(ticketId);
+    });
   }, []);
 
   const openNotificationTicket = useCallback((ticketId: string) => {
-    setReturnNav("notifications");
-    setSelectedTicketId(ticketId);
+    startTransition(() => {
+      setReturnNav("notifications");
+      setSelectedTicketId(ticketId);
+    });
   }, []);
 
   const clearSelection = useCallback(() => {
-    setSelectedTicketId(null);
+    startTransition(() => {
+      setSelectedTicketId(null);
+      if (returnNav) {
+        setActiveNav(returnNav);
+      }
+    });
     if (returnNav) {
-      setActiveNav(returnNav);
       const targetNav = returnNav;
       setReturnNav(null);
       void navigate({
@@ -113,21 +130,26 @@ export function useTicketWorkspace({
     }
   }, [returnNav, navigate]);
 
-  const openCreatedTicket = (ticketId: string) => {
-    setReturnNav(null);
-    setActiveNav("all-tickets");
-    setActiveCategory(null);
-    setSearchQuery("");
-    setStatusFilter("ALL");
-    setCurrentPage(1);
-    setSelectedTicketId(ticketId);
-    void navigate({
-      to: "/dashboard",
-      search: { nav: "all-tickets" },
-      replace: true,
-    });
-    void queryClient.invalidateQueries({ queryKey: ["ticket-list"] });
-  };
+  const openCreatedTicket = useCallback(
+    (ticketId: string) => {
+      startTransition(() => {
+        setReturnNav(null);
+        setActiveNav("all-tickets");
+        setActiveCategory(null);
+        setSearchQuery("");
+        setStatusFilter("ALL");
+        setCurrentPage(1);
+        setSelectedTicketId(ticketId);
+      });
+      void navigate({
+        to: "/dashboard",
+        search: { nav: "all-tickets" },
+        replace: true,
+      });
+      void queryClient.invalidateQueries({ queryKey: ["ticket-list"] });
+    },
+    [navigate, queryClient],
+  );
 
   const prevSearchNavRef = useRef(searchNav);
   useEffect(() => {

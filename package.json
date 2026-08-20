@@ -50,6 +50,8 @@
     "db:seed": "bun run scripts/seed.ts",
     "simulate": "bun run scripts/simulate.ts",
     "stress": "bun run scripts/stress.ts",
+    "test:load": "k6 run tests/k6/load-test.js",
+    "vitals": "bun run scripts/generate-web-vitals.ts",
     "db:start": "docker compose up -d postgres",
     "db:watch": "docker compose up postgres",
     "db:stop": "docker compose stop postgres",

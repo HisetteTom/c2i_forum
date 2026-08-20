@@ -7,6 +7,7 @@ import { evlog } from "evlog/hono";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { swaggerUI } from "@hono/swagger-ui";
 import { cors } from "hono/cors";
+import { compress } from "hono/compress";
 import { requireForumSession, type AppVariables } from "./session";
 import { cleanupQuarantinedImages } from "./image-service";
 import { abuseProtection } from "./abuse-protection";
@@ -31,6 +32,7 @@ app.onError((err, c) => {
   );
 });
 
+app.use(compress());
 app.use(sentryTracingMiddleware);
 app.use(metricsMiddleware);
 app.use(evlog());

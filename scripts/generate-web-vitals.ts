@@ -52,9 +52,21 @@ async function runSession(sessionIndex: number) {
     await page.waitForTimeout(400);
   }
 
-  // 4. Navigate back to / with SPA transition or reload
+  // 4. Navigate to /dashboard and interact with navigation & feeds
+  await page.goto(`${BASE_URL}/dashboard`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(1000);
+  const dashboardButtons = await page.$$("button[type='button']");
+  if (dashboardButtons.length > 0) {
+    const btn = dashboardButtons[sessionIndex % dashboardButtons.length];
+    try {
+      await btn.click({ timeout: 2000 });
+      await page.waitForTimeout(500);
+    } catch {}
+  }
+
+  // 5. Navigate back to / with SPA transition or reload
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(1500);
 
   // Flush Sentry buffer before closing
   await page.evaluate(() => {
