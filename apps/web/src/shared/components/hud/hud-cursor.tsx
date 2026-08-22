@@ -15,7 +15,7 @@ export function HudCursor() {
   const [enabled, setEnabled] = useState(false);
   const cursorRef = useRef<HTMLDivElement>(null);
 
-  // Instant zero-lag position state ref (0 React re-renders during motion)
+  // Instant zero-lag position state (0 React re-renders during motion)
   const pos = useRef<CursorTrackerState>({
     x: -100,
     y: -100,
@@ -175,7 +175,7 @@ export function HudCursor() {
             lastRenderedMode = state.mode;
             lastRenderedClicking = state.isClicking;
 
-            el.className = `hud-precision-cursor cursor-${state.mode} ${
+            el.className = `hud-stylus-cursor cursor-${state.mode} ${
               state.isClicking ? "cursor-clicking" : ""
             }`;
           }
@@ -203,18 +203,25 @@ export function HudCursor() {
   if (!enabled) return null;
 
   return (
-    <div ref={cursorRef} className="hud-precision-cursor cursor-idle" aria-hidden="true">
-      {/* Precision Center Dot */}
-      <span className="hud-precision-dot" />
-
-      {/* Crosshair Hairlines */}
-      <span className="hud-crosshair-line hud-crosshair-top" />
-      <span className="hud-crosshair-line hud-crosshair-bottom" />
-      <span className="hud-crosshair-line hud-crosshair-left" />
-      <span className="hud-crosshair-line hud-crosshair-right" />
-
-      {/* Target Bracket Frame */}
-      <span className="hud-precision-frame" />
+    <div ref={cursorRef} className="hud-stylus-cursor cursor-idle" aria-hidden="true">
+      {/* Sleek Bespoke Geometric Tech Arrow Pointer SVG */}
+      <svg
+        className="hud-stylus-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {/* Main Sleek Pointer Body */}
+        <path
+          d="M3 2L19 10L11.5 12.5L9 20L3 2Z"
+          className="hud-stylus-body hud-stylus-border"
+          strokeLinejoin="round"
+        />
+        {/* Inner Accent Spine */}
+        <path d="M3 2L11.5 12.5" className="hud-stylus-accent" strokeLinecap="round" />
+        {/* Micro Glow Accent Tip */}
+        <polygon points="3,2 7,4 4,7" className="hud-stylus-tip" />
+      </svg>
     </div>
   );
 }

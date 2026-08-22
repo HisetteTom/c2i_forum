@@ -1,4 +1,4 @@
-/* Minimalist Tech Precision Crosshair Cursor (Option 1: Linear / Raycast Style) */
+/* Custom Geometric Tech Pointer Arrow (Option 3: Stripe / Linear Bespoke Stylus) */
 
 @media (hover: hover) and (pointer: fine) {
   html.hud-cursor-active,
@@ -7,186 +7,130 @@
   }
 }
 
-.hud-precision-cursor {
+.hud-stylus-cursor {
   pointer-events: none;
   position: fixed;
   top: 0;
   left: 0;
   z-index: 999999;
-  width: 24px;
-  height: 24px;
-  margin-top: -12px;
-  margin-left: -12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #f5a97f;
+  width: 28px;
+  height: 28px;
   transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0);
-  transition: opacity 0.15s ease, transform 0.04s linear;
+  transition: opacity 0.15s ease;
   will-change: transform, opacity;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
 }
 
-/* Precision Center Dot */
-.hud-precision-dot {
-  width: 4px;
-  height: 4px;
-  background-color: currentColor;
-  border-radius: 9999px;
-  box-shadow: 0 0 4px currentColor;
-  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease;
-  pointer-events: none;
+/* SVG Pointer Wrapper */
+.hud-stylus-icon {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 6px rgba(245, 169, 127, 0.2));
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), filter 0.15s ease;
+  transform-origin: 0 0;
 }
 
-/* Crosshair Hairlines */
-.hud-crosshair-line {
-  position: absolute;
-  background-color: currentColor;
-  opacity: 0.75;
-  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease;
-  pointer-events: none;
+/* Color Tokens inside SVG */
+.hud-stylus-body {
+  fill: #1e2030;
+  transition: fill 0.15s ease;
 }
 
-.hud-crosshair-top {
-  top: 2px;
-  left: 11.5px;
-  width: 1px;
-  height: 4px;
+.hud-stylus-border {
+  stroke: #cad3f5;
+  stroke-width: 1.25px;
+  transition: stroke 0.15s ease;
 }
 
-.hud-crosshair-bottom {
-  bottom: 2px;
-  left: 11.5px;
-  width: 1px;
-  height: 4px;
+.hud-stylus-tip {
+  fill: #f5a97f;
+  transition: fill 0.15s ease;
 }
 
-.hud-crosshair-left {
-  top: 11.5px;
-  left: 2px;
-  width: 4px;
-  height: 1px;
+.hud-stylus-accent {
+  stroke: #f5a97f;
+  stroke-width: 1.5px;
+  transition: stroke 0.15s ease;
 }
 
-.hud-crosshair-right {
-  top: 11.5px;
-  right: 2px;
-  width: 4px;
-  height: 1px;
+/* State: Interactive Hover (Button / Link) */
+.hud-stylus-cursor.cursor-pointer .hud-stylus-icon {
+  transform: scale(1.1) rotate(-4deg);
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 10px rgba(245, 169, 127, 0.45));
 }
 
-/* Square Target Frame (for interactive hover) */
-.hud-precision-frame {
-  position: absolute;
-  inset: 2px;
-  border: 1px solid currentColor;
-  border-radius: 2px;
-  opacity: 0;
-  transform: scale(0.6);
-  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease;
-  pointer-events: none;
+.hud-stylus-cursor.cursor-pointer .hud-stylus-border {
+  stroke: #f5a97f;
 }
 
-/* State: Interactive / Pointer Hover */
-.hud-precision-cursor.cursor-pointer {
-  color: #f5a97f;
+.hud-stylus-cursor.cursor-pointer .hud-stylus-tip {
+  fill: #f5a97f;
 }
 
-.hud-precision-cursor.cursor-pointer .hud-precision-frame {
-  opacity: 1;
-  transform: scale(1);
-  box-shadow: 0 0 8px rgba(245, 169, 127, 0.35);
+/* State: Text / Input (CAD I-Beam Stylus) */
+.hud-stylus-cursor.cursor-text {
+  margin-top: -10px;
+  margin-left: -5px;
 }
 
-.hud-precision-cursor.cursor-pointer .hud-crosshair-top {
-  transform: translateY(-2px);
+.hud-stylus-cursor.cursor-text .hud-stylus-icon {
+  transform: scale(0.95);
 }
 
-.hud-precision-cursor.cursor-pointer .hud-crosshair-bottom {
-  transform: translateY(2px);
+/* State: Danger / Destructive (Hold-to-delete / Warn) */
+.hud-stylus-cursor.cursor-danger .hud-stylus-icon {
+  transform: scale(1.12);
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 12px rgba(237, 135, 150, 0.6));
 }
 
-.hud-precision-cursor.cursor-pointer .hud-crosshair-left {
-  transform: translateX(-2px);
+.hud-stylus-cursor.cursor-danger .hud-stylus-border,
+.hud-stylus-cursor.cursor-danger .hud-stylus-accent {
+  stroke: #ed8796;
 }
 
-.hud-precision-cursor.cursor-pointer .hud-crosshair-right {
-  transform: translateX(2px);
+.hud-stylus-cursor.cursor-danger .hud-stylus-tip {
+  fill: #ed8796;
 }
 
-/* State: Text Input Hover (CAD I-Beam Crosshair) */
-.hud-precision-cursor.cursor-text {
-  color: #f5a97f;
+/* State: Success / Solved */
+.hud-stylus-cursor.cursor-success .hud-stylus-icon {
+  transform: scale(1.08);
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 10px rgba(166, 218, 149, 0.5));
 }
 
-.hud-precision-cursor.cursor-text .hud-precision-dot {
-  opacity: 0;
+.hud-stylus-cursor.cursor-success .hud-stylus-border,
+.hud-stylus-cursor.cursor-success .hud-stylus-accent {
+  stroke: #a6da95;
 }
 
-.hud-precision-cursor.cursor-text .hud-crosshair-top {
-  top: 3px;
-  height: 8px;
+.hud-stylus-cursor.cursor-success .hud-stylus-tip {
+  fill: #a6da95;
 }
 
-.hud-precision-cursor.cursor-text .hud-crosshair-bottom {
-  bottom: 3px;
-  height: 8px;
+/* State: Disabled / Not Allowed */
+.hud-stylus-cursor.cursor-disabled {
+  opacity: 0.5;
 }
 
-.hud-precision-cursor.cursor-text .hud-crosshair-left {
-  top: 4px;
-  left: 8px;
-  width: 8px;
+.hud-stylus-cursor.cursor-disabled .hud-stylus-border {
+  stroke: #6e738d;
 }
 
-.hud-precision-cursor.cursor-text .hud-crosshair-right {
-  top: 19px;
-  right: 8px;
-  width: 8px;
-}
-
-/* State: Danger / Destructive Hover */
-.hud-precision-cursor.cursor-danger {
-  color: #ed8796;
-}
-
-.hud-precision-cursor.cursor-danger .hud-precision-frame {
-  opacity: 1;
-  transform: scale(1.05);
-  box-shadow: 0 0 8px rgba(237, 135, 150, 0.45);
-}
-
-/* State: Success / Solved Hover */
-.hud-precision-cursor.cursor-success {
-  color: #a6da95;
-}
-
-.hud-precision-cursor.cursor-success .hud-precision-frame {
-  opacity: 1;
-  transform: scale(1);
-  box-shadow: 0 0 8px rgba(166, 218, 149, 0.45);
-}
-
-/* State: Disabled */
-.hud-precision-cursor.cursor-disabled {
-  color: #6e738d;
-  opacity: 0.45;
+.hud-stylus-cursor.cursor-disabled .hud-stylus-tip {
+  fill: #6e738d;
 }
 
 /* State: Active Mouse Down Click */
-.hud-precision-cursor.cursor-clicking .hud-precision-dot {
-  transform: scale(0.65);
-}
-
-.hud-precision-cursor.cursor-clicking .hud-precision-frame {
-  transform: scale(0.85);
+.hud-stylus-cursor.cursor-clicking .hud-stylus-icon {
+  transform: scale(0.92) translate(1px, 1px);
 }
 
 /* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
-  .hud-precision-cursor,
-  .hud-precision-dot,
-  .hud-crosshair-line,
-  .hud-precision-frame {
+  .hud-stylus-cursor,
+  .hud-stylus-icon {
     transition: none !important;
   }
 }
