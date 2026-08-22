@@ -1,4 +1,4 @@
-/* Custom Geometric Tech Pointer Arrow (Option 3: Stripe / Linear Bespoke Stylus) */
+/* Raycast / iPadOS Magnetic Snap Cursor Styles */
 
 @media (hover: hover) and (pointer: fine) {
   html.hud-cursor-active,
@@ -19,130 +19,151 @@
   }
 }
 
-.hud-stylus-cursor {
+.hud-magnetic-container {
   pointer-events: none;
   position: fixed;
+  inset: 0;
+  z-index: 999999;
+  overflow: hidden;
+}
+
+/* Base Magnetic Cursor Element */
+.hud-magnetic-cursor {
+  pointer-events: none;
+  position: absolute;
   top: 0;
   left: 0;
-  z-index: 999999;
-  width: 28px;
-  height: 28px;
-  transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0);
-  transition: opacity 0.15s ease;
-  will-change: transform, opacity;
   display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0);
+  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              border-radius 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease,
+              opacity 0.15s ease;
+  will-change: transform, width, height, border-radius, opacity;
 }
 
-/* SVG Pointer Wrapper */
-.hud-stylus-icon {
-  width: 22px;
-  height: 22px;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 6px rgba(245, 169, 127, 0.2));
-  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), filter 0.15s ease;
-  transform-origin: 0 0;
+/* Idle Mode: Smooth 8px Dot */
+.hud-magnetic-cursor.mode-idle {
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  margin-left: -4px;
+  border-radius: 9999px;
+  background-color: #f5a97f;
+  border: 1px solid #f5a97f;
+  box-shadow: 0 0 8px rgba(245, 169, 127, 0.6), 0 0 16px rgba(245, 169, 127, 0.25);
 }
 
-/* Color Tokens inside SVG */
-.hud-stylus-body {
-  fill: #1e2030;
-  transition: fill 0.15s ease;
+/* Snapped Mode (Button / Link / Badge) */
+.hud-magnetic-cursor.mode-snapped {
+  margin-top: 0;
+  margin-left: 0;
+  background-color: rgba(245, 169, 127, 0.08);
+  border: 1.5px solid rgba(245, 169, 127, 0.55);
+  box-shadow: 0 0 12px rgba(245, 169, 127, 0.2), inset 0 0 12px rgba(245, 169, 127, 0.05);
 }
 
-.hud-stylus-border {
-  stroke: #cad3f5;
-  stroke-width: 1.25px;
-  transition: stroke 0.15s ease;
+/* Danger Snapped Mode (Hold to delete / Remove) */
+.hud-magnetic-cursor.mode-danger {
+  margin-top: 0;
+  margin-left: 0;
+  background-color: rgba(237, 135, 150, 0.1);
+  border: 1.5px solid rgba(237, 135, 150, 0.7);
+  box-shadow: 0 0 14px rgba(237, 135, 150, 0.35);
 }
 
-.hud-stylus-tip {
-  fill: #f5a97f;
-  transition: fill 0.15s ease;
+/* Success Snapped Mode (Solution / Completed) */
+.hud-magnetic-cursor.mode-success {
+  margin-top: 0;
+  margin-left: 0;
+  background-color: rgba(166, 218, 149, 0.1);
+  border: 1.5px solid rgba(166, 218, 149, 0.7);
+  box-shadow: 0 0 14px rgba(166, 218, 149, 0.35);
 }
 
-.hud-stylus-accent {
-  stroke: #f5a97f;
-  stroke-width: 1.5px;
-  transition: stroke 0.15s ease;
+/* Text Input Mode: Slender Vertical I-Beam */
+.hud-magnetic-cursor.mode-text {
+  width: 2px;
+  height: 18px;
+  margin-top: -9px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background-color: #f5a97f;
+  border: none;
+  box-shadow: 0 0 6px #f5a97f;
 }
 
-/* State: Interactive Hover (Button / Link) */
-.hud-stylus-cursor.cursor-pointer .hud-stylus-icon {
-  transform: scale(1.1) rotate(-4deg);
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 10px rgba(245, 169, 127, 0.45));
-}
-
-.hud-stylus-cursor.cursor-pointer .hud-stylus-border {
-  stroke: #f5a97f;
-}
-
-.hud-stylus-cursor.cursor-pointer .hud-stylus-tip {
-  fill: #f5a97f;
-}
-
-/* State: Text / Input (CAD I-Beam Stylus) */
-.hud-stylus-cursor.cursor-text {
-  margin-top: -10px;
-  margin-left: -5px;
-}
-
-.hud-stylus-cursor.cursor-text .hud-stylus-icon {
-  transform: scale(0.95);
-}
-
-/* State: Danger / Destructive (Hold-to-delete / Warn) */
-.hud-stylus-cursor.cursor-danger .hud-stylus-icon {
-  transform: scale(1.12);
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 12px rgba(237, 135, 150, 0.6));
-}
-
-.hud-stylus-cursor.cursor-danger .hud-stylus-border,
-.hud-stylus-cursor.cursor-danger .hud-stylus-accent {
-  stroke: #ed8796;
-}
-
-.hud-stylus-cursor.cursor-danger .hud-stylus-tip {
-  fill: #ed8796;
-}
-
-/* State: Success / Solved */
-.hud-stylus-cursor.cursor-success .hud-stylus-icon {
-  transform: scale(1.08);
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 10px rgba(166, 218, 149, 0.5));
-}
-
-.hud-stylus-cursor.cursor-success .hud-stylus-border,
-.hud-stylus-cursor.cursor-success .hud-stylus-accent {
-  stroke: #a6da95;
-}
-
-.hud-stylus-cursor.cursor-success .hud-stylus-tip {
-  fill: #a6da95;
-}
-
-/* State: Disabled / Not Allowed */
-.hud-stylus-cursor.cursor-disabled {
+/* Disabled Mode */
+.hud-magnetic-cursor.mode-disabled {
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  margin-left: -7px;
+  border-radius: 9999px;
+  background-color: rgba(110, 115, 141, 0.2);
+  border: 1px dashed rgba(110, 115, 141, 0.5);
+  box-shadow: none;
   opacity: 0.5;
 }
 
-.hud-stylus-cursor.cursor-disabled .hud-stylus-border {
-  stroke: #6e738d;
+/* Click Press Animation */
+.hud-magnetic-cursor.is-clicking {
+  transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0) scale(0.96);
 }
 
-.hud-stylus-cursor.cursor-disabled .hud-stylus-tip {
-  fill: #6e738d;
+/* Corner Reticle Ticks on Snapped Frame */
+.hud-snap-corner {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
 }
 
-/* State: Active Mouse Down Click */
-.hud-stylus-cursor.cursor-clicking .hud-stylus-icon {
-  transform: scale(0.92) translate(1px, 1px);
+.mode-snapped .hud-snap-corner,
+.mode-danger .hud-snap-corner,
+.mode-success .hud-snap-corner {
+  opacity: 0.85;
+}
+
+.hud-snap-tl {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+}
+
+.hud-snap-tr {
+  top: -1px;
+  right: -1px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+}
+
+.hud-snap-bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+}
+
+.hud-snap-br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
 }
 
 /* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
-  .hud-stylus-cursor,
-  .hud-stylus-icon {
+  .hud-magnetic-cursor {
     transition: none !important;
   }
 }
