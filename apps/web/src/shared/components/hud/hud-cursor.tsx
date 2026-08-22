@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import "./hud-cursor.css";
 
-type CursorMode = "idle" | "pointer" | "text" | "danger" | "success" | "disabled";
+type CursorMode =
+  | "idle"
+  | "pointer"
+  | "working"
+  | "text"
+  | "danger"
+  | "success"
+  | "help"
+  | "disabled"
+  | "move"
+  | "horz"
+  | "vert"
+  | "precision";
 
 interface CursorTrackerState {
   x: number;
@@ -13,11 +25,17 @@ interface CursorTrackerState {
 
 const CURSOR_IMAGES = {
   idle: "/cursors/win11-pointer-peach.png",
-  pointer: "/cursors/win11-pointer-peach.png",
-  danger: "/cursors/win11-pointer-danger.png",
-  success: "/cursors/win11-pointer-success.png",
-  text: "/cursors/beam-peach.png",
-  disabled: "/cursors/unavailable-peach.png",
+  pointer: "/cursors/win11-link-peach.png",
+  working: "/cursors/win11-pointer-peach.png",
+  danger: "/cursors/win11-link-danger.png",
+  success: "/cursors/win11-link-success.png",
+  text: "/cursors/win11-beam-peach.png",
+  help: "/cursors/win11-help-peach.png",
+  disabled: "/cursors/win11-unavailable.png",
+  move: "/cursors/win11-move-peach.png",
+  horz: "/cursors/win11-horz-peach.png",
+  vert: "/cursors/win11-vert-peach.png",
+  precision: "/cursors/win11-precision-peach.png",
 } as const satisfies Record<CursorMode, string>;
 
 export function HudCursor() {
@@ -78,13 +96,24 @@ export function HudCursor() {
     const detectCursorMode = (target: Element | null): CursorMode => {
       if (!target) return "idle";
 
-      // Disabled state
+      // Disabled / Unavailable state
       if (
         target.closest(":disabled") ||
         target.closest("[aria-disabled='true']") ||
-        target.closest(".cursor-not-allowed")
+        target.closest(".cursor-not-allowed") ||
+        target.closest("[data-cursor='disabled']")
       ) {
         return "disabled";
+      }
+
+      // Working / Loading state
+      if (
+        target.closest("[data-loading='true']") ||
+        target.closest(".is-loading") ||
+        target.closest("[data-cursor='working']") ||
+        target.closest("[aria-busy='true']")
+      ) {
+        return "working";
       }
 
       // Destructive / Danger actions
@@ -107,7 +136,48 @@ export function HudCursor() {
         return "success";
       }
 
-      // Text input fields and editor
+      // Help / Info / Tooltip
+      if (
+        target.closest("[data-cursor='help']") ||
+        target.closest("[data-help]") ||
+        target.closest("[role='tooltip']") ||
+        target.closest(".help-trigger")
+      ) {
+        return "help";
+      }
+
+      // Resize and Move
+      if (
+        target.closest("[data-cursor='move']") ||
+        target.closest(".cursor-move") ||
+        target.closest(".cursor-grab") ||
+        target.closest("[draggable='true']")
+      ) {
+        return "move";
+      }
+
+      if (
+        target.closest(".cursor-ew-resize") ||
+        target.closest(".cursor-col-resize") ||
+        target.closest("[data-cursor='horz']")
+      ) {
+        return "horz";
+      }
+
+      if (
+        target.closest(".cursor-ns-resize") ||
+        target.closest(".cursor-row-resize") ||
+        target.closest("[data-cursor='vert']")
+      ) {
+        return "vert";
+      }
+
+      // Precision crosshair (Color pickers, canvas)
+      if (target.closest("[data-cursor='precision']") || target.closest(".cursor-crosshair")) {
+        return "precision";
+      }
+
+      // Text input fields, textarea, and editor
       if (
         target.closest(
           "input:not([type='submit']):not([type='button']):not([type='checkbox']):not([type='radio'])",
@@ -119,7 +189,7 @@ export function HudCursor() {
         return "text";
       }
 
-      // Interactive clickable elements
+      // Interactive clickable elements (Pointing Hand)
       if (
         target.closest("a") ||
         target.closest("button") ||
@@ -236,7 +306,7 @@ export function HudCursor() {
 
   return (
     <div ref={cursorRef} className="win11-cursor-wrapper cursor-idle" aria-hidden="true">
-      {/* Authentic Windows 11 Concept Dark Cursor Image */}
+      {/* Windows 11 Concept Dark Cursor Image */}
       <img
         ref={imgRef}
         src={CURSOR_IMAGES.idle}
@@ -245,7 +315,7 @@ export function HudCursor() {
         draggable={false}
       />
 
-      {/* 2nd Cursor Element: Rotating Segmented Donut Spinner Ring on Hover */}
+      {/* Working Donut Spinner Ring Overlay */}
       <div className="win11-spinner-overlay">
         <svg
           viewBox="0 0 20 20"
@@ -253,7 +323,6 @@ export function HudCursor() {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          {/* Background Track */}
           <circle
             cx="10"
             cy="10"
@@ -262,7 +331,6 @@ export function HudCursor() {
             strokeWidth="2.4"
             fill="none"
           />
-          {/* Rotating Peach & Lavender Segments */}
           <circle
             cx="10"
             cy="10"

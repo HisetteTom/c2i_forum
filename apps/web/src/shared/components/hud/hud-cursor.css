@@ -1,4 +1,4 @@
-/* Authentic Windows 11 Concept Dark Cursor (Catppuccin Peach Edition) */
+/* Complete Windows 11 Concept Dark Cursor Suite (Catppuccin Macchiato + Peach Edition) */
 
 @media (hover: hover) and (pointer: fine) {
   html.hud-cursor-active,
@@ -25,10 +25,6 @@
   top: 0;
   left: 0;
   z-index: 999999;
-  width: 32px;
-  height: 36px;
-  margin-top: -1px;
-  margin-left: -1px;
   transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0);
   transition: opacity 0.15s ease;
   will-change: transform, opacity;
@@ -37,19 +33,149 @@
   justify-content: flex-start;
 }
 
-/* Authentic Pointer Image */
+/* Base Cursor Image */
 .win11-cursor-img {
-  width: 20px;
-  height: 26px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 6px rgba(245, 169, 127, 0.25));
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 6px rgba(245, 169, 127, 0.25));
   transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), filter 0.15s ease;
-  transform-origin: 1px 1px;
   user-select: none;
   pointer-events: none;
 }
 
-/* Second Cursor Element: Rotating Segmented Donut Spinner Ring */
+/* ================= Cursor States & Hotspots ================= */
+
+/* Idle Arrow */
+.win11-cursor-wrapper.cursor-idle {
+  margin-top: -1px;
+  margin-left: -1px;
+}
+.win11-cursor-wrapper.cursor-idle .win11-cursor-img {
+  width: 20px;
+  height: 26px;
+  transform-origin: 1px 1px;
+}
+
+/* Interactive Pointer (Link Hand) */
+.win11-cursor-wrapper.cursor-pointer {
+  margin-top: -2px;
+  margin-left: -8px;
+}
+.win11-cursor-wrapper.cursor-pointer .win11-cursor-img {
+  width: 22px;
+  height: 28px;
+  transform-origin: 8px 2px;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 10px rgba(245, 169, 127, 0.45));
+}
+
+/* Text Select I-Beam */
+.win11-cursor-wrapper.cursor-text {
+  margin-top: -12px;
+  margin-left: -6px;
+}
+.win11-cursor-wrapper.cursor-text .win11-cursor-img {
+  width: 13px;
+  height: 26px;
+  transform-origin: center;
+}
+
+/* Danger (Delete / Destructive) */
+.win11-cursor-wrapper.cursor-danger {
+  margin-top: -2px;
+  margin-left: -8px;
+}
+.win11-cursor-wrapper.cursor-danger .win11-cursor-img {
+  width: 22px;
+  height: 28px;
+  transform-origin: 8px 2px;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(237, 135, 150, 0.6));
+}
+
+/* Success (Solved / Verified) */
+.win11-cursor-wrapper.cursor-success {
+  margin-top: -2px;
+  margin-left: -8px;
+}
+.win11-cursor-wrapper.cursor-success .win11-cursor-img {
+  width: 22px;
+  height: 28px;
+  transform-origin: 8px 2px;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(166, 218, 149, 0.6));
+}
+
+/* Help Select (Tooltip / Info) */
+.win11-cursor-wrapper.cursor-help {
+  margin-top: -1px;
+  margin-left: -1px;
+}
+.win11-cursor-wrapper.cursor-help .win11-cursor-img {
+  width: 32px;
+  height: 26px;
+  transform-origin: 1px 1px;
+}
+
+/* Disabled / Unavailable */
+.win11-cursor-wrapper.cursor-disabled {
+  margin-top: -11px;
+  margin-left: -11px;
+}
+.win11-cursor-wrapper.cursor-disabled .win11-cursor-img {
+  width: 22px;
+  height: 22px;
+  transform-origin: center;
+  opacity: 0.85;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+}
+
+/* Move / Draggable */
+.win11-cursor-wrapper.cursor-move {
+  margin-top: -13px;
+  margin-left: -13px;
+}
+.win11-cursor-wrapper.cursor-move .win11-cursor-img {
+  width: 26px;
+  height: 26px;
+  transform-origin: center;
+}
+
+/* Horizontal Resize */
+.win11-cursor-wrapper.cursor-horz {
+  margin-top: -5px;
+  margin-left: -13px;
+}
+.win11-cursor-wrapper.cursor-horz .win11-cursor-img {
+  width: 26px;
+  height: 11px;
+  transform-origin: center;
+}
+
+/* Vertical Resize */
+.win11-cursor-wrapper.cursor-vert {
+  margin-top: -13px;
+  margin-left: -5px;
+}
+.win11-cursor-wrapper.cursor-vert .win11-cursor-img {
+  width: 11px;
+  height: 26px;
+  transform-origin: center;
+}
+
+/* Precision Crosshair */
+.win11-cursor-wrapper.cursor-precision {
+  margin-top: -13px;
+  margin-left: -13px;
+}
+.win11-cursor-wrapper.cursor-precision .win11-cursor-img {
+  width: 26px;
+  height: 26px;
+  transform-origin: center;
+}
+
+/* ================= Active Click Animation ================= */
+.win11-cursor-wrapper.cursor-clicking .win11-cursor-img {
+  transform: scale(0.92) translate(1px, 1px);
+}
+
+/* ================= Animated Donut Spinner Overlay ================= */
 .win11-spinner-overlay {
   position: absolute;
   top: -3px;
@@ -61,6 +187,11 @@
   transform-origin: center;
   transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
+}
+
+.win11-cursor-wrapper.cursor-working .win11-spinner-overlay {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .win11-spinner-arc {
@@ -77,55 +208,6 @@
   100% {
     transform: rotate(360deg);
   }
-}
-
-/* State: Interactive Hover (Shows Working/Spinner Donut Ring from Image!) */
-.win11-cursor-wrapper.cursor-pointer .win11-spinner-overlay {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.win11-cursor-wrapper.cursor-pointer .win11-cursor-img {
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 10px rgba(245, 169, 127, 0.45));
-}
-
-/* State: Text / Editor Input */
-.win11-cursor-wrapper.cursor-text {
-  margin-top: -12px;
-  margin-left: -2px;
-}
-
-.win11-cursor-wrapper.cursor-text .win11-cursor-img {
-  width: 8px;
-  height: 22px;
-}
-
-/* State: Danger / Destructive Actions */
-.win11-cursor-wrapper.cursor-danger .win11-cursor-img {
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(237, 135, 150, 0.6));
-}
-
-.win11-cursor-wrapper.cursor-danger .win11-spinner-arc circle {
-  stroke: #ed8796;
-}
-
-/* State: Success / Solution Actions */
-.win11-cursor-wrapper.cursor-success .win11-cursor-img {
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(166, 218, 149, 0.6));
-}
-
-.win11-cursor-wrapper.cursor-success .win11-spinner-arc circle {
-  stroke: #a6da95;
-}
-
-/* State: Disabled / Not Allowed */
-.win11-cursor-wrapper.cursor-disabled {
-  opacity: 0.45;
-}
-
-/* State: Active Mouse Down Click */
-.win11-cursor-wrapper.cursor-clicking .win11-cursor-img {
-  transform: scale(0.92) translate(1px, 1px);
 }
 
 /* Reduced Motion Override */
