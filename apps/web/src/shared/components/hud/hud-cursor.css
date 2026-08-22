@@ -1,0 +1,346 @@
+/* Cyberpunk Tech HUD Custom Cursor Styles */
+
+@media (hover: hover) and (pointer: fine) {
+  html.hud-cursor-active,
+  html.hud-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+.hud-cursor-container {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* Precision Lead Dot */
+.hud-cursor-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  margin-left: -3px;
+  border-radius: 9999px;
+  background-color: #f5a97f;
+  box-shadow: 0 0 8px #f5a97f, 0 0 16px rgba(245, 169, 127, 0.4);
+  transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0);
+  transition: opacity 0.2s ease, transform 0.05s linear;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.hud-cursor-dot.dot-clicking {
+  transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0) scale(0.65);
+  box-shadow: 0 0 14px #f5a97f, 0 0 24px rgba(245, 169, 127, 0.8);
+}
+
+.hud-cursor-dot.dot-text {
+  opacity: 0.35;
+  transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0) scale(0.7);
+}
+
+.hud-cursor-dot.dot-danger {
+  background-color: #ed8796;
+  box-shadow: 0 0 8px #ed8796, 0 0 16px rgba(237, 135, 150, 0.5);
+}
+
+.hud-cursor-dot.dot-success {
+  background-color: #a6da95;
+  box-shadow: 0 0 8px #a6da95, 0 0 16px rgba(166, 218, 149, 0.5);
+}
+
+/* Follower HUD Reticle */
+.hud-cursor-reticle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  margin-left: -18px;
+  transform: translate3d(var(--follower-x, -100px), var(--follower-y, -100px), 0);
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.2s ease,
+              border-color 0.2s ease,
+              color 0.2s ease;
+  will-change: transform, width, height, opacity;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Corner Brackets */
+.hud-corner {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-color: #6e738d;
+  transition: border-color 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), width 0.25s ease, height 0.25s ease;
+}
+
+.hud-corner-tl {
+  top: 0;
+  left: 0;
+  border-top: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+}
+
+.hud-corner-tr {
+  top: 0;
+  right: 0;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+}
+
+.hud-corner-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+}
+
+.hud-corner-br {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+}
+
+/* Reticle Modes */
+
+/* Idle Mode */
+.reticle-idle {
+  color: rgba(110, 115, 141, 0.7);
+}
+
+/* Interactive / Pointer Mode */
+.reticle-pointer {
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  margin-left: -23px;
+  color: #f5a97f;
+}
+
+.reticle-pointer .hud-corner {
+  width: 9px;
+  height: 9px;
+  border-color: #f5a97f;
+  filter: drop-shadow(0 0 4px rgba(245, 169, 127, 0.6));
+}
+
+.reticle-pointer .hud-reticle-ring {
+  opacity: 0.65;
+  transform: scale(1) rotate(45deg);
+  border-color: rgba(245, 169, 127, 0.35);
+}
+
+/* Text Mode (I-Beam HUD Scanner) */
+.reticle-text {
+  width: 14px;
+  height: 28px;
+  margin-top: -14px;
+  margin-left: -7px;
+  color: #f5a97f;
+}
+
+.reticle-text .hud-corner-tl,
+.reticle-text .hud-corner-bl {
+  left: 0;
+  border-left-width: 1.5px;
+}
+
+.reticle-text .hud-corner-tr,
+.reticle-text .hud-corner-br {
+  right: 0;
+  border-right-width: 1.5px;
+}
+
+.reticle-text .hud-corner {
+  width: 4px;
+  height: 5px;
+  border-color: rgba(245, 169, 127, 0.7);
+}
+
+.reticle-text .hud-text-beam {
+  position: absolute;
+  width: 1px;
+  height: 18px;
+  background: linear-gradient(to bottom, transparent, #f5a97f, transparent);
+  box-shadow: 0 0 6px #f5a97f;
+  animation: hudBeamScan 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes hudBeamScan {
+  0% {
+    opacity: 0.4;
+    transform: scaleY(0.7);
+  }
+  100% {
+    opacity: 0.95;
+    transform: scaleY(1.05);
+  }
+}
+
+/* Danger / Destructive Mode */
+.reticle-danger {
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  margin-left: -24px;
+  color: #ed8796;
+}
+
+.reticle-danger .hud-corner {
+  width: 10px;
+  height: 10px;
+  border-color: #ed8796;
+  filter: drop-shadow(0 0 6px rgba(237, 135, 150, 0.8));
+  animation: hudDangerPulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes hudDangerPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+/* Success Mode */
+.reticle-success {
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  margin-left: -22px;
+  color: #a6da95;
+}
+
+.reticle-success .hud-corner {
+  width: 8px;
+  height: 8px;
+  border-color: #a6da95;
+  filter: drop-shadow(0 0 5px rgba(166, 218, 149, 0.7));
+}
+
+/* Disabled Mode */
+.reticle-disabled {
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  margin-left: -13px;
+  color: #6e738d;
+  opacity: 0.5;
+}
+
+.reticle-disabled .hud-corner {
+  border-color: #6e738d;
+}
+
+/* Clicking State on Follower */
+.reticle-clicking {
+  transform: translate3d(var(--follower-x, -100px), var(--follower-y, -100px), 0) scale(0.85);
+}
+
+/* Central Rotating HUD Ring */
+.hud-reticle-ring {
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed rgba(110, 115, 141, 0.25);
+  border-radius: 9999px;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
+
+/* Click Shockwave Radar Ripple */
+.hud-cursor-ripple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  margin-left: -20px;
+  border: 1.5px solid #f5a97f;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: translate3d(var(--ripple-x, -100px), var(--ripple-y, -100px), 0) scale(0.2);
+  opacity: 0;
+  animation: hudRadarRipple 0.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+.hud-cursor-ripple.ripple-danger {
+  border-color: #ed8796;
+}
+
+.hud-cursor-ripple.ripple-success {
+  border-color: #a6da95;
+}
+
+@keyframes hudRadarRipple {
+  0% {
+    transform: translate3d(var(--ripple-x, -100px), var(--ripple-y, -100px), 0) scale(0.2);
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(var(--ripple-x, -100px), var(--ripple-y, -100px), 0) scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* HUD Target Micro Badge */
+.hud-target-badge {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1px 3px;
+  border-radius: 2px;
+  background: rgba(24, 25, 38, 0.85);
+  border: 0.5px solid currentColor;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: hudBadgeFade 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes hudBadgeFade {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(0px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(4px) scale(1);
+  }
+}
+
+/* Reduced Motion Override */
+@media (prefers-reduced-motion: reduce) {
+  .hud-cursor-dot,
+  .hud-cursor-reticle,
+  .hud-corner,
+  .hud-text-beam,
+  .hud-cursor-ripple {
+    transition: none !important;
+    animation: none !important;
+  }
+}

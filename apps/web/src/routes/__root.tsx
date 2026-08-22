@@ -4,6 +4,7 @@ import { HeadContent, Outlet, createRootRouteWithContext } from "@tanstack/react
 
 import NotFoundPage from "@/features/information/not-found-page";
 import Header from "@/shared/components/layout/header";
+import { HudCursor } from "@/shared/components/hud/hud-cursor";
 import { authClient } from "@/lib/auth-client";
 import { I18nProvider } from "@/lib/i18n";
 import { setUser } from "@/lib/sentry";
@@ -84,6 +85,7 @@ function RootComponent() {
               <Outlet />
             </main>
           </div>
+          <HudCursor />
           <Toaster richColors />
         </ThemeProvider>
       </I18nProvider>
