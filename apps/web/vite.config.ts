@@ -5,7 +5,8 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   server: {
-    port: 3001,
+    port: process.env.PORT ? parseInt(process.env.PORT, 10) : 3001,
+    host: process.env.HOST || true,
     proxy: {
       "/ui": "http://localhost:3000",
       "/doc": "http://localhost:3000",
@@ -13,7 +14,8 @@ export default defineConfig({
     },
   },
   preview: {
-    port: 3001,
+    port: process.env.PORT ? parseInt(process.env.PORT, 10) : 3001,
+    host: process.env.HOST || true,
     proxy: {
       "/ui": "http://localhost:3000",
       "/doc": "http://localhost:3000",

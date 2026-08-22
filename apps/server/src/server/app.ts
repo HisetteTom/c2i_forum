@@ -55,7 +55,19 @@ app.use("*", async (c, next) => {
 app.use(
   "/*",
   cors({
-    origin: env.CORS_ORIGIN,
+    origin: (origin) => {
+      if (!origin) return env.CORS_ORIGIN;
+      if (origin === env.CORS_ORIGIN) return origin;
+      if (
+        env.NODE_ENV === "development" &&
+        (origin === "https://c2i-forum.localhost" ||
+          origin === "http://localhost:3001" ||
+          origin.endsWith(".localhost"))
+      ) {
+        return origin;
+      }
+      return env.CORS_ORIGIN;
+    },
     allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization", "sentry-trace", "baggage", "X-Requested-With"],
     credentials: true,

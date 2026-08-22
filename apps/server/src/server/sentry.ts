@@ -1,49 +1,8 @@
 import * as Sentry from "@sentry/bun";
 import { env } from "@c2i_forum/env/server";
-import { pool } from "@c2i_forum/db";
 import type { MiddlewareHandler } from "hono";
 
 let sentryInitialized = false;
-
-type PgQueryInput = string | { text?: string } | null | undefined;
-
-function extractQueryText(queryArg: PgQueryInput): string {
-  if (!queryArg) return "SQL Query";
-  if (queryArg instanceof Object && "text" in queryArg) {
-    // SAFETY: Extracting SQL query text from pg QueryConfig object.
-    const textVal = (queryArg as { text?: string }).text;
-    return textVal ? String(textVal) : "SQL Query";
-  }
-  return String(queryArg);
-}
-
-function instrumentDatabaseQueries(): void {
-  const originalQuery = pool.query.bind(pool);
-
-  // SAFETY: Wrap pool.query to attach Sentry span timing for all database queries.
-  pool.query = function (...args: Parameters<typeof originalQuery>) {
-    if (!sentryInitialized) {
-      return originalQuery(...args);
-    }
-
-    const queryText = extractQueryText(args[0]);
-    const cleanedQuery = queryText.replace(/\s+/g, " ").trim();
-    const querySummary =
-      cleanedQuery.length > 80 ? `${cleanedQuery.slice(0, 77)}...` : cleanedQuery;
-
-    return Sentry.startSpan(
-      {
-        op: "db.query",
-        name: querySummary,
-        attributes: {
-          "db.system": "postgresql",
-          "db.statement": cleanedQuery,
-        },
-      },
-      () => originalQuery(...args),
-    );
-  } as typeof pool.query;
-}
 
 export function initSentry(): boolean {
   if (sentryInitialized) {
@@ -59,10 +18,10 @@ export function initSentry(): boolean {
     release: "c2i_forum@1.0.0",
     environment: env.NODE_ENV,
     tracesSampleRate: 1.0,
+    integrations: [Sentry.postgresIntegration()],
   });
 
   sentryInitialized = true;
-  instrumentDatabaseQueries();
   return true;
 }
 

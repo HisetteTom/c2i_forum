@@ -87,7 +87,14 @@ export const auth = betterAuth({
       });
     },
   },
-  trustedOrigins: [env.CORS_ORIGIN, "c2i_forum://", "exp://", "http://localhost:8081"],
+  trustedOrigins: [
+    env.CORS_ORIGIN,
+    "https://c2i-forum.localhost",
+    "http://localhost:3001",
+    "c2i_forum://",
+    "exp://",
+    "http://localhost:8081",
+  ],
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
@@ -98,7 +105,7 @@ export const auth = betterAuth({
   advanced: {
     defaultCookieAttributes: {
       sameSite: env.NODE_ENV === "production" ? "none" : "lax",
-      secure: env.NODE_ENV === "production",
+      secure: env.NODE_ENV === "production" || env.BETTER_AUTH_URL.startsWith("https://"),
       httpOnly: true,
     },
   },

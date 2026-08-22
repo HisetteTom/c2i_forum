@@ -27,8 +27,8 @@ process.env.DATABASE_URL = dbUrl;
 if (!existsSync("apps/server/.env")) {
   const serverEnvContent = [
     `BETTER_AUTH_SECRET=${process.env.BETTER_AUTH_SECRET || "QTQ6d9s0apzmhDXWaPHBRqyu1MgEoJPN"}`,
-    `BETTER_AUTH_URL=http://localhost:3000`,
-    `CORS_ORIGIN=http://localhost:3001`,
+    `BETTER_AUTH_URL=${process.env.BETTER_AUTH_URL || "https://api.c2i-forum.localhost"}`,
+    `CORS_ORIGIN=${process.env.CORS_ORIGIN || "https://c2i-forum.localhost"}`,
     ``,
     `RUSTFS_ENDPOINT=http://localhost:${process.env.RUSTFS_PORT || "9002"}`,
     `RUSTFS_ACCESS_KEY=${process.env.RUSTFS_ACCESS_KEY || "replace-with-a-rustfs-access-key"}`,
@@ -44,7 +44,10 @@ if (!existsSync("apps/server/.env")) {
 
 // 4. Ensure apps/web/.env exists
 if (!existsSync("apps/web/.env")) {
-  const webEnvContent = [`VITE_SERVER_URL=http://localhost:3000`, ``].join("\n");
+  const webEnvContent = [
+    `VITE_SERVER_URL=${process.env.VITE_SERVER_URL || "https://api.c2i-forum.localhost"}`,
+    ``,
+  ].join("\n");
   writeFileSync("apps/web/.env", webEnvContent);
   console.log("\x1b[32m%s\x1b[0m", "[Setup] Created apps/web/.env");
 }

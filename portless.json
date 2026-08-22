@@ -1,0 +1,12 @@
+{
+  "apps": {
+    "apps/web": {
+      "name": "c2i-forum",
+      "script": "dev"
+    },
+    "apps/server": {
+      "name": "api.c2i-forum",
+      "script": "dev"
+    }
+  }
+}
