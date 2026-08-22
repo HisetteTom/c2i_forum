@@ -5,46 +5,44 @@ type CursorMode = "idle" | "pointer" | "text" | "danger" | "success" | "disabled
 
 interface DetectedCursorState {
   mode: CursorMode;
-  customText: string;
+  label: string;
 }
 
-interface CursorTrackerState {
+interface TelemetryTrackerState {
   targetX: number;
   targetY: number;
   followerX: number;
   followerY: number;
   isHoveringWindow: boolean;
   mode: CursorMode;
-  isClicking: boolean;
-  customText: string;
+  label: string;
   hasReducedMotion: boolean;
 }
 
 export function HudCursor() {
   const [enabled, setEnabled] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const dotRef = useRef<HTMLDivElement>(null);
-  const reticleRef = useRef<HTMLDivElement>(null);
-  const badgeRef = useRef<HTMLSpanElement>(null);
-  const rippleRef = useRef<HTMLDivElement>(null);
+  const tagRef = useRef<HTMLDivElement>(null);
+  const coordsRef = useRef<HTMLSpanElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const pingRef = useRef<HTMLDivElement>(null);
 
-  // Position and animation tracking (mutable refs to avoid React re-renders)
-  const pos = useRef<CursorTrackerState>({
+  // Position and animation tracking refs (0 React re-renders during motion)
+  const pos = useRef<TelemetryTrackerState>({
     targetX: -100,
     targetY: -100,
     followerX: -100,
     followerY: -100,
     isHoveringWindow: false,
     mode: "idle",
-    isClicking: false,
-    customText: "",
+    label: "SYS:OK",
     hasReducedMotion: false,
   });
 
   const animFrameId = useRef<number | null>(null);
 
   useEffect(() => {
-    // Only enable on pointer-fine, hover-capable devices (exclude mobile / touch)
+    // Only enable on pointer-fine, hover-capable devices (exclude mobile/touch screens)
     const hoverMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
     const motionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -66,35 +64,32 @@ export function HudCursor() {
     return () => {
       hoverMedia.removeEventListener("change", onHoverChange);
       motionMedia.removeEventListener("change", onMotionChange);
-      document.documentElement.classList.remove("hud-cursor-active");
     };
   }, []);
 
   useEffect(() => {
-    if (!enabled) {
-      document.documentElement.classList.remove("hud-cursor-active");
-      return;
-    }
+    if (!enabled) return;
 
-    const htmlEl = document.documentElement;
+    const detectState = (target: Element | null): DetectedCursorState => {
+      if (!target) return { mode: "idle", label: "SYS:OK" };
 
-    const detectCursorState = (target: Element | null): DetectedCursorState => {
-      if (!target) return { mode: "idle", customText: "" };
-
-      // Check for explicit custom text override
+      // Explicit custom label override
       const textAttrEl = target.closest<HTMLElement>("[data-cursor-text]");
-      const customText = textAttrEl?.getAttribute("data-cursor-text") || "";
+      if (textAttrEl) {
+        const customText = textAttrEl.getAttribute("data-cursor-text");
+        if (customText) return { mode: "pointer", label: customText };
+      }
 
-      // Check for disabled states
+      // Disabled state
       if (
         target.closest(":disabled") ||
         target.closest("[aria-disabled='true']") ||
         target.closest(".cursor-not-allowed")
       ) {
-        return { mode: "disabled", customText: customText || "LOCKED" };
+        return { mode: "disabled", label: "LOCK" };
       }
 
-      // Check for destructive / danger actions
+      // Destructive / Danger state
       if (
         target.closest("[data-cursor='danger']") ||
         target.closest(".hold-delete-button") ||
@@ -102,19 +97,19 @@ export function HudCursor() {
         target.closest(".bg-destructive") ||
         target.closest("[data-destructive]")
       ) {
-        return { mode: "danger", customText: customText || "WARN" };
+        return { mode: "danger", label: "WARN" };
       }
 
-      // Check for success / solution actions
+      // Success state
       if (
         target.closest("[data-cursor='success']") ||
         target.closest("[data-solution]") ||
         target.closest(".text-[#a6da95]")
       ) {
-        return { mode: "success", customText: customText || "SOLVED" };
+        return { mode: "success", label: "SOLVED" };
       }
 
-      // Check for editable text inputs / editors
+      // Text input state
       if (
         target.closest(
           "input:not([type='submit']):not([type='button']):not([type='checkbox']):not([type='radio'])",
@@ -123,10 +118,10 @@ export function HudCursor() {
         target.closest(".tiptap") ||
         target.closest("[contenteditable='true']")
       ) {
-        return { mode: "text", customText: customText || "INPUT" };
+        return { mode: "text", label: "INPUT" };
       }
 
-      // Check for clickable / interactive controls
+      // Interactive / Pointer state
       if (
         target.closest("a") ||
         target.closest("button") ||
@@ -139,10 +134,10 @@ export function HudCursor() {
         target.closest("[data-cursor='pointer']") ||
         target.closest("[data-cursor='interactive']")
       ) {
-        return { mode: "pointer", customText };
+        return { mode: "pointer", label: "LOCK" };
       }
 
-      return { mode: "idle", customText };
+      return { mode: "idle", label: "SYS:OK" };
     };
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -153,43 +148,34 @@ export function HudCursor() {
         pos.current.isHoveringWindow = true;
         pos.current.followerX = e.clientX;
         pos.current.followerY = e.clientY;
-        htmlEl.classList.add("hud-cursor-active");
       }
 
       // SAFETY: MouseEvent target in DOM is either an Element or null in the browser document context.
       const targetElement = e.target as Element | null;
-      const { mode, customText } = detectCursorState(targetElement);
+      const { mode, label } = detectState(targetElement);
       pos.current.mode = mode;
-      pos.current.customText = customText;
+      pos.current.label = label;
     };
 
     const handleMouseDown = (e: MouseEvent) => {
-      pos.current.isClicking = true;
-
-      // Trigger radar ripple animation at click location
-      if (rippleRef.current) {
-        const ripple = rippleRef.current;
-        ripple.style.setProperty("--ripple-x", `${e.clientX}px`);
-        ripple.style.setProperty("--ripple-y", `${e.clientY}px`);
-        ripple.className = `hud-cursor-ripple ${
+      if (pingRef.current) {
+        const ping = pingRef.current;
+        ping.style.setProperty("--ping-x", `${e.clientX}px`);
+        ping.style.setProperty("--ping-y", `${e.clientY}px`);
+        ping.className = `hud-telemetry-ping ${
           pos.current.mode === "danger"
-            ? "ripple-danger"
+            ? "ping-danger"
             : pos.current.mode === "success"
-              ? "ripple-success"
+              ? "ping-success"
               : ""
         }`;
-        // Force reflow to restart animation on consecutive clicks
-        void ripple.offsetWidth;
+        // Force reflow to re-trigger animation
+        void ping.offsetWidth;
       }
-    };
-
-    const handleMouseUp = () => {
-      pos.current.isClicking = false;
     };
 
     const handleMouseLeave = () => {
       pos.current.isHoveringWindow = false;
-      htmlEl.classList.remove("hud-cursor-active");
     };
 
     const handleMouseEnter = (e: MouseEvent) => {
@@ -198,19 +184,16 @@ export function HudCursor() {
       pos.current.targetY = e.clientY;
       pos.current.followerX = e.clientX;
       pos.current.followerY = e.clientY;
-      htmlEl.classList.add("hud-cursor-active");
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("mousedown", handleMouseDown, { passive: true });
-    window.addEventListener("mouseup", handleMouseUp, { passive: true });
     document.addEventListener("mouseleave", handleMouseLeave);
     document.addEventListener("mouseenter", handleMouseEnter);
 
-    // 60-120fps direct DOM render loop (no React state updates)
     let lastRenderedMode: CursorMode = "idle";
-    let lastRenderedClicking = false;
-    let lastRenderedText = "";
+    let lastRenderedLabel = "";
+    let lastCoordsText = "";
 
     const renderLoop = () => {
       const state = pos.current;
@@ -224,53 +207,37 @@ export function HudCursor() {
           containerRef.current.style.opacity = "1";
         }
 
-        // Instant Lead Dot Update
-        if (dotRef.current) {
-          dotRef.current.style.setProperty("--cursor-x", `${state.targetX}px`);
-          dotRef.current.style.setProperty("--cursor-y", `${state.targetY}px`);
-        }
-
-        // Smooth Lerp Follower Reticle
-        const lerpFactor = state.hasReducedMotion ? 1 : 0.22;
+        // Smooth Lerp Follower
+        const lerpFactor = state.hasReducedMotion ? 1 : 0.2;
         state.followerX += (state.targetX - state.followerX) * lerpFactor;
         state.followerY += (state.targetY - state.followerY) * lerpFactor;
 
-        if (reticleRef.current) {
-          reticleRef.current.style.setProperty("--follower-x", `${state.followerX}px`);
-          reticleRef.current.style.setProperty("--follower-y", `${state.followerY}px`);
+        if (tagRef.current) {
+          tagRef.current.style.setProperty("--follower-x", `${state.followerX}px`);
+          tagRef.current.style.setProperty("--follower-y", `${state.followerY}px`);
         }
 
-        // Update classes only on change
-        if (
-          state.mode !== lastRenderedMode ||
-          state.isClicking !== lastRenderedClicking ||
-          state.customText !== lastRenderedText
-        ) {
+        // Update Coordinates
+        const xStr = Math.max(0, Math.round(state.targetX)).toString().padStart(4, "0");
+        const yStr = Math.max(0, Math.round(state.targetY)).toString().padStart(4, "0");
+        const coordsText = `${xStr}:${yStr}`;
+
+        if (coordsRef.current && coordsText !== lastCoordsText) {
+          lastCoordsText = coordsText;
+          coordsRef.current.textContent = coordsText;
+        }
+
+        // Update Mode and Label
+        if (state.mode !== lastRenderedMode || state.label !== lastRenderedLabel) {
           lastRenderedMode = state.mode;
-          lastRenderedClicking = state.isClicking;
-          lastRenderedText = state.customText;
+          lastRenderedLabel = state.label;
 
-          if (reticleRef.current) {
-            reticleRef.current.className = `hud-cursor-reticle reticle-${state.mode} ${
-              state.isClicking ? "reticle-clicking" : ""
-            }`;
+          if (tagRef.current) {
+            tagRef.current.className = `hud-telemetry-tag tag-${state.mode}`;
           }
 
-          if (dotRef.current) {
-            dotRef.current.className = `hud-cursor-dot ${
-              state.isClicking ? "dot-clicking" : ""
-            } ${state.mode === "text" ? "dot-text" : ""} ${
-              state.mode === "danger" ? "dot-danger" : ""
-            } ${state.mode === "success" ? "dot-success" : ""}`;
-          }
-
-          if (badgeRef.current) {
-            if (state.customText) {
-              badgeRef.current.textContent = state.customText;
-              badgeRef.current.style.display = "block";
-            } else {
-              badgeRef.current.style.display = "none";
-            }
+          if (labelRef.current) {
+            labelRef.current.textContent = state.label;
           }
         }
       }
@@ -283,36 +250,31 @@ export function HudCursor() {
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mousedown", handleMouseDown);
-      window.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
       if (animFrameId.current !== null) {
         cancelAnimationFrame(animFrameId.current);
       }
-      htmlEl.classList.remove("hud-cursor-active");
     };
   }, [enabled]);
 
   if (!enabled) return null;
 
   return (
-    <div ref={containerRef} className="hud-cursor-container" aria-hidden="true">
-      {/* Precision Instant Lead Dot */}
-      <div ref={dotRef} className="hud-cursor-dot" />
-
-      {/* Smooth Trailing Follower Reticle */}
-      <div ref={reticleRef} className="hud-cursor-reticle reticle-idle">
-        <span className="hud-corner hud-corner-tl" />
-        <span className="hud-corner hud-corner-tr" />
-        <span className="hud-corner hud-corner-bl" />
-        <span className="hud-corner hud-corner-br" />
-        <span className="hud-reticle-ring" />
-        <span className="hud-text-beam" />
-        <span ref={badgeRef} className="hud-target-badge" style={{ display: "none" }} />
+    <div ref={containerRef} className="hud-telemetry-container" aria-hidden="true">
+      {/* Trailing HUD Telemetry Tag beside native OS cursor */}
+      <div ref={tagRef} className="hud-telemetry-tag tag-idle">
+        <span ref={coordsRef} className="hud-telemetry-coords">
+          0000:0000
+        </span>
+        <span className="opacity-40">/</span>
+        <span ref={labelRef} className="hud-telemetry-mode">
+          SYS:OK
+        </span>
       </div>
 
-      {/* Click Radar Ripple Burst */}
-      <div ref={rippleRef} className="hud-cursor-ripple" />
+      {/* Click Ping Telemetry Ripple */}
+      <div ref={pingRef} className="hud-telemetry-ping" />
     </div>
   );
 }
