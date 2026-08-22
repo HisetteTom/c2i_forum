@@ -220,6 +220,17 @@ const messages = {
     "role.STUDENT": "STUDENT",
     "role.TECHNICIAN": "TECHNICIAN",
     "role.ADMIN": "ADMIN",
+    "notFound.title": "SIGNAL_BREAKDOWN // 404_DESYNC",
+    "notFound.badge": "CARRIER LOST // 404.00 MHz",
+    "notFound.description":
+      "Demodulator failed to lock onto the requested route channel. The carrier frequency is flatlining.",
+    "notFound.scopeTitle": "OSCILLOSCOPE_CHANNEL_01",
+    "notFound.diagTitle": "RF_STAGE_DIAGNOSTICS",
+    "notFound.log1": "DEMODULATOR: SEARCHING FOR CARRIER SYNC",
+    "notFound.log2": "PHASE_DETECTOR: OUT OF LOCK (+404.0 MHz DRIFT)",
+    "notFound.log3": "ROUTE_TABLE: UNMAPPED VIRTUAL CONDUIT",
+    "notFound.returnHome": "RETURN_TO_HOME_BASE",
+    "notFound.viewTickets": "BROWSE_ALL_TICKETS",
   },
   fr: {
     "common.dashboard": "TABLEAU_DE_BORD",
@@ -439,6 +450,17 @@ const messages = {
     "role.STUDENT": "ÉTUDIANT",
     "role.TECHNICIAN": "TECHNICIEN",
     "role.ADMIN": "ADMIN",
+    "notFound.title": "RUPTURE_DU_SIGNAL // DÉSYNCHRO_404",
+    "notFound.badge": "PORTEUSE PERDUE // 404.00 MHz",
+    "notFound.description":
+      "Le démodulateur n'a pas pu se verrouiller sur le canal demandé. La fréquence porteuse est en panne.",
+    "notFound.scopeTitle": "OSCILLOSCOPE_CANAL_01",
+    "notFound.diagTitle": "DIAGNOSTICS_ÉTAGE_RF",
+    "notFound.log1": "DÉMODULATEUR : RECHERCHE DE SYNCHRONISATION",
+    "notFound.log2": "DÉTECTEUR_DE_PHASE : DÉVERROUILLÉ (DÉRIVE +404.0 MHz)",
+    "notFound.log3": "TABLE_DE_ROUTAGE : CONDUIT NON RÉPERTORIÉ",
+    "notFound.returnHome": "RETOUR_AU_QG",
+    "notFound.viewTickets": "VOIR_TOUS_LES_TICKETS",
   },
 } as const satisfies Record<Language, Record<string, string>>;
 

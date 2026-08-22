@@ -32,7 +32,9 @@ describe("category administration", () => {
     const forbidden = (await forbiddenResponse.json()) as { error: { code: string } };
 
     expect(emptyResponse.status).toBe(200);
-    expect(emptyResponse.headers.get("cache-control")).toBe("private, no-store");
+    expect(emptyResponse.headers.get("cache-control")).toBe(
+      "public, max-age=60, stale-while-revalidate=300",
+    );
     expect(archivedForbiddenResponse.status).toBe(403);
     expect(archiveForbiddenResponse.status).toBe(403);
     expect(emptyCategories.categories).toEqual([]);

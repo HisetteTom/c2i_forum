@@ -1,2 +1,6 @@
 User-agent: *
 Allow: /
+Allow: /login
+Disallow: /dashboard
+
+Sitemap: https://forum.c2i-isen.fr/sitemap.xml

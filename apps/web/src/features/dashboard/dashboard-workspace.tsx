@@ -78,6 +78,44 @@ export function DashboardWorkspace() {
     }
   }, [isFirstLoginSettling, workspace.feed.isLoading]);
 
+  useEffect(() => {
+    if (workspace.detail.selectedTicket) {
+      const { status, title } = workspace.detail.selectedTicket;
+      document.title = `[${status}] ${title} — C2I Forum`;
+      return;
+    }
+
+    switch (navigation.activeNav) {
+      case "new-ticket":
+        document.title = "New Ticket — C2I Forum";
+        break;
+      case "user-management":
+        document.title = "User Management — C2I Forum";
+        break;
+      case "categories":
+        document.title = "Categories — C2I Forum";
+        break;
+      case "moderation":
+        document.title = "Moderation Queue — C2I Forum";
+        break;
+      case "notifications":
+        document.title = "Notifications — C2I Forum";
+        break;
+      case "about-us":
+        document.title = "About Us — C2I Forum";
+        break;
+      case "legal-notice":
+        document.title = "Legal Notice — C2I Forum";
+        break;
+      case "my-tickets":
+        document.title = "My Tickets — C2I Forum";
+        break;
+      default:
+        document.title = "Tickets Dashboard — C2I Forum";
+        break;
+    }
+  }, [workspace.detail.selectedTicket, navigation.activeNav]);
+
   const toggleMobileDrawer = useCallback(() => {
     setIsMobileDrawerOpen((prev) => !prev);
   }, []);

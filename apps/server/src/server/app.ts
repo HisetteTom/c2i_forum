@@ -32,6 +32,18 @@ app.onError((err, c) => {
   );
 });
 
+app.notFound((c) => {
+  return c.json(
+    {
+      error: {
+        code: "ROUTE_NOT_FOUND",
+        message: `Cannot ${c.req.method} ${c.req.path}`,
+      },
+    },
+    404,
+  );
+});
+
 app.use(compress());
 app.use(sentryTracingMiddleware);
 app.use(metricsMiddleware);

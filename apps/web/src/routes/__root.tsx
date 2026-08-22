@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Toaster } from "@c2i_forum/ui/components/sonner";
 import { HeadContent, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 
+import NotFoundPage from "@/features/information/not-found-page";
 import Header from "@/shared/components/layout/header";
 import { authClient } from "@/lib/auth-client";
 import { I18nProvider } from "@/lib/i18n";
@@ -14,14 +15,36 @@ export interface RouterAppContext {}
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootComponent,
+  notFoundComponent: NotFoundPage,
   head: () => ({
     meta: [
       {
-        title: "c2i_forum",
+        title: "C2I Support Forum — Club Informatique ISEN Junia",
       },
       {
         name: "description",
-        content: "c2i_forum is a web application",
+        content:
+          "Official technical support platform of C2I for ISEN and Junia students and staff.",
+      },
+      {
+        name: "keywords",
+        content:
+          "C2I, ISEN, Junia, support, forum, informatique, IT helpdesk, tickets, student tech support",
+      },
+      {
+        property: "og:title",
+        content: "C2I Support Forum — Club Informatique ISEN Junia",
+      },
+      {
+        property: "og:description",
+        content:
+          "Official technical support platform of C2I for ISEN and Junia students and staff.",
+      },
+    ],
+    links: [
+      {
+        rel: "canonical",
+        href: "https://forum.c2i-isen.fr",
       },
     ],
   }),

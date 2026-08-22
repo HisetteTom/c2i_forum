@@ -19,6 +19,17 @@ describe("service endpoints", () => {
     await expect(cached.json()).resolves.toEqual({ status: "ready" });
   });
 
+  test("returns structured 404 JSON for unmatched routes", async () => {
+    const res = await app.request("/non-existent-endpoint");
+    expect(res.status).toBe(404);
+    await expect(res.json()).resolves.toEqual({
+      error: {
+        code: "ROUTE_NOT_FOUND",
+        message: "Cannot GET /non-existent-endpoint",
+      },
+    });
+  });
+
   test("database pool is configured with hardened production limits", () => {
     expect(pool.options.max).toBe(30);
     expect(pool.options.idleTimeoutMillis).toBe(30000);

@@ -8,5 +8,12 @@ const dashboardSearchSchema = z.object({
 
 export const Route = createFileRoute("/_auth/dashboard")({
   validateSearch: (search) => dashboardSearchSchema.parse(search),
+  head: () => ({
+    meta: [
+      {
+        title: "Tickets Dashboard — C2I Forum",
+      },
+    ],
+  }),
   component: DashboardWorkspace,
 });
