@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from "react";
+import { memo } from "react";
 import { TicketFeedFilterBar } from "./ticket-feed-filter-bar";
 import { TicketCardSkeleton } from "./dashboard-skeleton";
 import { HudClock, HudMessage, HudTerminal, HudUser } from "@/shared/components/hud/hud-icons";
@@ -36,37 +36,11 @@ export const TicketCard = memo(function TicketCard({
   language,
   t,
 }: TicketCardProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const pointerFrame = useRef<number | null>(null);
-  const pointerPosition = useRef({ clientX: 0, clientY: 0 });
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    pointerPosition.current = { clientX: e.clientX, clientY: e.clientY };
-    if (pointerFrame.current !== null) return;
-    pointerFrame.current = requestAnimationFrame(() => {
-      pointerFrame.current = null;
-      const card = cardRef.current;
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--spotlight-x", `${pointerPosition.current.clientX - rect.left}px`);
-      card.style.setProperty("--spotlight-y", `${pointerPosition.current.clientY - rect.top}px`);
-    });
-  };
-
-  useEffect(
-    () => () => {
-      if (pointerFrame.current !== null) cancelAnimationFrame(pointerFrame.current);
-    },
-    [],
-  );
-
   return (
     <div
-      ref={cardRef}
       role="button"
       tabIndex={0}
       onClick={() => onSelect(ticket.id)}
-      onMouseMove={handleMouseMove}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -80,14 +54,6 @@ export const TicketCard = memo(function TicketCard({
           : "border-border/60 hover:border-primary/50 hover:bg-muted/15",
       )}
     >
-      {/* ReactBits Spotlight Cursor Highlight Glow */}
-      <div
-        className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background:
-            "radial-gradient(140px circle at var(--spotlight-x, 0px) var(--spotlight-y, 0px), rgba(245, 169, 127, 0.1), transparent 80%)",
-        }}
-      />
       {/* Concentric Border Detail/Crosshairs */}
       {isSelected && (
         <>
