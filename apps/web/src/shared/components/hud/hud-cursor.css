@@ -1,143 +1,192 @@
-/* Cyberpunk HUD Telemetry Overlay (Option 4: Native Cursor + Ambient Telemetry) */
+/* Minimalist Tech Precision Crosshair Cursor (Option 1: Linear / Raycast Style) */
 
-.hud-telemetry-container {
+@media (hover: hover) and (pointer: fine) {
+  html.hud-cursor-active,
+  html.hud-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+.hud-precision-cursor {
   pointer-events: none;
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: 999999;
-  overflow: hidden;
-}
-
-/* Trailing HUD Telemetry Tag */
-.hud-telemetry-tag {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 5px;
-  border-radius: 2px;
-  background: rgba(24, 25, 38, 0.85);
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(110, 115, 141, 0.35);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-  color: #a5adcb;
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translate3d(calc(var(--follower-x, -100px) + 14px), calc(var(--follower-y, -100px) + 14px), 0);
-  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.15s ease;
-  will-change: transform, opacity;
-}
-
-/* Coordinate Numerals */
-.hud-telemetry-coords {
-  font-variant-numeric: tabular-nums;
-  color: #6e738d;
-}
-
-/* Mode Tag */
-.hud-telemetry-mode {
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-/* Interactive Hover State */
-.hud-telemetry-tag.tag-pointer {
-  border-color: rgba(245, 169, 127, 0.6);
-  color: #f5a97f;
-  box-shadow: 0 0 10px rgba(245, 169, 127, 0.2), 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-.hud-telemetry-tag.tag-pointer .hud-telemetry-coords {
-  color: rgba(245, 169, 127, 0.8);
-}
-
-/* Text Input State */
-.hud-telemetry-tag.tag-text {
-  border-color: rgba(245, 169, 127, 0.4);
-  color: #cad3f5;
-}
-
-.hud-telemetry-tag.tag-text .hud-telemetry-coords {
-  color: rgba(202, 211, 245, 0.6);
-}
-
-/* Danger / Destructive State */
-.hud-telemetry-tag.tag-danger {
-  border-color: rgba(237, 135, 150, 0.7);
-  color: #ed8796;
-  box-shadow: 0 0 10px rgba(237, 135, 150, 0.25);
-}
-
-.hud-telemetry-tag.tag-danger .hud-telemetry-coords {
-  color: rgba(237, 135, 150, 0.8);
-}
-
-/* Success / Solved State */
-.hud-telemetry-tag.tag-success {
-  border-color: rgba(166, 218, 149, 0.7);
-  color: #a6da95;
-  box-shadow: 0 0 10px rgba(166, 218, 149, 0.25);
-}
-
-.hud-telemetry-tag.tag-success .hud-telemetry-coords {
-  color: rgba(166, 218, 149, 0.8);
-}
-
-/* Disabled State */
-.hud-telemetry-tag.tag-disabled {
-  border-color: rgba(110, 115, 141, 0.2);
-  color: #6e738d;
-  opacity: 0.6;
-}
-
-/* Click Telemetry Ping Ripple */
-.hud-telemetry-ping {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 24px;
   height: 24px;
   margin-top: -12px;
   margin-left: -12px;
-  border: 1px solid #f5a97f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f5a97f;
+  transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0);
+  transition: opacity 0.15s ease, transform 0.04s linear;
+  will-change: transform, opacity;
+}
+
+/* Precision Center Dot */
+.hud-precision-dot {
+  width: 4px;
+  height: 4px;
+  background-color: currentColor;
   border-radius: 9999px;
+  box-shadow: 0 0 4px currentColor;
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease;
   pointer-events: none;
-  transform: translate3d(var(--ping-x, -100px), var(--ping-y, -100px), 0) scale(0.3);
+}
+
+/* Crosshair Hairlines */
+.hud-crosshair-line {
+  position: absolute;
+  background-color: currentColor;
+  opacity: 0.75;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease;
+  pointer-events: none;
+}
+
+.hud-crosshair-top {
+  top: 2px;
+  left: 11.5px;
+  width: 1px;
+  height: 4px;
+}
+
+.hud-crosshair-bottom {
+  bottom: 2px;
+  left: 11.5px;
+  width: 1px;
+  height: 4px;
+}
+
+.hud-crosshair-left {
+  top: 11.5px;
+  left: 2px;
+  width: 4px;
+  height: 1px;
+}
+
+.hud-crosshair-right {
+  top: 11.5px;
+  right: 2px;
+  width: 4px;
+  height: 1px;
+}
+
+/* Square Target Frame (for interactive hover) */
+.hud-precision-frame {
+  position: absolute;
+  inset: 2px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
   opacity: 0;
-  animation: hudPingBurst 0.45s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+  transform: scale(0.6);
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease;
+  pointer-events: none;
 }
 
-.hud-telemetry-ping.ping-danger {
-  border-color: #ed8796;
+/* State: Interactive / Pointer Hover */
+.hud-precision-cursor.cursor-pointer {
+  color: #f5a97f;
 }
 
-.hud-telemetry-ping.ping-success {
-  border-color: #a6da95;
+.hud-precision-cursor.cursor-pointer .hud-precision-frame {
+  opacity: 1;
+  transform: scale(1);
+  box-shadow: 0 0 8px rgba(245, 169, 127, 0.35);
 }
 
-@keyframes hudPingBurst {
-  0% {
-    transform: translate3d(var(--ping-x, -100px), var(--ping-y, -100px), 0) scale(0.3);
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate3d(var(--ping-x, -100px), var(--ping-y, -100px), 0) scale(1.8);
-    opacity: 0;
-  }
+.hud-precision-cursor.cursor-pointer .hud-crosshair-top {
+  transform: translateY(-2px);
+}
+
+.hud-precision-cursor.cursor-pointer .hud-crosshair-bottom {
+  transform: translateY(2px);
+}
+
+.hud-precision-cursor.cursor-pointer .hud-crosshair-left {
+  transform: translateX(-2px);
+}
+
+.hud-precision-cursor.cursor-pointer .hud-crosshair-right {
+  transform: translateX(2px);
+}
+
+/* State: Text Input Hover (CAD I-Beam Crosshair) */
+.hud-precision-cursor.cursor-text {
+  color: #f5a97f;
+}
+
+.hud-precision-cursor.cursor-text .hud-precision-dot {
+  opacity: 0;
+}
+
+.hud-precision-cursor.cursor-text .hud-crosshair-top {
+  top: 3px;
+  height: 8px;
+}
+
+.hud-precision-cursor.cursor-text .hud-crosshair-bottom {
+  bottom: 3px;
+  height: 8px;
+}
+
+.hud-precision-cursor.cursor-text .hud-crosshair-left {
+  top: 4px;
+  left: 8px;
+  width: 8px;
+}
+
+.hud-precision-cursor.cursor-text .hud-crosshair-right {
+  top: 19px;
+  right: 8px;
+  width: 8px;
+}
+
+/* State: Danger / Destructive Hover */
+.hud-precision-cursor.cursor-danger {
+  color: #ed8796;
+}
+
+.hud-precision-cursor.cursor-danger .hud-precision-frame {
+  opacity: 1;
+  transform: scale(1.05);
+  box-shadow: 0 0 8px rgba(237, 135, 150, 0.45);
+}
+
+/* State: Success / Solved Hover */
+.hud-precision-cursor.cursor-success {
+  color: #a6da95;
+}
+
+.hud-precision-cursor.cursor-success .hud-precision-frame {
+  opacity: 1;
+  transform: scale(1);
+  box-shadow: 0 0 8px rgba(166, 218, 149, 0.45);
+}
+
+/* State: Disabled */
+.hud-precision-cursor.cursor-disabled {
+  color: #6e738d;
+  opacity: 0.45;
+}
+
+/* State: Active Mouse Down Click */
+.hud-precision-cursor.cursor-clicking .hud-precision-dot {
+  transform: scale(0.65);
+}
+
+.hud-precision-cursor.cursor-clicking .hud-precision-frame {
+  transform: scale(0.85);
 }
 
 /* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
-  .hud-telemetry-tag,
-  .hud-telemetry-ping {
+  .hud-precision-cursor,
+  .hud-precision-dot,
+  .hud-crosshair-line,
+  .hud-precision-frame {
     transition: none !important;
-    animation: none !important;
   }
 }
