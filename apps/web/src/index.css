@@ -1,6 +1,19 @@
 @import "@c2i_forum/ui/globals.css";
 @import "./shared/components/hud/hud-cursor.css";
 
+/* Catppuccin Macchiato + Peach Selection Styling */
+::selection {
+  background-color: rgba(245, 169, 127, 0.3);
+  color: #cad3f5;
+  text-shadow: 0 0 10px rgba(245, 169, 127, 0.4);
+}
+
+::-moz-selection {
+  background-color: rgba(245, 169, 127, 0.3);
+  color: #cad3f5;
+  text-shadow: 0 0 10px rgba(245, 169, 127, 0.4);
+}
+
 .tiptap {
   white-space: pre-wrap;
 }

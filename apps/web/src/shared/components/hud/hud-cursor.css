@@ -22,8 +22,10 @@
 
   input:not([type='submit']):not([type='button']):not([type='checkbox']):not([type='radio']),
   textarea,
-  .tiptap,
-  [contenteditable='true'] {
+  .tiptap[contenteditable='true'],
+  [contenteditable='true'],
+  [data-cursor='text'],
+  .cursor-text {
     cursor: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAUCAYAAAC07qxWAAABt0lEQVR4nOVTQWsTURD+5u3bsK0xSSFWilKtRFpyiZFSoRUs6EkE9RBPXrwo/QUF8SL4B1qQ4s1KT+kleFMEC21p1NIeanowKphaSzQtSbYbV/PyRvZtDh69O6eZb743HzMfjwCAizNp9MdTOHA1NESAwRKMXknYrbt0Zfq15OJs5tXL0urTlQ9HbCL0RR3Dq3s+/HYHdy4Ng1cfj0mcSuxZkspDyfg5x5EovClrMHDzwlnh/VKI9USq0J3fZKR5vRcHnzOIOckHt+cKAfZo4e4NtLmG7R+7NHqvIplBRKMtAGvMm4lDv81GW55eJjtbDwcxSSJwPp+zcqZbPSrIiJic8zl3qZQmIlJmw1IpzXRrsQNI3WUFI3WALQEGC0/xDyH+X+IkIDifs4DwrmEogwW9oOpa+FAFBfN9V3PoIHDcDU34y0J+/2QQZ46dgNpJRh2762HlIree7+NT7SsR7RDvPetfni++e7H1bdCxLRTeljWBcH0sJTy/jWvZk/sT4yOXJb7UB5TS8WrDgwXC1eyQCB5Uak0oBjxfRRChUIY35sKv0DzU+NldqEdqxKIC3xsf6fzU9h/zy7QFdkQpMwAAAABJRU5ErkJggg==') 5 10, text !important;
   }
 
