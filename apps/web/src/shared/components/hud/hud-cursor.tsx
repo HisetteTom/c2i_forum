@@ -11,9 +11,19 @@ interface CursorTrackerState {
   isClicking: boolean;
 }
 
+const CURSOR_IMAGES = {
+  idle: "/cursors/win11-pointer-peach.png",
+  pointer: "/cursors/win11-pointer-peach.png",
+  danger: "/cursors/win11-pointer-danger.png",
+  success: "/cursors/win11-pointer-success.png",
+  text: "/cursors/beam-peach.png",
+  disabled: "/cursors/unavailable-peach.png",
+} as const satisfies Record<CursorMode, string>;
+
 export function HudCursor() {
   const [enabled, setEnabled] = useState(false);
   const cursorRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   // Position and state tracking (0 React re-renders during motion)
   const pos = useRef<CursorTrackerState>({
@@ -27,6 +37,12 @@ export function HudCursor() {
   const animFrameId = useRef<number | null>(null);
 
   useEffect(() => {
+    // Preload cursor assets for instant zero-flicker transitions
+    Object.values(CURSOR_IMAGES).forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+
     // Only enable on desktop pointer-fine devices
     const hoverMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
 
@@ -172,6 +188,7 @@ export function HudCursor() {
     const renderLoop = () => {
       const state = pos.current;
       const el = cursorRef.current;
+      const img = imgRef.current;
 
       if (el) {
         if (!state.isHoveringWindow) {
@@ -185,9 +202,13 @@ export function HudCursor() {
             lastRenderedMode = state.mode;
             lastRenderedClicking = state.isClicking;
 
-            el.className = `win11-cursor-container cursor-${state.mode} ${
+            el.className = `win11-cursor-wrapper cursor-${state.mode} ${
               state.isClicking ? "cursor-clicking" : ""
             }`;
+
+            if (img && img.src !== CURSOR_IMAGES[state.mode]) {
+              img.src = CURSOR_IMAGES[state.mode];
+            }
           }
         }
       }
@@ -214,57 +235,57 @@ export function HudCursor() {
   if (!enabled) return null;
 
   return (
-    <div ref={cursorRef} className="win11-cursor-container cursor-idle" aria-hidden="true">
-      {/* Windows 11 Concept Dark Cursor Vector SVG */}
-      <svg
-        className="win11-cursor-svg"
-        viewBox="0 0 34 34"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        {/* Exact Smooth Aerodynamic Arrow Body - No middle line, smooth uninterrupted contour */}
-        <path
-          d="M 2.5 2.5 L 2.5 22.5 C 2.5 23.3 3.5 23.7 4.1 23.1 L 7.8 19.4 C 9.2 18.0 10.4 17.4 12.2 17.1 L 16.8 14.8 C 17.6 14.4 17.6 13.3 16.8 12.9 L 3.5 2.1 C 3.1 1.7 2.5 2.0 2.5 2.5 Z"
-          className="win11-cursor-body win11-cursor-stroke"
-        />
+    <div ref={cursorRef} className="win11-cursor-wrapper cursor-idle" aria-hidden="true">
+      {/* Authentic Windows 11 Concept Dark Cursor Image */}
+      <img
+        ref={imgRef}
+        src={CURSOR_IMAGES.idle}
+        alt=""
+        className="win11-cursor-img"
+        draggable={false}
+      />
 
-        {/* 2nd Cursor Element: Rotating Segmented Donut Spinner Ring (on hover) */}
-        <g className="win11-spinner-group">
-          {/* Background Ring Track */}
+      {/* 2nd Cursor Element: Rotating Segmented Donut Spinner Ring on Hover */}
+      <div className="win11-spinner-overlay">
+        <svg
+          viewBox="0 0 20 20"
+          className="win11-spinner-arc"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          {/* Background Track */}
           <circle
-            cx="22"
+            cx="10"
             cy="10"
-            r="6"
-            stroke="rgba(110, 115, 141, 0.25)"
-            strokeWidth="2.2"
+            r="7"
+            stroke="rgba(110, 115, 141, 0.3)"
+            strokeWidth="2.4"
             fill="none"
           />
-          {/* Animated Glowing Segmented Arc in Peach & Lavender */}
-          <g className="win11-spinner-ring">
-            <circle
-              cx="22"
-              cy="10"
-              r="6"
-              stroke="#f5a97f"
-              strokeWidth="2.2"
-              strokeDasharray="22 16"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <circle
-              cx="22"
-              cy="10"
-              r="6"
-              stroke="#8aadf4"
-              strokeWidth="2.2"
-              strokeDasharray="8 30"
-              strokeDashoffset="14"
-              strokeLinecap="round"
-              fill="none"
-            />
-          </g>
-        </g>
-      </svg>
+          {/* Rotating Peach & Lavender Segments */}
+          <circle
+            cx="10"
+            cy="10"
+            r="7"
+            stroke="#f5a97f"
+            strokeWidth="2.4"
+            strokeDasharray="24 18"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <circle
+            cx="10"
+            cy="10"
+            r="7"
+            stroke="#8aadf4"
+            strokeWidth="2.4"
+            strokeDasharray="9 33"
+            strokeDashoffset="14"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </svg>
+      </div>
     </div>
   );
 }
