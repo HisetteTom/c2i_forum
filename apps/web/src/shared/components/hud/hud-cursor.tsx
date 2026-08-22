@@ -222,21 +222,13 @@ export function HudCursor() {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Stealth Arrowhead Body */}
+        {/* Exact Smooth Aerodynamic Arrow Body - No middle line, smooth uninterrupted contour */}
         <path
-          d="M 3 2 C 3 1.6 3.4 1.3 3.8 1.4 L 20 8.5 C 20.6 8.7 20.6 9.6 20 9.8 L 12.5 12.5 L 9.8 20 C 9.6 20.6 8.7 20.6 8.5 20 L 1.4 3.8 C 1.3 3.4 1.6 3 2 3 L 3 2 Z"
+          d="M 2.5 2.5 L 2.5 22.5 C 2.5 23.3 3.5 23.7 4.1 23.1 L 7.8 19.4 C 9.2 18.0 10.4 17.4 12.2 17.1 L 16.8 14.8 C 17.6 14.4 17.6 13.3 16.8 12.9 L 3.5 2.1 C 3.1 1.7 2.5 2.0 2.5 2.5 Z"
           className="win11-cursor-body win11-cursor-stroke"
         />
 
-        {/* Subtle Inner Wing Shading */}
-        <path
-          d="M 3 2 L 12.5 12.5"
-          stroke="rgba(245, 169, 127, 0.4)"
-          strokeWidth="1"
-          strokeLinecap="round"
-        />
-
-        {/* 2nd Cursor Element: Rotating Segmented Donut Spinner Ring */}
+        {/* 2nd Cursor Element: Rotating Segmented Donut Spinner Ring (on hover) */}
         <g className="win11-spinner-group">
           {/* Background Ring Track */}
           <circle
@@ -247,7 +239,7 @@ export function HudCursor() {
             strokeWidth="2.2"
             fill="none"
           />
-          {/* Animated Glowing Segmented Arc */}
+          {/* Animated Glowing Segmented Arc in Peach & Lavender */}
           <g className="win11-spinner-ring">
             <circle
               cx="22"
