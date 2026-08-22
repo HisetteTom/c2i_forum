@@ -1,52 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 import "./hud-cursor.css";
 
-type CursorMode = "idle" | "snapped" | "text" | "danger" | "success" | "disabled";
-
-interface MagneticTargetData {
-  mode: CursorMode;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  borderRadius: string;
-}
+type CursorMode = "idle" | "pointer" | "text" | "danger" | "success" | "disabled";
 
 interface CursorTrackerState {
-  mouseX: number;
-  mouseY: number;
-  currentX: number;
-  currentY: number;
-  targetWidth: number;
-  targetHeight: number;
-  currentWidth: number;
-  currentHeight: number;
-  borderRadius: string;
+  x: number;
+  y: number;
   isHoveringWindow: boolean;
   mode: CursorMode;
   isClicking: boolean;
-  hasReducedMotion: boolean;
 }
 
 export function HudCursor() {
   const [enabled, setEnabled] = useState(false);
   const cursorRef = useRef<HTMLDivElement>(null);
 
-  // Mutable animation state (0 React re-renders during motion)
+  // Position and state tracking (0 React re-renders during motion)
   const pos = useRef<CursorTrackerState>({
-    mouseX: -100,
-    mouseY: -100,
-    currentX: -100,
-    currentY: -100,
-    targetWidth: 8,
-    targetHeight: 8,
-    currentWidth: 8,
-    currentHeight: 8,
-    borderRadius: "9999px",
+    x: -100,
+    y: -100,
     isHoveringWindow: false,
     mode: "idle",
     isClicking: false,
-    hasReducedMotion: false,
   });
 
   const animFrameId = useRef<number | null>(null);
@@ -54,26 +29,18 @@ export function HudCursor() {
   useEffect(() => {
     // Only enable on desktop pointer-fine devices
     const hoverMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const motionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const checkSupport = () => {
       setEnabled(hoverMedia.matches);
-      pos.current.hasReducedMotion = motionMedia.matches;
     };
 
     checkSupport();
 
     const onHoverChange = (e: MediaQueryListEvent) => setEnabled(e.matches);
-    const onMotionChange = (e: MediaQueryListEvent) => {
-      pos.current.hasReducedMotion = e.matches;
-    };
-
     hoverMedia.addEventListener("change", onHoverChange);
-    motionMedia.addEventListener("change", onMotionChange);
 
     return () => {
       hoverMedia.removeEventListener("change", onHoverChange);
-      motionMedia.removeEventListener("change", onMotionChange);
       document.documentElement.classList.remove("hud-cursor-active");
       document.body.classList.remove("hud-cursor-active");
     };
@@ -92,21 +59,8 @@ export function HudCursor() {
     htmlEl.classList.add("hud-cursor-active");
     bodyEl.classList.add("hud-cursor-active");
 
-    const detectMagneticTarget = (
-      target: Element | null,
-      clientX: number,
-      clientY: number,
-    ): MagneticTargetData => {
-      if (!target) {
-        return {
-          mode: "idle",
-          x: clientX,
-          y: clientY,
-          width: 8,
-          height: 8,
-          borderRadius: "9999px",
-        };
-      }
+    const detectCursorMode = (target: Element | null): CursorMode => {
+      if (!target) return "idle";
 
       // Disabled state
       if (
@@ -114,58 +68,27 @@ export function HudCursor() {
         target.closest("[aria-disabled='true']") ||
         target.closest(".cursor-not-allowed")
       ) {
-        return {
-          mode: "disabled",
-          x: clientX,
-          y: clientY,
-          width: 14,
-          height: 14,
-          borderRadius: "9999px",
-        };
+        return "disabled";
       }
 
-      // Destructive / Danger clickable elements
-      const dangerEl = target.closest<HTMLElement>(
-        "[data-cursor='danger'], .hold-delete-button, .text-destructive, .bg-destructive, [data-destructive]",
-      );
-      if (dangerEl) {
-        const rect = dangerEl.getBoundingClientRect();
-        // Magnetic pull toward element center
-        const pullX = (clientX - (rect.left + rect.width / 2)) * 0.12;
-        const pullY = (clientY - (rect.top + rect.height / 2)) * 0.12;
-        const computed = window.getComputedStyle(dangerEl);
-        return {
-          mode: "danger",
-          x: rect.left - 2 + pullX,
-          y: rect.top - 2 + pullY,
-          width: rect.width + 4,
-          height: rect.height + 4,
-          borderRadius: computed.borderRadius || "4px",
-        };
-      }
-
-      // Success / Solution clickable elements
-      const successEl = target.closest<HTMLElement>(
-        "[data-cursor='success'], [data-solution], .text-[#a6da95]",
-      );
+      // Destructive / Danger actions
       if (
-        successEl &&
-        (successEl.closest("button") ||
-          successEl.closest("a") ||
-          successEl.classList.contains("cursor-pointer"))
+        target.closest("[data-cursor='danger']") ||
+        target.closest(".hold-delete-button") ||
+        target.closest(".text-destructive") ||
+        target.closest(".bg-destructive") ||
+        target.closest("[data-destructive]")
       ) {
-        const rect = successEl.getBoundingClientRect();
-        const pullX = (clientX - (rect.left + rect.width / 2)) * 0.12;
-        const pullY = (clientY - (rect.top + rect.height / 2)) * 0.12;
-        const computed = window.getComputedStyle(successEl);
-        return {
-          mode: "success",
-          x: rect.left - 2 + pullX,
-          y: rect.top - 2 + pullY,
-          width: rect.width + 4,
-          height: rect.height + 4,
-          borderRadius: computed.borderRadius || "4px",
-        };
+        return "danger";
+      }
+
+      // Success / Solved actions
+      if (
+        target.closest("[data-cursor='success']") ||
+        target.closest("[data-solution]") ||
+        target.closest(".text-[#a6da95]")
+      ) {
+        return "success";
       }
 
       // Text input fields and editor
@@ -177,56 +100,34 @@ export function HudCursor() {
         target.closest(".tiptap") ||
         target.closest("[contenteditable='true']")
       ) {
-        return {
-          mode: "text",
-          x: clientX,
-          y: clientY,
-          width: 2,
-          height: 18,
-          borderRadius: "1px",
-        };
+        return "text";
       }
 
-      // Interactive clickable elements (Magnetic Snap to bounding box)
-      const interactiveEl = target.closest<HTMLElement>(
-        "a, button, [role='button'], [role='tab'], [role='menuitem'], .cursor-pointer, summary, select, [data-cursor='pointer'], [data-cursor='interactive']",
-      );
-      if (interactiveEl) {
-        const rect = interactiveEl.getBoundingClientRect();
-        // Limit snap to reasonable UI elements (not full page wrappers)
-        if (rect.width < 500 && rect.height < 250) {
-          const pullX = (clientX - (rect.left + rect.width / 2)) * 0.12;
-          const pullY = (clientY - (rect.top + rect.height / 2)) * 0.12;
-          const computed = window.getComputedStyle(interactiveEl);
-          return {
-            mode: "snapped",
-            x: rect.left - 3 + pullX,
-            y: rect.top - 3 + pullY,
-            width: rect.width + 6,
-            height: rect.height + 6,
-            borderRadius: computed.borderRadius || "4px",
-          };
-        }
+      // Interactive clickable elements
+      if (
+        target.closest("a") ||
+        target.closest("button") ||
+        target.closest("[role='button']") ||
+        target.closest("[role='tab']") ||
+        target.closest("[role='menuitem']") ||
+        target.closest(".cursor-pointer") ||
+        target.closest("summary") ||
+        target.closest("select") ||
+        target.closest("[data-cursor='pointer']") ||
+        target.closest("[data-cursor='interactive']")
+      ) {
+        return "pointer";
       }
 
-      return {
-        mode: "idle",
-        x: clientX,
-        y: clientY,
-        width: 8,
-        height: 8,
-        borderRadius: "9999px",
-      };
+      return "idle";
     };
 
     const handleMouseMove = (e: MouseEvent) => {
-      pos.current.mouseX = e.clientX;
-      pos.current.mouseY = e.clientY;
+      pos.current.x = e.clientX;
+      pos.current.y = e.clientY;
 
       if (!pos.current.isHoveringWindow) {
         pos.current.isHoveringWindow = true;
-        pos.current.currentX = e.clientX;
-        pos.current.currentY = e.clientY;
       }
 
       htmlEl.classList.add("hud-cursor-active");
@@ -234,25 +135,7 @@ export function HudCursor() {
 
       // SAFETY: MouseEvent target in browser DOM is either an Element or null.
       const targetElement = e.target as Element | null;
-      const targetData = detectMagneticTarget(targetElement, e.clientX, e.clientY);
-
-      pos.current.mode = targetData.mode;
-      pos.current.targetWidth = targetData.width;
-      pos.current.targetHeight = targetData.height;
-      pos.current.borderRadius = targetData.borderRadius;
-
-      // In idle / text / disabled mode, target position tracks mouse directly
-      if (
-        targetData.mode === "idle" ||
-        targetData.mode === "text" ||
-        targetData.mode === "disabled"
-      ) {
-        pos.current.mouseX = e.clientX;
-        pos.current.mouseY = e.clientY;
-      } else {
-        pos.current.mouseX = targetData.x;
-        pos.current.mouseY = targetData.y;
-      }
+      pos.current.mode = detectCursorMode(targetElement);
     };
 
     const handleMouseDown = () => {
@@ -271,10 +154,8 @@ export function HudCursor() {
 
     const handleMouseEnter = (e: MouseEvent) => {
       pos.current.isHoveringWindow = true;
-      pos.current.mouseX = e.clientX;
-      pos.current.mouseY = e.clientY;
-      pos.current.currentX = e.clientX;
-      pos.current.currentY = e.clientY;
+      pos.current.x = e.clientX;
+      pos.current.y = e.clientY;
       htmlEl.classList.add("hud-cursor-active");
       bodyEl.classList.add("hud-cursor-active");
     };
@@ -297,32 +178,15 @@ export function HudCursor() {
           el.style.opacity = "0";
         } else {
           el.style.opacity = "1";
-
-          // Spring interpolation for position and dimensions
-          const lerpFactor = state.hasReducedMotion ? 1 : 0.24;
-          state.currentX += (state.mouseX - state.currentX) * lerpFactor;
-          state.currentY += (state.mouseY - state.currentY) * lerpFactor;
-
-          el.style.setProperty("--cursor-x", `${state.currentX}px`);
-          el.style.setProperty("--cursor-y", `${state.currentY}px`);
-
-          // Apply dimensions and border-radius in snapped modes
-          if (state.mode === "snapped" || state.mode === "danger" || state.mode === "success") {
-            el.style.width = `${state.targetWidth}px`;
-            el.style.height = `${state.targetHeight}px`;
-            el.style.borderRadius = state.borderRadius;
-          } else {
-            el.style.width = "";
-            el.style.height = "";
-            el.style.borderRadius = "";
-          }
+          el.style.setProperty("--cursor-x", `${state.x}px`);
+          el.style.setProperty("--cursor-y", `${state.y}px`);
 
           if (state.mode !== lastRenderedMode || state.isClicking !== lastRenderedClicking) {
             lastRenderedMode = state.mode;
             lastRenderedClicking = state.isClicking;
 
-            el.className = `hud-magnetic-cursor mode-${state.mode} ${
-              state.isClicking ? "is-clicking" : ""
+            el.className = `win11-cursor-container cursor-${state.mode} ${
+              state.isClicking ? "cursor-clicking" : ""
             }`;
           }
         }
@@ -350,15 +214,65 @@ export function HudCursor() {
   if (!enabled) return null;
 
   return (
-    <div className="hud-magnetic-container" aria-hidden="true">
-      {/* Magnetic Snap Cursor Pill / Dot */}
-      <div ref={cursorRef} className="hud-magnetic-cursor mode-idle">
-        {/* Snapped Corner Accents */}
-        <span className="hud-snap-corner hud-snap-tl" />
-        <span className="hud-snap-corner hud-snap-tr" />
-        <span className="hud-snap-corner hud-snap-bl" />
-        <span className="hud-snap-corner hud-snap-br" />
-      </div>
+    <div ref={cursorRef} className="win11-cursor-container cursor-idle" aria-hidden="true">
+      {/* Windows 11 Concept Dark Cursor Vector SVG */}
+      <svg
+        className="win11-cursor-svg"
+        viewBox="0 0 34 34"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {/* Stealth Arrowhead Body */}
+        <path
+          d="M 3 2 C 3 1.6 3.4 1.3 3.8 1.4 L 20 8.5 C 20.6 8.7 20.6 9.6 20 9.8 L 12.5 12.5 L 9.8 20 C 9.6 20.6 8.7 20.6 8.5 20 L 1.4 3.8 C 1.3 3.4 1.6 3 2 3 L 3 2 Z"
+          className="win11-cursor-body win11-cursor-stroke"
+        />
+
+        {/* Subtle Inner Wing Shading */}
+        <path
+          d="M 3 2 L 12.5 12.5"
+          stroke="rgba(245, 169, 127, 0.4)"
+          strokeWidth="1"
+          strokeLinecap="round"
+        />
+
+        {/* 2nd Cursor Element: Rotating Segmented Donut Spinner Ring */}
+        <g className="win11-spinner-group">
+          {/* Background Ring Track */}
+          <circle
+            cx="22"
+            cy="10"
+            r="6"
+            stroke="rgba(110, 115, 141, 0.25)"
+            strokeWidth="2.2"
+            fill="none"
+          />
+          {/* Animated Glowing Segmented Arc */}
+          <g className="win11-spinner-ring">
+            <circle
+              cx="22"
+              cy="10"
+              r="6"
+              stroke="#f5a97f"
+              strokeWidth="2.2"
+              strokeDasharray="22 16"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <circle
+              cx="22"
+              cy="10"
+              r="6"
+              stroke="#8aadf4"
+              strokeWidth="2.2"
+              strokeDasharray="8 30"
+              strokeDashoffset="14"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </g>
+        </g>
+      </svg>
     </div>
   );
 }

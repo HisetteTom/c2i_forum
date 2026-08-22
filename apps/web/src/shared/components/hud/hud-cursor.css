@@ -1,4 +1,4 @@
-/* Raycast / iPadOS Magnetic Snap Cursor Styles */
+/* Windows 11 Concept Dark Cursors (Catppuccin Macchiato + Peach Edition) */
 
 @media (hover: hover) and (pointer: fine) {
   html.hud-cursor-active,
@@ -19,151 +19,137 @@
   }
 }
 
-.hud-magnetic-container {
+.win11-cursor-container {
   pointer-events: none;
   position: fixed;
-  inset: 0;
-  z-index: 999999;
-  overflow: hidden;
-}
-
-/* Base Magnetic Cursor Element */
-.hud-magnetic-cursor {
-  pointer-events: none;
-  position: absolute;
   top: 0;
   left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
+  z-index: 999999;
+  width: 36px;
+  height: 36px;
+  margin-top: -2px;
+  margin-left: -2px;
   transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0);
-  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              height 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              border-radius 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 0.2s ease,
-              border-color 0.2s ease,
-              box-shadow 0.2s ease,
-              opacity 0.15s ease;
-  will-change: transform, width, height, border-radius, opacity;
+  transition: opacity 0.15s ease;
+  will-change: transform, opacity;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
 }
 
-/* Idle Mode: Smooth 8px Dot */
-.hud-magnetic-cursor.mode-idle {
-  width: 8px;
-  height: 8px;
-  margin-top: -4px;
-  margin-left: -4px;
-  border-radius: 9999px;
-  background-color: #f5a97f;
-  border: 1px solid #f5a97f;
-  box-shadow: 0 0 8px rgba(245, 169, 127, 0.6), 0 0 16px rgba(245, 169, 127, 0.25);
+/* SVG Pointer Wrapper */
+.win11-cursor-svg {
+  width: 34px;
+  height: 34px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 8px rgba(245, 169, 127, 0.35));
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), filter 0.15s ease;
+  transform-origin: 2px 2px;
 }
 
-/* Snapped Mode (Button / Link / Badge) */
-.hud-magnetic-cursor.mode-snapped {
-  margin-top: 0;
-  margin-left: 0;
-  background-color: rgba(245, 169, 127, 0.08);
-  border: 1.5px solid rgba(245, 169, 127, 0.55);
-  box-shadow: 0 0 12px rgba(245, 169, 127, 0.2), inset 0 0 12px rgba(245, 169, 127, 0.05);
+/* Body and Contour Styling */
+.win11-cursor-body {
+  fill: #181926;
+  transition: fill 0.15s ease;
 }
 
-/* Danger Snapped Mode (Hold to delete / Remove) */
-.hud-magnetic-cursor.mode-danger {
-  margin-top: 0;
-  margin-left: 0;
-  background-color: rgba(237, 135, 150, 0.1);
-  border: 1.5px solid rgba(237, 135, 150, 0.7);
-  box-shadow: 0 0 14px rgba(237, 135, 150, 0.35);
+.win11-cursor-stroke {
+  stroke: #f5a97f;
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: stroke 0.15s ease, filter 0.15s ease;
 }
 
-/* Success Snapped Mode (Solution / Completed) */
-.hud-magnetic-cursor.mode-success {
-  margin-top: 0;
-  margin-left: 0;
-  background-color: rgba(166, 218, 149, 0.1);
-  border: 1.5px solid rgba(166, 218, 149, 0.7);
-  box-shadow: 0 0 14px rgba(166, 218, 149, 0.35);
+.win11-cursor-inner-accent {
+  fill: rgba(245, 169, 127, 0.15);
+  transition: fill 0.15s ease;
 }
 
-/* Text Input Mode: Slender Vertical I-Beam */
-.hud-magnetic-cursor.mode-text {
-  width: 2px;
-  height: 18px;
-  margin-top: -9px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background-color: #f5a97f;
-  border: none;
-  box-shadow: 0 0 6px #f5a97f;
-}
-
-/* Disabled Mode */
-.hud-magnetic-cursor.mode-disabled {
-  width: 14px;
-  height: 14px;
-  margin-top: -7px;
-  margin-left: -7px;
-  border-radius: 9999px;
-  background-color: rgba(110, 115, 141, 0.2);
-  border: 1px dashed rgba(110, 115, 141, 0.5);
-  box-shadow: none;
-  opacity: 0.5;
-}
-
-/* Click Press Animation */
-.hud-magnetic-cursor.is-clicking {
-  transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0) scale(0.96);
-}
-
-/* Corner Reticle Ticks on Snapped Frame */
-.hud-snap-corner {
-  position: absolute;
-  width: 4px;
-  height: 4px;
+/* Second Cursor: Animated Segmented Donut Spinner Ring */
+.win11-spinner-group {
   opacity: 0;
-  transition: opacity 0.2s ease;
-  pointer-events: none;
+  transform: scale(0.6);
+  transform-origin: 22px 10px;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.mode-snapped .hud-snap-corner,
-.mode-danger .hud-snap-corner,
-.mode-success .hud-snap-corner {
-  opacity: 0.85;
+.win11-spinner-ring {
+  transform-origin: 22px 10px;
+  animation: win11SpinnerRotate 1.1s linear infinite;
 }
 
-.hud-snap-tl {
-  top: -1px;
-  left: -1px;
-  border-top: 1.5px solid currentColor;
-  border-left: 1.5px solid currentColor;
+@keyframes win11SpinnerRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
-.hud-snap-tr {
-  top: -1px;
-  right: -1px;
-  border-top: 1.5px solid currentColor;
-  border-right: 1.5px solid currentColor;
+/* State: Interactive Hover (Shows Working/Spinner Donut Ring from Image!) */
+.win11-cursor-container.cursor-pointer .win11-spinner-group {
+  opacity: 1;
+  transform: scale(1);
 }
 
-.hud-snap-bl {
-  bottom: -1px;
-  left: -1px;
-  border-bottom: 1.5px solid currentColor;
-  border-left: 1.5px solid currentColor;
+.win11-cursor-container.cursor-pointer .win11-cursor-svg {
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(245, 169, 127, 0.55));
 }
 
-.hud-snap-br {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 1.5px solid currentColor;
-  border-right: 1.5px solid currentColor;
+/* State: Text / Editor Input */
+.win11-cursor-container.cursor-text {
+  margin-top: -12px;
+  margin-left: -6px;
+}
+
+/* State: Danger / Destructive Actions */
+.win11-cursor-container.cursor-danger .win11-cursor-stroke {
+  stroke: #ed8796;
+}
+
+.win11-cursor-container.cursor-danger .win11-cursor-svg {
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(237, 135, 150, 0.6));
+}
+
+.win11-cursor-container.cursor-danger .win11-spinner-ring circle {
+  stroke: #ed8796;
+}
+
+/* State: Success / Solution Actions */
+.win11-cursor-container.cursor-success .win11-cursor-stroke {
+  stroke: #a6da95;
+}
+
+.win11-cursor-container.cursor-success .win11-cursor-svg {
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(166, 218, 149, 0.6));
+}
+
+.win11-cursor-container.cursor-success .win11-spinner-ring circle {
+  stroke: #a6da95;
+}
+
+/* State: Disabled / Not Allowed */
+.win11-cursor-container.cursor-disabled {
+  opacity: 0.45;
+}
+
+.win11-cursor-container.cursor-disabled .win11-cursor-stroke {
+  stroke: #6e738d;
+}
+
+/* State: Active Mouse Down Click */
+.win11-cursor-container.cursor-clicking .win11-cursor-svg {
+  transform: scale(0.92) translate(1px, 1px);
 }
 
 /* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
-  .hud-magnetic-cursor {
+  .win11-cursor-container,
+  .win11-cursor-svg,
+  .win11-spinner-ring {
     transition: none !important;
+    animation: none !important;
   }
 }
