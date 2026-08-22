@@ -1,4 +1,5 @@
 @import "@c2i_forum/ui/globals.css";
+@import "./shared/components/hud/hud-cursor.css";
 
 .tiptap {
   white-space: pre-wrap;

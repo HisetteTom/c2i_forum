@@ -2,7 +2,19 @@
 
 @media (hover: hover) and (pointer: fine) {
   html.hud-cursor-active,
-  html.hud-cursor-active * {
+  html.hud-cursor-active body,
+  html.hud-cursor-active body *,
+  html.hud-cursor-active body *::before,
+  html.hud-cursor-active body *::after,
+  html.hud-cursor-active *,
+  html.hud-cursor-active *::before,
+  html.hud-cursor-active *::after,
+  body.hud-cursor-active,
+  body.hud-cursor-active *,
+  body.hud-cursor-active *::before,
+  body.hud-cursor-active *::after,
+  .hud-cursor-active,
+  .hud-cursor-active * {
     cursor: none !important;
   }
 }

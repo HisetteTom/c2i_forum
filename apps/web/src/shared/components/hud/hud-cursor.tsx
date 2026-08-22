@@ -42,16 +42,22 @@ export function HudCursor() {
     return () => {
       hoverMedia.removeEventListener("change", onHoverChange);
       document.documentElement.classList.remove("hud-cursor-active");
+      document.body.classList.remove("hud-cursor-active");
     };
   }, []);
 
   useEffect(() => {
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+
     if (!enabled) {
-      document.documentElement.classList.remove("hud-cursor-active");
+      htmlEl.classList.remove("hud-cursor-active");
+      bodyEl.classList.remove("hud-cursor-active");
       return;
     }
 
-    const htmlEl = document.documentElement;
+    htmlEl.classList.add("hud-cursor-active");
+    bodyEl.classList.add("hud-cursor-active");
 
     const detectCursorMode = (target: Element | null): CursorMode => {
       if (!target) return "idle";
@@ -122,8 +128,10 @@ export function HudCursor() {
 
       if (!pos.current.isHoveringWindow) {
         pos.current.isHoveringWindow = true;
-        htmlEl.classList.add("hud-cursor-active");
       }
+
+      htmlEl.classList.add("hud-cursor-active");
+      bodyEl.classList.add("hud-cursor-active");
 
       // SAFETY: MouseEvent target in browser DOM is either an Element or null.
       const targetElement = e.target as Element | null;
@@ -141,6 +149,7 @@ export function HudCursor() {
     const handleMouseLeave = () => {
       pos.current.isHoveringWindow = false;
       htmlEl.classList.remove("hud-cursor-active");
+      bodyEl.classList.remove("hud-cursor-active");
     };
 
     const handleMouseEnter = (e: MouseEvent) => {
@@ -148,6 +157,7 @@ export function HudCursor() {
       pos.current.x = e.clientX;
       pos.current.y = e.clientY;
       htmlEl.classList.add("hud-cursor-active");
+      bodyEl.classList.add("hud-cursor-active");
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
@@ -197,6 +207,7 @@ export function HudCursor() {
         cancelAnimationFrame(animFrameId.current);
       }
       htmlEl.classList.remove("hud-cursor-active");
+      bodyEl.classList.remove("hud-cursor-active");
     };
   }, [enabled]);
 
