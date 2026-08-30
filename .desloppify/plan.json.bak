@@ -1,36 +1,252 @@
 {
   "version": 8,
   "created": "2026-08-30T15:25:10+00:00",
-  "updated": "2026-08-30T15:59:56+00:00",
-  "queue_order": [
-    "logs::scripts/generate-web-vitals.ts::36m[Session ${sessionIndex + 1}/${SESSIONS}",
-    "logs::scripts/generate-web-vitals.ts::32m[Session ${sessionIndex + 1}/${SESSIONS}",
-    "logs::scripts/generate-web-vitals.ts::unknown",
-    "logs::scripts/seed.ts::36m%s\\x1b[0m\", \"[SEED",
-    "logs::scripts/seed.ts::33m%s\\x1b[0m\", \"[SEED",
-    "logs::scripts/seed.ts::33m%s\\x1b[0m\", `[SEED",
-    "logs::scripts/seed.ts::unknown",
-    "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[Setup",
-    "logs::scripts/setup.ts::unknown",
-    "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[PostgreSQL",
-    "logs::scripts/setup.ts::PostgreSQL",
-    "logs::scripts/setup.ts::33m%s\\x1b[0m\", `[RustFS",
-    "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[RustFS",
-    "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[RustFS",
-    "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Database",
-    "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Seed",
-    "logs::scripts/simulate.ts::35m[1/6",
-    "logs::scripts/simulate.ts::35m[2/6",
-    "logs::scripts/simulate.ts::35m[3/6",
-    "logs::scripts/simulate.ts::unknown",
-    "logs::scripts/stress.ts::35m[Probe",
-    "logs::scripts/stress.ts::unknown",
-    "logs::scripts/stress.ts::35m[Auth",
-    "logs::scripts/stress.ts::1m\\x1b[35m  [C2I-FORUM"
-  ],
+  "updated": "2026-08-30T16:01:05+00:00",
+  "queue_order": [],
   "deferred": [],
-  "skipped": {},
-  "active_cluster": "server-tickets-routes",
+  "skipped": {
+    "logs::scripts/generate-web-vitals.ts::36m[Session ${sessionIndex + 1}/${SESSIONS}": {
+      "issue_id": "logs::scripts/generate-web-vitals.ts::36m[Session ${sessionIndex + 1}/${SESSIONS}",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/generate-web-vitals.ts::32m[Session ${sessionIndex + 1}/${SESSIONS}": {
+      "issue_id": "logs::scripts/generate-web-vitals.ts::32m[Session ${sessionIndex + 1}/${SESSIONS}",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/generate-web-vitals.ts::unknown": {
+      "issue_id": "logs::scripts/generate-web-vitals.ts::unknown",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/seed.ts::36m%s\\x1b[0m\", \"[SEED": {
+      "issue_id": "logs::scripts/seed.ts::36m%s\\x1b[0m\", \"[SEED",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/seed.ts::33m%s\\x1b[0m\", \"[SEED": {
+      "issue_id": "logs::scripts/seed.ts::33m%s\\x1b[0m\", \"[SEED",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/seed.ts::33m%s\\x1b[0m\", `[SEED": {
+      "issue_id": "logs::scripts/seed.ts::33m%s\\x1b[0m\", `[SEED",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/seed.ts::unknown": {
+      "issue_id": "logs::scripts/seed.ts::unknown",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[Setup": {
+      "issue_id": "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[Setup",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/setup.ts::unknown": {
+      "issue_id": "logs::scripts/setup.ts::unknown",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[PostgreSQL": {
+      "issue_id": "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[PostgreSQL",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/setup.ts::PostgreSQL": {
+      "issue_id": "logs::scripts/setup.ts::PostgreSQL",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/setup.ts::33m%s\\x1b[0m\", `[RustFS": {
+      "issue_id": "logs::scripts/setup.ts::33m%s\\x1b[0m\", `[RustFS",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[RustFS": {
+      "issue_id": "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[RustFS",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[RustFS": {
+      "issue_id": "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[RustFS",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Database": {
+      "issue_id": "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Database",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Seed": {
+      "issue_id": "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Seed",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/simulate.ts::35m[1/6": {
+      "issue_id": "logs::scripts/simulate.ts::35m[1/6",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/simulate.ts::35m[2/6": {
+      "issue_id": "logs::scripts/simulate.ts::35m[2/6",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/simulate.ts::35m[3/6": {
+      "issue_id": "logs::scripts/simulate.ts::35m[3/6",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/simulate.ts::unknown": {
+      "issue_id": "logs::scripts/simulate.ts::unknown",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/stress.ts::35m[Probe": {
+      "issue_id": "logs::scripts/stress.ts::35m[Probe",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/stress.ts::unknown": {
+      "issue_id": "logs::scripts/stress.ts::unknown",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/stress.ts::35m[Auth": {
+      "issue_id": "logs::scripts/stress.ts::35m[Auth",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    },
+    "logs::scripts/stress.ts::1m\\x1b[35m  [C2I-FORUM": {
+      "issue_id": "logs::scripts/stress.ts::1m\\x1b[35m  [C2I-FORUM",
+      "kind": "temporary",
+      "reason": "Intentional CLI terminal logging in developer utility scripts",
+      "note": null,
+      "attestation": "I have actually reflected and I am not deferring this for lazy reasons.",
+      "created_at": "2026-08-30T16:00:57+00:00",
+      "review_after": null,
+      "skipped_at_scan": 5
+    }
+  },
+  "active_cluster": null,
   "overrides": {
     "logs::scripts/generate-web-vitals.ts::36m[Session ${sessionIndex + 1}/${SESSIONS}": {
       "issue_id": "logs::scripts/generate-web-vitals.ts::36m[Session ${sessionIndex + 1}/${SESSIONS}",
@@ -197,8 +413,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-type-aliases.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-type-aliases.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-chained-type-assertions.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-chained-type-assertions.ts::untested_module",
@@ -239,8 +455,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-returns.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-returns.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::apps/web/src/features/auth/sign-up-form.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/auth/sign-up-form.tsx::untested_module",
@@ -257,8 +473,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-widen-then-assert.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-widen-then-assert.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::packages/env/src/web.ts::untested_module": {
       "issue_id": "test_coverage::packages/env/src/web.ts::untested_module",
@@ -317,8 +533,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/require-safety-comment-for-type-assertion.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/require-safety-comment-for-type-assertion.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-known-value-widening.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-known-value-widening.ts::untested_module",
@@ -437,8 +653,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unsafe-dictionary-type.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unsafe-dictionary-type.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::packages/db/src/schema/ticket-status-history.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/src/schema/ticket-status-history.ts::untested_module",
@@ -509,8 +725,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-object-parameters.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-object-parameters.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::packages/db/src/schema/image.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/src/schema/image.ts::untested_module",
@@ -557,8 +773,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-known-value-widening.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-known-value-widening.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::apps/web/src/features/admin/category-management.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/admin/category-management.tsx::untested_module",
@@ -569,8 +785,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-chained-type-assertions.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-chained-type-assertions.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::apps/web/src/lib/auth-client.ts::untested_module": {
       "issue_id": "test_coverage::apps/web/src/lib/auth-client.ts::untested_module",
@@ -593,8 +809,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-runtime-typeof.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-runtime-typeof.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::apps/web/src/shared/components/category/category-icon-catalog.ts::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/category/category-icon-catalog.ts::untested_module",
@@ -605,8 +821,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/index.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/index.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::apps/web/src/features/dashboard/notification-inbox.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/dashboard/notification-inbox.tsx::untested_module",
@@ -653,8 +869,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-shape-in-symbol-names.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-shape-in-symbol-names.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::apps/web/src/shared/components/layout/header.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/layout/header.tsx::untested_module",
@@ -683,14 +899,14 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/reflect-method.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/reflect-method.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/dictionary-types.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/dictionary-types.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::apps/web/src/features/admin/moderation-queue.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/admin/moderation-queue.tsx::untested_module",
@@ -863,8 +1079,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-conditional-empty-object-spread.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-conditional-empty-object-spread.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::scripts/run-e2e.ts::untested_module": {
       "issue_id": "test_coverage::scripts/run-e2e.ts::untested_module",
@@ -887,8 +1103,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/lexical-type-parameters.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/lexical-type-parameters.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::apps/web/src/features/auth/sign-in-form.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/auth/sign-in-form.tsx::untested_module",
@@ -899,14 +1115,14 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-reflect-apply.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-reflect-apply.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-reflect-get.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-reflect-get.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::apps/native/app/(drawer)/index.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/app/(drawer)/index.tsx::untested_module",
@@ -971,8 +1187,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-parameters.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-parameters.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::apps/native/app/_layout.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/app/_layout.tsx::untested_module",
@@ -983,8 +1199,8 @@
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-module-mocking.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-module-mocking.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:01:05+00:00"
     },
     "test_coverage::apps/web/src/main.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/main.tsx::untested_module",
@@ -1244,17 +1460,14 @@
         "test_coverage::tools/oxlint/anti-slop/rules/no-object-parameters.ts::untested_module",
         "test_coverage::apps/web/src/features/admin/moderation-tabs.tsx::untested_module",
         "test_coverage::apps/native/lib/auth-client.ts::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-type-aliases.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-chained-type-assertions.ts::untested_module",
         "test_coverage::packages/auth/src/index.ts::untested_module",
         "test_coverage::apps/native/app/+not-found.tsx::untested_module",
         "test_coverage::apps/web/src/shared/components/hud/status-badge.tsx::untested_module",
         "test_coverage::tools/oxlint/anti-slop/shared/dictionary-types.ts::untested_module",
         "test_coverage::apps/web/src/features/admin/admin-user-management.tsx::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-returns.ts::untested_module",
         "test_coverage::apps/web/src/features/auth/sign-up-form.tsx::untested_module",
         "test_coverage::apps/web/src/routes/_auth/route.tsx::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-widen-then-assert.ts::untested_module",
         "test_coverage::packages/env/src/web.ts::untested_module",
         "test_coverage::apps/native/app/(drawer)/(tabs)/_layout.tsx::untested_module",
         "test_coverage::apps/web/src/shared/components/hud/hud-icons.tsx::untested_module",
@@ -1264,7 +1477,6 @@
         "test_coverage::apps/web/src/routes/login.tsx::untested_module",
         "test_coverage::packages/ui/src/components/label.tsx::untested_module",
         "test_coverage::packages/db/src/schema/notification.ts::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/require-safety-comment-for-type-assertion.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-known-value-widening.ts::untested_module",
         "test_coverage::scripts/stress.ts::untested_module",
         "test_coverage::apps/web/src/features/dashboard/ticket-feed-filter-bar.tsx::untested_module",
@@ -1284,7 +1496,6 @@
         "test_coverage::apps/native/app/(drawer)/(tabs)/index.tsx::untested_module",
         "test_coverage::apps/web/src/features/dashboard/use-notification-stream.ts::untested_module",
         "test_coverage::playwright.config.ts::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unsafe-dictionary-type.ts::untested_module",
         "test_coverage::packages/db/src/schema/ticket-status-history.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-shape-in-symbol-names.ts::untested_module",
         "test_coverage::scripts/setup.ts::untested_module",
@@ -1296,7 +1507,6 @@
         "test_coverage::tools/oxlint/anti-slop/rules/no-reflect-apply.ts::untested_module",
         "test_coverage::scripts/lighthouse.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-reflect-get.ts::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-object-parameters.ts::untested_module",
         "test_coverage::packages/db/src/schema/image.ts::untested_module",
         "test_coverage::apps/web/src/features/admin/category-icon-picker.tsx::untested_module",
         "test_coverage::packages/env/src/native.ts::untested_module",
@@ -1304,15 +1514,11 @@
         "test_coverage::apps/web/src/shared/components/layout/mode-toggle.tsx::untested_module",
         "test_coverage::apps/web/src/routes/index.tsx::untested_module",
         "test_coverage::apps/native/components/theme-toggle.tsx::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-known-value-widening.ts::untested_module",
         "test_coverage::apps/web/src/features/admin/category-management.tsx::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-chained-type-assertions.ts::untested_module",
         "test_coverage::apps/web/src/lib/auth-client.ts::untested_module",
         "test_coverage::packages/ui/src/components/skeleton.tsx::untested_module",
         "test_coverage::apps/web/src/features/information/legal-notice.tsx::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-runtime-typeof.ts::untested_module",
         "test_coverage::apps/web/src/shared/components/category/category-icon-catalog.ts::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/index.ts::untested_module",
         "test_coverage::apps/web/src/features/dashboard/notification-inbox.tsx::untested_module",
         "test_coverage::apps/web/src/routes/__root.tsx::untested_module",
         "test_coverage::apps/web/src/features/information/about-us.tsx::untested_module",
@@ -1320,13 +1526,10 @@
         "test_coverage::packages/ui/src/components/input.tsx::untested_module",
         "test_coverage::apps/web/src/features/dashboard/dashboard-workspace.tsx::untested_module",
         "test_coverage::packages/db/src/schema/comment.ts::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-shape-in-symbol-names.ts::untested_module",
         "test_coverage::apps/web/src/shared/components/layout/header.tsx::untested_module",
         "test_coverage::e2e/auth.setup.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-conditional-empty-object-spread.ts::untested_module",
         "test_coverage::apps/web/src/features/auth/auth-hud.tsx::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/reflect-method.ts::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/dictionary-types.ts::untested_module",
         "test_coverage::apps/web/src/features/admin/moderation-queue.tsx::untested_module",
         "test_coverage::scripts/simulate.ts::untested_module",
         "test_coverage::apps/web/src/features/dashboard/ticket-detail.tsx::untested_module",
@@ -1355,14 +1558,10 @@
         "test_coverage::apps/web/src/shared/components/layout/user-menu.tsx::untested_module",
         "test_coverage::apps/web/src/features/dashboard/use-ticket-workspace.ts::untested_module",
         "test_coverage::scripts/generate-web-vitals.ts::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-conditional-empty-object-spread.ts::untested_module",
         "test_coverage::scripts/run-e2e.ts::untested_module",
         "test_coverage::packages/auth/src/policy.ts::untested_module",
         "test_coverage::packages/db/drizzle.config.ts::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/lexical-type-parameters.ts::untested_module",
         "test_coverage::apps/web/src/features/auth/sign-in-form.tsx::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-reflect-apply.ts::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-reflect-get.ts::untested_module",
         "test_coverage::apps/native/app/(drawer)/index.tsx::untested_module",
         "test_coverage::tools/oxlint/anti-slop/index.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-unknown-type-aliases.ts::untested_module",
@@ -1373,9 +1572,7 @@
         "test_coverage::apps/web/src/shared/components/layout/language-toggle.tsx::untested_module",
         "test_coverage::packages/ui/src/components/button.tsx::untested_module",
         "test_coverage::apps/web/src/shared/components/layout/c2i-logo.tsx::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-parameters.ts::untested_module",
         "test_coverage::apps/native/app/_layout.tsx::untested_module",
-        "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-module-mocking.ts::untested_module",
         "test_coverage::apps/web/src/main.tsx::untested_module"
       ],
       "created_at": "2026-08-30T15:25:10+00:00",
@@ -2742,6 +2939,72 @@
         "status": "fixed",
         "attestation": "I have actually extracted ticket UUID validation helpers and deduplicated ticket routes and I am not gaming the score."
       }
+    },
+    {
+      "timestamp": "2026-08-30T15:59:59+00:00",
+      "action": "focus",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "user",
+      "note": null,
+      "detail": {
+        "action": "clear",
+        "previous": "server-tickets-routes"
+      }
+    },
+    {
+      "timestamp": "2026-08-30T16:00:48+00:00",
+      "action": "commit_record",
+      "issue_ids": [
+        "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::04e75b0dace5c0bc",
+        "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::5402327ef1386389",
+        "boilerplate_duplication::apps/server/src/server/routes/tickets/solution.ts::b3460266f7ed46c7",
+        "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::de6062c12e76e14d"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": null,
+      "detail": {
+        "sha": "71bdfb670fb2",
+        "branch": "desloppify/code-health"
+      }
+    },
+    {
+      "timestamp": "2026-08-30T16:00:57+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "logs::scripts/generate-web-vitals.ts::36m[Session ${sessionIndex + 1}/${SESSIONS}",
+        "logs::scripts/generate-web-vitals.ts::32m[Session ${sessionIndex + 1}/${SESSIONS}",
+        "logs::scripts/generate-web-vitals.ts::unknown",
+        "logs::scripts/seed.ts::36m%s\\x1b[0m\", \"[SEED",
+        "logs::scripts/seed.ts::33m%s\\x1b[0m\", \"[SEED",
+        "logs::scripts/seed.ts::33m%s\\x1b[0m\", `[SEED",
+        "logs::scripts/seed.ts::unknown",
+        "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[Setup",
+        "logs::scripts/setup.ts::unknown",
+        "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[PostgreSQL",
+        "logs::scripts/setup.ts::PostgreSQL",
+        "logs::scripts/setup.ts::33m%s\\x1b[0m\", `[RustFS",
+        "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[RustFS",
+        "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[RustFS",
+        "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Database",
+        "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Seed",
+        "logs::scripts/simulate.ts::35m[1/6",
+        "logs::scripts/simulate.ts::35m[2/6",
+        "logs::scripts/simulate.ts::35m[3/6",
+        "logs::scripts/simulate.ts::unknown",
+        "logs::scripts/stress.ts::35m[Probe",
+        "logs::scripts/stress.ts::unknown",
+        "logs::scripts/stress.ts::35m[Auth",
+        "logs::scripts/stress.ts::1m\\x1b[35m  [C2I-FORUM"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": null,
+      "detail": {
+        "kind": "temporary",
+        "reason": "Intentional CLI terminal logging in developer utility scripts"
+      }
     }
   ],
   "epic_triage_meta": {
@@ -2899,14 +3162,22 @@
       "recorded_at": "2026-08-30T15:55:57+00:00",
       "note": null,
       "cluster_name": null
+    },
+    {
+      "sha": "71bdfb670fb2",
+      "branch": "desloppify/code-health",
+      "issue_ids": [
+        "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::04e75b0dace5c0bc",
+        "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::5402327ef1386389",
+        "boilerplate_duplication::apps/server/src/server/routes/tickets/solution.ts::b3460266f7ed46c7",
+        "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::de6062c12e76e14d"
+      ],
+      "recorded_at": "2026-08-30T16:00:48+00:00",
+      "note": null,
+      "cluster_name": null
     }
   ],
-  "uncommitted_issues": [
-    "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::04e75b0dace5c0bc",
-    "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::5402327ef1386389",
-    "boilerplate_duplication::apps/server/src/server/routes/tickets/solution.ts::b3460266f7ed46c7",
-    "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::de6062c12e76e14d"
-  ],
+  "uncommitted_issues": [],
   "commit_tracking_branch": null,
   "scan_count_at_plan_start": 5,
   "previous_plan_start_scores": {}
