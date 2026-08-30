@@ -1,1 +1,0 @@
-CREATE INDEX "ticket_search_idx" ON "ticket" USING gin (to_tsvector('simple', coalesce("title", '') || ' ' || coalesce("body", '')));

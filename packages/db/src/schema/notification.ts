@@ -27,6 +27,7 @@ export const notification = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
+    index("notification_ticket_idx").on(table.ticketId),
     index("notification_recipient_created_idx").on(table.recipientId, table.createdAt, table.id),
     index("notification_recipient_unread_idx").on(table.recipientId, table.readAt, table.createdAt),
   ],

@@ -1,15 +1,16 @@
 import app from "../app";
-import { db } from "@c2i_forum/db";
-import { notification } from "@c2i_forum/db/schema/notification";
-import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { createRoute, z } from "@hono/zod-openapi";
 import { streamSSE } from "hono/streaming";
-import { notificationBus } from "../notification-bus";
 import {
-  activeNotificationStreams,
+  clearNotifications,
   closeAllNotificationStreams,
+  createNotificationStream,
+  deleteNotification,
   getActiveNotificationStreamsCount,
-} from "../notification-streams";
+  getUserNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "../notification-service";
 
 export { closeAllNotificationStreams, getActiveNotificationStreamsCount };
 
@@ -74,70 +75,52 @@ const clearNotificationsRoute = createRoute({
 
 app.openapi(getNotificationsRoute, async (c) => {
   const recipientId = c.get("forumSession").user.id;
-  const items = await db
-    .select()
-    .from(notification)
-    .where(eq(notification.recipientId, recipientId))
-    .orderBy(desc(notification.createdAt), desc(notification.id))
-    .limit(50);
+  const items = await getUserNotifications(recipientId);
   return c.json({ items });
 });
 
 app.openapi(markAllNotificationsReadRoute, async (c) => {
   const recipientId = c.get("forumSession").user.id;
-  const updated = await db
-    .update(notification)
-    .set({ readAt: new Date() })
-    .where(and(eq(notification.recipientId, recipientId), isNull(notification.readAt)))
-    .returning();
-  return c.json({ updatedCount: updated.length });
+  const result = await markAllNotificationsRead(recipientId);
+  return c.json(result);
 });
 
 app.openapi(markNotificationReadRoute, async (c) => {
   const notificationId = c.req.param("id");
-  if (!z.uuid().safeParse(notificationId).success) {
+  const result = await markNotificationRead({
+    id: notificationId,
+    recipientId: c.get("forumSession").user.id,
+  });
+
+  if (result.kind === "invalid-id") {
     return c.json(
       { error: { code: "INVALID_NOTIFICATION_ID", message: "Notification identifier is invalid" } },
       400,
     );
   }
-  const [updated] = await db
-    .update(notification)
-    .set({ readAt: new Date() })
-    .where(
-      and(
-        eq(notification.id, notificationId),
-        eq(notification.recipientId, c.get("forumSession").user.id),
-      ),
-    )
-    .returning();
-  if (!updated) {
+  if (result.kind === "not-found") {
     return c.json(
       { error: { code: "NOTIFICATION_NOT_FOUND", message: "Notification was not found" } },
       404,
     );
   }
-  return c.json({ notification: updated });
+  return c.json({ notification: result.notification });
 });
 
 app.openapi(deleteNotificationRoute, async (c) => {
   const notificationId = c.req.param("id");
-  if (!z.uuid().safeParse(notificationId).success) {
+  const result = await deleteNotification({
+    id: notificationId,
+    recipientId: c.get("forumSession").user.id,
+  });
+
+  if (result.kind === "invalid-id") {
     return c.json(
       { error: { code: "INVALID_NOTIFICATION_ID", message: "Notification identifier is invalid" } },
       400,
     );
   }
-  const [deleted] = await db
-    .delete(notification)
-    .where(
-      and(
-        eq(notification.id, notificationId),
-        eq(notification.recipientId, c.get("forumSession").user.id),
-      ),
-    )
-    .returning();
-  if (!deleted) {
+  if (result.kind === "not-found") {
     return c.json(
       { error: { code: "NOTIFICATION_NOT_FOUND", message: "Notification was not found" } },
       404,
@@ -148,15 +131,10 @@ app.openapi(deleteNotificationRoute, async (c) => {
 
 app.openapi(clearNotificationsRoute, async (c) => {
   const recipientId = c.get("forumSession").user.id;
-  const filter = c.req.query("filter") || "read";
-
-  const condition =
-    filter === "all"
-      ? eq(notification.recipientId, recipientId)
-      : and(eq(notification.recipientId, recipientId), isNotNull(notification.readAt));
-
-  const deleted = await db.delete(notification).where(condition).returning();
-  return c.json({ deletedCount: deleted.length });
+  const rawFilter = c.req.query("filter");
+  const filter = rawFilter === "all" ? "all" : "read";
+  const result = await clearNotifications({ recipientId, filter });
+  return c.json(result);
 });
 
 // SSE Stream for live signals
@@ -165,63 +143,6 @@ app.get("/api/notifications/stream", async (c) => {
   const recipientId = session.user.id;
 
   return streamSSE(c, async (stream) => {
-    let isClosed = false;
-    let unsubscribe: (() => void) | undefined;
-    let pingInterval: ReturnType<typeof setInterval> | undefined;
-
-    const cleanup = () => {
-      if (isClosed) return;
-      isClosed = true;
-      if (unsubscribe) unsubscribe();
-      if (pingInterval) clearInterval(pingInterval);
-      activeNotificationStreams.delete(cleanup);
-      try {
-        void stream.close();
-      } catch {
-        // Stream may already be closed
-      }
-    };
-
-    activeNotificationStreams.add(cleanup);
-    stream.onAbort(cleanup);
-
-    await stream.writeSSE({
-      event: "connected",
-      data: JSON.stringify({ userId: recipientId }),
-    });
-
-    unsubscribe = notificationBus.subscribeUser(recipientId, async (data) => {
-      try {
-        await stream.writeSSE({
-          event: "notification",
-          data: JSON.stringify({
-            id: data.id,
-            recipientId: data.recipientId,
-            ticketId: data.ticketId,
-            type: data.type,
-            message: data.message,
-            readAt: data.readAt ? data.readAt.toISOString() : null,
-            createdAt: data.createdAt ? data.createdAt.toISOString() : new Date().toISOString(),
-          }),
-        });
-      } catch {
-        cleanup();
-      }
-    });
-
-    pingInterval = setInterval(async () => {
-      try {
-        await stream.writeSSE({
-          event: "ping",
-          data: "{}",
-        });
-      } catch {
-        cleanup();
-      }
-    }, 25000);
-
-    await new Promise<void>((resolve) => {
-      stream.onAbort(resolve);
-    });
+    await createNotificationStream(recipientId, stream);
   });
 });

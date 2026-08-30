@@ -1,2 +1,0 @@
-CREATE INDEX "ticket_author_activity_idx" ON "ticket" USING btree ("author_id","updated_at","id");--> statement-breakpoint
-CREATE INDEX "ticket_search_idx" ON "ticket" USING gin (to_tsvector('simple', coalesce("title", '') || ' ' || coalesce("body", '')));

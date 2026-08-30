@@ -331,9 +331,6 @@ async function runSimulation() {
   }
 
   console.log("\n\x1b[32m✔ Full End-to-End Simulation & DB Seeding Completed Successfully!\x1b[0m");
-  console.log(
-    "\x1b[36m────────────────────────────────────────────────────────────────────────\x1b[0m",
-  );
   console.log(`\x1b[1mAdmin Account:\x1b[0m        admin@junia.com (password: password123)`);
   console.log(
     `\x1b[1mTechnicians:\x1b[0m          tech.sarah@junia.com, tech.marcus@junia.com (password: password123)`,
@@ -344,10 +341,7 @@ async function runSimulation() {
   console.log(
     `\x1b[1mTickets Created:\x1b[0m      ${createdTickets.length} tickets with images, comments & solutions`,
   );
-  console.log(`\x1b[1mNotifications:\x1b[0m        Active unread notifications generated in DB`);
-  console.log(
-    "\x1b[36m────────────────────────────────────────────────────────────────────────\x1b[0m\n",
-  );
+  console.log(`\x1b[1mNotifications:\x1b[0m        Active unread notifications generated in DB\n`);
 }
 
 runSimulation()

@@ -45,6 +45,7 @@ export const image = pgTable(
       "image_single_parent_check",
       sql`(${table.ticketId} IS NULL AND ${table.commentId} IS NULL) OR (${table.ticketId} IS NOT NULL AND ${table.commentId} IS NULL) OR (${table.ticketId} IS NULL AND ${table.commentId} IS NOT NULL)`,
     ),
+    index("image_uploader_idx").on(table.uploaderId),
     index("image_ticket_idx").on(table.ticketId, table.createdAt, table.id),
     index("image_comment_idx").on(table.commentId, table.createdAt, table.id),
     index("image_quarantine_idx").on(table.status, table.expiresAt),

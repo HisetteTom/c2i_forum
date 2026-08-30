@@ -37,6 +37,7 @@ export const moderationAudit = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
+    index("moderation_audit_actor_idx").on(table.actorId),
     index("moderation_audit_target_idx").on(table.targetType, table.targetId, table.createdAt),
     index("moderation_audit_created_idx").on(table.createdAt, table.id),
   ],

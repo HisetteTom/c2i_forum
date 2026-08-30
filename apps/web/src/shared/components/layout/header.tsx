@@ -31,7 +31,6 @@ export default function Header() {
     { to: "/dashboard", search: { nav: "legal-notice" }, label: t("nav.legalNotice"), code: "03" },
   ] as const;
 
-  // ponytail: derive active state directly from currentNav to avoid stale activeProps
   const isLinkActive = (code: string) => {
     if (code === "01") return currentNav !== "about-us" && currentNav !== "legal-notice";
     if (code === "02") return currentNav === "about-us";
@@ -58,7 +57,7 @@ export default function Header() {
                   {dbConnected ? "CONNECTED" : "DISCONNECTED"}
                 </span>{" "}
                 LATENCY:{" "}
-                <span className="text-[#7dc4e4]">
+                <span className="text-[#7dc4e4] tabular-nums">
                   {latencyMs !== null ? `${latencyMs}ms` : "---"}
                 </span>
                 ]

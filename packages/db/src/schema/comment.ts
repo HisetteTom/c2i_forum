@@ -26,6 +26,7 @@ export const comment = pgTable(
       .notNull(),
   },
   (table) => [
+    index("comment_author_idx").on(table.authorId),
     index("comment_ticket_activity_idx").on(table.ticketId, table.createdAt, table.id),
     uniqueIndex("comment_one_solution_per_ticket_idx")
       .on(table.ticketId)

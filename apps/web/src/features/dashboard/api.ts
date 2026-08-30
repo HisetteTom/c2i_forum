@@ -2,7 +2,7 @@ import { env } from "@c2i_forum/env/web";
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 import type { Language } from "@/lib/i18n-core";
-import type { Ticket, TicketListResponse } from "./types";
+import type { Comment, StatusHistoryEntry, Ticket, TicketListResponse } from "./types";
 
 export interface ForumCategory {
   id: string;
@@ -171,10 +171,164 @@ export async function readTicketDetail(
   return ((await response.json()) as { ticket: Ticket }).ticket;
 }
 
-export function ticketDetailQueryOptions(ticketId: string) {
+export function ticketDetailQueryOptions(ticketId: string | null) {
   return queryOptions({
     queryKey: ["ticket-detail", ticketId],
-    queryFn: ({ signal }) => readTicketDetail(ticketId, signal),
+    queryFn: ({ signal }) => (ticketId ? readTicketDetail(ticketId, signal) : null),
+    enabled: Boolean(ticketId),
+    staleTime: 30_000,
+  });
+}
+
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export async function apiFetch<T>(path: string | URL, init?: RequestInit): Promise<T> {
+  const url = path instanceof URL ? path : new URL(path, env.VITE_SERVER_URL);
+  const headers = new Headers(init?.headers);
+  if (init?.body && !headers.has("content-type") && !(init.body instanceof FormData)) {
+    headers.set("content-type", "application/json");
+  }
+  const response = await fetch(url, {
+    ...init,
+    credentials: "include",
+    headers,
+  });
+
+  if (response.status === 401) {
+    if ("window" in globalThis) {
+      globalThis.window.location.assign("/login");
+    }
+    throw new ApiError("Unauthorized", 401, "UNAUTHORIZED");
+  }
+
+  if (!response.ok) {
+    let errorCode: string | undefined;
+    try {
+      const data = await response.json();
+      errorCode = data?.error?.code;
+    } catch {
+      // Non-JSON response
+    }
+    throw new ApiError(
+      errorCode || `Request failed with status ${response.status}`,
+      response.status,
+      errorCode,
+    );
+  }
+
+  // SAFETY: Server JSON responses are parsed and cast to expected payload type T.
+  return (await response.json()) as T;
+}
+
+export async function createComment(ticketId: string, body: string): Promise<Comment> {
+  const data = await apiFetch<{ comment: Comment }>(`/api/tickets/${ticketId}/comments`, {
+    method: "POST",
+    body: JSON.stringify({ body }),
+  });
+  return data.comment;
+}
+
+export async function updateTicketStatus(
+  ticketId: string,
+  status: Ticket["status"],
+): Promise<{ id: string; status: Ticket["status"]; updatedAt: string }> {
+  const data = await apiFetch<{
+    ticket: { id: string; status: Ticket["status"]; updatedAt: string };
+  }>(`/api/tickets/${ticketId}/status`, {
+    method: "POST",
+    body: JSON.stringify({ status }),
+  });
+  return data.ticket;
+}
+
+export async function claimTicket(
+  ticketId: string,
+): Promise<{ ticketId: string; assigneeId: string | null }> {
+  return apiFetch<{ ticketId: string; assigneeId: string | null }>(
+    `/api/tickets/${ticketId}/claim`,
+    {
+      method: "POST",
+    },
+  );
+}
+
+export async function selectSolution(
+  ticketId: string,
+  commentId: string,
+): Promise<{ isSolution: boolean }> {
+  return apiFetch<{ isSolution: boolean }>(`/api/tickets/${ticketId}/solution`, {
+    method: "POST",
+    body: JSON.stringify({ commentId }),
+  });
+}
+
+export async function clearSolution(ticketId: string): Promise<{ isSolution: boolean }> {
+  return apiFetch<{ isSolution: boolean }>(`/api/tickets/${ticketId}/solution`, {
+    method: "DELETE",
+  });
+}
+
+export async function deleteComment(ticketId: string, commentId: string): Promise<void> {
+  await apiFetch(`/api/tickets/${ticketId}/comments/${commentId}`, {
+    method: "DELETE",
+  });
+}
+
+export async function updateComment(
+  ticketId: string,
+  commentId: string,
+  body: string,
+): Promise<Comment> {
+  const data = await apiFetch<{ comment: Comment }>(
+    `/api/tickets/${ticketId}/comments/${commentId}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ body }),
+    },
+  );
+  return data.comment;
+}
+
+export type CreateReportInput = {
+  ticketId?: string;
+  commentId?: string;
+  reason: string;
+  detail?: string;
+};
+
+export async function createReport(input: CreateReportInput): Promise<void> {
+  await apiFetch(`/api/forum/reports`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function readTicketStatusHistory(
+  ticketId: string,
+  signal?: AbortSignal,
+): Promise<StatusHistoryEntry[]> {
+  const data = await apiFetch<{ history: StatusHistoryEntry[] }>(
+    `/api/tickets/${ticketId}/status-history`,
+    { signal },
+  );
+  return data.history;
+}
+
+export function statusHistoryQueryOptions(ticketId: string | null, isStaff = true) {
+  return queryOptions({
+    queryKey: ["ticket-status-history", ticketId],
+    queryFn: ({ signal }) => (ticketId ? readTicketStatusHistory(ticketId, signal) : []),
+    enabled: Boolean(ticketId && isStaff),
     staleTime: 30_000,
   });
 }

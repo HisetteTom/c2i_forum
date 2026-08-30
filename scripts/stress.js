@@ -1,18 +1,39 @@
 import http from "k6/http";
 import { check, sleep } from "k6";
-import { Rate } from "k6/metrics";
+import { Rate, Trend, Counter } from "k6/metrics";
 
+// Custom Performance and Quality Metrics
 export const errorRate = new Rate("errors");
+export const imageUploadDuration = new Trend("image_upload_duration");
+export const imageCompleteDuration = new Trend("image_complete_duration");
+export const ticketCreateDuration = new Trend("ticket_create_duration");
+export const ticketSearchDuration = new Trend("ticket_search_duration");
+
+export const ticketsCreated = new Counter("tickets_created");
+export const commentsCreated = new Counter("comments_created");
+export const imagesUploaded = new Counter("images_uploaded");
+export const notificationsRead = new Counter("notifications_read");
+export const solutionsMarked = new Counter("solutions_marked");
+export const reportsSubmitted = new Counter("reports_submitted");
 
 const BASE_URL = __ENV.BASE_URL || "http://localhost:3000";
 const METRICS_TOKEN = __ENV.METRICS_AUTH_TOKEN || "";
-const IMAGE_FILE_PATH = __ENV.IMAGE_PATH || "/home/tom/Pictures/Wallpapers/bg.png";
+const IMAGE_PATH_SMALL = __ENV.IMAGE_PATH_SMALL || "./scripts/fixtures/stress-test-small.png";
+const IMAGE_PATH_MEDIUM = __ENV.IMAGE_PATH_MEDIUM || "./scripts/fixtures/stress-test-medium.png";
 
-let imageBinary = null;
+let smallImageBinary = null;
+let mediumImageBinary = null;
+
 try {
-  imageBinary = open(IMAGE_FILE_PATH, "b");
+  smallImageBinary = open(IMAGE_PATH_SMALL, "b");
 } catch {
-  imageBinary = null;
+  smallImageBinary = null;
+}
+
+try {
+  mediumImageBinary = open(IMAGE_PATH_MEDIUM, "b");
+} catch {
+  mediumImageBinary = null;
 }
 
 let COOKIES = [];
@@ -22,20 +43,39 @@ try {
   COOKIES = [];
 }
 
+// 5-Minute 100-User Staged Execution Profile
 export const options = {
   stages: [
-    { duration: "10s", target: 20 }, // Ramp-up to 20 virtual users
-    { duration: "40s", target: 40 }, // Sustained load at 40 virtual users
-    { duration: "10s", target: 0 }, // Ramp-down to 0 virtual users
+    { duration: "30s", target: 30 }, // Ramp-up to 30 VUs
+    { duration: "30s", target: 100 }, // Ramp-up to 100 VUs
+    { duration: "3m", target: 100 }, // Sustained peak load at 100 VUs
+    { duration: "30s", target: 30 }, // Ramp-down to 30 VUs
+    { duration: "30s", target: 0 }, // Ramp-down to 0 VUs
   ],
   thresholds: {
-    http_req_duration: ["p(95)<800", "p(99)<1500"], // 95% of requests under 800ms
-    errors: ["rate<0.02"], // Error rate under 2%
+    http_req_duration: ["p(95)<1500", "p(99)<3000"], // 95% of requests under 1.5s
+    errors: ["rate<0.05"], // Error rate strictly below 5%
+    image_upload_duration: ["p(95)<2500"],
   },
+  insecureSkipTLSVerify: true,
 };
 
+const SEARCH_TERMS = [
+  "wifi",
+  "network",
+  "software",
+  "hardware",
+  "printer",
+  "license",
+  "eduroam",
+  "login",
+  "error",
+  "auth",
+];
+
 export default function () {
-  const cookie = COOKIES.length > 0 ? COOKIES[__VU % COOKIES.length] : "";
+  // Distribute distinct pre-authenticated session cookies to each VU
+  const cookie = COOKIES.length > 0 ? COOKIES[(__VU - 1) % COOKIES.length] : "";
   const authHeaders = {
     "Content-Type": "application/json",
   };
@@ -43,157 +83,161 @@ export default function () {
     authHeaders.Cookie = cookie;
   }
 
-  // 1. Health and Liveness Checks
-  const healthRes = http.get(`${BASE_URL}/healthz`);
-  if (!check(healthRes, { "health is 200": (r) => r.status === 200 })) {
-    errorRate.add(1);
-  }
+  // 1. Health, Readiness, and Metrics Probing
+  if (__ITER % 5 === 0) {
+    const healthRes = http.get(`${BASE_URL}/healthz`);
+    const healthOk = check(healthRes, { "health status 200": (r) => r.status === 200 });
+    errorRate.add(!healthOk);
 
-  const readyRes = http.get(`${BASE_URL}/readyz`);
-  if (!check(readyRes, { "ready is 200": (r) => r.status === 200 })) {
-    errorRate.add(1);
-  }
+    const readyRes = http.get(`${BASE_URL}/readyz`);
+    const readyOk = check(readyRes, { "ready status 200": (r) => r.status === 200 });
+    errorRate.add(!readyOk);
 
-  // 2. Metrics endpoint
-  if (METRICS_TOKEN) {
-    const metricsRes = http.get(`${BASE_URL}/metrics`, {
-      headers: { Authorization: `Bearer ${METRICS_TOKEN}` },
-    });
-    if (!check(metricsRes, { "metrics is 200": (r) => r.status === 200 })) {
-      errorRate.add(1);
+    if (METRICS_TOKEN && __VU === 1) {
+      const metricsRes = http.get(`${BASE_URL}/metrics`, {
+        headers: { Authorization: `Bearer ${METRICS_TOKEN}` },
+      });
+      check(metricsRes, { "metrics export 200": (r) => r.status === 200 });
     }
   }
 
-  // 3. User Read Operations: Categories, Tickets, Notifications
+  // 2. Category & Ticket Discovery / Navigation
   const categoriesRes = http.get(`${BASE_URL}/api/forum/categories`, { headers: authHeaders });
-  if (!check(categoriesRes, { "categories is 200": (r) => r.status === 200 })) {
-    errorRate.add(1);
-  }
+  const catOk = check(categoriesRes, { "categories status 200": (r) => r.status === 200 });
+  errorRate.add(!catOk);
 
   let categories = [];
   try {
     categories = JSON.parse(categoriesRes.body).categories || [];
   } catch {}
-  const catSlug = categories.length > 0 ? categories[__ITER % categories.length].slug : "wifi";
+  const activeCategory =
+    categories.length > 0 ? categories[__ITER % categories.length] : { slug: "wifi" };
 
-  // Ticket feed
-  const ticketsRes = http.get(`${BASE_URL}/api/tickets?limit=15`, { headers: authHeaders });
-  const ticketsOk = check(ticketsRes, { "ticket feed is 200": (r) => r.status === 200 });
-  if (!ticketsOk) {
-    errorRate.add(1);
-  }
+  // Keyset / Status / Query Ticket Search
+  const searchTerm = SEARCH_TERMS[(__ITER + __VU) % SEARCH_TERMS.length];
+  const searchStart = Date.now();
+  const ticketsRes = http.get(
+    `${BASE_URL}/api/tickets?limit=20&search=${encodeURIComponent(searchTerm)}&status=OPEN`,
+    { headers: authHeaders },
+  );
+  ticketSearchDuration.add(Date.now() - searchStart);
+
+  const ticketsOk = check(ticketsRes, { "ticket feed status 200": (r) => r.status === 200 });
+  errorRate.add(!ticketsOk);
 
   let tickets = [];
   try {
     tickets = JSON.parse(ticketsRes.body).tickets || [];
   } catch {}
 
-  // Search tickets
-  const searchRes = http.get(`${BASE_URL}/api/tickets?search=wifi`, { headers: authHeaders });
-  if (!check(searchRes, { "ticket search is 200": (r) => r.status === 200 })) {
-    errorRate.add(1);
-  }
-
-  // Single ticket detail view
+  // Ticket detail & status history inspection
   let activeTicketId = null;
   if (tickets.length > 0) {
     const sampleTicket = tickets[__ITER % tickets.length];
     activeTicketId = sampleTicket.id;
+
     const detailRes = http.get(`${BASE_URL}/api/tickets/${sampleTicket.id}`, {
       headers: authHeaders,
     });
-    if (!check(detailRes, { "ticket detail is 200": (r) => r.status === 200 })) {
-      errorRate.add(1);
-    }
+    const detailOk = check(detailRes, { "ticket detail 200": (r) => r.status === 200 });
+    errorRate.add(!detailOk);
+
+    const historyRes = http.get(`${BASE_URL}/api/tickets/${sampleTicket.id}/status-history`, {
+      headers: authHeaders,
+    });
+    check(historyRes, {
+      "status history valid (200 or 403)": (r) => r.status === 200 || r.status === 403,
+    });
   }
 
-  // Notifications feed
+  // 3. Realtime Notification Ingestion & Read Operations
   const notifRes = http.get(`${BASE_URL}/api/notifications`, { headers: authHeaders });
-  if (!check(notifRes, { "notifications is 200": (r) => r.status === 200 })) {
+  const notifOk = check(notifRes, { "notifications feed 200": (r) => r.status === 200 });
+  errorRate.add(!notifOk);
+  if (notifOk) {
+    try {
+      const notifData = JSON.parse(notifRes.body);
+      const notifications = notifData.notifications || [];
+      if (notifications.length > 0 && (__ITER + __VU) % 3 === 0) {
+        const targetNotif = notifications[0];
+        const readRes = http.patch(`${BASE_URL}/api/notifications/${targetNotif.id}/read`, null, {
+          headers: authHeaders,
+        });
+        if (check(readRes, { "notification marked read 200": (r) => r.status === 200 })) {
+          notificationsRead.add(1);
+        }
+      } else if (notifications.length > 0 && (__ITER + __VU) % 7 === 0) {
+        const bulkReadRes = http.patch(`${BASE_URL}/api/notifications/read-all`, null, {
+          headers: authHeaders,
+        });
+        if (check(bulkReadRes, { "bulk read 200": (r) => r.status === 200 })) {
+          notificationsRead.add(notifications.length);
+        }
+      }
+    } catch {}
+  } else {
     errorRate.add(1);
   }
 
-  // 4. User Mutation Actions (Replies, Image Uploads, Ticket Creation, Solution Marks, Reports)
-  const actionRoll = (__ITER + __VU) % 10;
+  // 4. Multi-Step Image Upload Pipeline (BIG focus)
+  let uploadedImageId = null;
+  const imageToUpload = (__ITER + __VU) % 2 === 0 ? smallImageBinary : mediumImageBinary;
+  const shouldUploadImage = (__ITER + __VU) % 10 < 4 && imageToUpload !== null; // 40% of iterations
 
-  // Action A: Create Reply / Comment on an existing ticket (30% of iterations)
-  if (actionRoll < 3 && activeTicketId) {
-    const commentRes = http.post(
-      `${BASE_URL}/api/tickets/${activeTicketId}/comments`,
-      JSON.stringify({
-        body: `Load test reply from VU #${__VU} [iteration ${__ITER}]. Diagnostic response verified.`,
-      }),
-      { headers: authHeaders },
-    );
-    const commentOk = check(commentRes, {
-      "comment create valid (201 or 429)": (r) => r.status === 201 || r.status === 429,
-    });
-    if (!commentOk) errorRate.add(1);
+  if (shouldUploadImage) {
+    const uploadStart = Date.now();
+    const imageSize = imageToUpload.byteLength || 51200;
+    const fileName = `stress-vu${__VU}-iter${__ITER}.png`;
 
-    if (commentRes.status === 201) {
-      try {
-        const commentData = JSON.parse(commentRes.body);
-        if (commentData.comment && commentData.comment.id) {
-          // Set solution on ticket
-          const solRes = http.post(
-            `${BASE_URL}/api/tickets/${activeTicketId}/solution`,
-            JSON.stringify({ commentId: commentData.comment.id }),
-            { headers: authHeaders },
-          );
-          check(solRes, {
-            "solution set valid (200, 403, 409, 429)": (r) =>
-              r.status === 200 || r.status === 403 || r.status === 409 || r.status === 429,
-          });
-        }
-      } catch {}
-    }
-  }
-
-  // Action B: Image Upload Workflow (Authorize -> S3 Upload -> Complete -> Get URL) (20% of iterations)
-  if (actionRoll >= 3 && actionRoll < 5 && imageBinary) {
+    // Step A: Authorize Image
     const authImageRes = http.post(
       `${BASE_URL}/api/images/authorize`,
       JSON.stringify({
-        fileName: "bg.png",
+        fileName,
         contentType: "image/png",
-        size: 70153,
+        size: imageSize,
       }),
       { headers: authHeaders },
     );
 
     const authImageOk = check(authImageRes, {
-      "image authorize valid": (r) => r.status === 201 || r.status === 429,
+      "image authorize 201 or 429": (r) => r.status === 201 || r.status === 429,
     });
-    if (!authImageOk) errorRate.add(1);
+    errorRate.add(!authImageOk);
 
     if (authImageRes.status === 201) {
       try {
         const authData = JSON.parse(authImageRes.body);
-        if (authData.uploadUrl && authData.id) {
-          // Direct S3/RustFS PUT upload with binary
-          const uploadRes = http.put(authData.uploadUrl, imageBinary, {
+        if (authData.upload && authData.upload.url && authData.image && authData.image.id) {
+          const s3UploadUrl = authData.upload.url;
+          const imageId = authData.image.id;
+
+          // Step B: Direct PUT to S3 / RustFS Object Storage
+          const putRes = http.put(s3UploadUrl, imageToUpload, {
             headers: { "Content-Type": "image/png" },
           });
-          const uploadOk = check(uploadRes, {
-            "image binary put is 200/204": (r) => r.status === 200 || r.status === 204,
+
+          const putOk = check(putRes, {
+            "s3 direct put 200/204": (r) => r.status === 200 || r.status === 204,
           });
-          if (!uploadOk) errorRate.add(1);
+          errorRate.add(!putOk);
 
-          if (uploadRes.status === 200 || uploadRes.status === 204) {
-            // Complete upload on forum server
-            const completeRes = http.post(`${BASE_URL}/api/images/${authData.id}/complete`, null, {
+          if (putRes.status === 200 || putRes.status === 204) {
+            // Step C: Complete Image Upload & Backend Sharp Processing
+            const completeStart = Date.now();
+            const completeRes = http.post(`${BASE_URL}/api/images/${imageId}/complete`, null, {
               headers: authHeaders,
             });
-            if (!check(completeRes, { "image complete is 200": (r) => r.status === 200 })) {
-              errorRate.add(1);
-            }
+            imageCompleteDuration.add(Date.now() - completeStart);
 
-            // Fetch image URL
-            const urlRes = http.get(`${BASE_URL}/api/images/${authData.id}/url`, {
-              headers: authHeaders,
+            const completeOk = check(completeRes, {
+              "image complete 200": (r) => r.status === 200,
             });
-            if (!check(urlRes, { "image url is 200": (r) => r.status === 200 })) {
-              errorRate.add(1);
+            errorRate.add(!completeOk);
+            if (completeOk) {
+              uploadedImageId = imageId;
+              imagesUploaded.add(1);
+              imageUploadDuration.add(Date.now() - uploadStart);
             }
           }
         }
@@ -201,49 +245,128 @@ export default function () {
     }
   }
 
-  // Action C: Create a new Ticket (10% of iterations)
-  if (actionRoll === 5) {
-    const newTicketRes = http.post(
+  // 5. Ticket Creation with Markdown & Image Attachments
+  const shouldCreateTicket = (__ITER + __VU) % 5 === 0; // 20% of iterations
+  if (shouldCreateTicket) {
+    const ticketBody = uploadedImageId
+      ? `Detailed issue description reported by load test VU #${__VU}.\n\nSteps to reproduce:\n1. Open network gateway.\n2. Observe diagnostic output.\n\n![Trace Screenshot](attachment://${uploadedImageId})`
+      : `Automated issue report generated from virtual user #${__VU} on iteration ${__ITER}. Infrastructure logs collected.`;
+
+    const ticketStart = Date.now();
+    const createTicketRes = http.post(
       `${BASE_URL}/api/tickets`,
       JSON.stringify({
-        title: `Stress Test Ticket from VU #${__VU} [iter ${__ITER}]`,
-        body: "Automated simulation ticket created during comprehensive user-side load verification.",
-        categorySlug: catSlug,
+        title: `Campus Issue [VU ${__VU} / Iter ${__ITER}] - ${activeCategory.name || "Network"}`,
+        body: ticketBody,
+        categorySlug: activeCategory.slug || "wifi",
       }),
       { headers: authHeaders },
     );
-    const newTicketOk = check(newTicketRes, {
+    ticketCreateDuration.add(Date.now() - ticketStart);
+
+    const createOk = check(createTicketRes, {
       "ticket create valid (201 or 429)": (r) => r.status === 201 || r.status === 429,
     });
-    if (!newTicketOk) errorRate.add(1);
-  }
+    errorRate.add(!createOk);
+    if (createTicketRes.status === 201) {
+      ticketsCreated.add(1);
+      try {
+        const createdData = JSON.parse(createTicketRes.body);
+        if (createdData.ticket && createdData.ticket.id) {
+          activeTicketId = createdData.ticket.id;
 
-  // Action D: Mark all notifications as read (10% of iterations)
-  if (actionRoll === 6) {
-    const readAllRes = http.patch(`${BASE_URL}/api/notifications/read-all`, null, {
-      headers: authHeaders,
-    });
-    if (!check(readAllRes, { "notifications read-all is 200": (r) => r.status === 200 })) {
-      errorRate.add(1);
+          // Retrieve presigned download URL for attached image if attached
+          if (uploadedImageId) {
+            const urlRes = http.get(`${BASE_URL}/api/images/${uploadedImageId}/url`, {
+              headers: authHeaders,
+            });
+            check(urlRes, { "attached image url 200": (r) => r.status === 200 });
+          }
+        }
+      } catch {}
     }
   }
 
-  // Action E: Submit Content Report (10% of iterations)
-  if (actionRoll === 7 && activeTicketId) {
+  // 6. Comments, Replies & Solutions
+  if (activeTicketId && (__ITER + __VU) % 3 === 0) {
+    const commentBody = uploadedImageId
+      ? `Technician analysis and diagnostic attachment:\n\n![Patch Validation](attachment://${uploadedImageId})`
+      : `Response from virtual user #${__VU} on ticket [iteration ${__ITER}]. Confirmation tested successfully.`;
+
+    const commentRes = http.post(
+      `${BASE_URL}/api/tickets/${activeTicketId}/comments`,
+      JSON.stringify({ body: commentBody }),
+      { headers: authHeaders },
+    );
+
+    const commentOk = check(commentRes, {
+      "comment create valid (201 or 429)": (r) => r.status === 201 || r.status === 429,
+    });
+    errorRate.add(!commentOk);
+
+    if (commentRes.status === 201) {
+      commentsCreated.add(1);
+      try {
+        const commentData = JSON.parse(commentRes.body);
+        // Mark solution if author or technician
+        if (commentData.comment && commentData.comment.id && (__ITER + __VU) % 6 === 0) {
+          const solutionRes = http.post(
+            `${BASE_URL}/api/tickets/${activeTicketId}/solution`,
+            JSON.stringify({ commentId: commentData.comment.id }),
+            { headers: authHeaders },
+          );
+          if (
+            check(solutionRes, {
+              "solution set valid (200, 403, 409, 429)": (r) =>
+                r.status === 200 || r.status === 403 || r.status === 409 || r.status === 429,
+            })
+          ) {
+            if (solutionRes.status === 200) solutionsMarked.add(1);
+          }
+        }
+      } catch {}
+    }
+  }
+
+  // 7. Technician & Admin Triage / Status Updates
+  if (activeTicketId && __VU % 5 === 0 && __ITER % 4 === 0) {
+    const nextStatus = __ITER % 2 === 0 ? "IN_PROGRESS" : "OPEN";
+    const statusRes = http.post(
+      `${BASE_URL}/api/tickets/${activeTicketId}/status`,
+      JSON.stringify({ status: nextStatus }),
+      { headers: authHeaders },
+    );
+    check(statusRes, {
+      "status update valid (200, 400, 403, 409, 429)": (r) =>
+        r.status === 200 ||
+        r.status === 400 ||
+        r.status === 403 ||
+        r.status === 409 ||
+        r.status === 429,
+    });
+  }
+
+  // 8. Content Reports & Moderation
+  if (activeTicketId && (__ITER + __VU) % 15 === 0) {
     const reportRes = http.post(
       `${BASE_URL}/api/forum/reports`,
       JSON.stringify({
         ticketId: activeTicketId,
-        reason: "OTHER",
-        detail: "Stress test quality check report",
+        reason: "SPAM",
+        detail: `Automated stress verification report from VU #${__VU}`,
       }),
       { headers: authHeaders },
     );
-    check(reportRes, {
-      "report create valid (201, 409, or 429)": (r) =>
-        r.status === 201 || r.status === 409 || r.status === 429,
-    });
+    if (
+      check(reportRes, {
+        "report create valid (201, 409, 429)": (r) =>
+          r.status === 201 || r.status === 409 || r.status === 429,
+      })
+    ) {
+      if (reportRes.status === 201) reportsSubmitted.add(1);
+    }
   }
 
-  sleep(0.05 + Math.random() * 0.1);
+  // Realistic randomized user think-time pacing (50ms - 200ms)
+  sleep(0.05 + Math.random() * 0.15);
 }

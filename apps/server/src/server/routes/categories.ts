@@ -1,4 +1,5 @@
 import app from "../app";
+import { createRoute, z } from "@hono/zod-openapi";
 import { db } from "@c2i_forum/db";
 import { category } from "@c2i_forum/db/schema/category";
 import { asc, eq } from "drizzle-orm";
@@ -31,8 +32,6 @@ export function invalidateCategoryCache() {
     categoriesAllCache = null;
   });
 }
-
-import { createRoute, z } from "@hono/zod-openapi";
 
 const getCategoriesRoute = createRoute({
   method: "get",

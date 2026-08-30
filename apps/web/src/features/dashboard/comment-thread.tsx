@@ -127,9 +127,9 @@ export function CommentThread({
                   <button
                     type="button"
                     onClick={() => onReportComment(comment.id)}
-                    className="min-h-10 px-2 font-mono text-[8px] text-muted-foreground transition-colors hover:text-destructive active:scale-[0.96]"
+                    className="min-h-8 sm:min-h-7 px-2 font-mono text-[10px] text-muted-foreground transition-colors hover:text-destructive active:scale-[0.96] cursor-pointer inline-flex items-center"
                   >
-                    {t("report.action")}
+                    [{t("report.action")}]
                   </button>
                 </div>
                 {editingCommentId === comment.id ? (
@@ -151,14 +151,14 @@ export function CommentThread({
                       <button
                         type="submit"
                         disabled={!editingCommentBody.trim()}
-                        className="border border-primary/50 px-2 py-1 font-mono text-[8px] text-primary disabled:opacity-50"
+                        className="border border-primary/50 px-2.5 py-1 min-h-8 sm:min-h-7 inline-flex items-center font-mono text-[10px] text-primary disabled:opacity-50 active:scale-95 transition-[background-color,transform] rounded-xs cursor-pointer"
                       >
                         {t("comments.saveEdit")}
                       </button>
                       <button
                         type="button"
                         onClick={onCancelCommentEdit}
-                        className="border border-border/60 px-2 py-1 font-mono text-[8px] text-muted-foreground"
+                        className="border border-border/60 px-2.5 py-1 min-h-8 sm:min-h-7 inline-flex items-center font-mono text-[10px] text-muted-foreground active:scale-95 transition-[border-color,color,transform] rounded-xs cursor-pointer hover:border-primary/50 hover:text-primary"
                       >
                         {t("common.cancel")}
                       </button>
@@ -169,20 +169,20 @@ export function CommentThread({
                   selectedTicket.status !== "CLOSED" &&
                   !comment.isSolution &&
                   !comment.isRedacted && (
-                    <div className="mt-2 flex gap-2 font-mono text-[8px]">
+                    <div className="mt-2 flex gap-2 font-mono text-[10px] items-center flex-wrap">
                       <button
                         type="button"
                         onClick={() => {
                           onBeginCommentEdit(comment.id, comment.body);
                         }}
-                        className="border border-border/60 px-2 py-1 text-muted-foreground hover:border-primary/50 hover:text-primary active:scale-95 transition-[border-color,color,transform] cursor-pointer rounded-xs"
+                        className="border border-border/60 px-2.5 py-1 min-h-8 sm:min-h-7 inline-flex items-center text-muted-foreground hover:border-primary/50 hover:text-primary active:scale-95 transition-[border-color,color,transform] cursor-pointer rounded-xs"
                       >
                         {t("common.edit")}
                       </button>
                       <button
                         type="button"
                         onClick={() => void onDeleteComment(comment.id)}
-                        className="relative overflow-hidden hold-delete-button border border-destructive/40 px-2 py-1 text-destructive hover:bg-destructive/10 active:scale-95 transition-[background-color,transform] cursor-pointer rounded-xs"
+                        className="relative overflow-hidden hold-delete-button border border-destructive/40 px-2.5 py-1 min-h-8 sm:min-h-7 inline-flex items-center text-destructive hover:bg-destructive/10 active:scale-95 transition-[background-color,transform] cursor-pointer rounded-xs"
                       >
                         <span className="pointer-events-none absolute inset-0 bg-destructive/30 hold-delete-overlay" />
                         <span className="relative z-10">{t("comments.redact")}</span>
@@ -199,7 +199,7 @@ export function CommentThread({
                     <button
                       type="button"
                       onClick={() => void onSelectSolution(comment.id)}
-                      className="mt-2 border border-[#a6da95]/40 bg-[#a6da95]/5 px-2 py-1 font-mono text-[8px] font-bold text-[#a6da95] hover:bg-[#a6da95]/15 active:scale-95 transition-[background-color,transform] cursor-pointer rounded-xs shadow-[0_0_8px_rgba(166,218,149,0.1)]"
+                      className="mt-2 border border-[#a6da95]/40 bg-[#a6da95]/5 px-2.5 py-1 min-h-8 sm:min-h-7 inline-flex items-center font-mono text-[10px] font-bold text-[#a6da95] hover:bg-[#a6da95]/15 active:scale-95 transition-[background-color,transform] cursor-pointer rounded-xs shadow-[0_0_8px_rgba(166,218,149,0.1)]"
                     >
                       {selectedTicket.status === "RESOLVED"
                         ? t("comments.replaceSolution")

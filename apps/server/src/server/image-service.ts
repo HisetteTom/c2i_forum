@@ -252,7 +252,7 @@ export function setImageStorageForTests(nextStorage?: ImageObjectStorage) {
   storage = nextStorage ?? new MemoryImageStorage();
 }
 
-export function imageObjectKey(id: string) {
+function imageObjectKey(id: string) {
   return `quarantine/${id}`;
 }
 
@@ -281,7 +281,7 @@ export function extractImageReferences(markdown: string) {
   return { error: null, ids: [...references] };
 }
 
-export const MAX_CONCURRENT_SHARP = 4;
+const MAX_CONCURRENT_SHARP = 4;
 let activeSharpCount = 0;
 const sharpWaiters: Array<() => void> = [];
 
@@ -306,7 +306,7 @@ function releaseSharpSlot(): void {
   }
 }
 
-export async function withSharpThrottle<T>(action: () => Promise<T>): Promise<T> {
+async function withSharpThrottle<T>(action: () => Promise<T>): Promise<T> {
   await acquireSharpSlot();
   try {
     return await action();
@@ -315,15 +315,7 @@ export async function withSharpThrottle<T>(action: () => Promise<T>): Promise<T>
   }
 }
 
-export function getActiveSharpCount(): number {
-  return activeSharpCount;
-}
-
-export function getSharpQueueLength(): number {
-  return sharpWaiters.length;
-}
-
-export async function validateAndSanitizeImage(
+async function validateAndSanitizeImage(
   object: StoredObject,
   declaredType: string,
 ): Promise<{ body: Uint8Array; contentType: AllowedImageType; width: number; height: number }> {
@@ -766,7 +758,7 @@ async function findSignedImageUrl(input: {
   return { kind: "found", url, expiresIn: IMAGE_URL_TTL_SECONDS };
 }
 
-export { findSignedImageUrl as getImageUrl };
+export { findSignedImageUrl as resolveImageUrl, findSignedImageUrl as getImageUrl };
 
 export async function setAttachedImagesVisibility(
   tx: ImageTransaction,

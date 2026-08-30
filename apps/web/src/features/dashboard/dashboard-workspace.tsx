@@ -9,6 +9,7 @@ import { useNotificationStream } from "./use-notification-stream";
 import { ticketDraftStorageKey } from "@/features/dashboard/api";
 import { useRouteContext } from "@tanstack/react-router";
 import { BackgroundSpotlight } from "@/shared/components/hud/background-spotlight";
+import { useTelemetry } from "@/lib/telemetry";
 
 const NewTicketForm = lazy(() =>
   import("./new-ticket-form").then((module) => ({ default: module.NewTicketForm })),
@@ -49,6 +50,7 @@ export function DashboardWorkspace() {
   const session = context?.session;
   const sessionUser = session?.data?.user;
   const sessionRole = sessionUser?.role;
+  const telemetry = useTelemetry();
   const workspace = useTicketWorkspace({ sessionRole, sessionUserId: sessionUser?.id });
   const navigation = workspace.navigation;
   const { isStaff, isAdmin } = workspace.detail.viewer;
@@ -140,6 +142,19 @@ export function DashboardWorkspace() {
 
       {/* Main Workspace Content */}
       <div className="flex-1 flex flex-col h-full overflow-hidden relative z-10 pb-14 md:pb-0 min-w-0">
+        {(!telemetry.isOnline || !telemetry.dbConnected) && (
+          <div className="px-3 py-1.5 bg-destructive/15 border-b border-destructive/40 text-destructive text-[11px] font-mono flex items-center justify-between gap-2 shrink-0 animate-in fade-in duration-200">
+            <div className="flex items-center gap-2">
+              <span className="font-bold">[SYS_ALERT]</span>
+              <span>
+                {!telemetry.isOnline
+                  ? "SYSTEM: OFFLINE — SERVER UNREACHABLE"
+                  : "DATABASE: DISCONNECTED — WRITES PAUSED"}
+              </span>
+            </div>
+            <span className="text-[9px] opacity-80 uppercase tracking-wide">[RECONNECTING...]</span>
+          </div>
+        )}
         <Suspense fallback={<DashboardSkeleton />}>
           {isFirstLoginSettling && workspace.feed.isLoading ? (
             <DashboardSkeleton />

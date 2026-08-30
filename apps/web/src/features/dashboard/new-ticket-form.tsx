@@ -145,7 +145,7 @@ export function NewTicketForm({
             value={draft.title}
             onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))}
             placeholder={t("newTicket.titlePlaceholder")}
-            className="w-full bg-black/30 border border-border/70 rounded px-3 py-2.5 outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/35 focus:border-primary/70 focus:shadow-[0_0_12px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow] duration-200"
+            className="w-full bg-black/30 border border-border/70 rounded px-3 py-2.5 outline-none font-mono text-base sm:text-xs text-foreground placeholder:text-muted-foreground/35 focus:border-primary/70 focus:shadow-[0_0_12px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow] duration-200"
           />
           <div className="text-right text-[9px] text-muted-foreground/60 font-mono">
             {draft.title.length}/160
@@ -166,7 +166,7 @@ export function NewTicketForm({
             onChange={(event) =>
               setDraft((current) => ({ ...current, categorySlug: event.target.value }))
             }
-            className="w-full bg-black/30 border border-border/70 rounded px-3 py-2.5 outline-none font-mono text-xs text-foreground focus:border-primary/70 focus:shadow-[0_0_12px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow] duration-200 cursor-pointer"
+            className="w-full bg-black/30 border border-border/70 rounded px-3 py-2.5 outline-none font-mono text-base sm:text-xs text-foreground focus:border-primary/70 focus:shadow-[0_0_12px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow] duration-200 cursor-pointer"
           >
             <option value="" disabled>
               {t("newTicket.selectCategory")}

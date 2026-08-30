@@ -1,4 +1,5 @@
 import app from "../app";
+import { createRoute, z } from "@hono/zod-openapi";
 import { env } from "@c2i_forum/env/server";
 import {
   authorizeImage,
@@ -11,8 +12,6 @@ import { imageAuthorizeSchema } from "../schemas";
 const invalidImageIdError = {
   error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" },
 };
-
-import { createRoute, z } from "@hono/zod-openapi";
 
 const authorizeImageRoute = createRoute({
   method: "post",

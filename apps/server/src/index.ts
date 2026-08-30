@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import "./server/routes/images";
 import "./server/routes/system";
 import "./server/routes/notifications";
-import { closeAllNotificationStreams } from "./server/notification-streams";
+import { closeAllNotificationStreams } from "./server/notification-service";
 import "./server/routes/categories";
 import "./server/routes/reports";
 import "./server/routes/moderation";
@@ -113,7 +113,10 @@ app.openapi(metricsRoute, async (c) => {
   });
 });
 
-// Warm up database connection pool asynchronously on server startup
+let lastDbCheckTime = 0;
+let lastDbCheckSuccess = true;
+const DB_CACHE_TTL_MS = 5000;
+
 void db
   .execute(sql`SELECT 1`)
   .then(() => {
@@ -123,10 +126,6 @@ void db
   .catch((err) => {
     console.error("Database pool warmup failed:", err);
   });
-
-let lastDbCheckTime = 0;
-let lastDbCheckSuccess = true;
-const DB_CACHE_TTL_MS = 5000;
 
 app.openapi(readyRoute, async (c) => {
   if (isShuttingDown) {

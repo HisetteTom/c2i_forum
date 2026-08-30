@@ -1,12 +1,7 @@
 import app from "../app";
-import { db } from "@c2i_forum/db";
-import { comment } from "@c2i_forum/db/schema/comment";
-import { report } from "@c2i_forum/db/schema/report";
-import { ticket } from "@c2i_forum/db/schema/ticket";
-import { and, eq } from "drizzle-orm";
 import { reportCreateSchema } from "../schemas";
-import { serializeReport } from "../session";
-
+import { serializeReport } from "../serializers";
+import { createReport } from "../moderation-service";
 import { createRoute } from "@hono/zod-openapi";
 
 const createReportRoute = createRoute({
@@ -34,16 +29,16 @@ app.openapi(createReportRoute, async (c) => {
       400,
     );
   }
-  const duplicate = await db.query.report.findFirst({
-    where: and(
-      eq(report.reporterId, session.user.id),
-      parsed.data.ticketId
-        ? eq(report.ticketId, parsed.data.ticketId)
-        : eq(report.commentId, parsed.data.commentId!),
-      eq(report.status, "OPEN"),
-    ),
+
+  const result = await createReport({
+    reporterId: session.user.id,
+    ticketId: parsed.data.ticketId,
+    commentId: parsed.data.commentId,
+    reason: parsed.data.reason,
+    detail: parsed.data.detail,
   });
-  if (duplicate) {
+
+  if (result.kind === "duplicate") {
     return c.json(
       {
         error: {
@@ -54,56 +49,23 @@ app.openapi(createReportRoute, async (c) => {
       409,
     );
   }
-  const targetExists = parsed.data.ticketId
-    ? await db.query.ticket.findFirst({ where: eq(ticket.id, parsed.data.ticketId) })
-    : await db.query.comment.findFirst({ where: eq(comment.id, parsed.data.commentId!) });
-  if (!targetExists) {
+  if (result.kind === "target-not-found" || result.kind === "invalid-target") {
     return c.json(
       { error: { code: "REPORT_TARGET_NOT_FOUND", message: "Report target was not found" } },
       404,
     );
   }
-  let created: typeof report.$inferSelect | undefined;
-  try {
-    [created] = await db
-      .insert(report)
-      .values({
-        reporterId: session.user.id,
-        ticketId: parsed.data.ticketId ?? null,
-        commentId: parsed.data.commentId ?? null,
-        reason: parsed.data.reason,
-        detail: parsed.data.detail ?? null,
-      })
-      .returning();
-  } catch (cause: unknown) {
-    // SAFETY: Database unique violation errors are Error instances with a Postgres code property.
-    if (
-      cause instanceof Error &&
-      "code" in cause &&
-      (cause as { code: unknown }).code === "23505"
-    ) {
-      return c.json(
-        {
-          error: {
-            code: "DUPLICATE_REPORT",
-            message: "An open report already exists for this target",
-          },
-        },
-        409,
-      );
-    }
-    throw cause;
-  }
-  if (!created) {
+  if (result.kind === "failed") {
     return c.json(
       { error: { code: "REPORT_CREATE_FAILED", message: "Report could not be created" } },
       500,
     );
   }
+
   return c.json(
     {
       report: serializeReport({
-        report: created,
+        report: result.report,
         reporter: { name: session.user.name, role: session.user.role },
       }),
     },

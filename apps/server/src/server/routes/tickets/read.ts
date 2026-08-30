@@ -1,11 +1,11 @@
 import app from "../../app";
+import { createRoute, z } from "@hono/zod-openapi";
 import { db } from "@c2i_forum/db";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { category } from "@c2i_forum/db/schema/category";
 import { user } from "@c2i_forum/db/schema/auth";
 import { and, count, desc, eq, lt, ne, or, sql } from "drizzle-orm";
 import { ticketListQuerySchema } from "../../schemas";
-import { z } from "zod";
 import {
   decodeTicketCursor,
   decodeCommentCursor,
@@ -14,8 +14,6 @@ import {
   serializeTicket,
   ticketSelection,
 } from "../../serializers";
-
-import { createRoute } from "@hono/zod-openapi";
 
 const getTicketsRoute = createRoute({
   method: "get",

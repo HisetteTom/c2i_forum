@@ -1,13 +1,11 @@
 import app from "../../app";
-import { z } from "zod";
+import { createRoute, z } from "@hono/zod-openapi";
 import { clearSolution, setSolution } from "../../ticket-discussion-service";
 import { solutionSchema } from "../../schemas";
 
 const invalidTicketIdError = {
   error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" },
 };
-
-import { createRoute } from "@hono/zod-openapi";
 
 const setSolutionRoute = createRoute({
   method: "post",

@@ -145,7 +145,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                         onBlur={field.handleBlur}
                         onChange={(e) => field.handleChange(e.target.value)}
                         placeholder={t("auth.namePlaceholder")}
-                        className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/25"
+                        className="w-full bg-transparent border-none outline-none font-mono text-base sm:text-xs text-foreground placeholder:text-muted-foreground/25"
                       />
                     </div>
                     {field.state.meta.errors.map((error) => (
@@ -178,7 +178,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                         onBlur={field.handleBlur}
                         onChange={(e) => field.handleChange(e.target.value)}
                         placeholder={t("auth.emailPlaceholder")}
-                        className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/25"
+                        className="w-full bg-transparent border-none outline-none font-mono text-base sm:text-xs text-foreground placeholder:text-muted-foreground/25"
                       />
                     </div>
                     {field.state.meta.errors.map((error) => (
@@ -211,7 +211,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                         onBlur={field.handleBlur}
                         onChange={(e) => field.handleChange(e.target.value)}
                         placeholder="••••••••••••••"
-                        className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/25"
+                        className="w-full bg-transparent border-none outline-none font-mono text-base sm:text-xs text-foreground placeholder:text-muted-foreground/25"
                       />
                     </div>
                     {field.state.meta.errors.map((error) => (

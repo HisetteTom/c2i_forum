@@ -1,6 +1,6 @@
 import { Counter, Histogram, Gauge, Registry, collectDefaultMetrics } from "prom-client";
 import type { MiddlewareHandler } from "hono";
-import { getActiveNotificationStreamsCount } from "./notification-streams";
+import { getActiveNotificationStreamsCount } from "./notification-service";
 
 export const metricsRegistry = new Registry();
 

@@ -1,5 +1,4 @@
 import { auth, type AuthSession } from "@c2i_forum/auth";
-import { report } from "@c2i_forum/db/schema/report";
 import type { EvlogVariables } from "evlog/hono";
 import type { MiddlewareHandler } from "hono";
 import { setUser } from "./sentry";
@@ -53,26 +52,4 @@ export function isAdminRole(role: string) {
 
 export function isStaffRole(role: string) {
   return role === "ADMIN" || role === "TECHNICIAN";
-}
-
-export function serializeReport(record: {
-  report: typeof report.$inferSelect;
-  reporter: { name: string; role: string };
-  resolver?: { name: string; role: string } | null;
-}) {
-  return {
-    id: record.report.id,
-    target: record.report.ticketId
-      ? { type: "TICKET" as const, id: record.report.ticketId }
-      : { type: "COMMENT" as const, id: record.report.commentId },
-    reason: record.report.reason,
-    detail: record.report.detail,
-    status: record.report.status,
-    resolution: record.report.resolution,
-    reporter: record.reporter,
-    resolver: record.resolver ?? null,
-    createdAt: record.report.createdAt,
-    updatedAt: record.report.updatedAt,
-    resolvedAt: record.report.resolvedAt,
-  };
 }

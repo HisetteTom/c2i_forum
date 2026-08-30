@@ -1,10 +1,8 @@
 import app from "../../app";
-import { z } from "zod";
+import { createRoute, z } from "@hono/zod-openapi";
 import { createComment } from "../../ticket-discussion-service";
 import { commentCreateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
-
-import { createRoute } from "@hono/zod-openapi";
 
 const createCommentRoute = createRoute({
   method: "post",

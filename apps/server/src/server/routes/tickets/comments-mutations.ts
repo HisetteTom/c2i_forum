@@ -1,5 +1,5 @@
 import app from "../../app";
-import { z } from "zod";
+import { createRoute, z } from "@hono/zod-openapi";
 import { deleteComment, updateComment } from "../../ticket-discussion-service";
 import { commentUpdateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
@@ -14,8 +14,6 @@ function serializeOwnComment(
 ) {
   return { comment: serializeComment({ comment, author, isAuthor: true }) };
 }
-
-import { createRoute } from "@hono/zod-openapi";
 
 const updateCommentRoute = createRoute({
   method: "patch",

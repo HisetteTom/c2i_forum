@@ -1,4 +1,5 @@
 import app from "../app";
+import { createRoute, z } from "@hono/zod-openapi";
 import { auth } from "@c2i_forum/auth";
 import { db } from "@c2i_forum/db";
 import { user } from "@c2i_forum/db/schema/auth";
@@ -13,8 +14,6 @@ const adminUserSelection = {
   createdAt: user.createdAt,
   updatedAt: user.updatedAt,
 };
-
-import { createRoute, z } from "@hono/zod-openapi";
 
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 

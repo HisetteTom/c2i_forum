@@ -117,12 +117,10 @@ describe("local abuse protection", () => {
     expect(response.status).toBe(200);
     expect(getRateLedgerSize()).toBeGreaterThan(0);
 
-    // Prune with current time should not evict fresh entry
     const prunedNow = pruneExpiredRateEntries(Date.now());
     expect(prunedNow).toBe(0);
     expect(getRateLedgerSize()).toBeGreaterThan(0);
 
-    // Prune with time past the 15-minute window should evict the entry
     const futureTime = Date.now() + RATE_LIMIT_MAX_WINDOW_MS + 1000;
     const prunedFuture = pruneExpiredRateEntries(futureTime);
     expect(prunedFuture).toBeGreaterThan(0);
