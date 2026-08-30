@@ -2,6 +2,7 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppVariables } from "../../session";
 import { findVisibleTicket, serializeTicket } from "../../serializers";
 import { claimTicket } from "../../ticket-discussion-service";
+import { invalidTicketIdError, isValidUuid } from "./helpers";
 
 export const ticketTriageRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
@@ -24,11 +25,8 @@ const claimTicketRoute = createRoute({
 
 ticketTriageRouter.openapi(claimTicketRoute, async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.uuid().safeParse(ticketId).success) {
-    return c.json(
-      { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
-      400,
-    );
+  if (!isValidUuid(ticketId)) {
+    return c.json(invalidTicketIdError, 400);
   }
   const session = c.get("forumSession");
   const result = await claimTicket({

@@ -3,12 +3,9 @@ import type { AppVariables } from "../../session";
 import { isStaffRole } from "../../session";
 import { changeTicketStatus, getTicketStatusHistory } from "../../ticket-discussion-service";
 import { statusChangeSchema } from "../../schemas";
+import { invalidTicketIdError, isValidUuid } from "./helpers";
 
 export const ticketStatusRouter = new OpenAPIHono<{ Variables: AppVariables }>();
-
-const invalidTicketIdError = {
-  error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" },
-};
 
 const changeTicketStatusRoute = createRoute({
   method: "post",
@@ -46,7 +43,7 @@ const getStatusHistoryRoute = createRoute({
 
 ticketStatusRouter.openapi(changeTicketStatusRoute, async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.uuid().safeParse(ticketId).success) {
+  if (!isValidUuid(ticketId)) {
     return c.json(invalidTicketIdError, 400);
   }
   const session = c.get("forumSession");
@@ -92,7 +89,7 @@ ticketStatusRouter.openapi(changeTicketStatusRoute, async (c) => {
 
 ticketStatusRouter.openapi(getStatusHistoryRoute, async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.uuid().safeParse(ticketId).success) {
+  if (!isValidUuid(ticketId)) {
     return c.json(invalidTicketIdError, 400);
   }
   const session = c.get("forumSession");

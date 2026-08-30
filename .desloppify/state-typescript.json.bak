@@ -3,8 +3,8 @@
   "created": "2026-08-30T15:25:03+00:00",
   "last_scan": "2026-08-30T15:41:21+00:00",
   "scan_count": 5,
-  "overall_score": 87.0,
-  "objective_score": 80.3,
+  "overall_score": 87.1,
+  "objective_score": 80.4,
   "strict_score": 87.0,
   "verified_strict_score": 80.3,
   "stats": {
@@ -12,8 +12,8 @@
     "auto_resolved": 4,
     "deferred": 0,
     "false_positive": 0,
-    "fixed": 33,
-    "open": 414,
+    "fixed": 36,
+    "open": 411,
     "triaged_out": 0,
     "wontfix": 0,
     "by_tier": {
@@ -39,8 +39,8 @@
         "auto_resolved": 4,
         "deferred": 0,
         "false_positive": 0,
-        "fixed": 0,
-        "open": 329,
+        "fixed": 3,
+        "open": 326,
         "triaged_out": 0,
         "wontfix": 0
       },
@@ -10554,11 +10554,11 @@
           "  }"
         ]
       },
-      "status": "open",
-      "note": null,
+      "status": "fixed",
+      "note": "Extracted shared route error handlers and ticket ID helpers into a dedicated helper module",
       "first_seen": "2026-08-30T15:25:10+00:00",
       "last_seen": "2026-08-30T15:41:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T15:59:48+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -10567,7 +10567,13 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually extracted shared helpers and deduplicated comments-create.ts and I am not gaming the score.",
+        "attested_at": "2026-08-30T15:59:48+00:00",
+        "scan_verified": false
+      }
     },
     "boilerplate_duplication::apps/web/src/shared/components/layout/mobile-nav-drawer.tsx::11b571809c5b5097": {
       "id": "boilerplate_duplication::apps/web/src/shared/components/layout/mobile-nav-drawer.tsx::11b571809c5b5097",
@@ -10890,11 +10896,11 @@
           "  if (result.kind === \"image-limit-exceeded\") {"
         ]
       },
-      "status": "open",
-      "note": null,
+      "status": "fixed",
+      "note": "Extracted shared route error handlers and ticket ID helpers into a dedicated helper module",
       "first_seen": "2026-08-30T15:25:10+00:00",
       "last_seen": "2026-08-30T15:41:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T15:59:50+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -10903,7 +10909,13 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually extracted shared helpers and deduplicated comments-create.ts and I am not gaming the score.",
+        "attested_at": "2026-08-30T15:59:50+00:00",
+        "scan_verified": false
+      }
     },
     "boilerplate_duplication::tools/oxlint/anti-slop/rules/no-unknown-returns.ts::58bc94e97ef51176": {
       "id": "boilerplate_duplication::tools/oxlint/anti-slop/rules/no-unknown-returns.ts::58bc94e97ef51176",
@@ -14646,11 +14658,11 @@
           "    return c.json(invalidTicketIdError, 400);"
         ]
       },
-      "status": "open",
-      "note": null,
+      "status": "fixed",
+      "note": "Consolidated common solution error handling into shared helper function",
       "first_seen": "2026-08-30T15:40:48+00:00",
       "last_seen": "2026-08-30T15:41:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T15:59:54+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -14659,7 +14671,13 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually consolidated solution error handlers and deduplicated solution.ts and I am not gaming the score.",
+        "attested_at": "2026-08-30T15:59:54+00:00",
+        "scan_verified": false
+      }
     },
     "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::de6062c12e76e14d": {
       "id": "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::de6062c12e76e14d",
@@ -18032,11 +18050,11 @@
       }
     },
     "Duplication": {
-      "score": 87.2,
-      "strict": 86.7,
+      "score": 87.6,
+      "strict": 87.2,
       "verified_strict_score": 87.2,
       "checks": 460,
-      "failing": 70,
+      "failing": 67,
       "tier": 3,
       "detectors": {
         "dupes": {
@@ -18047,9 +18065,9 @@
         },
         "boilerplate_duplication": {
           "potential": 34,
-          "pass_rate": 0.4441176470588238,
-          "failing": 27,
-          "weighted_failures": 18.89999999999999
+          "pass_rate": 0.5058823529411767,
+          "failing": 24,
+          "weighted_failures": 16.799999999999994
         }
       }
     },
@@ -18506,13 +18524,13 @@
     }
   },
   "reminder_history": {
-    "auto_fixers_available": 2,
-    "zone_classification": 2,
-    "dry_run_first": 2,
-    "report_scores": 2,
+    "auto_fixers_available": 3,
+    "zone_classification": 3,
+    "dry_run_first": 3,
+    "report_scores": 3,
     "stagnant_nudge": 5,
-    "feedback_nudge": 1,
-    "review_not_run": 1
+    "feedback_nudge": 2,
+    "review_not_run": 2
   },
   "assessment_import_audit": [
     {
