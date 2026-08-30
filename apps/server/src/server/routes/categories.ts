@@ -1,10 +1,25 @@
-import app from "../app";
-import { createRoute, z } from "@hono/zod-openapi";
-import { db } from "@c2i_forum/db";
-import { category } from "@c2i_forum/db/schema/category";
-import { asc, eq } from "drizzle-orm";
-import { categoryCreateSchema, categorySlugPattern, categoryUpdateSchema } from "../schemas";
-import { traceCacheGet, traceCachePut, traceCacheInvalidate } from "../sentry";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../session";
+import { isStaffRole } from "../session";
+import {
+  categoriesResponseSchema,
+  categoryCreateSchema,
+  categoryResponseSchema,
+  categorySlugPattern,
+  categoryUpdateSchema,
+  errorResponseSchema,
+} from "../schemas";
+import {
+  archiveCategory,
+  createCategory,
+  invalidateCategoryCache,
+  listCategories,
+  updateCategory,
+} from "../category-service";
+
+export { invalidateCategoryCache };
+
+export const categoriesRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const staffRequiredError = {
   error: { code: "FORBIDDEN", message: "Staff access required" },
@@ -16,22 +31,8 @@ const invalidSlugError = {
   },
 };
 
-interface CategoryCacheEntry {
-  categories: (typeof category.$inferSelect)[];
-  expiresAt: number;
-}
-let categoriesPublicCache: CategoryCacheEntry | null = null;
-let categoriesAllCache: CategoryCacheEntry | null = null;
-const CATEGORY_CACHE_TTL_MS = 5 * 60 * 1000;
 const CATEGORY_PUBLIC_CACHE_CONTROL = "public, max-age=60, stale-while-revalidate=300";
 const CATEGORY_PRIVATE_CACHE_CONTROL = "private, no-store";
-
-export function invalidateCategoryCache() {
-  traceCacheInvalidate("categories", () => {
-    categoriesPublicCache = null;
-    categoriesAllCache = null;
-  });
-}
 
 const getCategoriesRoute = createRoute({
   method: "get",
@@ -44,8 +45,14 @@ const getCategoriesRoute = createRoute({
     }),
   },
   responses: {
-    200: { description: "List of categories" },
-    403: { description: "Staff access required for archived categories" },
+    200: {
+      description: "List of categories",
+      content: { "application/json": { schema: categoriesResponseSchema } },
+    },
+    403: {
+      description: "Staff access required for archived categories",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
   },
 });
 
@@ -55,11 +62,26 @@ const createCategoryRoute = createRoute({
   tags: ["Categories"],
   summary: "Create a forum category (Staff only)",
   responses: {
-    201: { description: "Category created" },
-    400: { description: "Invalid category details" },
-    403: { description: "Staff access required" },
-    409: { description: "Duplicate category slug" },
-    500: { description: "Category creation failed" },
+    201: {
+      description: "Category created",
+      content: { "application/json": { schema: categoryResponseSchema } },
+    },
+    400: {
+      description: "Invalid category details",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
+    403: {
+      description: "Staff access required",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
+    409: {
+      description: "Duplicate category slug",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
+    500: {
+      description: "Category creation failed",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
   },
 });
 
@@ -72,11 +94,26 @@ const updateCategoryRoute = createRoute({
     params: z.object({ slug: z.string() }),
   },
   responses: {
-    200: { description: "Category updated" },
-    400: { description: "Invalid slug or fields" },
-    403: { description: "Staff access required" },
-    404: { description: "Category not found" },
-    500: { description: "Category update failed" },
+    200: {
+      description: "Category updated",
+      content: { "application/json": { schema: categoryResponseSchema } },
+    },
+    400: {
+      description: "Invalid slug or fields",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
+    403: {
+      description: "Staff access required",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
+    404: {
+      description: "Category not found",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
+    500: {
+      description: "Category update failed",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
   },
 });
 
@@ -89,73 +126,50 @@ const archiveCategoryRoute = createRoute({
     params: z.object({ slug: z.string() }),
   },
   responses: {
-    200: { description: "Category archived" },
-    400: { description: "Invalid slug" },
-    403: { description: "Staff access required" },
-    404: { description: "Category not found" },
-    500: { description: "Archive failed" },
+    200: {
+      description: "Category archived",
+      content: { "application/json": { schema: categoryResponseSchema } },
+    },
+    400: {
+      description: "Invalid slug",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
+    403: {
+      description: "Staff access required",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
+    404: {
+      description: "Category not found",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
+    500: {
+      description: "Archive failed",
+      content: { "application/json": { schema: errorResponseSchema } },
+    },
   },
 });
 
-app.openapi(getCategoriesRoute, async (c) => {
+categoriesRouter.openapi(getCategoriesRoute, async (c) => {
   const session = c.get("forumSession");
   const includeArchived = c.req.query("includeArchived") === "true";
-  const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
+  const isStaff = isStaffRole(session.user.role);
 
   if (includeArchived && !isStaff) {
     return c.json(staffRequiredError, 403);
   }
 
-  const now = Date.now();
-  const isTest = process.env.NODE_ENV === "test";
-
-  if (!isTest && includeArchived) {
-    const cached = traceCacheGet("categories:all", () =>
-      categoriesAllCache && categoriesAllCache.expiresAt > now ? categoriesAllCache : null,
-    );
-    if (cached) {
-      c.header("Cache-Control", CATEGORY_PRIVATE_CACHE_CONTROL);
-      return c.json({ categories: cached.categories });
-    }
-  }
-
-  if (!isTest && !includeArchived) {
-    const cached = traceCacheGet("categories:public", () =>
-      categoriesPublicCache && categoriesPublicCache.expiresAt > now ? categoriesPublicCache : null,
-    );
-    if (cached) {
-      c.header("Cache-Control", CATEGORY_PUBLIC_CACHE_CONTROL);
-      return c.json({ categories: cached.categories });
-    }
-  }
-
-  const records = await db
-    .select()
-    .from(category)
-    .where(includeArchived ? undefined : eq(category.isActive, true))
-    .orderBy(asc(category.name), asc(category.slug));
-
-  if (!isTest) {
-    traceCachePut(includeArchived ? "categories:all" : "categories:public", () => {
-      if (includeArchived) {
-        categoriesAllCache = { categories: records, expiresAt: now + CATEGORY_CACHE_TTL_MS };
-      } else {
-        categoriesPublicCache = { categories: records, expiresAt: now + CATEGORY_CACHE_TTL_MS };
-      }
-    });
-  }
+  const records = await listCategories({ includeArchived });
 
   c.header(
     "Cache-Control",
     includeArchived ? CATEGORY_PRIVATE_CACHE_CONTROL : CATEGORY_PUBLIC_CACHE_CONTROL,
   );
-  return c.json({ categories: records });
+  return c.json({ categories: records }, 200);
 });
 
-app.openapi(createCategoryRoute, async (c) => {
+categoriesRouter.openapi(createCategoryRoute, async (c) => {
   const session = c.get("forumSession");
-  const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
-  if (!isStaff) {
+  if (!isStaffRole(session.user.role)) {
     return c.json(staffRequiredError, 403);
   }
 
@@ -175,31 +189,14 @@ app.openapi(createCategoryRoute, async (c) => {
     return c.json(invalidSlugError, 400);
   }
 
-  try {
-    const [created] = await db
-      .insert(category)
-      .values({
-        name: parsed.data.name,
-        slug: parsed.data.slug,
-        description: parsed.data.description ?? null,
-        icon: parsed.data.icon,
-      })
-      .returning();
-    if (!created) {
-      return c.json(
-        {
-          error: {
-            code: "CATEGORY_CREATE_FAILED",
-            message: "Category could not be created",
-          },
-        },
-        500,
-      );
-    }
+  const result = await createCategory({
+    name: parsed.data.name,
+    slug: parsed.data.slug,
+    description: parsed.data.description,
+    icon: parsed.data.icon,
+  });
 
-    invalidateCategoryCache();
-    return c.json({ category: created }, 201);
-  } catch {
+  if (result.kind === "duplicate") {
     return c.json(
       {
         error: {
@@ -210,15 +207,29 @@ app.openapi(createCategoryRoute, async (c) => {
       409,
     );
   }
+
+  if (result.kind === "failed") {
+    return c.json(
+      {
+        error: {
+          code: "CATEGORY_CREATE_FAILED",
+          message: "Category could not be created",
+        },
+      },
+      500,
+    );
+  }
+
+  return c.json({ category: result.category }, 201);
 });
 
-app.openapi(updateCategoryRoute, async (c) => {
+categoriesRouter.openapi(updateCategoryRoute, async (c) => {
   const session = c.get("forumSession");
-  const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
-  if (!isStaff) {
+  if (!isStaffRole(session.user.role)) {
     return c.json(staffRequiredError, 403);
   }
-  if (!categorySlugPattern.test(c.req.param("slug"))) {
+  const slug = c.req.param("slug");
+  if (!categorySlugPattern.test(slug)) {
     return c.json(invalidSlugError, 400);
   }
 
@@ -235,19 +246,14 @@ app.openapi(updateCategoryRoute, async (c) => {
     );
   }
 
-  const updateValues: Partial<typeof category.$inferInsert> = {};
-  if (parsed.data.name !== undefined) updateValues.name = parsed.data.name;
-  if (parsed.data.description !== undefined) {
-    updateValues.description = parsed.data.description ?? null;
-  }
-  if (parsed.data.icon !== undefined) updateValues.icon = parsed.data.icon;
+  const result = await updateCategory({
+    slug,
+    name: parsed.data.name,
+    description: parsed.data.description,
+    icon: parsed.data.icon,
+  });
 
-  const [updated] = await db
-    .update(category)
-    .set(updateValues)
-    .where(eq(category.slug, c.req.param("slug")))
-    .returning();
-  if (!updated) {
+  if (result.kind === "not-found") {
     return c.json(
       {
         error: {
@@ -259,26 +265,21 @@ app.openapi(updateCategoryRoute, async (c) => {
     );
   }
 
-  invalidateCategoryCache();
-  return c.json({ category: updated });
+  return c.json({ category: result.category }, 200);
 });
 
-app.openapi(archiveCategoryRoute, async (c) => {
+categoriesRouter.openapi(archiveCategoryRoute, async (c) => {
   const session = c.get("forumSession");
-  const isStaff = session.user.role === "ADMIN" || session.user.role === "TECHNICIAN";
-  if (!isStaff) {
+  if (!isStaffRole(session.user.role)) {
     return c.json(staffRequiredError, 403);
   }
-  if (!categorySlugPattern.test(c.req.param("slug"))) {
+  const slug = c.req.param("slug");
+  if (!categorySlugPattern.test(slug)) {
     return c.json(invalidSlugError, 400);
   }
 
-  const [archived] = await db
-    .update(category)
-    .set({ isActive: false })
-    .where(eq(category.slug, c.req.param("slug")))
-    .returning();
-  if (!archived) {
+  const result = await archiveCategory(slug);
+  if (result.kind === "not-found") {
     return c.json(
       {
         error: {
@@ -290,6 +291,7 @@ app.openapi(archiveCategoryRoute, async (c) => {
     );
   }
 
-  invalidateCategoryCache();
-  return c.json({ category: archived });
+  return c.json({ category: result.category }, 200);
 });
+
+export default categoriesRouter;

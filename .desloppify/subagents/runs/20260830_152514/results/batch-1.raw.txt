@@ -1,0 +1,43 @@
+{
+  "batch": "cross_module_architecture",
+  "batch_index": 1,
+  "assessments": {
+    "cross_module_architecture": 78.0
+  },
+  "dimension_notes": {
+    "cross_module_architecture": {
+      "evidence": [
+        "apps/server/src/index.ts side-effect imports all routes",
+        "apps/server/src/server/session.ts monkey-patches auth.api.getSession",
+        "apps/web/src/features/dashboard/api.ts directly fetches backend without shared API contract client"
+      ],
+      "impact_scope": "subsystem",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "high"
+    }
+  },
+  "dimension_judgment": {
+    "cross_module_architecture": {
+      "dimension_character": "The monorepo enforces clear layer separation between apps and packages (auth, db, env, ui). However, server route registration relies on side-effect imports mutating a singleton app instance, and auth session retrieval uses in-place monkey-patching.",
+      "score_rationale": "Solid overall layering and boundary hygiene, but coupling through import-time side effects and monkey-patching holds it below top tier."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "cross_module_architecture",
+      "identifier": "route_registration_side_effects",
+      "summary": "Server routes register themselves via module-level side-effects mutating the global app instance",
+      "related_files": [
+        "apps/server/src/index.ts",
+        "apps/server/src/server/routes/categories.ts"
+      ],
+      "evidence": [
+        "apps/server/src/index.ts imports route files for their side effects rather than mounting distinct route modules"
+      ],
+      "suggestion": "Export OpenAPIHono router instances from route files and mount them explicitly with app.route()",
+      "confidence": "high",
+      "impact_scope": "subsystem",
+      "fix_scope": "multi_file_refactor"
+    }
+  ]
+}

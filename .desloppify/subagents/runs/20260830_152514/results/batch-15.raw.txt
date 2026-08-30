@@ -1,0 +1,26 @@
+{
+  "batch": "package_organization",
+  "batch_index": 15,
+  "assessments": {
+    "package_organization": 86.0
+  },
+  "dimension_notes": {
+    "package_organization": {
+      "evidence": [
+        "packages/db encapsulates Drizzle schema and migrations",
+        "packages/env provides scoped environment definitions"
+      ],
+      "impact_scope": "subsystem",
+      "fix_scope": "single_edit",
+      "confidence": "high",
+      "issues_preventing_higher_score": "Lack of a shared api-contracts package between server and web."
+    }
+  },
+  "dimension_judgment": {
+    "package_organization": {
+      "dimension_character": "Monorepo packages are logically partitioned into apps/ (server, web, native) and packages/ (auth, config, db, env, ui).",
+      "score_rationale": "Clear package boundaries and minimal cross-package circularity."
+    }
+  },
+  "issues": []
+}

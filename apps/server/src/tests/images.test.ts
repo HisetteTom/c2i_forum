@@ -8,8 +8,8 @@ import {
   completeImage,
   extractImageReferences,
   getImageStorage,
+  getImageUrl,
   isAllowedImageType,
-  resolveImageUrl,
   setImageStorageForTests,
 } from "../server/image-service";
 
@@ -188,14 +188,14 @@ describe("image module domain operations", () => {
   });
 
   test("resolves image url and handles missing or invalid ids", async () => {
-    const invalidRes = await resolveImageUrl({
+    const invalidRes = await getImageUrl({
       id: "not-a-uuid",
       viewerId: "viewer-id",
       viewerRole: "STUDENT",
     });
     expect(invalidRes.kind).toBe("not-found");
 
-    const missingRes = await resolveImageUrl({
+    const missingRes = await getImageUrl({
       id: "c4b7ef15-cc12-40ec-a21a-6d5ca632170a",
       viewerId: "viewer-id",
       viewerRole: "STUDENT",

@@ -1,8 +1,10 @@
-import app from "../app";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../session";
 import { reportResolutionSchema } from "../schemas";
 import { isAdminRole } from "../session";
 import { decideModeration } from "../moderation-service";
-import { createRoute, z } from "@hono/zod-openapi";
+
+export const reportResolutionRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const resolveReportRoute = createRoute({
   method: "patch",
@@ -20,7 +22,7 @@ const resolveReportRoute = createRoute({
   },
 });
 
-app.openapi(resolveReportRoute, async (c) => {
+reportResolutionRouter.openapi(resolveReportRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
@@ -53,3 +55,5 @@ app.openapi(resolveReportRoute, async (c) => {
 
   return c.json({ report: result.report, decision: result.decision });
 });
+
+export default reportResolutionRouter;

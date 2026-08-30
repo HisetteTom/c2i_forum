@@ -8,7 +8,9 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 import { z } from "zod";
 
-import { isJuniaEmail } from "./policy";
+import { isAdminRole, isJuniaEmail, isStaffRole } from "./policy";
+
+export { isAdminRole, isJuniaEmail, isStaffRole };
 
 const invalidCredentialsMessage = "Invalid email or password";
 export interface AuthSession {

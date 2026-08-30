@@ -1,5 +1,5 @@
-import app from "../app";
-import { createRoute, z } from "@hono/zod-openapi";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../session";
 import { env } from "@c2i_forum/env/server";
 import {
   authorizeImage,
@@ -8,6 +8,8 @@ import {
   getImageUrl,
 } from "../image-service";
 import { imageAuthorizeSchema } from "../schemas";
+
+export const imagesRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const invalidImageIdError = {
   error: { code: "INVALID_IMAGE_ID", message: "Image identifier is invalid" },
@@ -81,7 +83,7 @@ const cleanupImagesRoute = createRoute({
   },
 });
 
-app.openapi(authorizeImageRoute, async (c) => {
+imagesRouter.openapi(authorizeImageRoute, async (c) => {
   const parsed = imageAuthorizeSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json({ error: { code: "INVALID_IMAGE", message: "Image metadata is invalid" } }, 400);
@@ -102,7 +104,7 @@ app.openapi(authorizeImageRoute, async (c) => {
   return c.json(result.authorization, 201);
 });
 
-app.openapi(completeImageRoute, async (c) => {
+imagesRouter.openapi(completeImageRoute, async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
     return c.json(invalidImageIdError, 400);
@@ -126,7 +128,7 @@ app.openapi(completeImageRoute, async (c) => {
   return c.json({ image: result.image });
 });
 
-app.openapi(getImageUrlRoute, async (c) => {
+imagesRouter.openapi(getImageUrlRoute, async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
     return c.json(invalidImageIdError, 400);
@@ -143,7 +145,7 @@ app.openapi(getImageUrlRoute, async (c) => {
   return c.json({ url: result.url, expiresIn: result.expiresIn });
 });
 
-app.openapi(downloadImageRoute, async (c) => {
+imagesRouter.openapi(downloadImageRoute, async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
     return c.json(invalidImageIdError, 400);
@@ -161,7 +163,7 @@ app.openapi(downloadImageRoute, async (c) => {
   return c.redirect(result.url, 302);
 });
 
-app.openapi(cleanupImagesRoute, async (c) => {
+imagesRouter.openapi(cleanupImagesRoute, async (c) => {
   const expectedToken = env.BETTER_AUTH_SECRET;
   if (c.req.header("x-cleanup-token") !== expectedToken) {
     return c.json(
@@ -171,3 +173,5 @@ app.openapi(cleanupImagesRoute, async (c) => {
   }
   return c.json({ deleted: await cleanupQuarantinedImages() });
 });
+
+export default imagesRouter;

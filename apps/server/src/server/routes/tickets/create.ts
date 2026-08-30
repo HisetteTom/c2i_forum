@@ -1,8 +1,10 @@
-import app from "../../app";
+import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
+import type { AppVariables } from "../../session";
 import { categorySlugPattern, ticketCreateSchema } from "../../schemas";
 import { serializeTicket } from "../../serializers";
 import { createTicket } from "../../ticket-discussion-service";
-import { createRoute } from "@hono/zod-openapi";
+
+export const createTicketRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const createTicketRoute = createRoute({
   method: "post",
@@ -25,7 +27,7 @@ const errorMap = {
   failed: [500, "TICKET_CREATE_FAILED", "Ticket could not be created"],
 } as const;
 
-app.openapi(createTicketRoute, async (c) => {
+createTicketRouter.openapi(createTicketRoute, async (c) => {
   const parsed = ticketCreateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
     return c.json(
@@ -79,3 +81,5 @@ app.openapi(createTicketRoute, async (c) => {
     201,
   );
 });
+
+export default createTicketRouter;

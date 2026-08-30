@@ -13,6 +13,14 @@ import { cleanupQuarantinedImages } from "./image-service";
 import { abuseProtection } from "./abuse-protection";
 import { initSentry, captureException, sentryTracingMiddleware } from "./sentry";
 import { metricsMiddleware } from "./metrics";
+import { systemRouter } from "./routes/system";
+import { categoriesRouter } from "./routes/categories";
+import { imagesRouter } from "./routes/images";
+import { notificationsRouter } from "./routes/notifications";
+import { reportsRouter } from "./routes/reports";
+import { moderationRouter } from "./routes/moderation";
+import { reportResolutionRouter } from "./routes/report-resolution";
+import { ticketsRouter } from "./routes/tickets";
 
 initSentry();
 initLogger({ env: { service: "c2i_forum-server" } });
@@ -233,6 +241,17 @@ app.use("/api/tickets", abuseProtection("ticketCreate"));
 app.use("/api/tickets/:id/comments", abuseProtection("commentCreate"));
 app.use("/api/images/authorize", abuseProtection("imageAuthorize"));
 app.use("/api/forum/reports", abuseProtection("reportCreate"));
+
+// Explicitly mount domain routers
+app.route("/", systemRouter);
+app.route("/", categoriesRouter);
+app.route("/", imagesRouter);
+app.route("/", notificationsRouter);
+app.route("/", reportsRouter);
+app.route("/", moderationRouter);
+app.route("/", reportResolutionRouter);
+app.route("/", ticketsRouter);
+
 if (env.NODE_ENV === "production") {
   setInterval(
     () => {

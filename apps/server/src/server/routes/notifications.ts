@@ -1,5 +1,5 @@
-import app from "../app";
-import { createRoute, z } from "@hono/zod-openapi";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../session";
 import { streamSSE } from "hono/streaming";
 import {
   clearNotifications,
@@ -13,6 +13,8 @@ import {
 } from "../notification-service";
 
 export { closeAllNotificationStreams, getActiveNotificationStreamsCount };
+
+export const notificationsRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const getNotificationsRoute = createRoute({
   method: "get",
@@ -73,19 +75,19 @@ const clearNotificationsRoute = createRoute({
   },
 });
 
-app.openapi(getNotificationsRoute, async (c) => {
+notificationsRouter.openapi(getNotificationsRoute, async (c) => {
   const recipientId = c.get("forumSession").user.id;
   const items = await getUserNotifications(recipientId);
   return c.json({ items });
 });
 
-app.openapi(markAllNotificationsReadRoute, async (c) => {
+notificationsRouter.openapi(markAllNotificationsReadRoute, async (c) => {
   const recipientId = c.get("forumSession").user.id;
   const result = await markAllNotificationsRead(recipientId);
   return c.json(result);
 });
 
-app.openapi(markNotificationReadRoute, async (c) => {
+notificationsRouter.openapi(markNotificationReadRoute, async (c) => {
   const notificationId = c.req.param("id");
   const result = await markNotificationRead({
     id: notificationId,
@@ -107,7 +109,7 @@ app.openapi(markNotificationReadRoute, async (c) => {
   return c.json({ notification: result.notification });
 });
 
-app.openapi(deleteNotificationRoute, async (c) => {
+notificationsRouter.openapi(deleteNotificationRoute, async (c) => {
   const notificationId = c.req.param("id");
   const result = await deleteNotification({
     id: notificationId,
@@ -129,7 +131,7 @@ app.openapi(deleteNotificationRoute, async (c) => {
   return c.json({ success: true });
 });
 
-app.openapi(clearNotificationsRoute, async (c) => {
+notificationsRouter.openapi(clearNotificationsRoute, async (c) => {
   const recipientId = c.get("forumSession").user.id;
   const rawFilter = c.req.query("filter");
   const filter = rawFilter === "all" ? "all" : "read";
@@ -138,7 +140,7 @@ app.openapi(clearNotificationsRoute, async (c) => {
 });
 
 // SSE Stream for live signals
-app.get("/api/notifications/stream", async (c) => {
+notificationsRouter.get("/api/notifications/stream", async (c) => {
   const session = c.get("forumSession");
   const recipientId = session.user.id;
 
@@ -146,3 +148,5 @@ app.get("/api/notifications/stream", async (c) => {
     await createNotificationStream(recipientId, stream);
   });
 });
+
+export default notificationsRouter;

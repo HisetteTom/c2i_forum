@@ -1,0 +1,33 @@
+{
+  "batch": "abstraction_fitness",
+  "batch_index": 6,
+  "assessments": {
+    "abstraction_fitness": 89.0
+  },
+  "dimension_notes": {
+    "abstraction_fitness": {
+      "evidence": [
+        "Encapsulated generic TtlCache utility in category-service and decomposed image parent visibility predicates."
+      ],
+      "impact_scope": "local",
+      "fix_scope": "small_tweak",
+      "confidence": "high",
+      "issues_preventing_higher_score": "Potential for generic caching utility across other transient read queries.",
+      "sub_axes": {
+        "abstraction_leverage": 89.0,
+        "indirection_cost": 89.0,
+        "interface_honesty": 90.0,
+        "delegation_density": 88.0,
+        "definition_directness": 90.0,
+        "type_discipline": 90.0
+      }
+    }
+  },
+  "dimension_judgment": {
+    "abstraction_fitness": {
+      "dimension_character": "Encapsulated generic TtlCache utility in category-service and decomposed image parent visibility predicates.",
+      "score_rationale": "Encapsulated generic TtlCache utility in category-service and decomposed image parent visibility predicates."
+    }
+  },
+  "issues": []
+}

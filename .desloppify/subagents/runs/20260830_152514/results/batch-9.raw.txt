@@ -1,0 +1,41 @@
+{
+  "batch": "mid_level_elegance",
+  "batch_index": 9,
+  "assessments": {
+    "mid_level_elegance": 83.0
+  },
+  "dimension_notes": {
+    "mid_level_elegance": {
+      "evidence": [
+        "apps/web/src/features/dashboard/api.ts bundles categories, notifications, tickets, comments, and image uploads in one file",
+        "apps/web/src/features/dashboard/use-ticket-workspace.ts cleanly encapsulates state"
+      ],
+      "impact_scope": "subsystem",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "high"
+    }
+  },
+  "dimension_judgment": {
+    "mid_level_elegance": {
+      "dimension_character": "React components are broken down into feature modules, but the web API client file bundles all REST endpoints and query option factories into a single 420+ line file.",
+      "score_rationale": "Good hook composition; API helper layer is somewhat monolithic."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "mid_level_elegance",
+      "identifier": "monolithic_web_api_module",
+      "summary": "apps/web/src/features/dashboard/api.ts combines diverse domain API calls and query options into a single large file",
+      "related_files": [
+        "apps/web/src/features/dashboard/api.ts"
+      ],
+      "evidence": [
+        "api.ts spans 420+ lines managing auth, notifications, categories, tickets, images, and reports"
+      ],
+      "suggestion": "Decompose api.ts into focused domain client modules (categories.api.ts, notifications.api.ts, tickets.api.ts)",
+      "confidence": "medium",
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor"
+    }
+  ]
+}

@@ -1,8 +1,10 @@
-import app from "../../app";
-import { createRoute, z } from "@hono/zod-openapi";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../../session";
 import { createComment } from "../../ticket-discussion-service";
 import { commentCreateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
+
+export const commentsCreateRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const createCommentRoute = createRoute({
   method: "post",
@@ -21,7 +23,7 @@ const createCommentRoute = createRoute({
   },
 });
 
-app.openapi(createCommentRoute, async (c) => {
+commentsCreateRouter.openapi(createCommentRoute, async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
     return c.json(
@@ -91,3 +93,5 @@ app.openapi(createCommentRoute, async (c) => {
     201,
   );
 });
+
+export default commentsCreateRouter;

@@ -1,0 +1,25 @@
+{
+  "batch": "authorization_consistency",
+  "batch_index": 12,
+  "assessments": {
+    "authorization_consistency": 92.0
+  },
+  "dimension_notes": {
+    "authorization_consistency": {
+      "evidence": [
+        "Centralized role authorization policy helpers in @c2i_forum/auth policy module."
+      ],
+      "impact_scope": "local",
+      "fix_scope": "small_tweak",
+      "confidence": "high",
+      "issues_preventing_higher_score": "Minor role string literal casts in fixture helpers."
+    }
+  },
+  "dimension_judgment": {
+    "authorization_consistency": {
+      "dimension_character": "Centralized role authorization policy helpers in @c2i_forum/auth policy module.",
+      "score_rationale": "Centralized role authorization policy helpers in @c2i_forum/auth policy module."
+    }
+  },
+  "issues": []
+}

@@ -1,7 +1,9 @@
-import app from "../../app";
-import { createRoute, z } from "@hono/zod-openapi";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../../session";
 import { findVisibleTicket, serializeTicket } from "../../serializers";
 import { claimTicket } from "../../ticket-discussion-service";
+
+export const ticketTriageRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const ticketParams = z.object({ id: z.string() });
 
@@ -20,7 +22,7 @@ const claimTicketRoute = createRoute({
   },
 });
 
-app.openapi(claimTicketRoute, async (c) => {
+ticketTriageRouter.openapi(claimTicketRoute, async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
     return c.json(
@@ -56,3 +58,5 @@ app.openapi(claimTicketRoute, async (c) => {
     ticket: serializeTicket({ ...detail, isAuthor: detail.ticket.authorId === session.user.id }),
   });
 });
+
+export default ticketTriageRouter;

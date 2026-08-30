@@ -1,7 +1,9 @@
-import app from "../../app";
-import { createRoute, z } from "@hono/zod-openapi";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../../session";
 import { clearSolution, setSolution } from "../../ticket-discussion-service";
 import { solutionSchema } from "../../schemas";
+
+export const ticketSolutionRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const invalidTicketIdError = {
   error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" },
@@ -43,7 +45,7 @@ const clearSolutionRoute = createRoute({
   },
 });
 
-app.openapi(setSolutionRoute, async (c) => {
+ticketSolutionRouter.openapi(setSolutionRoute, async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
     return c.json(invalidTicketIdError, 400);
@@ -87,7 +89,7 @@ app.openapi(setSolutionRoute, async (c) => {
   return c.json({ ticket: result.ticket });
 });
 
-app.openapi(clearSolutionRoute, async (c) => {
+ticketSolutionRouter.openapi(clearSolutionRoute, async (c) => {
   const ticketId = c.req.param("id");
   if (!z.uuid().safeParse(ticketId).success) {
     return c.json(invalidTicketIdError, 400);
@@ -115,3 +117,5 @@ app.openapi(clearSolutionRoute, async (c) => {
   }
   return c.json({ ticket: result.ticket });
 });
+
+export default ticketSolutionRouter;

@@ -1,4 +1,5 @@
-import app from "../app";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../session";
 import { moderationDecisionSchema } from "../schemas";
 import { isAdminRole } from "../session";
 import {
@@ -7,7 +8,8 @@ import {
   getModerationQueue,
   type ModerationTargetType,
 } from "../moderation-service";
-import { createRoute, z } from "@hono/zod-openapi";
+
+export const moderationRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const getModerationQueueRoute = createRoute({
   method: "get",
@@ -50,7 +52,7 @@ const postModerationDecisionRoute = createRoute({
   },
 });
 
-app.openapi(getModerationQueueRoute, async (c) => {
+moderationRouter.openapi(getModerationQueueRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
@@ -59,7 +61,7 @@ app.openapi(getModerationQueueRoute, async (c) => {
   return c.json({ items });
 });
 
-app.openapi(getModerationAuditRoute, async (c) => {
+moderationRouter.openapi(getModerationAuditRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
@@ -68,7 +70,7 @@ app.openapi(getModerationAuditRoute, async (c) => {
   return c.json({ audit });
 });
 
-app.openapi(postModerationDecisionRoute, async (c) => {
+moderationRouter.openapi(postModerationDecisionRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
@@ -109,3 +111,5 @@ app.openapi(postModerationDecisionRoute, async (c) => {
 
   return c.json({ decision: result.decision, target: result.target });
 });
+
+export default moderationRouter;

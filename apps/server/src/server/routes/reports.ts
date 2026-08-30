@@ -1,8 +1,10 @@
-import app from "../app";
+import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
+import type { AppVariables } from "../session";
 import { reportCreateSchema } from "../schemas";
 import { serializeReport } from "../serializers";
 import { createReport } from "../moderation-service";
-import { createRoute } from "@hono/zod-openapi";
+
+export const reportsRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const createReportRoute = createRoute({
   method: "post",
@@ -18,7 +20,7 @@ const createReportRoute = createRoute({
   },
 });
 
-app.openapi(createReportRoute, async (c) => {
+reportsRouter.openapi(createReportRoute, async (c) => {
   const session = c.get("forumSession");
   const parsed = reportCreateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
@@ -72,3 +74,5 @@ app.openapi(createReportRoute, async (c) => {
     201,
   );
 });
+
+export default reportsRouter;

@@ -1,0 +1,25 @@
+{
+  "batch": "naming_quality",
+  "batch_index": 5,
+  "assessments": {
+    "naming_quality": 91.0
+  },
+  "dimension_notes": {
+    "naming_quality": {
+      "evidence": [
+        "Clean and descriptive function and type identifiers; removed legacy aliases like resolveImageUrl in image-service."
+      ],
+      "impact_scope": "local",
+      "fix_scope": "small_tweak",
+      "confidence": "high",
+      "issues_preventing_higher_score": "Minor domain abbreviation usage in compact ticket IDs."
+    }
+  },
+  "dimension_judgment": {
+    "naming_quality": {
+      "dimension_character": "Clean and descriptive function and type identifiers; removed legacy aliases like resolveImageUrl in image-service.",
+      "score_rationale": "Clean and descriptive function and type identifiers; removed legacy aliases like resolveImageUrl in image-service."
+    }
+  },
+  "issues": []
+}

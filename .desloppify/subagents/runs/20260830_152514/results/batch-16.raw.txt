@@ -1,0 +1,41 @@
+{
+  "batch": "initialization_coupling",
+  "batch_index": 16,
+  "assessments": {
+    "initialization_coupling": 77.0
+  },
+  "dimension_notes": {
+    "initialization_coupling": {
+      "evidence": [
+        "apps/server/src/index.ts imports route files for side-effects",
+        "apps/server/src/server/session.ts monkey-patches auth.api.getSession during module evaluation"
+      ],
+      "impact_scope": "subsystem",
+      "fix_scope": "single_edit",
+      "confidence": "high"
+    }
+  },
+  "dimension_judgment": {
+    "initialization_coupling": {
+      "dimension_character": "Application boots with validated environment variables and Sentry initialization. However, routes are registered via side-effect imports and BetterAuth session retrieval is patched at import time.",
+      "score_rationale": "Startup sequence relies on module evaluation side-effects rather than explicit dependency wiring."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "initialization_coupling",
+      "identifier": "session_monkey_patching",
+      "summary": "auth.api.getSession is monkey-patched at module load time to add weakmap memoization",
+      "related_files": [
+        "apps/server/src/server/session.ts"
+      ],
+      "evidence": [
+        "auth.api.getSession = ((options) => { ... }) replaces library method at runtime"
+      ],
+      "suggestion": "Use a dedicated request-scoped context helper or middleware rather than reassigning the auth.api method",
+      "confidence": "high",
+      "impact_scope": "module",
+      "fix_scope": "single_edit"
+    }
+  ]
+}

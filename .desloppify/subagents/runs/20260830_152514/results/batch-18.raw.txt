@@ -1,0 +1,42 @@
+{
+  "batch": "contract_coherence",
+  "batch_index": 18,
+  "assessments": {
+    "contract_coherence": 78.0
+  },
+  "dimension_notes": {
+    "contract_coherence": {
+      "evidence": [
+        "apps/web/src/features/dashboard/types.ts duplicates ticket and comment response structures",
+        "apps/server/src/server/serializers.ts defines server-side serialization format"
+      ],
+      "impact_scope": "subsystem",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "high"
+    }
+  },
+  "dimension_judgment": {
+    "contract_coherence": {
+      "dimension_character": "Database schemas (Drizzle) and request schemas (Zod) are well defined, but API response types are manually duplicated in web client types rather than inferred or generated from server contracts.",
+      "score_rationale": "Good backend validation contracts; type drift potential between server serializers and web client types."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "contract_coherence",
+      "identifier": "duplicated_api_response_types",
+      "summary": "Web frontend manually defines API response interfaces rather than sharing or inferring from server contracts",
+      "related_files": [
+        "apps/web/src/features/dashboard/types.ts",
+        "apps/server/src/server/serializers.ts"
+      ],
+      "evidence": [
+        "Ticket, Comment, and ForumCategory types in web are decoupled from server serializers and Drizzle schemas"
+      ],
+      "suggestion": "Share contract types or use Hono Client / OpenAPI client generation for type-safe API consumption",
+      "confidence": "medium",
+      "impact_scope": "subsystem",
+      "fix_scope": "multi_file_refactor"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "batch": "error_consistency",
+  "batch_index": 4,
+  "assessments": {
+    "error_consistency": 80.0
+  },
+  "dimension_notes": {
+    "error_consistency": {
+      "evidence": [
+        "apps/server/src/server/app.ts onError and notFound handlers use { error: { code, message } }",
+        "apps/web/src/features/dashboard/api.ts throws generic Error(\"...\") in some functions"
+      ],
+      "impact_scope": "subsystem",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "high"
+    }
+  },
+  "dimension_judgment": {
+    "error_consistency": {
+      "dimension_character": "HTTP endpoints follow a consistent structured error envelope { error: { code, message } }. Server services return discriminated result unions (kind: created | not-found | duplicate).",
+      "score_rationale": "Consistent error shapes on the backend; frontend fetch helpers occasionally throw raw Errors without uniform parsing."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "error_consistency",
+      "identifier": "client_generic_error_throwing",
+      "summary": "Client API helpers throw generic Error instances instead of structured ApiError instances",
+      "related_files": [
+        "apps/web/src/features/dashboard/api.ts"
+      ],
+      "evidence": [
+        "throw new Error(\"Notification request failed\") loses HTTP status and server error code"
+      ],
+      "suggestion": "Adopt a unified ApiError class across all web API calls with status and error code preservation",
+      "confidence": "medium",
+      "impact_scope": "subsystem",
+      "fix_scope": "multi_file_refactor"
+    }
+  ]
+}

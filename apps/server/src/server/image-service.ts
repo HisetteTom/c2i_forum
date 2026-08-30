@@ -685,7 +685,42 @@ export async function findAttachedCommentImagesByCommentId(commentIds: string[])
 
 const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
 
-async function findSignedImageUrl(input: {
+async function isTicketParentVisible(
+  ticketId: string,
+  canViewModerated: boolean,
+): Promise<boolean> {
+  const [parent] = await db
+    .select({ isVisible: ticket.isVisible, moderationStatus: ticket.moderationStatus })
+    .from(ticket)
+    .where(eq(ticket.id, ticketId));
+
+  if (!parent || !parent.isVisible) {
+    return false;
+  }
+  return parent.moderationStatus === "APPROVED" || canViewModerated;
+}
+
+async function isCommentParentVisible(
+  commentId: string,
+  canViewModerated: boolean,
+): Promise<boolean> {
+  const [parent] = await db
+    .select({
+      isRedacted: comment.isRedacted,
+      moderationStatus: comment.moderationStatus,
+      ticketVisible: ticket.isVisible,
+    })
+    .from(comment)
+    .innerJoin(ticket, eq(comment.ticketId, ticket.id))
+    .where(eq(comment.id, commentId));
+
+  if (!parent || parent.isRedacted || !parent.ticketVisible) {
+    return false;
+  }
+  return parent.moderationStatus === "APPROVED" || canViewModerated;
+}
+
+export async function getImageUrl(input: {
   id: string;
   viewerId: string;
   viewerRole: string;
@@ -711,37 +746,15 @@ async function findSignedImageUrl(input: {
   if (!record) return { kind: "not-found" };
 
   const canViewModerated = input.viewerRole === "ADMIN" || record.uploaderId === input.viewerId;
+
   if (record.ticketId) {
-    const [parent] = await db
-      .select({ isVisible: ticket.isVisible, moderationStatus: ticket.moderationStatus })
-      .from(ticket)
-      .where(eq(ticket.id, record.ticketId));
-    if (
-      !parent ||
-      !parent.isVisible ||
-      (parent.moderationStatus !== "APPROVED" && !canViewModerated)
-    ) {
-      return { kind: "not-found" };
-    }
+    const isVisible = await isTicketParentVisible(record.ticketId, canViewModerated);
+    if (!isVisible) return { kind: "not-found" };
   }
+
   if (record.commentId) {
-    const [parent] = await db
-      .select({
-        isRedacted: comment.isRedacted,
-        moderationStatus: comment.moderationStatus,
-        ticketVisible: ticket.isVisible,
-      })
-      .from(comment)
-      .innerJoin(ticket, eq(comment.ticketId, ticket.id))
-      .where(eq(comment.id, record.commentId));
-    if (
-      !parent ||
-      parent.isRedacted ||
-      !parent.ticketVisible ||
-      (parent.moderationStatus !== "APPROVED" && !canViewModerated)
-    ) {
-      return { kind: "not-found" };
-    }
+    const isVisible = await isCommentParentVisible(record.commentId, canViewModerated);
+    if (!isVisible) return { kind: "not-found" };
   }
 
   const url = await getImageStorage().createDownloadUrl(
@@ -757,8 +770,6 @@ async function findSignedImageUrl(input: {
 
   return { kind: "found", url, expiresIn: IMAGE_URL_TTL_SECONDS };
 }
-
-export { findSignedImageUrl as resolveImageUrl, findSignedImageUrl as getImageUrl };
 
 export async function setAttachedImagesVisibility(
   tx: ImageTransaction,

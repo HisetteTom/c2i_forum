@@ -1,0 +1,42 @@
+{
+  "batch": "type_safety",
+  "batch_index": 20,
+  "assessments": {
+    "type_safety": 83.0
+  },
+  "dimension_notes": {
+    "type_safety": {
+      "evidence": [
+        "apps/server/src/server/session.ts uses const forumSession = session as ForumSession",
+        "apps/web/src/features/dashboard/api.ts uses manual as type casts on fetch responses"
+      ],
+      "impact_scope": "subsystem",
+      "fix_scope": "single_edit",
+      "confidence": "high"
+    }
+  },
+  "dimension_judgment": {
+    "type_safety": {
+      "dimension_character": "Strict TypeScript configuration is enabled across the monorepo, but several type casts (as ForumSession, as { items: ... }) bypass compiler verification at boundary seams.",
+      "score_rationale": "Strong type safety overall with zero any types; type assertions at session and API boundaries."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "type_safety",
+      "identifier": "unsafe_type_assertions_at_boundaries",
+      "summary": "Session middleware and API clients use unsafe type assertions (as) instead of schema validation or type predicates",
+      "related_files": [
+        "apps/server/src/server/session.ts",
+        "apps/web/src/features/dashboard/api.ts"
+      ],
+      "evidence": [
+        "session.ts uses session as ForumSession and api.ts uses response.json() as { items: ForumNotification[] }"
+      ],
+      "suggestion": "Use Zod schema parsing or custom type guard predicates to validate API and session payload shapes safely",
+      "confidence": "medium",
+      "impact_scope": "module",
+      "fix_scope": "single_edit"
+    }
+  ]
+}

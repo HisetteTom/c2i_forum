@@ -1,7 +1,9 @@
-import { auth, type AuthSession } from "@c2i_forum/auth";
+import { auth, type AuthSession, isAdminRole, isStaffRole } from "@c2i_forum/auth";
 import type { EvlogVariables } from "evlog/hono";
 import type { MiddlewareHandler } from "hono";
 import { setUser } from "./sentry";
+
+export { isAdminRole, isStaffRole };
 
 export type ForumSession = Omit<AuthSession, "user"> & {
   user: Omit<AuthSession["user"], "role"> & { role: string };
@@ -9,27 +11,15 @@ export type ForumSession = Omit<AuthSession, "user"> & {
 
 export type AppVariables = EvlogVariables["Variables"] & { forumSession: ForumSession };
 
-const originalGetSession = auth.api.getSession.bind(auth.api);
-const requestSessionMap = new WeakMap<object, Promise<AuthSession | null>>();
-
-// SAFETY: Wrapper adheres to Better-Auth getSession signature while memoizing by request headers.
-auth.api.getSession = ((options: { headers: Headers }) => {
-  if (options?.headers instanceof Headers) {
-    let pending = requestSessionMap.get(options.headers);
-    if (!pending) {
-      // SAFETY: originalGetSession returns a Promise resolving to the session or null.
-      pending = originalGetSession(options) as Promise<AuthSession | null>;
-      requestSessionMap.set(options.headers, pending);
-    }
-    return pending;
-  }
-  return originalGetSession(options);
-}) as typeof auth.api.getSession;
-
 export const requireForumSession: MiddlewareHandler<{ Variables: AppVariables }> = async (
   c,
   next,
 ) => {
+  const existingSession = c.get("forumSession");
+  if (existingSession) {
+    return next();
+  }
+
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
   if (!session || !session.user) {
     return c.json({ error: { code: "UNAUTHORIZED", message: "Authentication required" } }, 401);
@@ -45,11 +35,3 @@ export const requireForumSession: MiddlewareHandler<{ Variables: AppVariables }>
   });
   await next();
 };
-
-export function isAdminRole(role: string) {
-  return role === "ADMIN";
-}
-
-export function isStaffRole(role: string) {
-  return role === "ADMIN" || role === "TECHNICIAN";
-}

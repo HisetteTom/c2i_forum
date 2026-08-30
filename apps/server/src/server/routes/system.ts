@@ -1,10 +1,12 @@
-import app from "../app";
-import { createRoute, z } from "@hono/zod-openapi";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../session";
 import { auth } from "@c2i_forum/auth";
 import { db } from "@c2i_forum/db";
 import { user } from "@c2i_forum/db/schema/auth";
 import { asc, count, eq, sql } from "drizzle-orm";
 import { roleUpdateSchema } from "../schemas";
+
+export const systemRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const adminUserSelection = {
   id: user.id,
@@ -15,7 +17,7 @@ const adminUserSelection = {
   updatedAt: user.updatedAt,
 };
 
-app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+systemRouter.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 const getSessionRoute = createRoute({
   method: "get",
@@ -56,7 +58,7 @@ const updateAdminUserRoleRoute = createRoute({
   },
 });
 
-app.openapi(getSessionRoute, (c) => {
+systemRouter.openapi(getSessionRoute, (c) => {
   const session = c.get("forumSession");
 
   return c.json({
@@ -72,7 +74,7 @@ app.openapi(getSessionRoute, (c) => {
   });
 });
 
-app.openapi(getAdminUsersRoute, async (c) => {
+systemRouter.openapi(getAdminUsersRoute, async (c) => {
   if (c.get("forumSession").user.role !== "ADMIN") {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
   }
@@ -85,7 +87,7 @@ app.openapi(getAdminUsersRoute, async (c) => {
   return c.json({ users });
 });
 
-app.openapi(updateAdminUserRoleRoute, async (c) => {
+systemRouter.openapi(updateAdminUserRoleRoute, async (c) => {
   if (c.get("forumSession").user.role !== "ADMIN") {
     return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
   }
@@ -158,7 +160,7 @@ app.openapi(updateAdminUserRoleRoute, async (c) => {
 const MAX_TUNNEL_PAYLOAD_BYTES = 10 * 1024 * 1024; // 10MB for session replays
 const ALLOWED_PROJECT_IDS = new Set(["4511926456549456", "4511926417555536"]);
 
-app.post("/api/sentry-tunnel", async (c) => {
+systemRouter.post("/api/sentry-tunnel", async (c) => {
   try {
     const contentLength = Number(c.req.header("content-length") ?? 0);
     if (contentLength > MAX_TUNNEL_PAYLOAD_BYTES) {
@@ -221,3 +223,5 @@ app.post("/api/sentry-tunnel", async (c) => {
     return c.text("Tunnel proxy error", 500);
   }
 });
+
+export default systemRouter;

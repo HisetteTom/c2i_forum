@@ -1,8 +1,10 @@
-import app from "../../app";
-import { createRoute, z } from "@hono/zod-openapi";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../../session";
 import { deleteComment, updateComment } from "../../ticket-discussion-service";
 import { commentUpdateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
+
+export const commentsMutationsRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const invalidCommentIdError = {
   error: { code: "INVALID_COMMENT_ID", message: "Comment identifier is invalid" },
@@ -51,7 +53,7 @@ const deleteCommentRoute = createRoute({
   },
 });
 
-app.openapi(updateCommentRoute, async (c) => {
+commentsMutationsRouter.openapi(updateCommentRoute, async (c) => {
   const ticketId = c.req.param("id");
   const commentId = c.req.param("commentId");
   if (!z.uuid().safeParse(ticketId).success || !z.uuid().safeParse(commentId).success) {
@@ -111,7 +113,7 @@ app.openapi(updateCommentRoute, async (c) => {
   return c.json(serializeOwnComment(result.comment, session.user));
 });
 
-app.openapi(deleteCommentRoute, async (c) => {
+commentsMutationsRouter.openapi(deleteCommentRoute, async (c) => {
   const ticketId = c.req.param("id");
   const commentId = c.req.param("commentId");
   if (!z.uuid().safeParse(ticketId).success || !z.uuid().safeParse(commentId).success) {
@@ -158,3 +160,5 @@ app.openapi(deleteCommentRoute, async (c) => {
 
   return c.json(serializeOwnComment(result.comment, session.user));
 });
+
+export default commentsMutationsRouter;
