@@ -1,8 +1,15 @@
 {
   "version": 8,
   "created": "2026-08-30T15:25:10+00:00",
-  "updated": "2026-08-30T16:01:14+00:00",
-  "queue_order": ["workflow::create-plan", "subjective::convention_outlier"],
+  "updated": "2026-08-30T16:12:40+00:00",
+  "queue_order": [
+    "workflow::create-plan",
+    "subjective::convention_outlier",
+    "subjective::design_coherence",
+    "subjective::error_consistency",
+    "subjective::logic_clarity",
+    "subjective::package_organization"
+  ],
   "deferred": [],
   "skipped": {
     "logs::scripts/generate-web-vitals.ts::36m[Session ${sessionIndex + 1}/${SESSIONS}": {
@@ -251,164 +258,164 @@
     "logs::scripts/generate-web-vitals.ts::36m[Session ${sessionIndex + 1}/${SESSIONS}": {
       "issue_id": "logs::scripts/generate-web-vitals.ts::36m[Session ${sessionIndex + 1}/${SESSIONS}",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/generate-web-vitals.ts::32m[Session ${sessionIndex + 1}/${SESSIONS}": {
       "issue_id": "logs::scripts/generate-web-vitals.ts::32m[Session ${sessionIndex + 1}/${SESSIONS}",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/generate-web-vitals.ts::unknown": {
       "issue_id": "logs::scripts/generate-web-vitals.ts::unknown",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/seed.ts::36m%s\\x1b[0m\", \"[SEED": {
       "issue_id": "logs::scripts/seed.ts::36m%s\\x1b[0m\", \"[SEED",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/seed.ts::33m%s\\x1b[0m\", \"[SEED": {
       "issue_id": "logs::scripts/seed.ts::33m%s\\x1b[0m\", \"[SEED",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/seed.ts::33m%s\\x1b[0m\", `[SEED": {
       "issue_id": "logs::scripts/seed.ts::33m%s\\x1b[0m\", `[SEED",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/seed.ts::unknown": {
       "issue_id": "logs::scripts/seed.ts::unknown",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[Setup": {
       "issue_id": "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[Setup",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/setup.ts::unknown": {
       "issue_id": "logs::scripts/setup.ts::unknown",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[PostgreSQL": {
       "issue_id": "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[PostgreSQL",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/setup.ts::PostgreSQL": {
       "issue_id": "logs::scripts/setup.ts::PostgreSQL",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/setup.ts::33m%s\\x1b[0m\", `[RustFS": {
       "issue_id": "logs::scripts/setup.ts::33m%s\\x1b[0m\", `[RustFS",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[RustFS": {
       "issue_id": "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[RustFS",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[RustFS": {
       "issue_id": "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[RustFS",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Database": {
       "issue_id": "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Database",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Seed": {
       "issue_id": "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Seed",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/simulate.ts::35m[1/6": {
       "issue_id": "logs::scripts/simulate.ts::35m[1/6",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/simulate.ts::35m[2/6": {
       "issue_id": "logs::scripts/simulate.ts::35m[2/6",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/simulate.ts::35m[3/6": {
       "issue_id": "logs::scripts/simulate.ts::35m[3/6",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/simulate.ts::unknown": {
       "issue_id": "logs::scripts/simulate.ts::unknown",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/stress.ts::35m[Probe": {
       "issue_id": "logs::scripts/stress.ts::35m[Probe",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/stress.ts::unknown": {
       "issue_id": "logs::scripts/stress.ts::unknown",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/stress.ts::35m[Auth": {
       "issue_id": "logs::scripts/stress.ts::35m[Auth",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "logs::scripts/stress.ts::1m\\x1b[35m  [C2I-FORUM": {
       "issue_id": "logs::scripts/stress.ts::1m\\x1b[35m  [C2I-FORUM",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/logs",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-object-parameters.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-object-parameters.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/admin/moderation-tabs.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/admin/moderation-tabs.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/lib/auth-client.ts::untested_module": {
       "issue_id": "test_coverage::apps/native/lib/auth-client.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-type-aliases.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-type-aliases.ts::untested_module",
@@ -420,37 +427,37 @@
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-chained-type-assertions.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/auth/src/index.ts::untested_module": {
       "issue_id": "test_coverage::packages/auth/src/index.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/app/+not-found.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/app/+not-found.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/hud/status-badge.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/hud/status-badge.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/shared/dictionary-types.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/shared/dictionary-types.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/admin/admin-user-management.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/admin/admin-user-management.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-returns.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-returns.ts::untested_module",
@@ -462,13 +469,13 @@
       "issue_id": "test_coverage::apps/web/src/features/auth/sign-up-form.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/routes/_auth/route.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/routes/_auth/route.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-widen-then-assert.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-widen-then-assert.ts::untested_module",
@@ -480,55 +487,55 @@
       "issue_id": "test_coverage::packages/env/src/web.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/app/(drawer)/(tabs)/_layout.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/app/(drawer)/(tabs)/_layout.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/hud/hud-icons.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/hud/hud-icons.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/require-safety-comment-for-type-assertion.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/require-safety-comment-for-type-assertion.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/lib/telemetry.ts::untested_module": {
       "issue_id": "test_coverage::apps/web/src/lib/telemetry.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/ui/src/components/sonner.tsx::untested_module": {
       "issue_id": "test_coverage::packages/ui/src/components/sonner.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/routes/login.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/routes/login.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/ui/src/components/label.tsx::untested_module": {
       "issue_id": "test_coverage::packages/ui/src/components/label.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/db/src/schema/notification.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/src/schema/notification.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/require-safety-comment-for-type-assertion.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/require-safety-comment-for-type-assertion.ts::untested_module",
@@ -540,115 +547,115 @@
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-known-value-widening.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::scripts/stress.ts::untested_module": {
       "issue_id": "test_coverage::scripts/stress.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/dashboard/ticket-feed-filter-bar.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/dashboard/ticket-feed-filter-bar.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/shared/lexical-type-parameters.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/shared/lexical-type-parameters.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-unknown-parameters.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-unknown-parameters.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/layout/sidebar.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/layout/sidebar.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/tsdown.config.ts::untested_module": {
       "issue_id": "test_coverage::apps/server/tsdown.config.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/routeTree.gen.ts::untested_module": {
       "issue_id": "test_coverage::apps/web/src/routeTree.gen.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/dashboard/new-ticket-form.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/dashboard/new-ticket-form.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/app/modal.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/app/modal.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-unsafe-dictionary-type.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-unsafe-dictionary-type.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/db/src/schema/moderation-audit.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/src/schema/moderation-audit.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/hud/hud-cursor.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/hud/hud-cursor.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/db/src/index.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/src/index.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/information/not-found-page.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/information/not-found-page.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-module-mocking.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-module-mocking.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/app/(drawer)/(tabs)/index.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/app/(drawer)/(tabs)/index.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/dashboard/use-notification-stream.ts::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/dashboard/use-notification-stream.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::playwright.config.ts::untested_module": {
       "issue_id": "test_coverage::playwright.config.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unsafe-dictionary-type.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unsafe-dictionary-type.ts::untested_module",
@@ -659,68 +666,68 @@
     "test_coverage::packages/db/src/schema/ticket-status-history.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/src/schema/ticket-status-history.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-shape-in-symbol-names.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-shape-in-symbol-names.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::scripts/setup.ts::untested_module": {
       "issue_id": "test_coverage::scripts/setup.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/dashboard/dashboard-skeleton.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/dashboard/dashboard-skeleton.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/hud/decrypted-text.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/hud/decrypted-text.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/layout/mobile-nav-drawer.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/layout/mobile-nav-drawer.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-widen-then-assert.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-widen-then-assert.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/hud/hud-back-button.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/hud/hud-back-button.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-reflect-apply.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-reflect-apply.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::scripts/lighthouse.ts::untested_module": {
       "issue_id": "test_coverage::scripts/lighthouse.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-reflect-get.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-reflect-get.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-object-parameters.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-object-parameters.ts::untested_module",
@@ -731,44 +738,44 @@
     "test_coverage::packages/db/src/schema/image.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/src/schema/image.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/admin/category-icon-picker.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/admin/category-icon-picker.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/env/src/native.ts::untested_module": {
       "issue_id": "test_coverage::packages/env/src/native.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/app/(drawer)/_layout.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/app/(drawer)/_layout.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/layout/mode-toggle.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/layout/mode-toggle.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/routes/index.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/routes/index.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/components/theme-toggle.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/components/theme-toggle.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-known-value-widening.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-known-value-widening.ts::untested_module",
@@ -780,7 +787,7 @@
       "issue_id": "test_coverage::apps/web/src/features/admin/category-management.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-chained-type-assertions.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-chained-type-assertions.ts::untested_module",
@@ -791,20 +798,20 @@
     "test_coverage::apps/web/src/lib/auth-client.ts::untested_module": {
       "issue_id": "test_coverage::apps/web/src/lib/auth-client.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/ui/src/components/skeleton.tsx::untested_module": {
       "issue_id": "test_coverage::packages/ui/src/components/skeleton.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/information/legal-notice.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/information/legal-notice.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-runtime-typeof.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-runtime-typeof.ts::untested_module",
@@ -816,7 +823,7 @@
       "issue_id": "test_coverage::apps/web/src/shared/components/category/category-icon-catalog.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/index.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/index.ts::untested_module",
@@ -828,43 +835,43 @@
       "issue_id": "test_coverage::apps/web/src/features/dashboard/notification-inbox.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/routes/__root.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/routes/__root.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/information/about-us.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/information/about-us.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/category/category-icon-pack.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/category/category-icon-pack.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/ui/src/components/input.tsx::untested_module": {
       "issue_id": "test_coverage::packages/ui/src/components/input.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/dashboard/dashboard-workspace.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/dashboard/dashboard-workspace.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/db/src/schema/comment.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/src/schema/comment.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-shape-in-symbol-names.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-shape-in-symbol-names.ts::untested_module",
@@ -876,25 +883,25 @@
       "issue_id": "test_coverage::apps/web/src/shared/components/layout/header.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::e2e/auth.setup.ts::untested_module": {
       "issue_id": "test_coverage::e2e/auth.setup.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-conditional-empty-object-spread.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-conditional-empty-object-spread.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/auth/auth-hud.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/auth/auth-hud.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/reflect-method.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/reflect-method.ts::untested_module",
@@ -912,169 +919,169 @@
       "issue_id": "test_coverage::apps/web/src/features/admin/moderation-queue.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::scripts/simulate.ts::untested_module": {
       "issue_id": "test_coverage::scripts/simulate.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/dashboard/ticket-detail.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/dashboard/ticket-detail.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/layout/mobile-bottom-nav.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/layout/mobile-bottom-nav.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/ui/src/components/textarea.tsx::untested_module": {
       "issue_id": "test_coverage::packages/ui/src/components/textarea.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/dashboard/ticket-detail-sections.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/dashboard/ticket-detail-sections.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-runtime-typeof.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-runtime-typeof.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/hud/hud-dispatch-modal.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/hud/hud-dispatch-modal.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/db/src/schema/category.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/src/schema/category.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::scripts/seed.ts::untested_module": {
       "issue_id": "test_coverage::scripts/seed.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/shared/reflect-method.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/shared/reflect-method.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-unknown-returns.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-unknown-returns.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/category/category-icon.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/category/category-icon.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/lib/query-client.ts::untested_module": {
       "issue_id": "test_coverage::apps/web/src/lib/query-client.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/ui/src/components/dropdown-menu.tsx::untested_module": {
       "issue_id": "test_coverage::packages/ui/src/components/dropdown-menu.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/app/(drawer)/(tabs)/two.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/app/(drawer)/(tabs)/two.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/layout/theme-provider.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/layout/theme-provider.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::scripts/seed-e2e.ts::untested_module": {
       "issue_id": "test_coverage::scripts/seed-e2e.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/dashboard/comment-thread.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/dashboard/comment-thread.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/components/sign-up.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/components/sign-up.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/db/src/schema/report.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/src/schema/report.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/dashboard/ticket-feed.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/dashboard/ticket-feed.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/components/sign-in.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/components/sign-in.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/db/src/schema/ticket.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/src/schema/ticket.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/contexts/app-theme-context.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/contexts/app-theme-context.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/layout/user-menu.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/layout/user-menu.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/features/dashboard/use-ticket-workspace.ts::untested_module": {
       "issue_id": "test_coverage::apps/web/src/features/dashboard/use-ticket-workspace.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::scripts/generate-web-vitals.ts::untested_module": {
       "issue_id": "test_coverage::scripts/generate-web-vitals.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-conditional-empty-object-spread.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-conditional-empty-object-spread.ts::untested_module",
@@ -1086,19 +1093,19 @@
       "issue_id": "test_coverage::scripts/run-e2e.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/auth/src/policy.ts::untested_module": {
       "issue_id": "test_coverage::packages/auth/src/policy.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/db/drizzle.config.ts::untested_module": {
       "issue_id": "test_coverage::packages/db/drizzle.config.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/lexical-type-parameters.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/shared/lexical-type-parameters.ts::untested_module",
@@ -1110,7 +1117,7 @@
       "issue_id": "test_coverage::apps/web/src/features/auth/sign-in-form.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-reflect-apply.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-reflect-apply.ts::untested_module",
@@ -1128,61 +1135,61 @@
       "issue_id": "test_coverage::apps/native/app/(drawer)/index.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/index.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/index.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::tools/oxlint/anti-slop/rules/no-unknown-type-aliases.ts::untested_module": {
       "issue_id": "test_coverage::tools/oxlint/anti-slop/rules/no-unknown-type-aliases.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/hud/loader.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/hud/loader.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/native/components/container.tsx::untested_module": {
       "issue_id": "test_coverage::apps/native/components/container.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/hud/BorderGlow.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/hud/BorderGlow.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/env/src/server.ts::untested_module": {
       "issue_id": "test_coverage::packages/env/src/server.ts::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/layout/language-toggle.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/layout/language-toggle.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::packages/ui/src/components/button.tsx::untested_module": {
       "issue_id": "test_coverage::packages/ui/src/components/button.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/shared/components/layout/c2i-logo.tsx::untested_module": {
       "issue_id": "test_coverage::apps/web/src/shared/components/layout/c2i-logo.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-parameters.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-unknown-parameters.ts::untested_module",
@@ -1194,7 +1201,7 @@
       "issue_id": "test_coverage::apps/native/app/_layout.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-module-mocking.ts::untested_module": {
       "issue_id": "test_coverage::.agents/skills/install-anti-slop/assets/anti-slop/rules/no-module-mocking.ts::untested_module",
@@ -1206,256 +1213,253 @@
       "issue_id": "test_coverage::apps/web/src/main.tsx::untested_module",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/schemas.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/schemas.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/routes/tickets/solution.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/routes/tickets/solution.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/routes/tickets/create.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/routes/tickets/create.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/routes/tickets/comments-mutations.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/routes/tickets/comments-mutations.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/web/src/lib/i18n-core.ts::transitive_only": {
       "issue_id": "test_coverage::apps/web/src/lib/i18n-core.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/routes/tickets/status.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/routes/tickets/status.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/routes/report-resolution.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/routes/report-resolution.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/session.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/session.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
-      "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/routes/tickets/comments-create.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/routes/tickets/comments-create.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/routes/reports.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/routes/reports.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/serializers.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/serializers.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/app.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/app.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/routes/tickets/triage.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/routes/tickets/triage.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/routes/tickets/read.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/routes/tickets/read.ts::transitive_only",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::e2e/support.ts::security::hardcoded_secret_name::e2e/support.ts::6": {
       "issue_id": "security::e2e/support.ts::security::hardcoded_secret_name::e2e/support.ts::6",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-hardcoded_secret_name",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::playwright.config.ts::security::hardcoded_secret_name::playwright.config.ts::9": {
       "issue_id": "security::playwright.config.ts::security::hardcoded_secret_name::playwright.config.ts::9",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-hardcoded_secret_name",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/run-e2e.ts::security::hardcoded_secret_name::scripts/run-e2e.ts::10": {
       "issue_id": "security::scripts/run-e2e.ts::security::hardcoded_secret_name::scripts/run-e2e.ts::10",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-hardcoded_secret_name",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/seed.ts::security::hardcoded_secret_name::scripts/seed.ts::72": {
       "issue_id": "security::scripts/seed.ts::security::hardcoded_secret_name::scripts/seed.ts::72",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-hardcoded_secret_name",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/seed.ts::security::hardcoded_secret_name::scripts/seed.ts::111": {
       "issue_id": "security::scripts/seed.ts::security::hardcoded_secret_name::scripts/seed.ts::111",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-hardcoded_secret_name",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/simulate.ts::security::hardcoded_secret_name::scripts/simulate.ts::86": {
       "issue_id": "security::scripts/simulate.ts::security::hardcoded_secret_name::scripts/simulate.ts::86",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-hardcoded_secret_name",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/stress.ts::security::hardcoded_secret_name::scripts/stress.ts::211": {
       "issue_id": "security::scripts/stress.ts::security::hardcoded_secret_name::scripts/stress.ts::211",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-hardcoded_secret_name",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/stress.ts::security::hardcoded_secret_name::scripts/stress.ts::221": {
       "issue_id": "security::scripts/stress.ts::security::hardcoded_secret_name::scripts/stress.ts::221",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-hardcoded_secret_name",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/seed.ts::security::log_sensitive::scripts/seed.ts::387": {
       "issue_id": "security::scripts/seed.ts::security::log_sensitive::scripts/seed.ts::387",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-log_sensitive",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/seed.ts::security::log_sensitive::scripts/seed.ts::388": {
       "issue_id": "security::scripts/seed.ts::security::log_sensitive::scripts/seed.ts::388",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-log_sensitive",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/simulate.ts::security::log_sensitive::scripts/simulate.ts::334": {
       "issue_id": "security::scripts/simulate.ts::security::log_sensitive::scripts/simulate.ts::334",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-log_sensitive",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/stress.ts::security::weak_crypto_tls::scripts/stress.ts::44": {
       "issue_id": "security::scripts/stress.ts::security::weak_crypto_tls::scripts/stress.ts::44",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-weak_crypto_tls",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/stress.ts::security::weak_crypto_tls::scripts/stress.ts::213": {
       "issue_id": "security::scripts/stress.ts::security::weak_crypto_tls::scripts/stress.ts::213",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-weak_crypto_tls",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "security::scripts/stress.ts::security::weak_crypto_tls::scripts/stress.ts::223": {
       "issue_id": "security::scripts/stress.ts::security::weak_crypto_tls::scripts/stress.ts::223",
       "created_at": "2026-08-30T15:25:10+00:00",
       "cluster": "auto/security-weak_crypto_tls",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/routes/tickets/index.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/routes/tickets/index.ts::transitive_only",
       "created_at": "2026-08-30T15:41:15+00:00",
       "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "test_coverage::apps/server/src/server/category-service.ts::transitive_only": {
       "issue_id": "test_coverage::apps/server/src/server/category-service.ts::transitive_only",
       "created_at": "2026-08-30T15:41:15+00:00",
-      "cluster": "auto/test_coverage-transitive_only",
-      "updated_at": "2026-08-30T15:41:15+00:00"
+      "cluster": null,
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::04e75b0dace5c0bc": {
       "issue_id": "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::04e75b0dace5c0bc",
       "created_at": "2026-08-30T15:57:06+00:00",
-      "cluster": null,
-      "updated_at": "2026-08-30T15:59:48+00:00"
+      "cluster": "server-tickets-routes",
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::5402327ef1386389": {
       "issue_id": "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::5402327ef1386389",
       "created_at": "2026-08-30T15:57:06+00:00",
-      "cluster": null,
-      "updated_at": "2026-08-30T15:59:50+00:00"
+      "cluster": "server-tickets-routes",
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "boilerplate_duplication::apps/server/src/server/routes/tickets/solution.ts::b3460266f7ed46c7": {
       "issue_id": "boilerplate_duplication::apps/server/src/server/routes/tickets/solution.ts::b3460266f7ed46c7",
       "created_at": "2026-08-30T15:57:06+00:00",
-      "cluster": null,
-      "updated_at": "2026-08-30T15:59:54+00:00"
+      "cluster": "server-tickets-routes",
+      "updated_at": "2026-08-30T16:12:40+00:00"
     },
     "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::de6062c12e76e14d": {
       "issue_id": "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::de6062c12e76e14d",
       "created_at": "2026-08-30T15:57:06+00:00",
-      "cluster": null,
-      "updated_at": "2026-08-30T15:59:56+00:00"
+      "cluster": "server-tickets-routes",
+      "updated_at": "2026-08-30T16:12:40+00:00"
+    },
+    "test_coverage::apps/web/src/lib/query-client.ts::transitive_only": {
+      "issue_id": "test_coverage::apps/web/src/lib/query-client.ts::transitive_only",
+      "created_at": "2026-08-30T16:12:40+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-08-30T16:12:40+00:00"
+    },
+    "subjective::convention_outlier": {
+      "issue_id": "subjective::convention_outlier",
+      "created_at": "2026-08-30T16:12:40+00:00",
+      "cluster": "auto/stale-review",
+      "updated_at": "2026-08-30T16:12:40+00:00"
+    },
+    "subjective::design_coherence": {
+      "issue_id": "subjective::design_coherence",
+      "created_at": "2026-08-30T16:12:40+00:00",
+      "cluster": "auto/stale-review",
+      "updated_at": "2026-08-30T16:12:40+00:00"
+    },
+    "subjective::error_consistency": {
+      "issue_id": "subjective::error_consistency",
+      "created_at": "2026-08-30T16:12:40+00:00",
+      "cluster": "auto/stale-review",
+      "updated_at": "2026-08-30T16:12:40+00:00"
+    },
+    "subjective::logic_clarity": {
+      "issue_id": "subjective::logic_clarity",
+      "created_at": "2026-08-30T16:12:40+00:00",
+      "cluster": "auto/stale-review",
+      "updated_at": "2026-08-30T16:12:40+00:00"
+    },
+    "subjective::package_organization": {
+      "issue_id": "subjective::package_organization",
+      "created_at": "2026-08-30T16:12:40+00:00",
+      "cluster": "auto/stale-review",
+      "updated_at": "2026-08-30T16:12:40+00:00"
     }
   },
   "clusters": {
-    "auto/logs": {
-      "name": "auto/logs",
-      "description": "Remove 24 logs issues",
-      "issue_ids": [
-        "logs::scripts/generate-web-vitals.ts::36m[Session ${sessionIndex + 1}/${SESSIONS}",
-        "logs::scripts/generate-web-vitals.ts::32m[Session ${sessionIndex + 1}/${SESSIONS}",
-        "logs::scripts/generate-web-vitals.ts::unknown",
-        "logs::scripts/seed.ts::36m%s\\x1b[0m\", \"[SEED",
-        "logs::scripts/seed.ts::33m%s\\x1b[0m\", \"[SEED",
-        "logs::scripts/seed.ts::33m%s\\x1b[0m\", `[SEED",
-        "logs::scripts/seed.ts::unknown",
-        "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[Setup",
-        "logs::scripts/setup.ts::unknown",
-        "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[PostgreSQL",
-        "logs::scripts/setup.ts::PostgreSQL",
-        "logs::scripts/setup.ts::33m%s\\x1b[0m\", `[RustFS",
-        "logs::scripts/setup.ts::32m%s\\x1b[0m\", \"[RustFS",
-        "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[RustFS",
-        "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Database",
-        "logs::scripts/setup.ts::33m%s\\x1b[0m\", \"[Seed",
-        "logs::scripts/simulate.ts::35m[1/6",
-        "logs::scripts/simulate.ts::35m[2/6",
-        "logs::scripts/simulate.ts::35m[3/6",
-        "logs::scripts/simulate.ts::unknown",
-        "logs::scripts/stress.ts::35m[Probe",
-        "logs::scripts/stress.ts::unknown",
-        "logs::scripts/stress.ts::35m[Auth",
-        "logs::scripts/stress.ts::1m\\x1b[35m  [C2I-FORUM"
-      ],
-      "created_at": "2026-08-30T15:25:10+00:00",
-      "updated_at": "2026-08-30T15:25:10+00:00",
-      "auto": true,
-      "cluster_key": "auto::logs",
-      "action": "desloppify autofix debug-logs --dry-run",
-      "execution_status": "active",
-      "user_modified": false,
-      "action_type": "auto_fix",
-      "execution_policy": "ephemeral_autopromote"
-    },
     "auto/test_coverage-untested_module": {
       "name": "auto/test_coverage-untested_module",
-      "description": "Fix 136 test coverage issues",
+      "description": "Fix 102 test coverage issues",
       "issue_ids": [
         "test_coverage::tools/oxlint/anti-slop/rules/no-object-parameters.ts::untested_module",
         "test_coverage::apps/web/src/features/admin/moderation-tabs.tsx::untested_module",
@@ -1472,11 +1476,9 @@
         "test_coverage::apps/native/app/(drawer)/(tabs)/_layout.tsx::untested_module",
         "test_coverage::apps/web/src/shared/components/hud/hud-icons.tsx::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/require-safety-comment-for-type-assertion.ts::untested_module",
-        "test_coverage::apps/web/src/lib/telemetry.ts::untested_module",
         "test_coverage::packages/ui/src/components/sonner.tsx::untested_module",
         "test_coverage::apps/web/src/routes/login.tsx::untested_module",
         "test_coverage::packages/ui/src/components/label.tsx::untested_module",
-        "test_coverage::packages/db/src/schema/notification.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-known-value-widening.ts::untested_module",
         "test_coverage::scripts/stress.ts::untested_module",
         "test_coverage::apps/web/src/features/dashboard/ticket-feed-filter-bar.tsx::untested_module",
@@ -1484,19 +1486,15 @@
         "test_coverage::tools/oxlint/anti-slop/rules/no-unknown-parameters.ts::untested_module",
         "test_coverage::apps/web/src/shared/components/layout/sidebar.tsx::untested_module",
         "test_coverage::apps/server/tsdown.config.ts::untested_module",
-        "test_coverage::apps/web/src/routeTree.gen.ts::untested_module",
         "test_coverage::apps/web/src/features/dashboard/new-ticket-form.tsx::untested_module",
         "test_coverage::apps/native/app/modal.tsx::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-unsafe-dictionary-type.ts::untested_module",
-        "test_coverage::packages/db/src/schema/moderation-audit.ts::untested_module",
         "test_coverage::apps/web/src/shared/components/hud/hud-cursor.tsx::untested_module",
-        "test_coverage::packages/db/src/index.ts::untested_module",
         "test_coverage::apps/web/src/features/information/not-found-page.tsx::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-module-mocking.ts::untested_module",
         "test_coverage::apps/native/app/(drawer)/(tabs)/index.tsx::untested_module",
         "test_coverage::apps/web/src/features/dashboard/use-notification-stream.ts::untested_module",
         "test_coverage::playwright.config.ts::untested_module",
-        "test_coverage::packages/db/src/schema/ticket-status-history.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-shape-in-symbol-names.ts::untested_module",
         "test_coverage::scripts/setup.ts::untested_module",
         "test_coverage::apps/web/src/features/dashboard/dashboard-skeleton.tsx::untested_module",
@@ -1507,7 +1505,6 @@
         "test_coverage::tools/oxlint/anti-slop/rules/no-reflect-apply.ts::untested_module",
         "test_coverage::scripts/lighthouse.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-reflect-get.ts::untested_module",
-        "test_coverage::packages/db/src/schema/image.ts::untested_module",
         "test_coverage::apps/web/src/features/admin/category-icon-picker.tsx::untested_module",
         "test_coverage::packages/env/src/native.ts::untested_module",
         "test_coverage::apps/native/app/(drawer)/_layout.tsx::untested_module",
@@ -1515,7 +1512,6 @@
         "test_coverage::apps/web/src/routes/index.tsx::untested_module",
         "test_coverage::apps/native/components/theme-toggle.tsx::untested_module",
         "test_coverage::apps/web/src/features/admin/category-management.tsx::untested_module",
-        "test_coverage::apps/web/src/lib/auth-client.ts::untested_module",
         "test_coverage::packages/ui/src/components/skeleton.tsx::untested_module",
         "test_coverage::apps/web/src/features/information/legal-notice.tsx::untested_module",
         "test_coverage::apps/web/src/shared/components/category/category-icon-catalog.ts::untested_module",
@@ -1525,7 +1521,6 @@
         "test_coverage::apps/web/src/shared/components/category/category-icon-pack.tsx::untested_module",
         "test_coverage::packages/ui/src/components/input.tsx::untested_module",
         "test_coverage::apps/web/src/features/dashboard/dashboard-workspace.tsx::untested_module",
-        "test_coverage::packages/db/src/schema/comment.ts::untested_module",
         "test_coverage::apps/web/src/shared/components/layout/header.tsx::untested_module",
         "test_coverage::e2e/auth.setup.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-conditional-empty-object-spread.ts::untested_module",
@@ -1538,28 +1533,23 @@
         "test_coverage::apps/web/src/features/dashboard/ticket-detail-sections.tsx::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-runtime-typeof.ts::untested_module",
         "test_coverage::apps/web/src/shared/components/hud/hud-dispatch-modal.tsx::untested_module",
-        "test_coverage::packages/db/src/schema/category.ts::untested_module",
         "test_coverage::scripts/seed.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/shared/reflect-method.ts::untested_module",
         "test_coverage::tools/oxlint/anti-slop/rules/no-unknown-returns.ts::untested_module",
         "test_coverage::apps/web/src/shared/components/category/category-icon.tsx::untested_module",
-        "test_coverage::apps/web/src/lib/query-client.ts::untested_module",
         "test_coverage::packages/ui/src/components/dropdown-menu.tsx::untested_module",
         "test_coverage::apps/native/app/(drawer)/(tabs)/two.tsx::untested_module",
         "test_coverage::apps/web/src/shared/components/layout/theme-provider.tsx::untested_module",
         "test_coverage::scripts/seed-e2e.ts::untested_module",
         "test_coverage::apps/web/src/features/dashboard/comment-thread.tsx::untested_module",
         "test_coverage::apps/native/components/sign-up.tsx::untested_module",
-        "test_coverage::packages/db/src/schema/report.ts::untested_module",
         "test_coverage::apps/web/src/features/dashboard/ticket-feed.tsx::untested_module",
         "test_coverage::apps/native/components/sign-in.tsx::untested_module",
-        "test_coverage::packages/db/src/schema/ticket.ts::untested_module",
         "test_coverage::apps/native/contexts/app-theme-context.tsx::untested_module",
         "test_coverage::apps/web/src/shared/components/layout/user-menu.tsx::untested_module",
         "test_coverage::apps/web/src/features/dashboard/use-ticket-workspace.ts::untested_module",
         "test_coverage::scripts/generate-web-vitals.ts::untested_module",
         "test_coverage::scripts/run-e2e.ts::untested_module",
-        "test_coverage::packages/auth/src/policy.ts::untested_module",
         "test_coverage::packages/db/drizzle.config.ts::untested_module",
         "test_coverage::apps/web/src/features/auth/sign-in-form.tsx::untested_module",
         "test_coverage::apps/native/app/(drawer)/index.tsx::untested_module",
@@ -1568,7 +1558,6 @@
         "test_coverage::apps/web/src/shared/components/hud/loader.tsx::untested_module",
         "test_coverage::apps/native/components/container.tsx::untested_module",
         "test_coverage::apps/web/src/shared/components/hud/BorderGlow.tsx::untested_module",
-        "test_coverage::packages/env/src/server.ts::untested_module",
         "test_coverage::apps/web/src/shared/components/layout/language-toggle.tsx::untested_module",
         "test_coverage::packages/ui/src/components/button.tsx::untested_module",
         "test_coverage::apps/web/src/shared/components/layout/c2i-logo.tsx::untested_module",
@@ -1576,7 +1565,7 @@
         "test_coverage::apps/web/src/main.tsx::untested_module"
       ],
       "created_at": "2026-08-30T15:25:10+00:00",
-      "updated_at": "2026-08-30T15:25:10+00:00",
+      "updated_at": "2026-08-30T16:12:40+00:00",
       "auto": true,
       "cluster_key": "detector::test_coverage::untested_module",
       "action": "review test coverage gaps",
@@ -1587,16 +1576,14 @@
     },
     "auto/test_coverage-transitive_only": {
       "name": "auto/test_coverage-transitive_only",
-      "description": "Fix 16 test coverage issues",
+      "description": "Fix 14 test coverage issues",
       "issue_ids": [
-        "test_coverage::apps/server/src/server/schemas.ts::transitive_only",
         "test_coverage::apps/server/src/server/routes/tickets/solution.ts::transitive_only",
         "test_coverage::apps/server/src/server/routes/tickets/create.ts::transitive_only",
         "test_coverage::apps/server/src/server/routes/tickets/comments-mutations.ts::transitive_only",
         "test_coverage::apps/web/src/lib/i18n-core.ts::transitive_only",
         "test_coverage::apps/server/src/server/routes/tickets/status.ts::transitive_only",
         "test_coverage::apps/server/src/server/routes/report-resolution.ts::transitive_only",
-        "test_coverage::apps/server/src/server/session.ts::transitive_only",
         "test_coverage::apps/server/src/server/routes/tickets/comments-create.ts::transitive_only",
         "test_coverage::apps/server/src/server/routes/reports.ts::transitive_only",
         "test_coverage::apps/server/src/server/serializers.ts::transitive_only",
@@ -1604,10 +1591,10 @@
         "test_coverage::apps/server/src/server/routes/tickets/triage.ts::transitive_only",
         "test_coverage::apps/server/src/server/routes/tickets/read.ts::transitive_only",
         "test_coverage::apps/server/src/server/routes/tickets/index.ts::transitive_only",
-        "test_coverage::apps/server/src/server/category-service.ts::transitive_only"
+        "test_coverage::apps/web/src/lib/query-client.ts::transitive_only"
       ],
       "created_at": "2026-08-30T15:25:10+00:00",
-      "updated_at": "2026-08-30T15:41:15+00:00",
+      "updated_at": "2026-08-30T16:12:40+00:00",
       "auto": true,
       "cluster_key": "detector::test_coverage::transitive_only",
       "action": "review test coverage gaps",
@@ -1707,30 +1694,44 @@
           "title": "Deduplicate comment creation auth and error handling",
           "detail": "Refactor apps/server/src/server/routes/tickets/comments-create.ts to reuse shared ticket resolution",
           "effort": "small",
-          "issue_refs": [
-            "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::5402327ef1386389"
-          ],
+          "issue_refs": [],
           "done": true
         },
         {
           "title": "Deduplicate comment mutation helpers",
           "detail": "Refactor apps/server/src/server/routes/tickets/comments-mutations.ts to share common update logic",
           "effort": "small",
-          "issue_refs": [
-            "boilerplate_duplication::apps/server/src/server/routes/tickets/comments-create.ts::de6062c12e76e14d"
-          ],
+          "issue_refs": [],
           "done": true
         },
         {
           "title": "Harmonize solution and status response serializers",
           "detail": "Refactor apps/server/src/server/routes/tickets/solution.ts to use unified status serializer",
           "effort": "small",
-          "issue_refs": [
-            "boilerplate_duplication::apps/server/src/server/routes/tickets/solution.ts::b3460266f7ed46c7"
-          ],
+          "issue_refs": [],
           "done": true
         }
       ]
+    },
+    "auto/stale-review": {
+      "name": "auto/stale-review",
+      "description": "Re-review 5 stale subjective dimensions",
+      "issue_ids": [
+        "subjective::convention_outlier",
+        "subjective::design_coherence",
+        "subjective::error_consistency",
+        "subjective::logic_clarity",
+        "subjective::package_organization"
+      ],
+      "created_at": "2026-08-30T16:12:40+00:00",
+      "updated_at": "2026-08-30T16:12:40+00:00",
+      "auto": true,
+      "cluster_key": "subjective::stale",
+      "action": "desloppify review --prepare --dimensions convention_outlier,design_coherence,error_consistency,logic_clarity,package_organization",
+      "execution_status": "review",
+      "user_modified": false,
+      "action_type": "manual_fix",
+      "execution_policy": "planned_only"
     }
   },
   "superseded": {
@@ -1961,10 +1962,195 @@
       "candidates": [
         "boilerplate_duplication::apps/server/src/server/routes/tickets/solution.ts::879e90999d3c31d8"
       ]
+    },
+    "test_coverage::apps/server/src/server/category-service.ts::transitive_only": {
+      "original_id": "test_coverage::apps/server/src/server/category-service.ts::transitive_only",
+      "original_detector": "test_coverage",
+      "original_file": "apps/server/src/server/category-service.ts",
+      "original_summary": "No direct tests (165 LOC, 1 importers) \u2014 covered only via imports from tested modules",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::apps/server/src/server/schemas.ts::transitive_only": {
+      "original_id": "test_coverage::apps/server/src/server/schemas.ts::transitive_only",
+      "original_detector": "test_coverage",
+      "original_file": "apps/server/src/server/schemas.ts",
+      "original_summary": "No direct tests (130 LOC, 14 importers) \u2014 covered only via imports from tested modules",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::apps/server/src/server/session.ts::transitive_only": {
+      "original_id": "test_coverage::apps/server/src/server/session.ts::transitive_only",
+      "original_detector": "test_coverage",
+      "original_file": "apps/server/src/server/session.ts",
+      "original_summary": "No direct tests (37 LOC, 17 importers) \u2014 covered only via imports from tested modules",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::apps/web/src/lib/auth-client.ts::untested_module": {
+      "original_id": "test_coverage::apps/web/src/lib/auth-client.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "apps/web/src/lib/auth-client.ts",
+      "original_summary": "Untested module (50 LOC, 0 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::apps/web/src/lib/query-client.ts::untested_module": {
+      "original_id": "test_coverage::apps/web/src/lib/query-client.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "apps/web/src/lib/query-client.ts",
+      "original_summary": "Untested module (10 LOC, 2 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": ["test_coverage::apps/web/src/lib/query-client.ts::transitive_only"]
+    },
+    "test_coverage::apps/web/src/lib/telemetry.ts::untested_module": {
+      "original_id": "test_coverage::apps/web/src/lib/telemetry.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "apps/web/src/lib/telemetry.ts",
+      "original_summary": "Untested module (92 LOC, 0 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::apps/web/src/routeTree.gen.ts::untested_module": {
+      "original_id": "test_coverage::apps/web/src/routeTree.gen.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "apps/web/src/routeTree.gen.ts",
+      "original_summary": "Untested module (120 LOC, 1 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::packages/auth/src/policy.ts::untested_module": {
+      "original_id": "test_coverage::packages/auth/src/policy.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "packages/auth/src/policy.ts",
+      "original_summary": "Untested module (23 LOC, 1 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::packages/db/src/index.ts::untested_module": {
+      "original_id": "test_coverage::packages/db/src/index.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "packages/db/src/index.ts",
+      "original_summary": "Untested module (14 LOC, 0 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::packages/db/src/schema/category.ts::untested_module": {
+      "original_id": "test_coverage::packages/db/src/schema/category.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "packages/db/src/schema/category.ts",
+      "original_summary": "Untested module (19 LOC, 2 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::packages/db/src/schema/comment.ts::untested_module": {
+      "original_id": "test_coverage::packages/db/src/schema/comment.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "packages/db/src/schema/comment.ts",
+      "original_summary": "Untested module (35 LOC, 3 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::packages/db/src/schema/image.ts::untested_module": {
+      "original_id": "test_coverage::packages/db/src/schema/image.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "packages/db/src/schema/image.ts",
+      "original_summary": "Untested module (53 LOC, 1 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::packages/db/src/schema/moderation-audit.ts::untested_module": {
+      "original_id": "test_coverage::packages/db/src/schema/moderation-audit.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "packages/db/src/schema/moderation-audit.ts",
+      "original_summary": "Untested module (44 LOC, 1 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::packages/db/src/schema/notification.ts::untested_module": {
+      "original_id": "test_coverage::packages/db/src/schema/notification.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "packages/db/src/schema/notification.ts",
+      "original_summary": "Untested module (34 LOC, 1 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::packages/db/src/schema/report.ts::untested_module": {
+      "original_id": "test_coverage::packages/db/src/schema/report.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "packages/db/src/schema/report.ts",
+      "original_summary": "Untested module (63 LOC, 1 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::packages/db/src/schema/ticket-status-history.ts::untested_module": {
+      "original_id": "test_coverage::packages/db/src/schema/ticket-status-history.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "packages/db/src/schema/ticket-status-history.ts",
+      "original_summary": "Untested module (24 LOC, 1 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::packages/db/src/schema/ticket.ts::untested_module": {
+      "original_id": "test_coverage::packages/db/src/schema/ticket.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "packages/db/src/schema/ticket.ts",
+      "original_summary": "Untested module (48 LOC, 6 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::packages/env/src/server.ts::untested_module": {
+      "original_id": "test_coverage::packages/env/src/server.ts::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "packages/env/src/server.ts",
+      "original_summary": "Untested module (22 LOC, 0 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-08-30T16:12:40+00:00",
+      "remapped_to": null,
+      "candidates": []
     }
   },
   "promoted_ids": [],
-  "plan_start_scores": {},
+  "plan_start_scores": {
+    "strict": 87.2,
+    "overall": 87.6,
+    "objective": 82.6,
+    "verified": 82.5
+  },
   "refresh_state": {
     "_subjective_migration_pruned": true,
     "lifecycle_phase": "plan",
@@ -3239,6 +3425,70 @@
       "actor": "system",
       "note": null,
       "detail": {}
+    },
+    {
+      "timestamp": "2026-08-30T16:12:40+00:00",
+      "action": "reconcile",
+      "issue_ids": [
+        "test_coverage::apps/server/src/server/category-service.ts::transitive_only",
+        "test_coverage::apps/server/src/server/schemas.ts::transitive_only",
+        "test_coverage::apps/server/src/server/session.ts::transitive_only",
+        "test_coverage::apps/web/src/lib/auth-client.ts::untested_module",
+        "test_coverage::apps/web/src/lib/query-client.ts::untested_module",
+        "test_coverage::apps/web/src/lib/telemetry.ts::untested_module",
+        "test_coverage::apps/web/src/routeTree.gen.ts::untested_module",
+        "test_coverage::packages/auth/src/policy.ts::untested_module",
+        "test_coverage::packages/db/src/index.ts::untested_module",
+        "test_coverage::packages/db/src/schema/category.ts::untested_module",
+        "test_coverage::packages/db/src/schema/comment.ts::untested_module",
+        "test_coverage::packages/db/src/schema/image.ts::untested_module",
+        "test_coverage::packages/db/src/schema/moderation-audit.ts::untested_module",
+        "test_coverage::packages/db/src/schema/notification.ts::untested_module",
+        "test_coverage::packages/db/src/schema/report.ts::untested_module",
+        "test_coverage::packages/db/src/schema/ticket-status-history.ts::untested_module",
+        "test_coverage::packages/db/src/schema/ticket.ts::untested_module",
+        "test_coverage::packages/env/src/server.ts::untested_module"
+      ],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "superseded_count": 18,
+        "pruned_count": 0,
+        "resurfaced_count": 0,
+        "clusters_completed_count": 0
+      }
+    },
+    {
+      "timestamp": "2026-08-30T16:12:40+00:00",
+      "action": "sync_subjective",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "changes": true
+      }
+    },
+    {
+      "timestamp": "2026-08-30T16:12:40+00:00",
+      "action": "auto_cluster",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "changes": true
+      }
+    },
+    {
+      "timestamp": "2026-08-30T16:12:40+00:00",
+      "action": "seed_start_scores",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {}
     }
   ],
   "epic_triage_meta": {
@@ -3398,6 +3648,6 @@
   ],
   "uncommitted_issues": [],
   "commit_tracking_branch": null,
-  "scan_count_at_plan_start": 5,
+  "scan_count_at_plan_start": 7,
   "previous_plan_start_scores": {}
 }

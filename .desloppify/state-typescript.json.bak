@@ -1,19 +1,19 @@
 {
   "version": 3,
   "created": "2026-08-30T15:25:03+00:00",
-  "last_scan": "2026-08-30T16:01:14+00:00",
-  "scan_count": 6,
-  "overall_score": 87.3,
-  "objective_score": 81.2,
+  "last_scan": "2026-08-30T16:12:40+00:00",
+  "scan_count": 7,
+  "overall_score": 87.6,
+  "objective_score": 82.6,
   "strict_score": 87.2,
-  "verified_strict_score": 81.1,
+  "verified_strict_score": 82.5,
   "stats": {
-    "total": 389,
-    "auto_resolved": 4,
+    "total": 391,
+    "auto_resolved": 29,
     "deferred": 24,
     "false_positive": 0,
     "fixed": 36,
-    "open": 325,
+    "open": 302,
     "triaged_out": 0,
     "wontfix": 0,
     "by_tier": {
@@ -27,20 +27,20 @@
         "wontfix": 0
       },
       "2": {
-        "auto_resolved": 0,
+        "auto_resolved": 2,
         "deferred": 0,
         "false_positive": 0,
         "fixed": 8,
-        "open": 23,
+        "open": 21,
         "triaged_out": 0,
         "wontfix": 0
       },
       "3": {
-        "auto_resolved": 4,
+        "auto_resolved": 27,
         "deferred": 0,
         "false_positive": 0,
         "fixed": 3,
-        "open": 301,
+        "open": 280,
         "triaged_out": 0,
         "wontfix": 0
       },
@@ -65,12 +65,14 @@
       "summary": "1 tagged logs [36m[Session ${sessionIndex + 1}/${SESSIONS}]",
       "detail": {
         "count": 1,
-        "lines": [18]
+        "lines": [
+          18
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -97,12 +99,14 @@
       "summary": "1 tagged logs [32m[Session ${sessionIndex + 1}/${SESSIONS}]",
       "detail": {
         "count": 1,
-        "lines": [88]
+        "lines": [
+          88
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -129,12 +133,15 @@
       "summary": "2 tagged logs [unknown]",
       "detail": {
         "count": 2,
-        "lines": [92, 99]
+        "lines": [
+          92,
+          99
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -161,12 +168,14 @@
       "summary": "1 tagged logs [36m%s\\x1b[0m\", \"[SEED]",
       "detail": {
         "count": 1,
-        "lines": [25]
+        "lines": [
+          25
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -193,12 +202,16 @@
       "summary": "3 tagged logs [33m%s\\x1b[0m\", \"[SEED]",
       "detail": {
         "count": 3,
-        "lines": [34, 97, 315]
+        "lines": [
+          34,
+          97,
+          315
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -225,12 +238,14 @@
       "summary": "1 tagged logs [33m%s\\x1b[0m\", `[SEED]",
       "detail": {
         "count": 1,
-        "lines": [75]
+        "lines": [
+          75
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -257,12 +272,16 @@
       "summary": "3 tagged logs [unknown]",
       "detail": {
         "count": 3,
-        "lines": [386, 387, 388]
+        "lines": [
+          386,
+          387,
+          388
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -289,12 +308,16 @@
       "summary": "3 tagged logs [32m%s\\x1b[0m\", \"[Setup]",
       "detail": {
         "count": 3,
-        "lines": [9, 42, 52]
+        "lines": [
+          9,
+          42,
+          52
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -321,12 +344,20 @@
       "summary": "7 tagged logs [unknown]",
       "detail": {
         "count": 7,
-        "lines": [56, 180, 181, 182, 210, 211, 212]
+        "lines": [
+          56,
+          180,
+          181,
+          182,
+          210,
+          211,
+          212
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -353,12 +384,14 @@
       "summary": "1 tagged logs [32m%s\\x1b[0m\", \"[PostgreSQL]",
       "detail": {
         "count": 1,
-        "lines": [137]
+        "lines": [
+          137
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -385,12 +418,14 @@
       "summary": "1 tagged logs [PostgreSQL]",
       "detail": {
         "count": 1,
-        "lines": [148]
+        "lines": [
+          148
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -417,12 +452,14 @@
       "summary": "1 tagged logs [33m%s\\x1b[0m\", `[RustFS]",
       "detail": {
         "count": 1,
-        "lines": [160]
+        "lines": [
+          160
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -449,12 +486,14 @@
       "summary": "1 tagged logs [32m%s\\x1b[0m\", \"[RustFS]",
       "detail": {
         "count": 1,
-        "lines": [166]
+        "lines": [
+          166
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -481,12 +520,14 @@
       "summary": "1 tagged logs [33m%s\\x1b[0m\", \"[RustFS]",
       "detail": {
         "count": 1,
-        "lines": [176]
+        "lines": [
+          176
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -513,12 +554,14 @@
       "summary": "1 tagged logs [33m%s\\x1b[0m\", \"[Database]",
       "detail": {
         "count": 1,
-        "lines": [204]
+        "lines": [
+          204
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -545,12 +588,14 @@
       "summary": "1 tagged logs [33m%s\\x1b[0m\", \"[Seed]",
       "detail": {
         "count": 1,
-        "lines": [207]
+        "lines": [
+          207
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -577,12 +622,14 @@
       "summary": "1 tagged logs [35m[1/6]",
       "detail": {
         "count": 1,
-        "lines": [28]
+        "lines": [
+          28
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -609,12 +656,14 @@
       "summary": "1 tagged logs [35m[2/6]",
       "detail": {
         "count": 1,
-        "lines": [36]
+        "lines": [
+          36
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -641,12 +690,14 @@
       "summary": "1 tagged logs [35m[3/6]",
       "detail": {
         "count": 1,
-        "lines": [68]
+        "lines": [
+          68
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -673,12 +724,15 @@
       "summary": "2 tagged logs [unknown]",
       "detail": {
         "count": 2,
-        "lines": [334, 344]
+        "lines": [
+          334,
+          344
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -705,12 +759,14 @@
       "summary": "1 tagged logs [35m[Probe]",
       "detail": {
         "count": 1,
-        "lines": [34]
+        "lines": [
+          34
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -737,12 +793,15 @@
       "summary": "2 tagged logs [unknown]",
       "detail": {
         "count": 2,
-        "lines": [50, 306]
+        "lines": [
+          50,
+          306
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -769,12 +828,14 @@
       "summary": "1 tagged logs [35m[Auth]",
       "detail": {
         "count": 1,
-        "lines": [120]
+        "lines": [
+          120
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -801,12 +862,14 @@
       "summary": "1 tagged logs [1m\\x1b[35m  [C2I-FORUM]",
       "detail": {
         "count": 1,
-        "lines": [281]
+        "lines": [
+          281
+        ]
       },
       "status": "deferred",
       "note": "",
       "first_seen": "2026-08-30T15:25:04+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": "2026-08-30T16:00:57+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -837,7 +900,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -859,13 +922,20 @@
       "detail": {
         "loc": 756,
         "hook_total": 15,
-        "hook_reasons": ["5 useEffects", "15 total hooks"],
-        "concerns": ["jsx_rendering", "data_fetching", "data_transforms(3)"]
+        "hook_reasons": [
+          "5 useEffects",
+          "15 total hooks"
+        ],
+        "concerns": [
+          "jsx_rendering",
+          "data_fetching",
+          "data_transforms(3)"
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -890,7 +960,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -915,7 +985,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -940,7 +1010,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -965,7 +1035,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -990,7 +1060,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1010,13 +1080,17 @@
       "confidence": "medium",
       "summary": "Large file: mixed: jsx_rendering, data_fetching, data_transforms(4)",
       "detail": {
-        "concerns": ["jsx_rendering", "data_fetching", "data_transforms(4)"],
+        "concerns": [
+          "jsx_rendering",
+          "data_fetching",
+          "data_transforms(4)"
+        ],
         "loc": 201
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1036,13 +1110,17 @@
       "confidence": "medium",
       "summary": "Large file: mixed: jsx_rendering, data_fetching, data_transforms(4)",
       "detail": {
-        "concerns": ["jsx_rendering", "data_fetching", "data_transforms(4)"],
+        "concerns": [
+          "jsx_rendering",
+          "data_fetching",
+          "data_transforms(4)"
+        ],
         "loc": 306
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1062,13 +1140,17 @@
       "confidence": "medium",
       "summary": "Large file: mixed: jsx_rendering, data_fetching, data_transforms(3)",
       "detail": {
-        "concerns": ["jsx_rendering", "data_fetching", "data_transforms(3)"],
+        "concerns": [
+          "jsx_rendering",
+          "data_fetching",
+          "data_transforms(3)"
+        ],
         "loc": 286
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1088,13 +1170,17 @@
       "confidence": "medium",
       "summary": "Large file: mixed: jsx_rendering, data_fetching, data_transforms(5)",
       "detail": {
-        "concerns": ["jsx_rendering", "data_fetching", "data_transforms(5)"],
+        "concerns": [
+          "jsx_rendering",
+          "data_fetching",
+          "data_transforms(5)"
+        ],
         "loc": 320
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1119,7 +1205,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1144,7 +1230,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1169,7 +1255,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1194,7 +1280,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1219,7 +1305,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1244,7 +1330,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1269,7 +1355,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1294,7 +1380,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1319,7 +1405,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1344,7 +1430,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1369,7 +1455,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1394,7 +1480,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1419,7 +1505,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1441,11 +1527,11 @@
       "detail": {
         "loc": 92
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:08+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -1469,7 +1555,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1494,7 +1580,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1519,7 +1605,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1544,7 +1630,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1569,7 +1655,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1594,7 +1680,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1619,7 +1705,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1641,11 +1727,11 @@
       "detail": {
         "loc": 50
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:08+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -1669,7 +1755,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1694,7 +1780,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1719,7 +1805,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1744,7 +1830,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1769,7 +1855,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1794,7 +1880,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1819,7 +1905,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1844,7 +1930,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1869,7 +1955,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1894,7 +1980,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1919,7 +2005,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1944,7 +2030,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1969,7 +2055,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -1994,7 +2080,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2019,7 +2105,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2044,7 +2130,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2069,7 +2155,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2094,7 +2180,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2119,7 +2205,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2144,7 +2230,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2169,7 +2255,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2187,10 +2273,10 @@
       "file": "packages/db/src/schema/index.ts",
       "tier": 2,
       "confidence": "medium",
-      "summary": "Re-export facade (9 LOC): imports from ./category, ./auth, ./ticket, +6 (1 importers)",
+      "summary": "Re-export facade (9 LOC): imports from ./category, ./auth, ./ticket, +6 (2 importers)",
       "detail": {
         "loc": 9,
-        "importers": 1,
+        "importers": 2,
         "imports_from": [
           "./category",
           "./auth",
@@ -2207,7 +2293,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2225,10 +2311,10 @@
       "file": "apps/server/src/tests",
       "tier": 3,
       "confidence": "low",
-      "summary": "Naming inconsistency: 8 flat_lower files in kebab-case-majority dir (19 total)",
+      "summary": "Naming inconsistency: 8 flat_lower files in kebab-case-majority dir (21 total)",
       "detail": {
         "majority": "kebab-case",
-        "majority_count": 11,
+        "majority_count": 13,
         "minority": "flat_lower",
         "minority_count": 8,
         "outliers": [
@@ -2245,7 +2331,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2281,7 +2367,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:08+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2309,7 +2395,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2337,7 +2423,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2362,11 +2448,11 @@
         "importer_count": 14,
         "loc_weight": 11.40175425099138
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -2393,7 +2479,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2421,7 +2507,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2449,7 +2535,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2477,7 +2563,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2505,7 +2591,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2533,7 +2619,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2561,7 +2647,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2589,7 +2675,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2617,7 +2703,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2645,7 +2731,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2673,7 +2759,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2701,7 +2787,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2729,7 +2815,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2757,7 +2843,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2785,7 +2871,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2813,7 +2899,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2841,7 +2927,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2869,7 +2955,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2894,11 +2980,11 @@
         "importer_count": 0,
         "loc_weight": 9.591663046625438
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -2925,7 +3011,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2953,7 +3039,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -2981,7 +3067,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3009,7 +3095,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3034,11 +3120,11 @@
         "importer_count": 1,
         "loc_weight": 5.830951894845301
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -3065,7 +3151,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3093,7 +3179,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3121,7 +3207,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3149,7 +3235,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3177,7 +3263,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3205,7 +3291,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3230,11 +3316,11 @@
         "importer_count": 17,
         "loc_weight": 6.082762530298219
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -3261,7 +3347,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3286,17 +3372,17 @@
         "importer_count": 1,
         "loc_weight": 10.954451150103322
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: zone policy now skips test_coverage for this file",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
       "origin": "scan",
       "lang": "typescript",
-      "zone": "production",
+      "zone": "generated",
       "suppressed": false,
       "suppressed_at": null,
       "suppression_pattern": null
@@ -3317,7 +3403,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3345,7 +3431,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3373,7 +3459,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3398,11 +3484,11 @@
         "importer_count": 1,
         "loc_weight": 6.6332495807108
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -3429,7 +3515,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3457,7 +3543,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3482,11 +3568,11 @@
         "importer_count": 0,
         "loc_weight": 3.7416573867739413
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -3513,7 +3599,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3541,7 +3627,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3569,7 +3655,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3597,7 +3683,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3625,7 +3711,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3650,11 +3736,11 @@
         "importer_count": 1,
         "loc_weight": 4.898979485566356
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -3681,7 +3767,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3709,7 +3795,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3737,7 +3823,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3765,7 +3851,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3793,7 +3879,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3821,7 +3907,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3849,7 +3935,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3877,7 +3963,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3905,7 +3991,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3933,7 +4019,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3961,7 +4047,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -3989,7 +4075,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4014,11 +4100,11 @@
         "importer_count": 1,
         "loc_weight": 7.280109889280518
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -4045,7 +4131,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4073,7 +4159,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4101,7 +4187,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4129,7 +4215,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4157,7 +4243,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4185,7 +4271,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4213,7 +4299,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4238,11 +4324,11 @@
         "importer_count": 0,
         "loc_weight": 7.0710678118654755
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -4269,7 +4355,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4297,7 +4383,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4315,17 +4401,17 @@
       "file": "apps/server/src/server/app.ts",
       "tier": 3,
       "confidence": "medium",
-      "summary": "No direct tests (265 LOC, 1 importers) \u2014 covered only via imports from tested modules",
+      "summary": "No direct tests (264 LOC, 1 importers) \u2014 covered only via imports from tested modules",
       "detail": {
         "kind": "transitive_only",
-        "loc": 265,
+        "loc": 264,
         "importer_count": 1,
-        "loc_weight": 16.278820596099706
+        "loc_weight": 16.24807680927192
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4353,7 +4439,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4381,7 +4467,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4409,7 +4495,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4437,7 +4523,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4465,7 +4551,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4493,7 +4579,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4521,7 +4607,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4546,11 +4632,11 @@
         "importer_count": 3,
         "loc_weight": 5.916079783099616
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -4577,7 +4663,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4605,7 +4691,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4633,7 +4719,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4661,7 +4747,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4689,7 +4775,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4717,7 +4803,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4745,7 +4831,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4773,7 +4859,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4801,7 +4887,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4829,7 +4915,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4857,7 +4943,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4885,7 +4971,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4913,7 +4999,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4938,11 +5024,11 @@
         "importer_count": 2,
         "loc_weight": 4.358898943540674
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -4969,7 +5055,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -4997,7 +5083,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5025,7 +5111,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5053,7 +5139,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5078,11 +5164,11 @@
         "importer_count": 2,
         "loc_weight": 3.1622776601683795
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -5109,7 +5195,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5137,7 +5223,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5165,7 +5251,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5193,7 +5279,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5221,7 +5307,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5249,7 +5335,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5274,11 +5360,11 @@
         "importer_count": 1,
         "loc_weight": 7.937253933193772
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -5305,7 +5391,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5333,7 +5419,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5358,11 +5444,11 @@
         "importer_count": 6,
         "loc_weight": 6.928203230275509
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -5389,7 +5475,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5417,7 +5503,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5445,7 +5531,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5473,7 +5559,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5501,7 +5587,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5529,7 +5615,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5554,11 +5640,11 @@
         "importer_count": 1,
         "loc_weight": 4.795831523312719
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -5585,7 +5671,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5613,7 +5699,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5641,7 +5727,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5669,7 +5755,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5697,7 +5783,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5725,7 +5811,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5753,7 +5839,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5781,7 +5867,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5806,11 +5892,11 @@
         "importer_count": 0,
         "loc_weight": 4.69041575982343
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:09+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -5837,7 +5923,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5865,7 +5951,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5893,7 +5979,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5921,7 +6007,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5949,7 +6035,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:09+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -5972,12 +6058,14 @@
         "smell_id": "monster_function",
         "severity": "high",
         "count": 1,
-        "lines": [45]
+        "lines": [
+          45
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6000,12 +6088,14 @@
         "smell_id": "monster_function",
         "severity": "high",
         "count": 1,
-        "lines": [14]
+        "lines": [
+          14
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6028,12 +6118,14 @@
         "smell_id": "monster_function",
         "severity": "high",
         "count": 1,
-        "lines": [14]
+        "lines": [
+          14
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6056,19 +6148,21 @@
         "smell_id": "ts_nocheck",
         "severity": "high",
         "count": 1,
-        "lines": [3]
+        "lines": [
+          3
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
       "origin": "scan",
       "lang": "typescript",
-      "zone": "production",
+      "zone": "generated",
       "suppressed": false,
       "suppressed_at": null,
       "suppression_pattern": null
@@ -6084,12 +6178,15 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [71, 72]
+        "lines": [
+          70,
+          71
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6112,12 +6209,15 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [58, 59]
+        "lines": [
+          58,
+          59
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6140,12 +6240,15 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [98, 105]
+        "lines": [
+          98,
+          105
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6168,12 +6271,14 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 1,
-        "lines": [9]
+        "lines": [
+          9
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6196,12 +6301,15 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [62, 83]
+        "lines": [
+          62,
+          83
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6224,12 +6332,14 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 1,
-        "lines": [48]
+        "lines": [
+          48
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6252,12 +6362,14 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 1,
-        "lines": [105]
+        "lines": [
+          105
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6280,12 +6392,16 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 3,
-        "lines": [150, 162, 183]
+        "lines": [
+          150,
+          162,
+          183
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6308,12 +6424,14 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 1,
-        "lines": [6]
+        "lines": [
+          6
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6336,12 +6454,16 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 3,
-        "lines": [94, 95, 98]
+        "lines": [
+          94,
+          95,
+          98
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6364,12 +6486,15 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [6, 7]
+        "lines": [
+          6,
+          7
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6392,12 +6517,14 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 1,
-        "lines": [141]
+        "lines": [
+          141
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6420,12 +6547,16 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 3,
-        "lines": [11, 12, 13]
+        "lines": [
+          11,
+          12,
+          13
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6448,12 +6579,15 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [11, 12]
+        "lines": [
+          11,
+          12
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6476,12 +6610,16 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 3,
-        "lines": [11, 12, 309]
+        "lines": [
+          11,
+          12,
+          309
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6504,12 +6642,17 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 4,
-        "lines": [28, 29, 30, 58]
+        "lines": [
+          28,
+          29,
+          30,
+          58
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6532,12 +6675,20 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 7,
-        "lines": [288, 318, 377, 423, 586, 652, 723]
+        "lines": [
+          288,
+          318,
+          377,
+          423,
+          586,
+          652,
+          723
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6555,17 +6706,22 @@
       "file": "apps/server/src/server/notification-service.ts",
       "tier": 3,
       "confidence": "medium",
-      "summary": "5x Async functions without await",
+      "summary": "4x Async functions without await",
       "detail": {
         "smell_id": "async_no_await",
         "severity": "medium",
-        "count": 5,
-        "lines": [77, 95, 110, 124, 135]
+        "count": 4,
+        "lines": [
+          95,
+          110,
+          124,
+          135
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6588,12 +6744,14 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 1,
-        "lines": [168]
+        "lines": [
+          168
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6616,12 +6774,18 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 5,
-        "lines": [274, 333, 370, 439, 526]
+        "lines": [
+          274,
+          333,
+          370,
+          439,
+          526
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6644,12 +6808,14 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 1,
-        "lines": [17]
+        "lines": [
+          17
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6672,12 +6838,17 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 4,
-        "lines": [241, 254, 265, 275]
+        "lines": [
+          241,
+          254,
+          265,
+          275
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6700,12 +6871,14 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 1,
-        "lines": [425]
+        "lines": [
+          425
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6728,12 +6901,14 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 1,
-        "lines": [85]
+        "lines": [
+          85
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6756,12 +6931,15 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 2,
-        "lines": [261, 269]
+        "lines": [
+          261,
+          269
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6784,13 +6962,15 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [112]
+        "lines": [
+          112
+        ]
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:10+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -6812,13 +6992,15 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [259]
+        "lines": [
+          259
+        ]
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:10+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -6840,12 +7022,14 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [414]
+        "lines": [
+          414
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6868,12 +7052,14 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [39]
+        "lines": [
+          39
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6896,12 +7082,14 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [103]
+        "lines": [
+          103
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6924,12 +7112,17 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 4,
-        "lines": [143, 148, 156, 376]
+        "lines": [
+          143,
+          148,
+          156,
+          376
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6952,12 +7145,15 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 2,
-        "lines": [400, 401]
+        "lines": [
+          400,
+          401
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -6980,12 +7176,17 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 4,
-        "lines": [103, 113, 217, 218]
+        "lines": [
+          103,
+          113,
+          217,
+          218
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7008,12 +7209,14 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [350]
+        "lines": [
+          350
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7036,12 +7239,16 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 3,
-        "lines": [19, 354, 357]
+        "lines": [
+          19,
+          354,
+          357
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7064,12 +7271,15 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 2,
-        "lines": [128, 229]
+        "lines": [
+          128,
+          229
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7092,12 +7302,14 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [171]
+        "lines": [
+          171
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7120,12 +7332,14 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [45]
+        "lines": [
+          45
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7148,12 +7362,14 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [6]
+        "lines": [
+          6
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7176,12 +7392,14 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [12]
+        "lines": [
+          12
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7204,12 +7422,14 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [14]
+        "lines": [
+          14
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7232,12 +7452,14 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [166]
+        "lines": [
+          166
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7260,12 +7482,14 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [52]
+        "lines": [
+          52
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7288,12 +7512,15 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 2,
-        "lines": [51, 339]
+        "lines": [
+          51,
+          339
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7316,12 +7543,14 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [43]
+        "lines": [
+          43
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7344,12 +7573,14 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [44]
+        "lines": [
+          44
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7372,12 +7603,14 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [36]
+        "lines": [
+          36
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7400,12 +7633,14 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [45]
+        "lines": [
+          45
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7428,12 +7663,14 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [10]
+        "lines": [
+          10
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7456,12 +7693,14 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [12]
+        "lines": [
+          12
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7484,12 +7723,14 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [6]
+        "lines": [
+          6
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7512,12 +7753,18 @@
         "smell_id": "ts_ignore",
         "severity": "medium",
         "count": 5,
-        "lines": [43, 73, 99, 212, 222]
+        "lines": [
+          43,
+          73,
+          99,
+          212,
+          222
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7540,19 +7787,24 @@
         "smell_id": "as_any_cast",
         "severity": "medium",
         "count": 4,
-        "lines": [21, 25, 30, 35]
+        "lines": [
+          21,
+          25,
+          30,
+          35
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
       "origin": "scan",
       "lang": "typescript",
-      "zone": "production",
+      "zone": "generated",
       "suppressed": false,
       "suppressed_at": null,
       "suppression_pattern": null
@@ -7568,12 +7820,15 @@
         "smell_id": "hardcoded_color",
         "severity": "medium",
         "count": 2,
-        "lines": [119, 129]
+        "lines": [
+          119,
+          129
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7596,12 +7851,14 @@
         "smell_id": "swallowed_error",
         "severity": "medium",
         "count": 1,
-        "lines": [38]
+        "lines": [
+          38
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7624,12 +7881,14 @@
         "smell_id": "swallowed_error",
         "severity": "medium",
         "count": 1,
-        "lines": [243]
+        "lines": [
+          243
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7652,13 +7911,15 @@
         "smell_id": "voided_symbol",
         "severity": "medium",
         "count": 1,
-        "lines": [105]
+        "lines": [
+          105
+        ]
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:25:10+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -7680,12 +7941,14 @@
         "smell_id": "sort_no_comparator",
         "severity": "medium",
         "count": 1,
-        "lines": [63]
+        "lines": [
+          63
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7708,12 +7971,14 @@
         "smell_id": "css_monolith",
         "severity": "medium",
         "count": 1,
-        "lines": [1]
+        "lines": [
+          1
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7736,12 +8001,23 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 12,
-        "lines": [4, 5, 6, 10, 11, 12, 13, 14, 15, 40]
+        "lines": [
+          4,
+          5,
+          6,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          40
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7764,12 +8040,14 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [262]
+        "lines": [
+          261
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7792,12 +8070,17 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 4,
-        "lines": [23, 26, 738, 767]
+        "lines": [
+          23,
+          26,
+          738,
+          767
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7820,12 +8103,14 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [55]
+        "lines": [
+          55
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7848,7 +8133,9 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [25]
+        "lines": [
+          25
+        ]
       },
       "status": "auto_resolved",
       "note": "Auto-resolved: absent from latest detector output",
@@ -7876,12 +8163,14 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [160]
+        "lines": [
+          160
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7904,12 +8193,15 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 2,
-        "lines": [65, 177]
+        "lines": [
+          65,
+          177
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7932,12 +8224,14 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [124]
+        "lines": [
+          124
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7960,12 +8254,14 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [218]
+        "lines": [
+          218
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -7988,12 +8284,14 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [113]
+        "lines": [
+          113
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8016,12 +8314,15 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 2,
-        "lines": [92, 382]
+        "lines": [
+          92,
+          382
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8044,12 +8345,19 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 6,
-        "lines": [155, 156, 162, 163, 169, 176]
+        "lines": [
+          155,
+          156,
+          162,
+          163,
+          169,
+          176
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8072,12 +8380,14 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [22]
+        "lines": [
+          22
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8100,12 +8410,14 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [131]
+        "lines": [
+          131
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8128,12 +8440,23 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 10,
-        "lines": [216, 218, 283, 339, 340, 351, 352, 364, 377, 378]
+        "lines": [
+          216,
+          218,
+          283,
+          339,
+          340,
+          351,
+          352,
+          364,
+          377,
+          378
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8156,12 +8479,14 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [180]
+        "lines": [
+          180
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8184,12 +8509,22 @@
         "smell_id": "non_null_assert",
         "severity": "low",
         "count": 9,
-        "lines": [61, 94, 101, 124, 131, 139, 148, 155, 162]
+        "lines": [
+          61,
+          94,
+          101,
+          124,
+          131,
+          139,
+          148,
+          155,
+          162
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8212,12 +8547,20 @@
         "smell_id": "debug_tag",
         "severity": "low",
         "count": 7,
-        "lines": [25, 34, 75, 97, 132, 315, 400]
+        "lines": [
+          25,
+          34,
+          75,
+          97,
+          132,
+          315,
+          400
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8240,12 +8583,14 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [75]
+        "lines": [
+          75
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8268,12 +8613,14 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [128]
+        "lines": [
+          128
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8296,12 +8643,14 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [79]
+        "lines": [
+          79
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8324,12 +8673,14 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [77]
+        "lines": [
+          77
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8352,12 +8703,14 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [10]
+        "lines": [
+          10
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8380,12 +8733,14 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [38]
+        "lines": [
+          38
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8408,12 +8763,14 @@
         "smell_id": "css_important_overuse",
         "severity": "low",
         "count": 1,
-        "lines": [10]
+        "lines": [
+          10
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8436,12 +8793,14 @@
         "smell_id": "css_important_overuse",
         "severity": "low",
         "count": 1,
-        "lines": [49]
+        "lines": [
+          49
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8462,12 +8821,14 @@
       "summary": "State sync anti-pattern: useEffect only calls setCanPersistDraft",
       "detail": {
         "line": 32,
-        "setters": ["setCanPersistDraft"]
+        "setters": [
+          "setCanPersistDraft"
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8496,7 +8857,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8525,7 +8886,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8554,7 +8915,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8583,7 +8944,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8612,7 +8973,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8641,7 +9002,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8670,7 +9031,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8699,7 +9060,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8728,7 +9089,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8757,7 +9118,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8786,7 +9147,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8815,7 +9176,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8844,7 +9205,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8873,7 +9234,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -8915,7 +9276,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -8949,7 +9310,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -8983,7 +9344,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9017,7 +9378,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9051,7 +9412,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9085,7 +9446,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9119,7 +9480,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9153,7 +9514,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9187,7 +9548,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9221,7 +9582,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9255,7 +9616,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9289,7 +9650,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9323,7 +9684,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9357,7 +9718,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9391,7 +9752,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9425,7 +9786,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9459,7 +9820,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9493,7 +9854,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9527,7 +9888,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9561,7 +9922,7 @@
         "text": "Dimension assessment imported; coverage marker superseded",
         "attested_at": "2026-08-30T15:28:37+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -9603,7 +9964,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -9645,7 +10006,7 @@
       "status": "open",
       "note": "Reopened (\u00d71) \u2014 reappeared in scan (was fixed)",
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 1,
       "work_item_kind": "mechanical_defect",
@@ -9677,12 +10038,17 @@
             "line": 161
           }
         ],
-        "sample": ["  if (!isOpen) return null;", "", "  const adminItems = [", "    ...(isStaff"]
+        "sample": [
+          "  if (!isOpen) return null;",
+          "",
+          "  const adminItems = [",
+          "    ...(isStaff"
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -9724,7 +10090,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -9766,7 +10132,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -9808,7 +10174,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -9850,7 +10216,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -9892,7 +10258,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -9934,7 +10300,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -9992,7 +10358,7 @@
         "text": "I have actually extracted shared helpers and deduplicated comments-create.ts and I am not gaming the score.",
         "attested_at": "2026-08-30T15:59:50+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -10026,7 +10392,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10068,7 +10434,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10110,7 +10476,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10152,7 +10518,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10194,7 +10560,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10236,7 +10602,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10320,7 +10686,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10362,7 +10728,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10404,7 +10770,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10446,7 +10812,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10488,7 +10854,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10614,7 +10980,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10656,7 +11022,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10698,7 +11064,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:25:10+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -10761,7 +11127,9 @@
       "detail": {
         "holistic": true,
         "dimension": "high_level_elegance",
-        "related_files": ["apps/server/src/server/routes/categories.ts"],
+        "related_files": [
+          "apps/server/src/server/routes/categories.ts"
+        ],
         "evidence": [
           "categories.ts contains direct db.select() and in-memory cache mutations mixed with HTTP handler logic"
         ],
@@ -10840,7 +11208,9 @@
       "detail": {
         "holistic": true,
         "dimension": "error_consistency",
-        "related_files": ["apps/web/src/features/dashboard/api.ts"],
+        "related_files": [
+          "apps/web/src/features/dashboard/api.ts"
+        ],
         "evidence": [
           "throw new Error(\"Notification request failed\") loses HTTP status and server error code"
         ],
@@ -10878,7 +11248,9 @@
       "detail": {
         "holistic": true,
         "dimension": "abstraction_fitness",
-        "related_files": ["apps/server/src/server/routes/categories.ts"],
+        "related_files": [
+          "apps/server/src/server/routes/categories.ts"
+        ],
         "evidence": [
           "categories.ts defines let categoriesPublicCache and let categoriesAllCache directly in the route module scope"
         ],
@@ -10916,7 +11288,9 @@
       "detail": {
         "holistic": true,
         "dimension": "mid_level_elegance",
-        "related_files": ["apps/web/src/features/dashboard/api.ts"],
+        "related_files": [
+          "apps/web/src/features/dashboard/api.ts"
+        ],
         "evidence": [
           "api.ts spans 420+ lines managing auth, notifications, categories, tickets, images, and reports"
         ],
@@ -10954,7 +11328,10 @@
       "detail": {
         "holistic": true,
         "dimension": "test_strategy",
-        "related_files": ["playwright.config.ts", "package.json"],
+        "related_files": [
+          "playwright.config.ts",
+          "package.json"
+        ],
         "evidence": [
           "bun test scans all *.test.ts files including e2e playwright suites requiring playwright runner"
         ],
@@ -11074,7 +11451,9 @@
       "detail": {
         "holistic": true,
         "dimension": "initialization_coupling",
-        "related_files": ["apps/server/src/server/session.ts"],
+        "related_files": [
+          "apps/server/src/server/session.ts"
+        ],
         "evidence": [
           "auth.api.getSession = ((options) => { ... }) replaces library method at runtime"
         ],
@@ -11153,7 +11532,9 @@
       "detail": {
         "holistic": true,
         "dimension": "logic_clarity",
-        "related_files": ["apps/server/src/server/image-service.ts"],
+        "related_files": [
+          "apps/server/src/server/image-service.ts"
+        ],
         "evidence": [
           "findSignedImageUrl performs separate database queries and branching for ticketId and commentId parents"
         ],
@@ -11238,7 +11619,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:40:47+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -11263,11 +11644,11 @@
         "importer_count": 1,
         "loc_weight": 12.84523257866513
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T15:40:47+00:00",
       "last_seen": "2026-08-30T16:01:14+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -11289,12 +11670,14 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 1,
-        "lines": [48]
+        "lines": [
+          48
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:40:48+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -11317,12 +11700,14 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [37]
+        "lines": [
+          37
+        ]
       },
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:40:48+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -11364,7 +11749,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T15:40:48+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -11422,7 +11807,7 @@
         "text": "I have actually consolidated solution error handlers and deduplicated solution.ts and I am not gaming the score.",
         "attested_at": "2026-08-30T15:59:54+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -11472,7 +11857,7 @@
         "text": "I have actually extracted ticket UUID validation helpers and deduplicated ticket routes and I am not gaming the score.",
         "attested_at": "2026-08-30T15:59:56+00:00",
         "scan_verified": true,
-        "scan_verified_at": "2026-08-30T16:01:14+00:00",
+        "scan_verified_at": "2026-08-30T16:12:40+00:00",
         "scan_verification_text": "Absent from detector output in latest scan"
       }
     },
@@ -11489,11 +11874,11 @@
         "importer_count": 5,
         "loc_weight": 6.48074069840786
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T16:01:13+00:00",
       "last_seen": "2026-08-30T16:01:13+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -11517,11 +11902,11 @@
         "importer_count": 1,
         "loc_weight": 9.0
       },
-      "status": "open",
-      "note": null,
+      "status": "auto_resolved",
+      "note": "Auto-resolved: absent from latest detector output",
       "first_seen": "2026-08-30T16:01:13+00:00",
       "last_seen": "2026-08-30T16:01:13+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-08-30T16:12:40+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -11562,7 +11947,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T16:01:14+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -11604,7 +11989,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T16:01:14+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -11663,7 +12048,7 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T16:01:14+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -11716,7 +12101,68 @@
       "status": "open",
       "note": null,
       "first_seen": "2026-08-30T16:01:14+00:00",
-      "last_seen": "2026-08-30T16:01:14+00:00",
+      "last_seen": "2026-08-30T16:12:40+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "typescript",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "flat_dirs::apps/server/src/tests": {
+      "id": "flat_dirs::apps/server/src/tests",
+      "detector": "flat_dirs",
+      "file": "apps/server/src/tests",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Directory overload: 21 files, 0 child dirs (combined 21) \u2014 consider grouping by domain",
+      "detail": {
+        "file_count": 21,
+        "child_dir_count": 0,
+        "combined_score": 21,
+        "kind": "overload",
+        "parent_sibling_count": 0,
+        "wrapper_item_count": 0,
+        "sparse_child_count": 0,
+        "sparse_child_ratio": 0.0,
+        "sparse_child_file_threshold": 0
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-08-30T16:12:38+00:00",
+      "last_seen": "2026-08-30T16:12:38+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "typescript",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::apps/web/src/lib/query-client.ts::transitive_only": {
+      "id": "test_coverage::apps/web/src/lib/query-client.ts::transitive_only",
+      "detector": "test_coverage",
+      "file": "apps/web/src/lib/query-client.ts",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "No direct tests (10 LOC, 2 importers) \u2014 covered only via imports from tested modules",
+      "detail": {
+        "kind": "transitive_only",
+        "loc": 10,
+        "importer_count": 2,
+        "loc_weight": 3.1622776601683795
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-08-30T16:12:39+00:00",
+      "last_seen": "2026-08-30T16:12:39+00:00",
       "resolved_at": null,
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
@@ -11746,7 +12192,7 @@
         }
       },
       "warnings": [],
-      "updated_at": "2026-08-30T16:01:14+00:00"
+      "updated_at": "2026-08-30T16:12:40+00:00"
     }
   },
   "score_confidence": {
@@ -11828,12 +12274,18 @@
     "design_coherence": {
       "score": 91.0,
       "source": "holistic",
-      "assessed_at": "2026-08-30T15:41:15+00:00"
+      "assessed_at": "2026-08-30T15:41:15+00:00",
+      "needs_review_refresh": true,
+      "refresh_reason": "mechanical_issues_changed",
+      "stale_since": "2026-08-30T16:12:40+00:00"
     },
     "error_consistency": {
       "score": 88.0,
       "source": "holistic",
-      "assessed_at": "2026-08-30T15:41:15+00:00"
+      "assessed_at": "2026-08-30T15:41:15+00:00",
+      "needs_review_refresh": true,
+      "refresh_reason": "mechanical_issues_changed",
+      "stale_since": "2026-08-30T16:12:40+00:00"
     },
     "high_level_elegance": {
       "score": 88.0,
@@ -11853,7 +12305,10 @@
     "logic_clarity": {
       "score": 90.0,
       "source": "holistic",
-      "assessed_at": "2026-08-30T15:41:15+00:00"
+      "assessed_at": "2026-08-30T15:41:15+00:00",
+      "needs_review_refresh": true,
+      "refresh_reason": "mechanical_issues_changed",
+      "stale_since": "2026-08-30T16:12:40+00:00"
     },
     "low_level_elegance": {
       "score": 90.0,
@@ -11873,7 +12328,10 @@
     "package_organization": {
       "score": 93.0,
       "source": "holistic",
-      "assessed_at": "2026-08-30T15:41:15+00:00"
+      "assessed_at": "2026-08-30T15:41:15+00:00",
+      "needs_review_refresh": true,
+      "refresh_reason": "mechanical_issues_changed",
+      "stale_since": "2026-08-30T16:12:40+00:00"
     },
     "test_strategy": {
       "score": 88.0,
@@ -12660,13 +13118,142 @@
           "strict": 90.0
         }
       }
+    },
+    {
+      "timestamp": "2026-08-30T16:12:40+00:00",
+      "lang": "typescript",
+      "strict_score": 87.2,
+      "verified_strict_score": 82.5,
+      "objective_score": 82.6,
+      "overall_score": 87.6,
+      "open": 302,
+      "diff_new": 2,
+      "diff_resolved": 48,
+      "ignored": 0,
+      "raw_issues": 326,
+      "suppressed_pct": 0.0,
+      "ignore_patterns": 0,
+      "subjective_integrity": {
+        "status": "disabled",
+        "matched_count": 0,
+        "reset_count": 0,
+        "target_score": 85.0
+      },
+      "score_confidence": {
+        "status": "full",
+        "confidence": 1.0,
+        "detector_count": 0,
+        "dimension_count": 0
+      },
+      "dimension_scores": {
+        "Code quality": {
+          "score": 90.9,
+          "strict": 90.6
+        },
+        "Security": {
+          "score": 97.8,
+          "strict": 97.8
+        },
+        "File health": {
+          "score": 95.9,
+          "strict": 95.9
+        },
+        "Duplication": {
+          "score": 94.5,
+          "strict": 93.9
+        },
+        "Test health": {
+          "score": 26.1,
+          "strict": 18.1
+        },
+        "Abstraction fit": {
+          "score": 89.0,
+          "strict": 89.0
+        },
+        "AI generated debt": {
+          "score": 90.0,
+          "strict": 90.0
+        },
+        "API coherence": {
+          "score": 89.0,
+          "strict": 89.0
+        },
+        "Auth consistency": {
+          "score": 92.0,
+          "strict": 92.0
+        },
+        "Contracts": {
+          "score": 89.0,
+          "strict": 89.0
+        },
+        "Convention drift": {
+          "score": 89.0,
+          "strict": 89.0
+        },
+        "Cross-module arch": {
+          "score": 90.0,
+          "strict": 90.0
+        },
+        "Dep health": {
+          "score": 92.0,
+          "strict": 92.0
+        },
+        "Design coherence": {
+          "score": 91.0,
+          "strict": 91.0
+        },
+        "Error consistency": {
+          "score": 88.0,
+          "strict": 88.0
+        },
+        "High elegance": {
+          "score": 88.0,
+          "strict": 88.0
+        },
+        "Stale migration": {
+          "score": 88.0,
+          "strict": 88.0
+        },
+        "Init coupling": {
+          "score": 91.0,
+          "strict": 91.0
+        },
+        "Logic clarity": {
+          "score": 90.0,
+          "strict": 90.0
+        },
+        "Low elegance": {
+          "score": 90.0,
+          "strict": 90.0
+        },
+        "Mid elegance": {
+          "score": 88.0,
+          "strict": 88.0
+        },
+        "Naming quality": {
+          "score": 91.0,
+          "strict": 91.0
+        },
+        "Structure nav": {
+          "score": 93.0,
+          "strict": 93.0
+        },
+        "Test strategy": {
+          "score": 88.0,
+          "strict": 88.0
+        },
+        "Type safety": {
+          "score": 90.0,
+          "strict": 90.0
+        }
+      }
     }
   ],
   "review_cache": {
     "detectors": {
       "boilerplate": {
         "version": 1,
-        "fingerprint": "1f4d3c01204b6b0328cb9c06ac344919428b67ae",
+        "fingerprint": "c3ce43f94c38db47bfa680e6230124596ce32174",
         "entries": [
           {
             "id": "3c91858b37075775",
@@ -13247,9 +13834,9 @@
       },
       "security": {
         "version": 1,
-        "fingerprint": "705faec25dfb224c39ebf9b11cb80588ce06dacf",
+        "fingerprint": "b6abc5cf8b8d68bd0cf21754818c9f316026c151",
         "entries": [],
-        "files_scanned": 161,
+        "files_scanned": 160,
         "coverage": null
       },
       "dupes": {
@@ -13320,11 +13907,11 @@
             "body_hash": "237e8699ea1206b752644c08cd9e5ada",
             "loc": 7
           },
-          "apps/server/src/index.ts:isServerShuttingDown:149:151": {
+          "apps/server/src/index.ts:isServerShuttingDown:151:153": {
             "body_hash": "e8f63dce6a273db9bec1b3c7b28b7fbd",
             "loc": 3
           },
-          "apps/server/src/index.ts:handleSignal:153:158": {
+          "apps/server/src/index.ts:handleSignal:155:160": {
             "body_hash": "4ba1991acd551aaeb25604c75c4d41fa",
             "loc": 6
           },
@@ -13876,13 +14463,17 @@
             "body_hash": "6d7e89a3f02d445e7ec3dd2dbad05cae",
             "loc": 12
           },
-          "apps/web/src/lib/telemetry.ts:subscribe:73:84": {
-            "body_hash": "f86fd0a99b14b486ae5de72634c68204",
+          "apps/web/src/lib/telemetry.ts:subscribeTelemetry:73:84": {
+            "body_hash": "b56af32c8d9ba131bde9cf5ea033fc72",
             "loc": 12
           },
-          "apps/web/src/lib/telemetry.ts:useTelemetry:86:92": {
-            "body_hash": "f56ead0c7873739e3a41585f8a9d2102",
-            "loc": 7
+          "apps/web/src/lib/telemetry.ts:getTelemetrySnapshot:86:88": {
+            "body_hash": "acb83c21655f47005e6378ae61255599",
+            "loc": 3
+          },
+          "apps/web/src/lib/telemetry.ts:useTelemetry:90:92": {
+            "body_hash": "21378a3be47f3dcc1255c5d7d1dea9b7",
+            "loc": 3
           },
           "apps/web/src/routes/__root.tsx:RootComponent:54:94": {
             "body_hash": "0f58097b912c958205b7051c2a6d16a6",
@@ -14615,8 +15206,9 @@
     }
   },
   "zone_distribution": {
-    "production": 153,
-    "test": 25,
+    "production": 152,
+    "test": 32,
+    "generated": 1,
     "config": 2,
     "script": 8
   },
@@ -14627,91 +15219,91 @@
   },
   "potentials": {
     "typescript": {
-      "logs": 164,
-      "unused": 164,
+      "logs": 163,
+      "unused": 163,
       "exports": 0,
       "deprecated": 0,
-      "structural": 161,
+      "structural": 160,
       "flat_dirs": 57,
       "props": 18,
-      "single_use": 32,
+      "single_use": 24,
       "coupling": 0,
-      "cycles": 161,
-      "orphaned": 161,
+      "cycles": 160,
+      "orphaned": 160,
       "patterns": 9,
-      "naming": 37,
-      "facade": 161,
-      "test_coverage": 1576,
-      "smells": 169,
+      "naming": 39,
+      "facade": 160,
+      "test_coverage": 1565,
+      "smells": 168,
       "react": 21,
-      "security": 161,
+      "security": 160,
       "subjective_review": 20,
       "boilerplate_duplication": 33,
-      "dupes": 333,
+      "dupes": 334,
       "stale_wontfix": 0
     }
   },
   "codebase_metrics": {
     "typescript": {
-      "total_files": 188,
-      "total_loc": 25171,
+      "total_files": 195,
+      "total_loc": 25542,
       "total_directories": 41
     }
   },
   "dimension_scores": {
     "Code quality": {
-      "score": 90.7,
+      "score": 90.9,
       "strict": 90.6,
-      "verified_strict_score": 90.7,
-      "checks": 993,
-      "failing": 147,
+      "verified_strict_score": 90.9,
+      "checks": 982,
+      "failing": 141,
       "tier": 3,
       "detectors": {
         "unused": {
-          "potential": 164,
+          "potential": 163,
           "pass_rate": 1.0,
           "failing": 0,
           "weighted_failures": 0.0
         },
         "logs": {
-          "potential": 164,
-          "pass_rate": 0.8536585365853658,
+          "potential": 163,
+          "pass_rate": 0.852760736196319,
           "failing": 24,
           "weighted_failures": 24.0
         },
         "smells": {
-          "potential": 169,
-          "pass_rate": 0.7834319526627219,
-          "failing": 76,
-          "weighted_failures": 36.6
+          "potential": 168,
+          "pass_rate": 0.7970238095238096,
+          "failing": 71,
+          "weighted_failures": 34.1
         },
         "orphaned": {
-          "potential": 161,
-          "pass_rate": 0.8130434782608698,
-          "failing": 43,
-          "weighted_failures": 30.09999999999998
+          "potential": 160,
+          "pass_rate": 0.820625,
+          "failing": 41,
+          "weighted_failures": 28.69999999999998
         },
         "flat_dirs": {
           "potential": 57,
-          "pass_rate": 1.0,
-          "failing": 0,
-          "weighted_failures": 0.0
+          "pass_rate": 0.987719298245614,
+          "failing": 1,
+          "weighted_failures": 0.7
         },
         "naming": {
-          "potential": 37,
-          "pass_rate": 0.9837837837837837,
+          "potential": 39,
+          "pass_rate": 0.9846153846153846,
           "failing": 2,
           "weighted_failures": 0.6
         },
         "single_use": {
-          "potential": 32,
+          "potential": 24,
           "pass_rate": 1.0,
           "failing": 0,
           "weighted_failures": 0.0
         },
         "facade": {
-          "potential": 161,
-          "pass_rate": 0.9956521739130435,
+          "potential": 160,
+          "pass_rate": 0.9956250000000001,
           "failing": 1,
           "weighted_failures": 0.7
         },
@@ -14739,19 +15331,19 @@
       "score": 97.8,
       "strict": 97.8,
       "verified_strict_score": 97.8,
-      "checks": 322,
+      "checks": 320,
       "failing": 14,
       "tier": 4,
       "detectors": {
         "cycles": {
-          "potential": 161,
+          "potential": 160,
           "pass_rate": 1.0,
           "failing": 0,
           "weighted_failures": 0.0
         },
         "security": {
-          "potential": 161,
-          "pass_rate": 0.9565217391304348,
+          "potential": 160,
+          "pass_rate": 0.95625,
           "failing": 14,
           "weighted_failures": 7.0
         }
@@ -14761,13 +15353,13 @@
       "score": 95.9,
       "strict": 95.9,
       "verified_strict_score": 95.9,
-      "checks": 161,
+      "checks": 160,
       "failing": 9,
       "tier": 3,
       "detectors": {
         "structural": {
-          "potential": 161,
-          "pass_rate": 0.9590062111801243,
+          "potential": 160,
+          "pass_rate": 0.95875,
           "failing": 9,
           "weighted_failures": 6.6000000000000005
         }
@@ -14777,13 +15369,13 @@
       "score": 94.5,
       "strict": 93.9,
       "verified_strict_score": 93.9,
-      "checks": 366,
+      "checks": 367,
       "failing": 28,
       "tier": 3,
       "detectors": {
         "dupes": {
-          "potential": 333,
-          "pass_rate": 0.993993993993994,
+          "potential": 334,
+          "pass_rate": 0.9940119760479041,
           "failing": 2,
           "weighted_failures": 2.0
         },
@@ -14796,18 +15388,18 @@
       }
     },
     "Test health": {
-      "score": 17.9,
-      "strict": 17.9,
-      "verified_strict_score": 17.9,
-      "checks": 1576,
-      "failing": 135,
+      "score": 26.1,
+      "strict": 18.1,
+      "verified_strict_score": 26.1,
+      "checks": 1565,
+      "failing": 116,
       "tier": 4,
       "detectors": {
         "test_coverage": {
-          "potential": 1576,
-          "pass_rate": 0.17938653018268386,
-          "failing": 135,
-          "weighted_failures": 1293.2868284320903
+          "potential": 1565,
+          "pass_rate": 0.26081994813553794,
+          "failing": 116,
+          "weighted_failures": 1156.8167811678832
         }
       }
     },
