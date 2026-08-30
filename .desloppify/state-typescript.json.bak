@@ -65,9 +65,7 @@
       "summary": "1 tagged logs [36m[Session ${sessionIndex + 1}/${SESSIONS}]",
       "detail": {
         "count": 1,
-        "lines": [
-          18
-        ]
+        "lines": [18]
       },
       "status": "deferred",
       "note": "",
@@ -99,9 +97,7 @@
       "summary": "1 tagged logs [32m[Session ${sessionIndex + 1}/${SESSIONS}]",
       "detail": {
         "count": 1,
-        "lines": [
-          88
-        ]
+        "lines": [88]
       },
       "status": "deferred",
       "note": "",
@@ -133,10 +129,7 @@
       "summary": "2 tagged logs [unknown]",
       "detail": {
         "count": 2,
-        "lines": [
-          92,
-          99
-        ]
+        "lines": [92, 99]
       },
       "status": "deferred",
       "note": "",
@@ -168,9 +161,7 @@
       "summary": "1 tagged logs [36m%s\\x1b[0m\", \"[SEED]",
       "detail": {
         "count": 1,
-        "lines": [
-          25
-        ]
+        "lines": [25]
       },
       "status": "deferred",
       "note": "",
@@ -202,11 +193,7 @@
       "summary": "3 tagged logs [33m%s\\x1b[0m\", \"[SEED]",
       "detail": {
         "count": 3,
-        "lines": [
-          34,
-          97,
-          315
-        ]
+        "lines": [34, 97, 315]
       },
       "status": "deferred",
       "note": "",
@@ -238,9 +225,7 @@
       "summary": "1 tagged logs [33m%s\\x1b[0m\", `[SEED]",
       "detail": {
         "count": 1,
-        "lines": [
-          75
-        ]
+        "lines": [75]
       },
       "status": "deferred",
       "note": "",
@@ -272,11 +257,7 @@
       "summary": "3 tagged logs [unknown]",
       "detail": {
         "count": 3,
-        "lines": [
-          386,
-          387,
-          388
-        ]
+        "lines": [386, 387, 388]
       },
       "status": "deferred",
       "note": "",
@@ -308,11 +289,7 @@
       "summary": "3 tagged logs [32m%s\\x1b[0m\", \"[Setup]",
       "detail": {
         "count": 3,
-        "lines": [
-          9,
-          42,
-          52
-        ]
+        "lines": [9, 42, 52]
       },
       "status": "deferred",
       "note": "",
@@ -344,15 +321,7 @@
       "summary": "7 tagged logs [unknown]",
       "detail": {
         "count": 7,
-        "lines": [
-          56,
-          180,
-          181,
-          182,
-          210,
-          211,
-          212
-        ]
+        "lines": [56, 180, 181, 182, 210, 211, 212]
       },
       "status": "deferred",
       "note": "",
@@ -384,9 +353,7 @@
       "summary": "1 tagged logs [32m%s\\x1b[0m\", \"[PostgreSQL]",
       "detail": {
         "count": 1,
-        "lines": [
-          137
-        ]
+        "lines": [137]
       },
       "status": "deferred",
       "note": "",
@@ -418,9 +385,7 @@
       "summary": "1 tagged logs [PostgreSQL]",
       "detail": {
         "count": 1,
-        "lines": [
-          148
-        ]
+        "lines": [148]
       },
       "status": "deferred",
       "note": "",
@@ -452,9 +417,7 @@
       "summary": "1 tagged logs [33m%s\\x1b[0m\", `[RustFS]",
       "detail": {
         "count": 1,
-        "lines": [
-          160
-        ]
+        "lines": [160]
       },
       "status": "deferred",
       "note": "",
@@ -486,9 +449,7 @@
       "summary": "1 tagged logs [32m%s\\x1b[0m\", \"[RustFS]",
       "detail": {
         "count": 1,
-        "lines": [
-          166
-        ]
+        "lines": [166]
       },
       "status": "deferred",
       "note": "",
@@ -520,9 +481,7 @@
       "summary": "1 tagged logs [33m%s\\x1b[0m\", \"[RustFS]",
       "detail": {
         "count": 1,
-        "lines": [
-          176
-        ]
+        "lines": [176]
       },
       "status": "deferred",
       "note": "",
@@ -554,9 +513,7 @@
       "summary": "1 tagged logs [33m%s\\x1b[0m\", \"[Database]",
       "detail": {
         "count": 1,
-        "lines": [
-          204
-        ]
+        "lines": [204]
       },
       "status": "deferred",
       "note": "",
@@ -588,9 +545,7 @@
       "summary": "1 tagged logs [33m%s\\x1b[0m\", \"[Seed]",
       "detail": {
         "count": 1,
-        "lines": [
-          207
-        ]
+        "lines": [207]
       },
       "status": "deferred",
       "note": "",
@@ -622,9 +577,7 @@
       "summary": "1 tagged logs [35m[1/6]",
       "detail": {
         "count": 1,
-        "lines": [
-          28
-        ]
+        "lines": [28]
       },
       "status": "deferred",
       "note": "",
@@ -656,9 +609,7 @@
       "summary": "1 tagged logs [35m[2/6]",
       "detail": {
         "count": 1,
-        "lines": [
-          36
-        ]
+        "lines": [36]
       },
       "status": "deferred",
       "note": "",
@@ -690,9 +641,7 @@
       "summary": "1 tagged logs [35m[3/6]",
       "detail": {
         "count": 1,
-        "lines": [
-          68
-        ]
+        "lines": [68]
       },
       "status": "deferred",
       "note": "",
@@ -724,10 +673,7 @@
       "summary": "2 tagged logs [unknown]",
       "detail": {
         "count": 2,
-        "lines": [
-          334,
-          344
-        ]
+        "lines": [334, 344]
       },
       "status": "deferred",
       "note": "",
@@ -759,9 +705,7 @@
       "summary": "1 tagged logs [35m[Probe]",
       "detail": {
         "count": 1,
-        "lines": [
-          34
-        ]
+        "lines": [34]
       },
       "status": "deferred",
       "note": "",
@@ -793,10 +737,7 @@
       "summary": "2 tagged logs [unknown]",
       "detail": {
         "count": 2,
-        "lines": [
-          50,
-          306
-        ]
+        "lines": [50, 306]
       },
       "status": "deferred",
       "note": "",
@@ -828,9 +769,7 @@
       "summary": "1 tagged logs [35m[Auth]",
       "detail": {
         "count": 1,
-        "lines": [
-          120
-        ]
+        "lines": [120]
       },
       "status": "deferred",
       "note": "",
@@ -862,9 +801,7 @@
       "summary": "1 tagged logs [1m\\x1b[35m  [C2I-FORUM]",
       "detail": {
         "count": 1,
-        "lines": [
-          281
-        ]
+        "lines": [281]
       },
       "status": "deferred",
       "note": "",
@@ -922,15 +859,8 @@
       "detail": {
         "loc": 756,
         "hook_total": 15,
-        "hook_reasons": [
-          "5 useEffects",
-          "15 total hooks"
-        ],
-        "concerns": [
-          "jsx_rendering",
-          "data_fetching",
-          "data_transforms(3)"
-        ]
+        "hook_reasons": ["5 useEffects", "15 total hooks"],
+        "concerns": ["jsx_rendering", "data_fetching", "data_transforms(3)"]
       },
       "status": "open",
       "note": null,
@@ -1080,11 +1010,7 @@
       "confidence": "medium",
       "summary": "Large file: mixed: jsx_rendering, data_fetching, data_transforms(4)",
       "detail": {
-        "concerns": [
-          "jsx_rendering",
-          "data_fetching",
-          "data_transforms(4)"
-        ],
+        "concerns": ["jsx_rendering", "data_fetching", "data_transforms(4)"],
         "loc": 201
       },
       "status": "open",
@@ -1110,11 +1036,7 @@
       "confidence": "medium",
       "summary": "Large file: mixed: jsx_rendering, data_fetching, data_transforms(4)",
       "detail": {
-        "concerns": [
-          "jsx_rendering",
-          "data_fetching",
-          "data_transforms(4)"
-        ],
+        "concerns": ["jsx_rendering", "data_fetching", "data_transforms(4)"],
         "loc": 306
       },
       "status": "open",
@@ -1140,11 +1062,7 @@
       "confidence": "medium",
       "summary": "Large file: mixed: jsx_rendering, data_fetching, data_transforms(3)",
       "detail": {
-        "concerns": [
-          "jsx_rendering",
-          "data_fetching",
-          "data_transforms(3)"
-        ],
+        "concerns": ["jsx_rendering", "data_fetching", "data_transforms(3)"],
         "loc": 286
       },
       "status": "open",
@@ -1170,11 +1088,7 @@
       "confidence": "medium",
       "summary": "Large file: mixed: jsx_rendering, data_fetching, data_transforms(5)",
       "detail": {
-        "concerns": [
-          "jsx_rendering",
-          "data_fetching",
-          "data_transforms(5)"
-        ],
+        "concerns": ["jsx_rendering", "data_fetching", "data_transforms(5)"],
         "loc": 320
       },
       "status": "open",
@@ -6058,9 +5972,7 @@
         "smell_id": "monster_function",
         "severity": "high",
         "count": 1,
-        "lines": [
-          45
-        ]
+        "lines": [45]
       },
       "status": "open",
       "note": null,
@@ -6088,9 +6000,7 @@
         "smell_id": "monster_function",
         "severity": "high",
         "count": 1,
-        "lines": [
-          14
-        ]
+        "lines": [14]
       },
       "status": "open",
       "note": null,
@@ -6118,9 +6028,7 @@
         "smell_id": "monster_function",
         "severity": "high",
         "count": 1,
-        "lines": [
-          14
-        ]
+        "lines": [14]
       },
       "status": "open",
       "note": null,
@@ -6148,9 +6056,7 @@
         "smell_id": "ts_nocheck",
         "severity": "high",
         "count": 1,
-        "lines": [
-          3
-        ]
+        "lines": [3]
       },
       "status": "open",
       "note": null,
@@ -6178,10 +6084,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [
-          71,
-          72
-        ]
+        "lines": [71, 72]
       },
       "status": "open",
       "note": null,
@@ -6209,10 +6112,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [
-          58,
-          59
-        ]
+        "lines": [58, 59]
       },
       "status": "open",
       "note": null,
@@ -6240,10 +6140,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [
-          98,
-          105
-        ]
+        "lines": [98, 105]
       },
       "status": "open",
       "note": null,
@@ -6271,9 +6168,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          9
-        ]
+        "lines": [9]
       },
       "status": "open",
       "note": null,
@@ -6301,10 +6196,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [
-          62,
-          83
-        ]
+        "lines": [62, 83]
       },
       "status": "open",
       "note": null,
@@ -6332,9 +6224,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          48
-        ]
+        "lines": [48]
       },
       "status": "open",
       "note": null,
@@ -6362,9 +6252,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          105
-        ]
+        "lines": [105]
       },
       "status": "open",
       "note": null,
@@ -6392,11 +6280,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 3,
-        "lines": [
-          150,
-          162,
-          183
-        ]
+        "lines": [150, 162, 183]
       },
       "status": "open",
       "note": null,
@@ -6424,9 +6308,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          6
-        ]
+        "lines": [6]
       },
       "status": "open",
       "note": null,
@@ -6454,11 +6336,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 3,
-        "lines": [
-          94,
-          95,
-          98
-        ]
+        "lines": [94, 95, 98]
       },
       "status": "open",
       "note": null,
@@ -6486,10 +6364,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [
-          6,
-          7
-        ]
+        "lines": [6, 7]
       },
       "status": "open",
       "note": null,
@@ -6517,9 +6392,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          141
-        ]
+        "lines": [141]
       },
       "status": "open",
       "note": null,
@@ -6547,11 +6420,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 3,
-        "lines": [
-          11,
-          12,
-          13
-        ]
+        "lines": [11, 12, 13]
       },
       "status": "open",
       "note": null,
@@ -6579,10 +6448,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 2,
-        "lines": [
-          11,
-          12
-        ]
+        "lines": [11, 12]
       },
       "status": "open",
       "note": null,
@@ -6610,11 +6476,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 3,
-        "lines": [
-          11,
-          12,
-          309
-        ]
+        "lines": [11, 12, 309]
       },
       "status": "open",
       "note": null,
@@ -6642,12 +6504,7 @@
         "smell_id": "hardcoded_url",
         "severity": "medium",
         "count": 4,
-        "lines": [
-          28,
-          29,
-          30,
-          58
-        ]
+        "lines": [28, 29, 30, 58]
       },
       "status": "open",
       "note": null,
@@ -6675,15 +6532,7 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 7,
-        "lines": [
-          288,
-          318,
-          377,
-          423,
-          586,
-          652,
-          723
-        ]
+        "lines": [288, 318, 377, 423, 586, 652, 723]
       },
       "status": "open",
       "note": null,
@@ -6711,13 +6560,7 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 5,
-        "lines": [
-          77,
-          95,
-          110,
-          124,
-          135
-        ]
+        "lines": [77, 95, 110, 124, 135]
       },
       "status": "open",
       "note": null,
@@ -6745,9 +6588,7 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          168
-        ]
+        "lines": [168]
       },
       "status": "open",
       "note": null,
@@ -6775,13 +6616,7 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 5,
-        "lines": [
-          274,
-          333,
-          370,
-          439,
-          526
-        ]
+        "lines": [274, 333, 370, 439, 526]
       },
       "status": "open",
       "note": null,
@@ -6809,9 +6644,7 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          17
-        ]
+        "lines": [17]
       },
       "status": "open",
       "note": null,
@@ -6839,12 +6672,7 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 4,
-        "lines": [
-          241,
-          254,
-          265,
-          275
-        ]
+        "lines": [241, 254, 265, 275]
       },
       "status": "open",
       "note": null,
@@ -6872,9 +6700,7 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          425
-        ]
+        "lines": [425]
       },
       "status": "open",
       "note": null,
@@ -6902,9 +6728,7 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          85
-        ]
+        "lines": [85]
       },
       "status": "open",
       "note": null,
@@ -6932,10 +6756,7 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 2,
-        "lines": [
-          261,
-          269
-        ]
+        "lines": [261, 269]
       },
       "status": "open",
       "note": null,
@@ -6963,9 +6784,7 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          112
-        ]
+        "lines": [112]
       },
       "status": "open",
       "note": null,
@@ -6993,9 +6812,7 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          259
-        ]
+        "lines": [259]
       },
       "status": "open",
       "note": null,
@@ -7023,9 +6840,7 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          414
-        ]
+        "lines": [414]
       },
       "status": "open",
       "note": null,
@@ -7053,9 +6868,7 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          39
-        ]
+        "lines": [39]
       },
       "status": "open",
       "note": null,
@@ -7083,9 +6896,7 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          103
-        ]
+        "lines": [103]
       },
       "status": "open",
       "note": null,
@@ -7113,12 +6924,7 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 4,
-        "lines": [
-          143,
-          148,
-          156,
-          376
-        ]
+        "lines": [143, 148, 156, 376]
       },
       "status": "open",
       "note": null,
@@ -7146,10 +6952,7 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 2,
-        "lines": [
-          400,
-          401
-        ]
+        "lines": [400, 401]
       },
       "status": "open",
       "note": null,
@@ -7177,12 +6980,7 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 4,
-        "lines": [
-          103,
-          113,
-          217,
-          218
-        ]
+        "lines": [103, 113, 217, 218]
       },
       "status": "open",
       "note": null,
@@ -7210,9 +7008,7 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          350
-        ]
+        "lines": [350]
       },
       "status": "open",
       "note": null,
@@ -7240,11 +7036,7 @@
         "smell_id": "console_error_no_throw",
         "severity": "medium",
         "count": 3,
-        "lines": [
-          19,
-          354,
-          357
-        ]
+        "lines": [19, 354, 357]
       },
       "status": "open",
       "note": null,
@@ -7272,10 +7064,7 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 2,
-        "lines": [
-          128,
-          229
-        ]
+        "lines": [128, 229]
       },
       "status": "open",
       "note": null,
@@ -7303,9 +7092,7 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          171
-        ]
+        "lines": [171]
       },
       "status": "open",
       "note": null,
@@ -7333,9 +7120,7 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          45
-        ]
+        "lines": [45]
       },
       "status": "open",
       "note": null,
@@ -7363,9 +7148,7 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          6
-        ]
+        "lines": [6]
       },
       "status": "open",
       "note": null,
@@ -7393,9 +7176,7 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          12
-        ]
+        "lines": [12]
       },
       "status": "open",
       "note": null,
@@ -7423,9 +7204,7 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          14
-        ]
+        "lines": [14]
       },
       "status": "open",
       "note": null,
@@ -7453,9 +7232,7 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          166
-        ]
+        "lines": [166]
       },
       "status": "open",
       "note": null,
@@ -7483,9 +7260,7 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          52
-        ]
+        "lines": [52]
       },
       "status": "open",
       "note": null,
@@ -7513,10 +7288,7 @@
         "smell_id": "high_cyclomatic_complexity",
         "severity": "medium",
         "count": 2,
-        "lines": [
-          51,
-          339
-        ]
+        "lines": [51, 339]
       },
       "status": "open",
       "note": null,
@@ -7544,9 +7316,7 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          43
-        ]
+        "lines": [43]
       },
       "status": "open",
       "note": null,
@@ -7574,9 +7344,7 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          44
-        ]
+        "lines": [44]
       },
       "status": "open",
       "note": null,
@@ -7604,9 +7372,7 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          36
-        ]
+        "lines": [36]
       },
       "status": "open",
       "note": null,
@@ -7634,9 +7400,7 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          45
-        ]
+        "lines": [45]
       },
       "status": "open",
       "note": null,
@@ -7664,9 +7428,7 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          10
-        ]
+        "lines": [10]
       },
       "status": "open",
       "note": null,
@@ -7694,9 +7456,7 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          12
-        ]
+        "lines": [12]
       },
       "status": "open",
       "note": null,
@@ -7724,9 +7484,7 @@
         "smell_id": "nested_closure",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          6
-        ]
+        "lines": [6]
       },
       "status": "open",
       "note": null,
@@ -7754,13 +7512,7 @@
         "smell_id": "ts_ignore",
         "severity": "medium",
         "count": 5,
-        "lines": [
-          43,
-          73,
-          99,
-          212,
-          222
-        ]
+        "lines": [43, 73, 99, 212, 222]
       },
       "status": "open",
       "note": null,
@@ -7788,12 +7540,7 @@
         "smell_id": "as_any_cast",
         "severity": "medium",
         "count": 4,
-        "lines": [
-          21,
-          25,
-          30,
-          35
-        ]
+        "lines": [21, 25, 30, 35]
       },
       "status": "open",
       "note": null,
@@ -7821,10 +7568,7 @@
         "smell_id": "hardcoded_color",
         "severity": "medium",
         "count": 2,
-        "lines": [
-          119,
-          129
-        ]
+        "lines": [119, 129]
       },
       "status": "open",
       "note": null,
@@ -7852,9 +7596,7 @@
         "smell_id": "swallowed_error",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          38
-        ]
+        "lines": [38]
       },
       "status": "open",
       "note": null,
@@ -7882,9 +7624,7 @@
         "smell_id": "swallowed_error",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          243
-        ]
+        "lines": [243]
       },
       "status": "open",
       "note": null,
@@ -7912,9 +7652,7 @@
         "smell_id": "voided_symbol",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          105
-        ]
+        "lines": [105]
       },
       "status": "open",
       "note": null,
@@ -7942,9 +7680,7 @@
         "smell_id": "sort_no_comparator",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          63
-        ]
+        "lines": [63]
       },
       "status": "open",
       "note": null,
@@ -7972,9 +7708,7 @@
         "smell_id": "css_monolith",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          1
-        ]
+        "lines": [1]
       },
       "status": "open",
       "note": null,
@@ -8002,18 +7736,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 12,
-        "lines": [
-          4,
-          5,
-          6,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          40
-        ]
+        "lines": [4, 5, 6, 10, 11, 12, 13, 14, 15, 40]
       },
       "status": "open",
       "note": null,
@@ -8041,9 +7764,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [
-          262
-        ]
+        "lines": [262]
       },
       "status": "open",
       "note": null,
@@ -8071,12 +7792,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 4,
-        "lines": [
-          23,
-          26,
-          738,
-          767
-        ]
+        "lines": [23, 26, 738, 767]
       },
       "status": "open",
       "note": null,
@@ -8104,9 +7820,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [
-          55
-        ]
+        "lines": [55]
       },
       "status": "open",
       "note": null,
@@ -8134,9 +7848,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [
-          25
-        ]
+        "lines": [25]
       },
       "status": "auto_resolved",
       "note": "Auto-resolved: absent from latest detector output",
@@ -8164,9 +7876,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [
-          160
-        ]
+        "lines": [160]
       },
       "status": "open",
       "note": null,
@@ -8194,10 +7904,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 2,
-        "lines": [
-          65,
-          177
-        ]
+        "lines": [65, 177]
       },
       "status": "open",
       "note": null,
@@ -8225,9 +7932,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [
-          124
-        ]
+        "lines": [124]
       },
       "status": "open",
       "note": null,
@@ -8255,9 +7960,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [
-          218
-        ]
+        "lines": [218]
       },
       "status": "open",
       "note": null,
@@ -8285,9 +7988,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [
-          113
-        ]
+        "lines": [113]
       },
       "status": "open",
       "note": null,
@@ -8315,10 +8016,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 2,
-        "lines": [
-          92,
-          382
-        ]
+        "lines": [92, 382]
       },
       "status": "open",
       "note": null,
@@ -8346,14 +8044,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 6,
-        "lines": [
-          155,
-          156,
-          162,
-          163,
-          169,
-          176
-        ]
+        "lines": [155, 156, 162, 163, 169, 176]
       },
       "status": "open",
       "note": null,
@@ -8381,9 +8072,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [
-          22
-        ]
+        "lines": [22]
       },
       "status": "open",
       "note": null,
@@ -8411,9 +8100,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [
-          131
-        ]
+        "lines": [131]
       },
       "status": "open",
       "note": null,
@@ -8441,18 +8128,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 10,
-        "lines": [
-          216,
-          218,
-          283,
-          339,
-          340,
-          351,
-          352,
-          364,
-          377,
-          378
-        ]
+        "lines": [216, 218, 283, 339, 340, 351, 352, 364, 377, 378]
       },
       "status": "open",
       "note": null,
@@ -8480,9 +8156,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [
-          180
-        ]
+        "lines": [180]
       },
       "status": "open",
       "note": null,
@@ -8510,17 +8184,7 @@
         "smell_id": "non_null_assert",
         "severity": "low",
         "count": 9,
-        "lines": [
-          61,
-          94,
-          101,
-          124,
-          131,
-          139,
-          148,
-          155,
-          162
-        ]
+        "lines": [61, 94, 101, 124, 131, 139, 148, 155, 162]
       },
       "status": "open",
       "note": null,
@@ -8548,15 +8212,7 @@
         "smell_id": "debug_tag",
         "severity": "low",
         "count": 7,
-        "lines": [
-          25,
-          34,
-          75,
-          97,
-          132,
-          315,
-          400
-        ]
+        "lines": [25, 34, 75, 97, 132, 315, 400]
       },
       "status": "open",
       "note": null,
@@ -8584,9 +8240,7 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [
-          75
-        ]
+        "lines": [75]
       },
       "status": "open",
       "note": null,
@@ -8614,9 +8268,7 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [
-          128
-        ]
+        "lines": [128]
       },
       "status": "open",
       "note": null,
@@ -8644,9 +8296,7 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [
-          79
-        ]
+        "lines": [79]
       },
       "status": "open",
       "note": null,
@@ -8674,9 +8324,7 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [
-          77
-        ]
+        "lines": [77]
       },
       "status": "open",
       "note": null,
@@ -8704,9 +8352,7 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [
-          10
-        ]
+        "lines": [10]
       },
       "status": "open",
       "note": null,
@@ -8734,9 +8380,7 @@
         "smell_id": "stub_function",
         "severity": "low",
         "count": 1,
-        "lines": [
-          38
-        ]
+        "lines": [38]
       },
       "status": "open",
       "note": null,
@@ -8764,9 +8408,7 @@
         "smell_id": "css_important_overuse",
         "severity": "low",
         "count": 1,
-        "lines": [
-          10
-        ]
+        "lines": [10]
       },
       "status": "open",
       "note": null,
@@ -8794,9 +8436,7 @@
         "smell_id": "css_important_overuse",
         "severity": "low",
         "count": 1,
-        "lines": [
-          49
-        ]
+        "lines": [49]
       },
       "status": "open",
       "note": null,
@@ -8822,9 +8462,7 @@
       "summary": "State sync anti-pattern: useEffect only calls setCanPersistDraft",
       "detail": {
         "line": 32,
-        "setters": [
-          "setCanPersistDraft"
-        ]
+        "setters": ["setCanPersistDraft"]
       },
       "status": "open",
       "note": null,
@@ -10039,12 +9677,7 @@
             "line": 161
           }
         ],
-        "sample": [
-          "  if (!isOpen) return null;",
-          "",
-          "  const adminItems = [",
-          "    ...(isStaff"
-        ]
+        "sample": ["  if (!isOpen) return null;", "", "  const adminItems = [", "    ...(isStaff"]
       },
       "status": "open",
       "note": null,
@@ -11128,9 +10761,7 @@
       "detail": {
         "holistic": true,
         "dimension": "high_level_elegance",
-        "related_files": [
-          "apps/server/src/server/routes/categories.ts"
-        ],
+        "related_files": ["apps/server/src/server/routes/categories.ts"],
         "evidence": [
           "categories.ts contains direct db.select() and in-memory cache mutations mixed with HTTP handler logic"
         ],
@@ -11209,9 +10840,7 @@
       "detail": {
         "holistic": true,
         "dimension": "error_consistency",
-        "related_files": [
-          "apps/web/src/features/dashboard/api.ts"
-        ],
+        "related_files": ["apps/web/src/features/dashboard/api.ts"],
         "evidence": [
           "throw new Error(\"Notification request failed\") loses HTTP status and server error code"
         ],
@@ -11249,9 +10878,7 @@
       "detail": {
         "holistic": true,
         "dimension": "abstraction_fitness",
-        "related_files": [
-          "apps/server/src/server/routes/categories.ts"
-        ],
+        "related_files": ["apps/server/src/server/routes/categories.ts"],
         "evidence": [
           "categories.ts defines let categoriesPublicCache and let categoriesAllCache directly in the route module scope"
         ],
@@ -11289,9 +10916,7 @@
       "detail": {
         "holistic": true,
         "dimension": "mid_level_elegance",
-        "related_files": [
-          "apps/web/src/features/dashboard/api.ts"
-        ],
+        "related_files": ["apps/web/src/features/dashboard/api.ts"],
         "evidence": [
           "api.ts spans 420+ lines managing auth, notifications, categories, tickets, images, and reports"
         ],
@@ -11329,10 +10954,7 @@
       "detail": {
         "holistic": true,
         "dimension": "test_strategy",
-        "related_files": [
-          "playwright.config.ts",
-          "package.json"
-        ],
+        "related_files": ["playwright.config.ts", "package.json"],
         "evidence": [
           "bun test scans all *.test.ts files including e2e playwright suites requiring playwright runner"
         ],
@@ -11452,9 +11074,7 @@
       "detail": {
         "holistic": true,
         "dimension": "initialization_coupling",
-        "related_files": [
-          "apps/server/src/server/session.ts"
-        ],
+        "related_files": ["apps/server/src/server/session.ts"],
         "evidence": [
           "auth.api.getSession = ((options) => { ... }) replaces library method at runtime"
         ],
@@ -11533,9 +11153,7 @@
       "detail": {
         "holistic": true,
         "dimension": "logic_clarity",
-        "related_files": [
-          "apps/server/src/server/image-service.ts"
-        ],
+        "related_files": ["apps/server/src/server/image-service.ts"],
         "evidence": [
           "findSignedImageUrl performs separate database queries and branching for ticketId and commentId parents"
         ],
@@ -11671,9 +11289,7 @@
         "smell_id": "async_no_await",
         "severity": "medium",
         "count": 1,
-        "lines": [
-          48
-        ]
+        "lines": [48]
       },
       "status": "open",
       "note": null,
@@ -11701,9 +11317,7 @@
         "smell_id": "magic_number",
         "severity": "low",
         "count": 1,
-        "lines": [
-          37
-        ]
+        "lines": [37]
       },
       "status": "open",
       "note": null,
@@ -15637,10 +15251,10 @@
     "auto_fixers_available": 3,
     "zone_classification": 3,
     "dry_run_first": 3,
-    "report_scores": 3,
+    "report_scores": 4,
     "stagnant_nudge": 5,
-    "feedback_nudge": 2,
-    "review_not_run": 2
+    "feedback_nudge": 3,
+    "review_not_run": 3
   },
   "assessment_import_audit": [
     {

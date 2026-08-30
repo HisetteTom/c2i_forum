@@ -8,7 +8,9 @@
   "exclude": [".agents/*"],
   "ignore": [],
   "ignore_metadata": {},
-  "zone_overrides": {},
+  "zone_overrides": {
+    "apps/web/src/routeTree.gen.ts": "generated"
+  },
   "review_dimensions": [],
   "large_files_threshold": 0,
   "props_threshold": 0,

@@ -1,46 +1,169 @@
 {
-  "command": "next",
-  "items": [
-    {
-      "id": "workflow::create-plan",
-      "confidence": "high",
-      "detector": "workflow",
-      "file": ".",
-      "summary": "Create prioritized plan from review results",
-      "detail": {
-        "planning_tools": [
-          {
-            "label": "Codex",
-            "command": "desloppify plan triage --run-stages --runner codex --only-stages strategize"
-          },
-          {
-            "label": "Claude",
-            "command": "desloppify plan triage --run-stages --runner claude --only-stages strategize"
-          },
-          {
-            "label": "Rovo Dev",
-            "command": "desloppify plan triage --run-stages --runner rovodev --only-stages strategize"
-          },
-          {
-            "label": "Manual fallback",
-            "command": "desloppify plan triage --stage strategize --report '\"{\"score_trend\":\"stable\",\"debt_trend\":\"stable\"}\"'"
-          },
-          {
-            "label": "Dashboard",
-            "command": "desloppify plan triage"
-          }
-        ]
-      },
-      "status": null,
-      "kind": "workflow_action",
-      "primary_command": "desloppify plan triage --run-stages --runner codex",
-      "queue_position": 1
-    }
-  ],
-  "queue": {
-    "total": 1,
-    "mode": "execution"
+  "command": "show",
+  "query": "test_coverage",
+  "status_filter": "open",
+  "total": 10,
+  "summary": {
+    "by_tier": {
+      "T2": 2,
+      "T3": 8
+    },
+    "by_detector": {
+      "test_coverage": 10
+    },
+    "files": 10
   },
+  "by_file": {
+    "apps/native/app/(drawer)/(tabs)/_layout.tsx": [
+      {
+        "id": "test_coverage::apps/native/app/(drawer)/(tabs)/_layout.tsx::untested_module",
+        "tier": 3,
+        "confidence": "high",
+        "summary": "Untested module (42 LOC, 0 importers)",
+        "detail": {
+          "kind": "untested_module",
+          "loc": 42,
+          "importer_count": 0,
+          "loc_weight": 6.48074069840786
+        }
+      }
+    ],
+    "apps/native/app/(drawer)/(tabs)/index.tsx": [
+      {
+        "id": "test_coverage::apps/native/app/(drawer)/(tabs)/index.tsx::untested_module",
+        "tier": 3,
+        "confidence": "high",
+        "summary": "Untested module (16 LOC, 0 importers)",
+        "detail": {
+          "kind": "untested_module",
+          "loc": 16,
+          "importer_count": 0,
+          "loc_weight": 4.0
+        }
+      }
+    ],
+    "apps/native/app/(drawer)/(tabs)/two.tsx": [
+      {
+        "id": "test_coverage::apps/native/app/(drawer)/(tabs)/two.tsx::untested_module",
+        "tier": 3,
+        "confidence": "high",
+        "summary": "Untested module (16 LOC, 0 importers)",
+        "detail": {
+          "kind": "untested_module",
+          "loc": 16,
+          "importer_count": 0,
+          "loc_weight": 4.0
+        }
+      }
+    ],
+    "apps/native/app/(drawer)/_layout.tsx": [
+      {
+        "id": "test_coverage::apps/native/app/(drawer)/_layout.tsx::untested_module",
+        "tier": 3,
+        "confidence": "high",
+        "summary": "Untested module (72 LOC, 0 importers)",
+        "detail": {
+          "kind": "untested_module",
+          "loc": 72,
+          "importer_count": 0,
+          "loc_weight": 8.48528137423857
+        }
+      }
+    ],
+    "apps/native/app/(drawer)/index.tsx": [
+      {
+        "id": "test_coverage::apps/native/app/(drawer)/index.tsx::untested_module",
+        "tier": 3,
+        "confidence": "high",
+        "summary": "Untested module (43 LOC, 0 importers)",
+        "detail": {
+          "kind": "untested_module",
+          "loc": 43,
+          "importer_count": 0,
+          "loc_weight": 6.557438524302
+        }
+      }
+    ],
+    "apps/native/app/+not-found.tsx": [
+      {
+        "id": "test_coverage::apps/native/app/+not-found.tsx::untested_module",
+        "tier": 3,
+        "confidence": "high",
+        "summary": "Untested module (27 LOC, 0 importers)",
+        "detail": {
+          "kind": "untested_module",
+          "loc": 27,
+          "importer_count": 0,
+          "loc_weight": 5.196152422706632
+        }
+      }
+    ],
+    "apps/native/app/_layout.tsx": [
+      {
+        "id": "test_coverage::apps/native/app/_layout.tsx::untested_module",
+        "tier": 3,
+        "confidence": "high",
+        "summary": "Untested module (34 LOC, 0 importers)",
+        "detail": {
+          "kind": "untested_module",
+          "loc": 34,
+          "importer_count": 0,
+          "loc_weight": 5.830951894845301
+        }
+      }
+    ],
+    "apps/native/app/modal.tsx": [
+      {
+        "id": "test_coverage::apps/native/app/modal.tsx::untested_module",
+        "tier": 3,
+        "confidence": "high",
+        "summary": "Untested module (37 LOC, 0 importers)",
+        "detail": {
+          "kind": "untested_module",
+          "loc": 37,
+          "importer_count": 0,
+          "loc_weight": 6.082762530298219
+        }
+      }
+    ],
+    "apps/server/src/server/schemas.ts": [
+      {
+        "id": "test_coverage::apps/server/src/server/schemas.ts::transitive_only",
+        "tier": 2,
+        "confidence": "medium",
+        "summary": "No direct tests (130 LOC, 14 importers) \u2014 covered only via imports from tested modules",
+        "detail": {
+          "kind": "transitive_only",
+          "loc": 130,
+          "importer_count": 14,
+          "loc_weight": 11.40175425099138
+        }
+      }
+    ],
+    "apps/server/src/server/session.ts": [
+      {
+        "id": "test_coverage::apps/server/src/server/session.ts::transitive_only",
+        "tier": 2,
+        "confidence": "medium",
+        "summary": "No direct tests (37 LOC, 17 importers) \u2014 covered only via imports from tested modules",
+        "detail": {
+          "kind": "transitive_only",
+          "loc": 37,
+          "importer_count": 17,
+          "loc_weight": 6.082762530298219
+        }
+      }
+    ]
+  },
+  "total_matching": 135,
+  "hidden": {
+    "by_detector": {
+      "test_coverage": 125
+    },
+    "total": 125
+  },
+  "noise_budget": 10,
+  "noise_global_budget": 0,
   "narrative": {
     "phase": "stagnation",
     "headline": "\u26a0 14 security issues \u2014 review before other cleanup. All T1 items cleared!",
@@ -48,8 +171,8 @@
       "lowest_dimensions": [
         {
           "name": "Test health",
-          "strict": 17.9,
-          "failing": 135,
+          "strict": 18.6,
+          "failing": 134,
           "impact": 0.0
         },
         {
@@ -154,13 +277,11 @@
         "type": "refactor",
         "detector": "test_coverage",
         "count": 135,
-        "description": "135 test_coverage issues in 2 cluster(s) \u2014 run `desloppify next`",
-        "command": "desloppify next",
+        "description": "135 test_coverage work items \u2014 review test coverage gaps \u2014 focus on critical modules with many importers first; defer test writing until code quality issues are resolved",
+        "command": "desloppify show test_coverage --status open",
         "impact": 0.0,
         "dimension": "Test health",
         "priority": 7,
-        "clusters": ["auto/test_coverage-untested_module", "auto/test_coverage-transitive_only"],
-        "cluster_count": 2,
         "lane": "test_coverage"
       },
       {
@@ -189,17 +310,11 @@
         "type": "manual_fix",
         "detector": "security",
         "count": 14,
-        "description": "14 security issues in 3 cluster(s) \u2014 run `desloppify next`",
-        "command": "desloppify next",
+        "description": "14 security work items \u2014 review and fix security issues \u2014 prioritize by severity",
+        "command": "desloppify show security --status open",
         "impact": 0.0,
         "dimension": "Security",
         "priority": 10,
-        "clusters": [
-          "auto/security-hardcoded_secret_name",
-          "auto/security-log_sensitive",
-          "auto/security-weak_crypto_tls"
-        ],
-        "cluster_count": 3,
         "lane": "refactor_0"
       }
     ],
@@ -277,7 +392,7 @@
       }
     },
     "debt": {
-      "overall_gap": 0.0,
+      "overall_gap": 0.1,
       "wontfix_count": 0,
       "worst_dimension": "Duplication",
       "worst_gap": 0.6,
@@ -296,8 +411,8 @@
     "risk_flags": [],
     "strict_target": {
       "target": 85.0,
-      "current": 87.2,
-      "gap": -2.2,
+      "current": 87.3,
+      "gap": -2.3,
       "state": "above",
       "warning": null
     },
@@ -312,437 +427,6 @@
       "review_not_run": 3
     }
   },
-  "agent_notes": [
-    "Do NOT use `desloppify plan skip` unless the user explicitly asks you to skip an item.",
-    "If you cannot fix an item, report it and move to the next one.",
-    "For cluster items: if the autofix_hint finds 0 results, drill into individual issues with the primary_command."
-  ],
-  "plan": {
-    "active": true,
-    "focus": null,
-    "clusters": [
-      {
-        "name": "auto/logs",
-        "description": "Remove 24 logs issues",
-        "item_count": 24
-      },
-      {
-        "name": "auto/test_coverage-untested_module",
-        "description": "Fix 136 test coverage issues",
-        "item_count": 117
-      },
-      {
-        "name": "auto/test_coverage-transitive_only",
-        "description": "Fix 16 test coverage issues",
-        "item_count": 16
-      },
-      {
-        "name": "auto/security-hardcoded_secret_name",
-        "description": "Fix 8 security issues",
-        "item_count": 8
-      },
-      {
-        "name": "auto/security-log_sensitive",
-        "description": "Fix 3 security issues",
-        "item_count": 3
-      },
-      {
-        "name": "auto/security-weak_crypto_tls",
-        "description": "Fix 3 security issues",
-        "item_count": 3
-      },
-      {
-        "name": "server-tickets-routes",
-        "description": "Refactor ticket routes boilerplate duplication and shared patterns",
-        "item_count": 4
-      }
-    ],
-    "total_ordered": 2,
-    "total_skipped": 24,
-    "plan_overrides_narrative": true
-  },
-  "overall_score": 87.3,
-  "objective_score": 81.2,
-  "strict_score": 87.2,
-  "scorecard_dimensions": [
-    {
-      "name": "File health",
-      "score": 95.9,
-      "strict": 95.9,
-      "checks": 161,
-      "failing": 9,
-      "tier": 3,
-      "subjective": false
-    },
-    {
-      "name": "AI generated debt",
-      "score": 90.0,
-      "strict": 90.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["ai_generated_debt"]
-    },
-    {
-      "name": "API coherence",
-      "score": 89.0,
-      "strict": 89.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["api_surface_coherence"]
-    },
-    {
-      "name": "Abstraction fit",
-      "score": 89.0,
-      "strict": 89.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["abstraction_fitness"]
-    },
-    {
-      "name": "Auth consistency",
-      "score": 92.0,
-      "strict": 92.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["authorization_consistency"]
-    },
-    {
-      "name": "Code quality",
-      "score": 90.7,
-      "strict": 90.6,
-      "checks": 993,
-      "failing": 147,
-      "tier": 3,
-      "subjective": false
-    },
-    {
-      "name": "Contracts",
-      "score": 89.0,
-      "strict": 89.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["contract_coherence"]
-    },
-    {
-      "name": "Convention drift",
-      "score": 89.0,
-      "strict": 89.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["convention_outlier"]
-    },
-    {
-      "name": "Cross-module arch",
-      "score": 90.0,
-      "strict": 90.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["cross_module_architecture"]
-    },
-    {
-      "name": "Design coherence",
-      "score": 91.0,
-      "strict": 91.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["design_coherence"]
-    },
-    {
-      "name": "Duplication",
-      "score": 94.5,
-      "strict": 93.9,
-      "checks": 366,
-      "failing": 28,
-      "tier": 3,
-      "subjective": false
-    },
-    {
-      "name": "Elegance",
-      "score": 88.7,
-      "strict": 88.7,
-      "checks": 30,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["high_level_elegance", "low_level_elegance", "mid_level_elegance"]
-    },
-    {
-      "name": "Error consistency",
-      "score": 88.0,
-      "strict": 88.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["error_consistency"]
-    },
-    {
-      "name": "Logic clarity",
-      "score": 90.0,
-      "strict": 90.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["logic_clarity"]
-    },
-    {
-      "name": "Security",
-      "score": 97.8,
-      "strict": 97.8,
-      "checks": 322,
-      "failing": 14,
-      "tier": 4,
-      "subjective": false
-    },
-    {
-      "name": "Stale migration",
-      "score": 88.0,
-      "strict": 88.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["incomplete_migration"]
-    },
-    {
-      "name": "Structure nav",
-      "score": 93.0,
-      "strict": 93.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["package_organization"]
-    },
-    {
-      "name": "Test health",
-      "score": 17.9,
-      "strict": 17.9,
-      "checks": 1576,
-      "failing": 135,
-      "tier": 4,
-      "subjective": false
-    },
-    {
-      "name": "Test strategy",
-      "score": 88.0,
-      "strict": 88.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["test_strategy"]
-    },
-    {
-      "name": "Type safety",
-      "score": 90.0,
-      "strict": 90.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["type_safety"]
-    }
-  ],
-  "subjective_measures": [
-    {
-      "name": "AI generated debt",
-      "score": 90.0,
-      "strict": 90.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["ai_generated_debt"]
-    },
-    {
-      "name": "API coherence",
-      "score": 89.0,
-      "strict": 89.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["api_surface_coherence"]
-    },
-    {
-      "name": "Abstraction fit",
-      "score": 89.0,
-      "strict": 89.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["abstraction_fitness"]
-    },
-    {
-      "name": "Auth consistency",
-      "score": 92.0,
-      "strict": 92.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["authorization_consistency"]
-    },
-    {
-      "name": "Contracts",
-      "score": 89.0,
-      "strict": 89.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["contract_coherence"]
-    },
-    {
-      "name": "Convention drift",
-      "score": 89.0,
-      "strict": 89.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["convention_outlier"]
-    },
-    {
-      "name": "Cross-module arch",
-      "score": 90.0,
-      "strict": 90.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["cross_module_architecture"]
-    },
-    {
-      "name": "Design coherence",
-      "score": 91.0,
-      "strict": 91.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["design_coherence"]
-    },
-    {
-      "name": "Elegance",
-      "score": 88.7,
-      "strict": 88.7,
-      "checks": 30,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["high_level_elegance", "low_level_elegance", "mid_level_elegance"]
-    },
-    {
-      "name": "Error consistency",
-      "score": 88.0,
-      "strict": 88.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["error_consistency"]
-    },
-    {
-      "name": "Logic clarity",
-      "score": 90.0,
-      "strict": 90.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["logic_clarity"]
-    },
-    {
-      "name": "Stale migration",
-      "score": 88.0,
-      "strict": 88.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["incomplete_migration"]
-    },
-    {
-      "name": "Structure nav",
-      "score": 93.0,
-      "strict": 93.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["package_organization"]
-    },
-    {
-      "name": "Test strategy",
-      "score": 88.0,
-      "strict": 88.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["test_strategy"]
-    },
-    {
-      "name": "Type safety",
-      "score": 90.0,
-      "strict": 90.0,
-      "checks": 10,
-      "failing": 0,
-      "tier": 4,
-      "subjective": true,
-      "placeholder": false,
-      "cli_keys": ["type_safety"]
-    }
-  ],
   "config": {
     "target_strict_score": 85,
     "review_max_age_days": 30,
@@ -753,7 +437,9 @@
     "exclude": [".agents/*"],
     "ignore": [],
     "ignore_metadata": {},
-    "zone_overrides": {},
+    "zone_overrides": {
+      "apps/web/src/routeTree.gen.ts": "generated"
+    },
     "review_dimensions": [],
     "large_files_threshold": 0,
     "props_threshold": 0,

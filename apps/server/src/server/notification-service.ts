@@ -75,7 +75,7 @@ export async function dispatchNotification(
 }
 
 export async function getUserNotifications(recipientId: string, limit = 50) {
-  return db
+  return await db
     .select()
     .from(notification)
     .where(eq(notification.recipientId, recipientId))

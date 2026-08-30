@@ -33,7 +33,6 @@ export const app = new OpenAPIHono<{ Variables: AppVariables }>();
 
 app.onError((err, c) => {
   captureException(err);
-  console.error("Unhandled error:", err);
   return c.json(
     { error: { code: "INTERNAL_SERVER_ERROR", message: "Internal server error" } },
     500,
@@ -255,9 +254,9 @@ app.route("/", ticketsRouter);
 if (env.NODE_ENV === "production") {
   setInterval(
     () => {
-      void cleanupQuarantinedImages().catch((cause: unknown) =>
-        console.error("IMAGE_CLEANUP_ERROR", cause),
-      );
+      cleanupQuarantinedImages().catch((cause: unknown) => {
+        captureException(cause instanceof Error ? cause : new Error(String(cause)));
+      });
     },
     60 * 60 * 1000,
   );

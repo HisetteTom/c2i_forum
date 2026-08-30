@@ -102,15 +102,17 @@ let lastDbCheckTime = 0;
 let lastDbCheckSuccess = true;
 const DB_CACHE_TTL_MS = 5000;
 
-void db
-  .execute(sql`SELECT 1`)
-  .then(() => {
+async function initializeDatabasePool() {
+  try {
+    await db.execute(sql`SELECT 1`);
     lastDbCheckTime = Date.now();
     lastDbCheckSuccess = true;
-  })
-  .catch((err) => {
-    console.error("Database pool warmup failed:", err);
-  });
+  } catch {
+    lastDbCheckSuccess = false;
+  }
+}
+
+initializeDatabasePool();
 
 app.openapi(readyRoute, async (c) => {
   if (isShuttingDown) {
