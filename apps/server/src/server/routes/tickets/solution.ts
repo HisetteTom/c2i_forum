@@ -1,13 +1,32 @@
-import app from "../../app";
-import { z } from "zod";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../../session";
 import { clearSolution, setSolution } from "../../ticket-discussion-service";
 import { solutionSchema } from "../../schemas";
+import { invalidTicketIdError, isValidUuid } from "./helpers";
 
-const invalidTicketIdError = {
-  error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" },
-};
+export const ticketSolutionRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
-import { createRoute } from "@hono/zod-openapi";
+function handleSolutionCommonError(result: { kind: string }) {
+  if (result.kind === "not-found") {
+    return {
+      status: 404 as const,
+      body: { error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } },
+    };
+  }
+  if (result.kind === "forbidden") {
+    return {
+      status: 403 as const,
+      body: { error: { code: "FORBIDDEN", message: "Ticket ownership required" } },
+    };
+  }
+  if (result.kind === "inactive") {
+    return {
+      status: 409 as const,
+      body: { error: { code: "SOLUTION_NOT_ALLOWED", message: "Ticket is not active" } },
+    };
+  }
+  return null;
+}
 
 const setSolutionRoute = createRoute({
   method: "post",
@@ -45,9 +64,9 @@ const clearSolutionRoute = createRoute({
   },
 });
 
-app.openapi(setSolutionRoute, async (c) => {
+ticketSolutionRouter.openapi(setSolutionRoute, async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.uuid().safeParse(ticketId).success) {
+  if (!isValidUuid(ticketId)) {
     return c.json(invalidTicketIdError, 400);
   }
   const parsed = solutionSchema.safeParse(await c.req.json().catch(() => undefined));
@@ -64,17 +83,9 @@ app.openapi(setSolutionRoute, async (c) => {
     commentId: parsed.data.commentId,
     authorId: session.user.id,
   });
-  if (result.kind === "not-found") {
-    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
-  }
-  if (result.kind === "forbidden") {
-    return c.json({ error: { code: "FORBIDDEN", message: "Ticket ownership required" } }, 403);
-  }
-  if (result.kind === "inactive") {
-    return c.json(
-      { error: { code: "SOLUTION_NOT_ALLOWED", message: "Ticket is not active" } },
-      409,
-    );
+  const commonError = handleSolutionCommonError(result);
+  if (commonError) {
+    return c.json(commonError.body, commonError.status);
   }
   if (result.kind === "comment-not-found") {
     return c.json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment was not found" } }, 404);
@@ -89,25 +100,17 @@ app.openapi(setSolutionRoute, async (c) => {
   return c.json({ ticket: result.ticket });
 });
 
-app.openapi(clearSolutionRoute, async (c) => {
+ticketSolutionRouter.openapi(clearSolutionRoute, async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.uuid().safeParse(ticketId).success) {
+  if (!isValidUuid(ticketId)) {
     return c.json(invalidTicketIdError, 400);
   }
   const session = c.get("forumSession");
   const result = await clearSolution({ ticketId, authorId: session.user.id });
 
-  if (result.kind === "not-found") {
-    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
-  }
-  if (result.kind === "forbidden") {
-    return c.json({ error: { code: "FORBIDDEN", message: "Ticket ownership required" } }, 403);
-  }
-  if (result.kind === "inactive") {
-    return c.json(
-      { error: { code: "SOLUTION_NOT_ALLOWED", message: "Ticket is not active" } },
-      409,
-    );
+  const commonError = handleSolutionCommonError(result);
+  if (commonError) {
+    return c.json(commonError.body, commonError.status);
   }
   if (result.kind === "failed") {
     return c.json(
@@ -117,3 +120,5 @@ app.openapi(clearSolutionRoute, async (c) => {
   }
   return c.json({ ticket: result.ticket });
 });
+
+export default ticketSolutionRouter;

@@ -17,10 +17,7 @@ export function NotFoundPage() {
         y: (Math.random() - 0.5) * 3,
       });
       // Random subtle CRT flicker
-      if (Math.random() > 0.88) {
-        setFlicker(true);
-        setTimeout(() => setFlicker(false), 60 + Math.random() * 80);
-      }
+      setFlicker((prev) => (prev ? false : Math.random() > 0.88));
     }, 90);
 
     return () => clearInterval(jitterInterval);

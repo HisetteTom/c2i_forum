@@ -62,3 +62,6 @@ docs/
 .scratch/
 .agents/
 CONTEXT.md
+.desloppify/
+skills-lock.json
+.gstack/

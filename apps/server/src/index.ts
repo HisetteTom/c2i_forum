@@ -1,22 +1,7 @@
 import app from "./server/app";
 import { db, pool } from "@c2i_forum/db";
 import { sql } from "drizzle-orm";
-import "./server/routes/images";
-import "./server/routes/system";
-import "./server/routes/notifications";
-import { closeAllNotificationStreams } from "./server/notification-streams";
-import "./server/routes/categories";
-import "./server/routes/reports";
-import "./server/routes/moderation";
-import "./server/routes/report-resolution";
-import "./server/routes/tickets/create";
-import "./server/routes/tickets/comments-create";
-import "./server/routes/tickets/comments-mutations";
-import "./server/routes/tickets/status";
-import "./server/routes/tickets/triage";
-import "./server/routes/tickets/solution";
-import "./server/routes/tickets/read";
-
+import { closeAllNotificationStreams } from "./server/notification-service";
 import { createRoute, z } from "@hono/zod-openapi";
 import { env } from "@c2i_forum/env/server";
 import { metricsRegistry } from "./server/metrics";
@@ -113,20 +98,21 @@ app.openapi(metricsRoute, async (c) => {
   });
 });
 
-// Warm up database connection pool asynchronously on server startup
-void db
-  .execute(sql`SELECT 1`)
-  .then(() => {
-    lastDbCheckTime = Date.now();
-    lastDbCheckSuccess = true;
-  })
-  .catch((err) => {
-    console.error("Database pool warmup failed:", err);
-  });
-
 let lastDbCheckTime = 0;
 let lastDbCheckSuccess = true;
 const DB_CACHE_TTL_MS = 5000;
+
+async function initializeDatabasePool() {
+  try {
+    await db.execute(sql`SELECT 1`);
+    lastDbCheckTime = Date.now();
+    lastDbCheckSuccess = true;
+  } catch {
+    lastDbCheckSuccess = false;
+  }
+}
+
+initializeDatabasePool();
 
 app.openapi(readyRoute, async (c) => {
   if (isShuttingDown) {

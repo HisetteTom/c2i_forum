@@ -1,20 +1,26 @@
 import { db } from "@c2i_forum/db";
+import { category } from "@c2i_forum/db/schema/category";
 import { comment } from "@c2i_forum/db/schema/comment";
 import { moderationAudit } from "@c2i_forum/db/schema/moderation-audit";
-import { notification } from "@c2i_forum/db/schema/notification";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { ticketStatusHistory } from "@c2i_forum/db/schema/ticket-status-history";
 import { user } from "@c2i_forum/db/schema/auth";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import {
   attachImagesToComment,
+  attachImagesToTicket,
   validateOwnedImageReferences,
   parseContentImageReferences,
   replaceCommentImages,
   validateCommentImageReferences,
 } from "./image-service";
 import { allowedStatusTransitions, shouldHoldContent } from "./schemas";
-import { notificationBus } from "./notification-bus";
+import {
+  dispatchNotification,
+  emitNotification,
+  type NotificationPayload,
+} from "./notification-service";
+import { isStaffRole } from "./session";
 import type { TicketStatus } from "@c2i_forum/db/schema/ticket";
 
 type DiscussionTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -23,6 +29,136 @@ async function lockTicket(tx: DiscussionTransaction, ticketId: string) {
   await tx.execute(
     sql`SELECT ${ticket.id} FROM ${ticket} WHERE ${ticket.id} = ${ticketId} FOR UPDATE`,
   );
+}
+
+async function extractContentImages(
+  body: string,
+  entityType: "Ticket" | "Comment",
+  authorId: string,
+) {
+  const parsed = parseContentImageReferences(body, entityType);
+  if (parsed.kind !== "valid") return parsed;
+  const error = await validateOwnedImageReferences(parsed.ids, authorId);
+  return error ? { kind: "invalid" as const, message: error } : parsed;
+}
+
+export type CreateTicketInput = {
+  authorId: string;
+  categorySlug: string;
+  title: string;
+  body: string;
+};
+
+export async function createTicket(input: CreateTicketInput) {
+  const selectedCategory = await db.query.category.findFirst({
+    where: eq(category.slug, input.categorySlug),
+  });
+  if (!selectedCategory) return { kind: "category-not-found" as const };
+  if (!selectedCategory.isActive) return { kind: "category-inactive" as const };
+
+  const duplicate = await db.query.ticket.findFirst({
+    where: and(
+      eq(ticket.authorId, input.authorId),
+      eq(ticket.categoryId, selectedCategory.id),
+      eq(ticket.title, input.title),
+      eq(ticket.body, input.body),
+      gt(ticket.createdAt, new Date(Date.now() - 10 * 60 * 1000)),
+    ),
+  });
+  if (duplicate) return { kind: "duplicate" as const };
+
+  const images = await extractContentImages(input.body, "Ticket", input.authorId);
+  if (images.kind === "invalid")
+    return { kind: "invalid-image-reference" as const, message: images.message };
+  if (images.kind === "limit-exceeded")
+    return { kind: "image-limit-exceeded" as const, message: images.message };
+
+  const isHeld = shouldHoldContent(`${input.title}\n${input.body}`);
+
+  return db.transaction(async (tx) => {
+    const [activeCategory] = await tx
+      .update(category)
+      .set({ isActive: true })
+      .where(and(eq(category.id, selectedCategory.id), eq(category.isActive, true)))
+      .returning({ id: category.id });
+    if (!activeCategory) return { kind: "category-inactive" as const };
+
+    const [created] = await tx
+      .insert(ticket)
+      .values({
+        title: input.title,
+        body: input.body,
+        authorId: input.authorId,
+        categoryId: activeCategory.id,
+        moderationStatus: isHeld ? "PENDING" : "APPROVED",
+        moderationMessage: isHeld ? "Content is pending moderation review." : null,
+      })
+      .returning();
+    if (!created) return { kind: "failed" as const };
+
+    await attachImagesToTicket(tx, {
+      ids: images.ids,
+      ticketId: created.id,
+      uploaderId: input.authorId,
+      isVisible: !isHeld,
+    });
+
+    if (isHeld) {
+      await tx.insert(moderationAudit).values({
+        targetType: "TICKET",
+        targetId: created.id,
+        action: "HELD",
+        source: "HELD",
+        actorId: input.authorId,
+        reason: "Automated policy review",
+      });
+    }
+
+    return { kind: "created" as const, ticket: created, category: selectedCategory };
+  });
+}
+
+export type ClaimTicketInput = {
+  ticketId: string;
+  actorId: string;
+  actorRole: string;
+};
+
+export async function claimTicket(input: ClaimTicketInput) {
+  if (!isStaffRole(input.actorRole)) return { kind: "forbidden" as const };
+  let pendingNotification: NotificationPayload | null = null;
+  const result = await db.transaction(async (tx) => {
+    await lockTicket(tx, input.ticketId);
+    const [current] = await tx
+      .select({ assigneeId: ticket.assigneeId, authorId: ticket.authorId })
+      .from(ticket)
+      .where(and(eq(ticket.id, input.ticketId), eq(ticket.isVisible, true)))
+      .limit(1);
+    if (!current) return { kind: "not-found" as const };
+    if (current.assigneeId && current.assigneeId !== input.actorId) {
+      return { kind: "assigned" as const };
+    }
+    const nextAssigneeId = current.assigneeId ? null : input.actorId;
+    await tx
+      .update(ticket)
+      .set({ assigneeId: nextAssigneeId })
+      .where(eq(ticket.id, input.ticketId));
+    if (!current.assigneeId && current.authorId !== input.actorId) {
+      pendingNotification = await dispatchNotification({
+        recipientId: current.authorId,
+        ticketId: input.ticketId,
+        type: "TICKET_ASSIGNED",
+        message: "A technician claimed your ticket.",
+        tx,
+      });
+    }
+    return { kind: "updated" as const, ticketId: input.ticketId, assigneeId: nextAssigneeId };
+  });
+
+  if (result.kind === "updated" && pendingNotification) {
+    emitNotification(pendingNotification);
+  }
+  return result;
 }
 
 export type CreateCommentInput = {
@@ -43,25 +179,16 @@ export async function createComment(input: CreateCommentInput) {
   });
   if (duplicate) return { kind: "duplicate" as const };
 
-  const imageReferences = parseContentImageReferences(input.body, "Comment");
-  if (imageReferences.kind === "invalid") {
-    return { kind: "invalid-image-reference" as const, message: imageReferences.message };
-  }
-  if (imageReferences.kind === "limit-exceeded") {
-    return { kind: "image-limit-exceeded" as const, message: imageReferences.message };
-  }
+  const images = await extractContentImages(input.body, "Comment", input.authorId);
+  if (images.kind === "invalid")
+    return { kind: "invalid-image-reference" as const, message: images.message };
+  if (images.kind === "limit-exceeded")
+    return { kind: "image-limit-exceeded" as const, message: images.message };
 
   const isHeld = shouldHoldContent(input.body);
-  const imageReferenceError = await validateOwnedImageReferences(
-    imageReferences.ids,
-    input.authorId,
-  );
-  if (imageReferenceError) {
-    return { kind: "invalid-image-reference" as const, message: imageReferenceError };
-  }
-
   const isStaff = input.authorRole === "ADMIN" || input.authorRole === "TECHNICIAN";
-  return db.transaction(async (tx) => {
+  let pendingNotification: NotificationPayload | null = null;
+  const result = await db.transaction(async (tx) => {
     await lockTicket(tx, input.ticketId);
     const [current] = await tx
       .select({
@@ -95,7 +222,7 @@ export async function createComment(input: CreateCommentInput) {
     if (!created) return { kind: "failed" as const };
 
     await attachImagesToComment(tx, {
-      ids: imageReferences.ids,
+      ids: images.ids,
       commentId: created.id,
       uploaderId: input.authorId,
       isVisible: !isHeld,
@@ -119,18 +246,13 @@ export async function createComment(input: CreateCommentInput) {
       .set({ status: nextStatus, updatedAt: now })
       .where(eq(ticket.id, input.ticketId));
     if (current.authorId !== input.authorId && !isHeld) {
-      const [inserted] = await tx
-        .insert(notification)
-        .values({
-          recipientId: current.authorId,
-          ticketId: input.ticketId,
-          type: "TICKET_COMMENTED",
-          message: "A new comment was added to your ticket.",
-        })
-        .returning();
-      if (inserted) {
-        notificationBus.emitNotification(inserted);
-      }
+      pendingNotification = await dispatchNotification({
+        recipientId: current.authorId,
+        ticketId: input.ticketId,
+        type: "TICKET_COMMENTED",
+        message: "A new comment was added to your ticket.",
+        tx,
+      });
     }
     if (nextStatus !== current.status) {
       await tx.insert(ticketStatusHistory).values({
@@ -142,6 +264,11 @@ export async function createComment(input: CreateCommentInput) {
     }
     return { kind: "created" as const, comment: created, status: nextStatus };
   });
+
+  if (result.kind === "created" && pendingNotification) {
+    emitNotification(pendingNotification);
+  }
+  return result;
 }
 
 export async function updateComment(input: {
@@ -315,7 +442,8 @@ export async function changeTicketStatus(input: {
   actorId: string;
   actorRole?: string;
 }) {
-  return db.transaction(async (tx) => {
+  let pendingNotification: NotificationPayload | null = null;
+  const result = await db.transaction(async (tx) => {
     await lockTicket(tx, input.ticketId);
     const [current] = await tx
       .select({
@@ -351,21 +479,21 @@ export async function changeTicketStatus(input: {
       changedById: input.actorId,
     });
     if (current.authorId !== input.actorId) {
-      const [inserted] = await tx
-        .insert(notification)
-        .values({
-          recipientId: current.authorId,
-          ticketId: input.ticketId,
-          type: "TICKET_STATUS_CHANGED",
-          message: `Your ticket status changed to ${input.status}.`,
-        })
-        .returning();
-      if (inserted) {
-        notificationBus.emitNotification(inserted);
-      }
+      pendingNotification = await dispatchNotification({
+        recipientId: current.authorId,
+        ticketId: input.ticketId,
+        type: "TICKET_STATUS_CHANGED",
+        message: `Your ticket status changed to ${input.status}.`,
+        tx,
+      });
     }
     return { kind: "updated" as const, ticket: updated };
   });
+
+  if (result.kind === "updated" && pendingNotification) {
+    emitNotification(pendingNotification);
+  }
+  return result;
 }
 
 export async function getTicketStatusHistory(ticketId: string) {

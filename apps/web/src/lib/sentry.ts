@@ -33,7 +33,7 @@ export function initSentry(router?: TanStackRouterInstance): boolean {
 
   Sentry.init({
     dsn: env.VITE_SENTRY_DSN,
-    tunnel: "/api/sentry-tunnel",
+    tunnel: new URL("/api/sentry-tunnel", env.VITE_SERVER_URL).toString(),
     release: "c2i_forum@1.0.0",
     environment: import.meta.env.MODE || "development",
     sendDefaultPii: true,

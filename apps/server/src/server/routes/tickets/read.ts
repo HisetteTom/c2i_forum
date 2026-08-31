@@ -1,11 +1,11 @@
-import app from "../../app";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../../session";
 import { db } from "@c2i_forum/db";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { category } from "@c2i_forum/db/schema/category";
 import { user } from "@c2i_forum/db/schema/auth";
 import { and, count, desc, eq, lt, ne, or, sql } from "drizzle-orm";
 import { ticketListQuerySchema } from "../../schemas";
-import { z } from "zod";
 import {
   decodeTicketCursor,
   decodeCommentCursor,
@@ -15,7 +15,7 @@ import {
   ticketSelection,
 } from "../../serializers";
 
-import { createRoute } from "@hono/zod-openapi";
+export const ticketReadRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const getTicketsRoute = createRoute({
   method: "get",
@@ -55,7 +55,7 @@ const getTicketByIdRoute = createRoute({
   },
 });
 
-app.openapi(getTicketsRoute, async (c) => {
+ticketReadRouter.openapi(getTicketsRoute, async (c) => {
   const parsed = ticketListQuerySchema.safeParse({
     status: c.req.query("status") || undefined,
     category: c.req.query("category") || undefined,
@@ -171,7 +171,7 @@ app.openapi(getTicketsRoute, async (c) => {
   });
 });
 
-app.openapi(getTicketByIdRoute, async (c) => {
+ticketReadRouter.openapi(getTicketByIdRoute, async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
     return c.json(
@@ -215,3 +215,5 @@ app.openapi(getTicketByIdRoute, async (c) => {
     }),
   });
 });
+
+export default ticketReadRouter;

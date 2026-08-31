@@ -1,12 +1,16 @@
-import app from "../../app";
-import { z } from "zod";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../../session";
 import { deleteComment, updateComment } from "../../ticket-discussion-service";
 import { commentUpdateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
+import {
+  handleImageResultError,
+  invalidCommentIdError,
+  isImageResultError,
+  isValidUuid,
+} from "./helpers";
 
-const invalidCommentIdError = {
-  error: { code: "INVALID_COMMENT_ID", message: "Comment identifier is invalid" },
-};
+export const commentsMutationsRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 function serializeOwnComment(
   comment: Parameters<typeof serializeComment>[0]["comment"],
@@ -14,8 +18,6 @@ function serializeOwnComment(
 ) {
   return { comment: serializeComment({ comment, author, isAuthor: true }) };
 }
-
-import { createRoute } from "@hono/zod-openapi";
 
 const updateCommentRoute = createRoute({
   method: "patch",
@@ -53,10 +55,10 @@ const deleteCommentRoute = createRoute({
   },
 });
 
-app.openapi(updateCommentRoute, async (c) => {
+commentsMutationsRouter.openapi(updateCommentRoute, async (c) => {
   const ticketId = c.req.param("id");
   const commentId = c.req.param("commentId");
-  if (!z.uuid().safeParse(ticketId).success || !z.uuid().safeParse(commentId).success) {
+  if (!isValidUuid(ticketId) || !isValidUuid(commentId)) {
     return c.json(invalidCommentIdError, 400);
   }
 
@@ -73,11 +75,9 @@ app.openapi(updateCommentRoute, async (c) => {
     body: parsed.data.body,
   });
 
-  if (result.kind === "invalid-image-reference") {
-    return c.json({ error: { code: "INVALID_IMAGE_REFERENCE", message: result.message } }, 400);
-  }
-  if (result.kind === "image-limit-exceeded") {
-    return c.json({ error: { code: "IMAGE_LIMIT_EXCEEDED", message: result.message } }, 400);
+  if (isImageResultError(result)) {
+    const imageError = handleImageResultError(result);
+    return c.json(imageError.body, imageError.status);
   }
   if (result.kind === "not-found") {
     return c.json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment was not found" } }, 404);
@@ -113,7 +113,7 @@ app.openapi(updateCommentRoute, async (c) => {
   return c.json(serializeOwnComment(result.comment, session.user));
 });
 
-app.openapi(deleteCommentRoute, async (c) => {
+commentsMutationsRouter.openapi(deleteCommentRoute, async (c) => {
   const ticketId = c.req.param("id");
   const commentId = c.req.param("commentId");
   if (!z.uuid().safeParse(ticketId).success || !z.uuid().safeParse(commentId).success) {
@@ -160,3 +160,5 @@ app.openapi(deleteCommentRoute, async (c) => {
 
   return c.json(serializeOwnComment(result.comment, session.user));
 });
+
+export default commentsMutationsRouter;

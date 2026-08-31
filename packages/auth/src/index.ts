@@ -6,7 +6,11 @@ import { env } from "@c2i_forum/env/server";
 import { APIError, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
-import { isJuniaEmail } from "./policy";
+import { z } from "zod";
+
+import { isAdminRole, isJuniaEmail, isStaffRole } from "./policy";
+
+export { isAdminRole, isJuniaEmail, isStaffRole };
 
 const invalidCredentialsMessage = "Invalid email or password";
 export interface AuthSession {
@@ -20,8 +24,6 @@ export interface AuthSession {
     expiresAt: Date;
   };
 }
-
-import { z } from "zod";
 
 const signInEmailSchema = z.object({
   email: z.string().optional(),

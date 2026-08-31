@@ -186,17 +186,25 @@ async function main() {
 
   console.log(
     "\x1b[33m%s\x1b[0m",
-    `[Compose] Starting ${engineName} services (postgres 18, rustfs)...`,
+    `[Compose] Starting ${engineName} services (postgres 18, rustfs, prometheus, grafana)...`,
   );
-  await runCommand(composeCmd.command, [...composeCmd.args, "up", "postgres", "rustfs", "-d"]);
+  await runCommand(composeCmd.command, [
+    ...composeCmd.args,
+    "up",
+    "postgres",
+    "rustfs",
+    "prometheus",
+    "grafana",
+    "-d",
+  ]);
 
   await waitForPostgres();
   await waitForRustfs();
 
-  console.log("\x1b[33m%s\x1b[0m", "[Migrations] Applying database migrations via Drizzle...");
-  await runCommand("bun", ["run", "db:migrate"], { DATABASE_URL: dbUrl });
+  console.log("\x1b[33m%s\x1b[0m", "[Database] Syncing schema directly via Drizzle Push...");
+  await runCommand("bun", ["run", "db:push", "--force"], { DATABASE_URL: dbUrl });
 
-  console.log("\x1b[33m%s\x1b[0m", "[Seed] Seeding database with initial categories and data...");
+  console.log("\x1b[33m%s\x1b[0m", "[Seed] Seeding database with fresh dev dataset...");
   await runCommand("bun", ["run", "db:seed"], { DATABASE_URL: dbUrl });
 
   console.log("\x1b[32m%s\x1b[0m", "========================================");

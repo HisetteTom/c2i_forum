@@ -130,7 +130,7 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("admin.searchPlaceholder")}
-            className="w-full border-none bg-transparent font-mono text-xs text-foreground outline-none placeholder:text-muted-foreground/70"
+            className="w-full border-none bg-transparent font-mono text-base sm:text-xs text-foreground outline-none placeholder:text-muted-foreground/70"
           />
           <HudSearch className="size-3.5 text-muted-foreground/80" />
         </div>

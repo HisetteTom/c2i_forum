@@ -20,7 +20,7 @@ function DataControllerSection({ isFr }: { isFr: boolean }) {
       <h2 className="text-sm font-bold text-primary flex items-center gap-2">
         <span>{isFr ? "01_RESPONSABLE_DE_TRAITEMENT" : "01_DATA_CONTROLLER_IDENTITY"}</span>
       </h2>
-      <div className="text-xs font-sans text-foreground space-y-2">
+      <div className="text-xs text-foreground space-y-2">
         <p>
           {isFr
             ? "Le responsable du traitement des données est l'équipe C2I."
@@ -60,12 +60,12 @@ function CollectedDataSection({ isFr }: { isFr: boolean }) {
           {isFr ? "02_DONNEES_COLLECTEES_&_BASE_LEGALE" : "02_COLLECTED_DATA_&_LEGAL_BASIS"}
         </span>
       </h2>
-      <p className="text-xs font-sans text-foreground">
+      <p className="text-xs text-foreground">
         {isFr
           ? "Dans le cadre du fonctionnement du forum, les données suivantes sont collectées pour assurer la gestion de vos demandes (Art. 6 § 1 f du RGPD) :"
           : "To run the forum, the following data is collected to manage your requests (Art. 6 § 1(f) GDPR):"}
       </p>
-      <ul className="list-disc list-inside space-y-1.5 font-sans text-xs text-foreground/90 pl-1">
+      <ul className="list-disc list-inside space-y-1.5 text-xs text-foreground/90 pl-1">
         <li>
           <strong className="text-foreground">
             {isFr ? "Données d'identité : " : "Identity data: "}
@@ -103,7 +103,7 @@ function CookiesMatrixSection({ isFr }: { isFr: boolean }) {
           {isFr ? "03_MATRICE_DES_COOKIES_&_STOCKAGE_LOCAL" : "03_COOKIES_&_LOCAL_STORAGE_MATRIX"}
         </span>
       </h2>
-      <p className="text-xs font-sans text-foreground">
+      <p className="text-xs text-foreground">
         {isFr
           ? "Conformément aux directives de la CNIL et à la directive ePrivacy, ce site utilise exclusivement des traceurs et clés de stockage local strictement nécessaires au fonctionnement du service. Aucun cookie tiers à visée publicitaire ou de profilage n'est utilisé."
           : "In compliance with CNIL guidelines and the ePrivacy Directive, this platform uses strictly necessary cookies and browser local storage keys essential for operating the service. No third-party advertising or profiling cookies are used."}
@@ -163,7 +163,7 @@ function InfrastructureSection({ isFr }: { isFr: boolean }) {
           {isFr ? "04_SOUS_TRAITANTS_&_INFRASTRUCTURE" : "04_SUB_PROCESSORS_&_INFRASTRUCTURE"}
         </span>
       </h2>
-      <p className="text-xs font-sans text-foreground">
+      <p className="text-xs text-foreground">
         {isFr
           ? "Vos données sont hébergées en Union Européenne via les services suivants :"
           : "Your data is hosted in the European Union using the following services:"}
@@ -195,7 +195,7 @@ function DataRetentionSection({ isFr }: { isFr: boolean }) {
       <h2 className="text-sm font-bold text-primary">
         <span>{isFr ? "05_DUREE_DE_CONSERVATION_DES_DONNEES" : "05_DATA_RETENTION_TIMELINE"}</span>
       </h2>
-      <ul className="list-disc list-inside space-y-1.5 font-sans text-xs text-foreground/90 pl-1">
+      <ul className="list-disc list-inside space-y-1.5 text-xs text-foreground/90 pl-1">
         <li>
           <strong className="text-foreground">
             {isFr ? "Comptes utilisateurs : " : "User accounts: "}
@@ -235,7 +235,7 @@ function RightsSection({ isFr }: { isFr: boolean }) {
             : "06_GDPR_RIGHTS_&_CNIL_COMPLAINT_PATH"}
         </span>
       </h2>
-      <p className="text-xs font-sans text-foreground">
+      <p className="text-xs text-foreground">
         {isFr
           ? "Conformément aux articles 15 à 21 du RGPD, vous disposez des droits suivants concernant vos données personnelles :"
           : "In accordance with Articles 15 through 21 of the GDPR, you hold the following rights regarding your personal data:"}
@@ -268,7 +268,7 @@ function RightsSection({ isFr }: { isFr: boolean }) {
         </div>
       </div>
 
-      <div className="text-xs font-sans text-foreground pt-2 space-y-2 border-t border-border/40">
+      <div className="text-xs text-foreground pt-2 space-y-2 border-t border-border/40">
         <p>
           {isFr
             ? "Pour exercer vos droits ou pour toute question concernant le traitement de vos données, vous pouvez vous adresser à l'équipe C2I sur Instagram (@c2i.junia) ou directement en salle A817."
@@ -308,7 +308,7 @@ export function LegalNotice({ onBack }: { onBack: () => void }) {
       </div>
 
       {/* Main Content */}
-      <div className="p-4 sm:p-6 space-y-6 max-w-4xl mx-auto w-full font-sans text-xs text-foreground leading-relaxed">
+      <div className="p-4 sm:p-6 space-y-6 max-w-4xl mx-auto w-full text-xs text-foreground leading-relaxed">
         <DataControllerSection isFr={isFr} />
         <CollectedDataSection isFr={isFr} />
         <CookiesMatrixSection isFr={isFr} />

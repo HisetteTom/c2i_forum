@@ -113,7 +113,7 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
           <DropdownMenu>
             <DropdownMenuTrigger
               className={cn(
-                "group relative inline-flex items-center justify-between gap-2 h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
+                "group relative inline-flex items-center justify-between gap-2 min-h-[40px] sm:min-h-9 h-10 sm:h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
                 activeCategory
                   ? "bg-primary/15 border-primary text-primary"
                   : "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",
@@ -220,7 +220,7 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
           <DropdownMenu>
             <DropdownMenuTrigger
               className={cn(
-                "group relative inline-flex items-center justify-between gap-2 h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
+                "group relative inline-flex items-center justify-between gap-2 min-h-[40px] sm:min-h-9 h-10 sm:h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
                 statusFilter !== "ALL"
                   ? "bg-primary/15 border-primary text-primary"
                   : "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",

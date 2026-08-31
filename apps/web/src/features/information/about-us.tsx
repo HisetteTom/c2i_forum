@@ -36,7 +36,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
               <HudTerminal className="size-4" />
               <span>{isFr ? "Plateforme C2I Support Forum" : "C2I Support Forum Platform"}</span>
             </h2>
-            <p className="text-xs leading-relaxed text-foreground font-sans max-w-2xl mx-auto">
+            <p className="text-xs leading-relaxed text-foreground max-w-2xl mx-auto">
               {isFr
                 ? "Bienvenue sur la plateforme de support informatique C2I de JUNIA. Notre équipe d'étudiants et de techniciens est dédiée à vous accompagner dans la résolution de vos problèmes réseau, matériels, logiciels et d'accès aux services informatiques du campus."
                 : "Welcome to the JUNIA C2I IT Support Platform. Our team of students and technicians is dedicated to assisting you with networking, hardware, software, and campus digital account access issues."}
@@ -55,7 +55,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
                   <HudMessage className="size-4" />
                   <span>DISCORD</span>
                 </div>
-                <p className="text-xs text-foreground font-sans">
+                <p className="text-xs text-foreground">
                   {isFr ? "Rejoignez notre serveur communautaire :" : "Join our community server:"}
                 </p>
                 <a
@@ -74,7 +74,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
                   <HudUser className="size-4" />
                   <span>INSTAGRAM</span>
                 </div>
-                <p className="text-xs text-foreground font-sans">
+                <p className="text-xs text-foreground">
                   {isFr
                     ? "Suivez nos actualités & annonces :"
                     : "Follow our updates & announcements:"}
@@ -95,7 +95,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
                   <HudTerminal className="size-4" />
                   <span>{isFr ? "PERMANENCE PHYSIQUE" : "PHYSICAL LOCATION"}</span>
                 </div>
-                <p className="text-xs text-foreground font-sans">
+                <p className="text-xs text-foreground">
                   {isFr ? "Venez nous rencontrer sur le campus :" : "Visit our office on campus:"}
                 </p>
                 <div className="text-xs font-bold text-foreground">

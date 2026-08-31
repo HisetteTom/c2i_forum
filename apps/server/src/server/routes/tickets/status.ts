@@ -1,13 +1,11 @@
-import app from "../../app";
-import { z } from "zod";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../../session";
+import { isStaffRole } from "../../session";
 import { changeTicketStatus, getTicketStatusHistory } from "../../ticket-discussion-service";
 import { statusChangeSchema } from "../../schemas";
+import { invalidTicketIdError, isValidUuid } from "./helpers";
 
-const invalidTicketIdError = {
-  error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" },
-};
-
-import { createRoute } from "@hono/zod-openapi";
+export const ticketStatusRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const changeTicketStatusRoute = createRoute({
   method: "post",
@@ -43,13 +41,13 @@ const getStatusHistoryRoute = createRoute({
   },
 });
 
-app.openapi(changeTicketStatusRoute, async (c) => {
+ticketStatusRouter.openapi(changeTicketStatusRoute, async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.uuid().safeParse(ticketId).success) {
+  if (!isValidUuid(ticketId)) {
     return c.json(invalidTicketIdError, 400);
   }
   const session = c.get("forumSession");
-  if (session.user.role !== "ADMIN" && session.user.role !== "TECHNICIAN") {
+  if (!isStaffRole(session.user.role)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Staff access required" } }, 403);
   }
 
@@ -89,13 +87,13 @@ app.openapi(changeTicketStatusRoute, async (c) => {
   return c.json({ ticket: result.ticket });
 });
 
-app.openapi(getStatusHistoryRoute, async (c) => {
+ticketStatusRouter.openapi(getStatusHistoryRoute, async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.uuid().safeParse(ticketId).success) {
+  if (!isValidUuid(ticketId)) {
     return c.json(invalidTicketIdError, 400);
   }
   const session = c.get("forumSession");
-  if (session.user.role !== "ADMIN" && session.user.role !== "TECHNICIAN") {
+  if (!isStaffRole(session.user.role)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Staff access required" } }, 403);
   }
 
@@ -105,3 +103,5 @@ app.openapi(getStatusHistoryRoute, async (c) => {
   }
   return c.json({ history: result.history });
 });
+
+export default ticketStatusRouter;

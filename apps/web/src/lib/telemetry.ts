@@ -70,7 +70,7 @@ async function ping() {
   emit();
 }
 
-function subscribe(listener: () => void) {
+export function subscribeTelemetry(listener: () => void) {
   listeners.add(listener);
   let timer: ReturnType<typeof setInterval> | null = null;
   if (listeners.size === 1) {
@@ -83,10 +83,10 @@ function subscribe(listener: () => void) {
   };
 }
 
+export function getTelemetrySnapshot(): TelemetryState {
+  return state;
+}
+
 export function useTelemetry(): TelemetryState {
-  return useSyncExternalStore(
-    subscribe,
-    () => state,
-    () => state,
-  );
+  return useSyncExternalStore(subscribeTelemetry, getTelemetrySnapshot, getTelemetrySnapshot);
 }

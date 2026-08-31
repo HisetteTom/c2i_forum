@@ -36,41 +36,45 @@ export function TicketDetailHeader({
   return (
     <div className="p-2 sm:p-4 border-b border-border bg-card/10 flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2">{onBack && <HudBackButton onClick={onBack} />}</div>
-      <div className="flex flex-wrap items-center justify-end gap-1.5 font-mono text-[10px]">
+      <div className="flex flex-wrap items-center justify-end gap-2 font-mono text-[10px]">
         <StatusBadge status={selectedTicket.status} label={t(`status.${selectedTicket.status}`)} />
         {isStaff && (
-          <>
-            <select
-              aria-label={t("detail.status")}
-              value=""
-              onChange={(event) => {
-                // SAFETY: Options are rendered from availableStatusTransitions, ensuring valid Ticket["status"].
-                const nextStatus = event.target.value as Ticket["status"];
-                void onChangeStatus(nextStatus);
-              }}
-              className="border border-border/60 bg-black/40 px-1.5 py-1 text-[9px] text-foreground cursor-pointer hover:border-primary/50 rounded-xs"
-            >
-              <option value="" disabled>
-                {t("detail.transition")}
-              </option>
-              {availableStatusTransitions[selectedTicket.status].map((status) => (
-                <option key={status} value={status}>
-                  {t(`status.${status}`)}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {/* Technician Workflow Toolstrip */}
+            <div className="flex items-center rounded-xs border border-border/60 bg-black/40 p-0.5 gap-1">
+              <select
+                aria-label={t("detail.status")}
+                value=""
+                onChange={(event) => {
+                  // SAFETY: Options are rendered from availableStatusTransitions, ensuring valid Ticket["status"].
+                  const nextStatus = event.target.value as Ticket["status"];
+                  void onChangeStatus(nextStatus);
+                }}
+                className="bg-transparent px-2 py-1 text-[10px] text-foreground cursor-pointer outline-none hover:text-primary transition-colors"
+              >
+                <option value="" disabled className="bg-card text-foreground">
+                  {t("detail.transition")}
                 </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() => void onToggleClaim()}
-              className="border border-primary/50 bg-primary/10 px-2 py-1 text-[9px] font-bold text-primary transition-[background-color,transform] duration-150 hover:bg-primary/20 active:scale-[0.96] rounded-xs"
-            >
-              {isClaimedByViewer ? "RELEASE" : "CLAIM"}
-            </button>
+                {availableStatusTransitions[selectedTicket.status].map((status) => (
+                  <option key={status} value={status} className="bg-card text-foreground">
+                    {t(`status.${status}`)}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => void onToggleClaim()}
+                className="border border-primary/50 bg-primary/10 px-2 py-1 text-[10px] font-bold text-primary transition-[background-color,transform] duration-150 hover:bg-primary/20 active:scale-[0.96] rounded-xs cursor-pointer"
+              >
+                {isClaimedByViewer ? "RELEASE" : "CLAIM"}
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={onToggleMetadata}
               className={cn(
-                "px-2 py-1 border font-mono text-[9px] rounded-xs transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:scale-[0.96] cursor-pointer",
+                "px-2.5 py-1.5 border font-mono text-[10px] rounded-xs transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:scale-[0.96] cursor-pointer",
                 showMetadata
                   ? "border-primary bg-primary/20 text-primary font-bold shadow-[0_0_10px_rgba(245,169,127,0.15)]"
                   : "border-border/60 bg-black/40 text-muted-foreground hover:text-foreground hover:border-primary/50",
@@ -78,7 +82,7 @@ export function TicketDetailHeader({
             >
               META {showMetadata ? "▲" : "▼"}
             </button>
-          </>
+          </div>
         )}
       </div>
     </div>

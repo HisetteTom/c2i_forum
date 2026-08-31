@@ -48,6 +48,8 @@ export const report = pgTable(
       "report_single_target_check",
       sql`(${table.ticketId} IS NOT NULL AND ${table.commentId} IS NULL) OR (${table.ticketId} IS NULL AND ${table.commentId} IS NOT NULL)`,
     ),
+    index("report_reporter_idx").on(table.reporterId),
+    index("report_resolved_by_idx").on(table.resolvedById),
     index("report_status_created_idx").on(table.status, table.createdAt, table.id),
     index("report_ticket_idx").on(table.ticketId, table.createdAt),
     index("report_comment_idx").on(table.commentId, table.createdAt),

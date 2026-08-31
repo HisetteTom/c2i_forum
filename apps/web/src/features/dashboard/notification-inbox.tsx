@@ -233,7 +233,9 @@ export function NotificationInbox({
 
                     <div className="flex items-center gap-2 pt-1 text-[10px] text-muted-foreground/70">
                       <HudClock className="size-3" />
-                      <time>{new Date(item.createdAt).toLocaleString()}</time>
+                      <time className="tabular-nums">
+                        {new Date(item.createdAt).toLocaleString()}
+                      </time>
                     </div>
                   </button>
 

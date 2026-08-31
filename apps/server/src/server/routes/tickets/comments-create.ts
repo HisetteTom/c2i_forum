@@ -1,10 +1,16 @@
-import app from "../../app";
-import { z } from "zod";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import type { AppVariables } from "../../session";
 import { createComment } from "../../ticket-discussion-service";
 import { commentCreateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
+import {
+  handleImageResultError,
+  invalidTicketIdError,
+  isImageResultError,
+  isValidUuid,
+} from "./helpers";
 
-import { createRoute } from "@hono/zod-openapi";
+export const commentsCreateRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
 const createCommentRoute = createRoute({
   method: "post",
@@ -23,13 +29,10 @@ const createCommentRoute = createRoute({
   },
 });
 
-app.openapi(createCommentRoute, async (c) => {
+commentsCreateRouter.openapi(createCommentRoute, async (c) => {
   const ticketId = c.req.param("id");
-  if (!z.uuid().safeParse(ticketId).success) {
-    return c.json(
-      { error: { code: "INVALID_TICKET_ID", message: "Ticket identifier is invalid" } },
-      400,
-    );
+  if (!isValidUuid(ticketId)) {
+    return c.json(invalidTicketIdError, 400);
   }
 
   const parsed = commentCreateSchema.safeParse(await c.req.json().catch(() => undefined));
@@ -51,19 +54,9 @@ app.openapi(createCommentRoute, async (c) => {
       409,
     );
   }
-  if (result.kind === "invalid-image-reference") {
-    return c.json({ error: { code: "INVALID_IMAGE_REFERENCE", message: result.message } }, 400);
-  }
-  if (result.kind === "image-limit-exceeded") {
-    return c.json(
-      {
-        error: {
-          code: "IMAGE_LIMIT_EXCEEDED",
-          message: result.message,
-        },
-      },
-      400,
-    );
+  if (isImageResultError(result)) {
+    const imageError = handleImageResultError(result);
+    return c.json(imageError.body, imageError.status);
   }
   if (result.kind === "not-found") {
     return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
@@ -93,3 +86,5 @@ app.openapi(createCommentRoute, async (c) => {
     201,
   );
 });
+
+export default commentsCreateRouter;

@@ -344,9 +344,6 @@ export function MarkdownEditor({
   const inputRef = useRef<HTMLInputElement>(null);
   const previewUrlsRef = useRef(new Set<string>());
   const lastEmittedMarkdownRef = useRef<string | null>(null);
-  if (lastEmittedMarkdownRef.current === null) {
-    lastEmittedMarkdownRef.current = sanitizeMarkdown(value);
-  }
 
   const editor = useEditor({
     extensions: editorExtensions,
@@ -381,8 +378,11 @@ export function MarkdownEditor({
     if (!editor) return;
     editor.setEditable(!disabled);
     const sanitizedIncoming = sanitizeMarkdown(value);
-    const sanitizedLastEmitted = lastEmittedMarkdownRef.current;
-    if (sanitizedIncoming !== sanitizedLastEmitted) {
+    if (lastEmittedMarkdownRef.current === null) {
+      lastEmittedMarkdownRef.current = sanitizedIncoming;
+      return;
+    }
+    if (sanitizedIncoming !== lastEmittedMarkdownRef.current) {
       lastEmittedMarkdownRef.current = sanitizedIncoming;
       updateEditorMarkdown(editor, value);
     }

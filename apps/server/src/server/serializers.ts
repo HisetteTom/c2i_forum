@@ -2,6 +2,7 @@ import { db } from "@c2i_forum/db";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { comment } from "@c2i_forum/db/schema/comment";
 import { category } from "@c2i_forum/db/schema/category";
+import { report } from "@c2i_forum/db/schema/report";
 import { user } from "@c2i_forum/db/schema/auth";
 import { and, asc, eq, ne, or, sql } from "drizzle-orm";
 import type { z } from "zod";
@@ -255,5 +256,27 @@ export async function findVisibleTicket(
             id: lastComment.comment.id,
           })
         : null,
+  };
+}
+
+export function serializeReport(record: {
+  report: typeof report.$inferSelect;
+  reporter: { name: string; role: string };
+  resolver?: { name: string; role: string } | null;
+}) {
+  return {
+    id: record.report.id,
+    target: record.report.ticketId
+      ? { type: "TICKET" as const, id: record.report.ticketId }
+      : { type: "COMMENT" as const, id: record.report.commentId },
+    reason: record.report.reason,
+    detail: record.report.detail,
+    status: record.report.status,
+    resolution: record.report.resolution,
+    reporter: record.reporter,
+    resolver: record.resolver ?? null,
+    createdAt: record.report.createdAt,
+    updatedAt: record.report.updatedAt,
+    resolvedAt: record.report.resolvedAt,
   };
 }

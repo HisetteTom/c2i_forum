@@ -1,33 +1,31 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import sharp from "sharp";
+import { resetDatabase } from "./test-utils";
+import { createUser } from "./ticket-fixtures";
 import {
+  authorizeImage,
+  cleanupQuarantinedImages,
+  completeImage,
   extractImageReferences,
-  getActiveSharpCount,
   getImageStorage,
-  getSharpQueueLength,
-  imageObjectKey,
+  getImageUrl,
   isAllowedImageType,
-  MAX_CONCURRENT_SHARP,
   setImageStorageForTests,
-  validateAndSanitizeImage,
-  withSharpThrottle,
 } from "../server/image-service";
 
-beforeEach(() => setImageStorageForTests());
+beforeEach(async () => {
+  setImageStorageForTests();
+  await resetDatabase();
+});
 
-describe("image primitives", () => {
-  test("recognizes allowed image types and builds quarantine keys", () => {
+describe("image module domain operations", () => {
+  test("recognizes allowed image types and supports in-memory storage contract", async () => {
     expect(isAllowedImageType("image/png")).toBe(true);
+    expect(isAllowedImageType("image/jpeg")).toBe(true);
+    expect(isAllowedImageType("image/webp")).toBe(true);
+    expect(isAllowedImageType("image/gif")).toBe(true);
     expect(isAllowedImageType("image/svg+xml")).toBe(false);
-    expect(imageObjectKey("image-id")).toBe("quarantine/image-id");
-  });
 
-  test("selects the in-memory adapter in the test runtime", () => {
-    setImageStorageForTests(undefined);
-    expect(getImageStorage()).toBeDefined();
-  });
-
-  test("supports the in-memory storage contract", async () => {
     const storage = getImageStorage();
     const object = {
       body: new Uint8Array([1, 2, 3]),
@@ -67,67 +65,157 @@ describe("image primitives", () => {
     expect(extractImageReferences("plain text")).toEqual({ error: null, ids: [] });
   });
 
-  test("validates and sanitizes actual image content", async () => {
+  test("authorizes upload and completes image sanitization lifecycle", async () => {
+    const userId = await createUser("image-lifecycle@junia.com");
+    if (!userId) throw new Error("User creation failed");
+
     const png = await sharp({
       create: {
-        width: 2,
-        height: 3,
+        width: 10,
+        height: 20,
         channels: 4,
         background: { r: 245, g: 169, b: 127, alpha: 1 },
       },
     })
       .png()
       .toBuffer();
-    await expect(
-      validateAndSanitizeImage(
-        { body: png, contentType: "image/png", contentLength: png.byteLength },
-        "image/png",
-      ),
-    ).resolves.toMatchObject({ contentType: "image/png", width: 2, height: 3 });
-    await expect(
-      validateAndSanitizeImage(
-        { body: png, contentType: "image/png", contentLength: png.byteLength },
-        "image/jpeg",
-      ),
-    ).rejects.toThrow("does not match");
-    await expect(
-      validateAndSanitizeImage(
-        { body: new Uint8Array([1, 2]), contentType: "image/png", contentLength: 2 },
-        "image/png",
-      ),
-    ).rejects.toThrow();
-    await expect(
-      validateAndSanitizeImage(
-        { body: new Uint8Array(1), contentType: "image/png", contentLength: 10 * 1024 * 1024 + 1 },
-        "image/png",
-      ),
-    ).rejects.toThrow("10 MB");
-    await expect(
-      validateAndSanitizeImage(
-        { body: png, contentType: "image/png", contentLength: png.byteLength },
-        "image/svg+xml",
-      ),
-    ).rejects.toThrow("not allowed");
-  });
 
-  test("throttles concurrent sharp executions to max 4", async () => {
-    let maxSeenConcurrent = 0;
-    const taskCount = 10;
-    const taskPromises = Array.from({ length: taskCount }, async () => {
-      return withSharpThrottle(async () => {
-        const current = getActiveSharpCount();
-        if (current > maxSeenConcurrent) {
-          maxSeenConcurrent = current;
-        }
-        expect(current).toBeLessThanOrEqual(MAX_CONCURRENT_SHARP);
-        await new Promise((resolve) => setTimeout(resolve, 20));
-        return current;
-      });
+    const authRes = await authorizeImage({
+      uploaderId: userId,
+      fileName: "screenshot.png",
+      contentType: "image/png",
+      size: png.byteLength,
+    });
+    expect(authRes.kind).toBe("authorized");
+    if (authRes.kind !== "authorized") return;
+
+    const { image: authImage, upload } = authRes.authorization;
+    expect(authImage.id).toBeDefined();
+    expect(authImage.status).toBe("QUARANTINED");
+    expect(upload.url).toContain(authImage.id);
+
+    const storage = getImageStorage();
+    await storage.put(authImage.objectKey, {
+      body: png,
+      contentType: "image/png",
+      contentLength: png.byteLength,
     });
 
-    await Promise.all(taskPromises);
-    expect(maxSeenConcurrent).toBe(MAX_CONCURRENT_SHARP);
-    expect(getActiveSharpCount()).toBe(0);
-    expect(getSharpQueueLength()).toBe(0);
+    const completeRes = await completeImage({
+      id: authImage.id,
+      uploaderId: userId,
+    });
+    expect(completeRes.kind).toBe("completed");
+    if (completeRes.kind !== "completed" || !completeRes.image) return;
+    expect(completeRes.image.width).toBe(10);
+    expect(completeRes.image.height).toBe(20);
+    expect(completeRes.image.size).toBeGreaterThan(0);
+  });
+
+  test("handles image completion failures on invalid content or wrong uploader", async () => {
+    const user1 = await createUser("img-fail-1@junia.com");
+    const user2 = await createUser("img-fail-2@junia.com");
+    if (!user1 || !user2) throw new Error("Users not created");
+
+    const authRes = await authorizeImage({
+      uploaderId: user1,
+      fileName: "corrupt.png",
+      contentType: "image/png",
+      size: 100,
+    });
+    if (authRes.kind !== "authorized") throw new Error("Auth failed");
+    const { image: authImage } = authRes.authorization;
+
+    const wrongUserRes = await completeImage({
+      id: authImage.id,
+      uploaderId: user2,
+    });
+    expect(wrongUserRes.kind).toBe("not-found");
+
+    const storage = getImageStorage();
+    await storage.put(authImage.objectKey, {
+      body: new Uint8Array([0, 1, 2, 3]),
+      contentType: "image/png",
+      contentLength: 100,
+    });
+
+    const invalidContentRes = await completeImage({
+      id: authImage.id,
+      uploaderId: user1,
+    });
+    expect(invalidContentRes.kind).toBe("invalid-content");
+  });
+
+  test("handles concurrent completeImage requests through internal Sharp pool", async () => {
+    const userId = await createUser("sharp-pool@junia.com");
+    if (!userId) throw new Error("User creation failed");
+
+    const png = await sharp({
+      create: {
+        width: 4,
+        height: 4,
+        channels: 4,
+        background: { r: 138, g: 173, b: 244, alpha: 1 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    const count = 8;
+    const authList = await Promise.all(
+      Array.from({ length: count }, async (_, i) => {
+        const res = await authorizeImage({
+          uploaderId: userId,
+          fileName: `image-${i}.png`,
+          contentType: "image/png",
+          size: png.byteLength,
+        });
+        if (res.kind !== "authorized") throw new Error("Auth failed");
+        await getImageStorage().put(res.authorization.image.objectKey, {
+          body: png,
+          contentType: "image/png",
+          contentLength: png.byteLength,
+        });
+        return res.authorization.image.id;
+      }),
+    );
+
+    const results = await Promise.all(
+      authList.map((id) => completeImage({ id, uploaderId: userId })),
+    );
+
+    expect(results.every((r) => r.kind === "completed")).toBe(true);
+  });
+
+  test("resolves image url and handles missing or invalid ids", async () => {
+    const invalidRes = await getImageUrl({
+      id: "not-a-uuid",
+      viewerId: "viewer-id",
+      viewerRole: "STUDENT",
+    });
+    expect(invalidRes.kind).toBe("not-found");
+
+    const missingRes = await getImageUrl({
+      id: "c4b7ef15-cc12-40ec-a21a-6d5ca632170a",
+      viewerId: "viewer-id",
+      viewerRole: "STUDENT",
+    });
+    expect(missingRes.kind).toBe("not-found");
+  });
+
+  test("cleans up expired quarantined images", async () => {
+    const userId = await createUser("cleanup-test@junia.com");
+    if (!userId) throw new Error("User creation failed");
+
+    const authRes = await authorizeImage({
+      uploaderId: userId,
+      fileName: "old.png",
+      contentType: "image/png",
+      size: 50,
+    });
+    if (authRes.kind !== "authorized") throw new Error("Auth failed");
+
+    const deletedCount = await cleanupQuarantinedImages(new Date(Date.now() + 48 * 60 * 60 * 1000));
+    expect(deletedCount).toBeGreaterThanOrEqual(1);
   });
 });

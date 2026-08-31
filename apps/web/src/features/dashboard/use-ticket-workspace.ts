@@ -1,22 +1,25 @@
-import { startTransition, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { env } from "@c2i_forum/env/web";
+import { startTransition, useCallback, useEffect, useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
 import { logTelemetry } from "@/lib/telemetry";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
+  ApiError,
+  claimTicket,
+  clearSolution,
+  createComment,
+  createReport,
+  deleteComment as apiDeleteComment,
   forumCategoriesQueryOptions,
   readTicketDetail,
+  selectSolution,
+  statusHistoryQueryOptions,
   ticketDetailQueryOptions,
   ticketListQueryOptions,
+  updateComment as apiUpdateComment,
+  updateTicketStatus,
 } from "@/features/dashboard/api";
-import type {
-  Comment,
-  StatusHistoryEntry,
-  Ticket,
-  TicketListResponse,
-  TicketSummary,
-} from "./types";
+import type { Ticket } from "./types";
 
 const AVAILABLE_STATUS_TRANSITIONS = {
   OPEN: ["IN_PROGRESS"],
@@ -25,9 +28,7 @@ const AVAILABLE_STATUS_TRANSITIONS = {
   CLOSED: ["OPEN", "IN_PROGRESS"],
 } as const satisfies Record<Ticket["status"], readonly Ticket["status"][]>;
 
-function redirectToSignIn() {
-  if ("window" in globalThis) globalThis.window.location.assign("/login");
-}
+type WorkspaceSearch = { nav?: string; ticketId?: string };
 
 export function useTicketWorkspace({
   sessionRole,
@@ -39,37 +40,35 @@ export function useTicketWorkspace({
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  // SAFETY: Dashboard search params may optionally contain the active nav tab.
-  const routeSearch = useSearch({ strict: false }) as { nav?: string };
-  const searchNav = routeSearch?.nav;
+
+  // SAFETY: Dashboard search params optionally contain the active nav tab and ticketId for deep-linking.
+  const routeSearch = useSearch({ strict: false }) as WorkspaceSearch;
+  const activeNav = routeSearch?.nav || "all-tickets";
+  const selectedTicketId = routeSearch?.ticketId || null;
+
   const isStaff = sessionRole === "ADMIN" || sessionRole === "TECHNICIAN";
+  const isAdmin = sessionRole === "ADMIN";
+
   const [currentPage, setCurrentPage] = useState(1);
-  const [tickets, setTickets] = useState<TicketSummary[]>([]);
-  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
-  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
-  const [activeNav, setActiveNav] = useState<string>(() => searchNav || "all-tickets");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [statusHistory, setStatusHistory] = useState<StatusHistoryEntry[]>([]);
   const [replyBody, setReplyBody] = useState("");
-  const [isReplying, setIsReplying] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingCommentBody, setEditingCommentBody] = useState("");
+  const [returnNav, setReturnNav] = useState<string | null>(null);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setDebouncedSearchQuery(searchQuery.trim()), 300);
     return () => window.clearTimeout(timeout);
   }, [searchQuery]);
-  // ponytail: sync active navigation to router search params
+
   const selectNavigation = useCallback(
     (nav: string) => {
       startTransition(() => {
-        setActiveNav(nav);
         setCurrentPage(1);
-        setSelectedTicketId(null);
       });
       void navigate({
         to: "/dashboard",
@@ -79,91 +78,96 @@ export function useTicketWorkspace({
     },
     [navigate],
   );
-  const selectCategory = useCallback((category: string | null) => {
-    startTransition(() => {
-      setActiveCategory(category);
-      setCurrentPage(1);
-      setSelectedTicketId(null);
-    });
-  }, []);
+
+  const selectCategory = useCallback(
+    (category: string | null) => {
+      startTransition(() => {
+        setActiveCategory(category);
+        setCurrentPage(1);
+      });
+      void navigate({
+        to: "/dashboard",
+        search: (prev: WorkspaceSearch) => {
+          const { ticketId: _ticketId, ...next } = prev;
+          return next;
+        },
+        replace: true,
+      });
+    },
+    [navigate],
+  );
+
   const handleSearchChange = useCallback((query: string) => {
     setSearchQuery(query);
     setCurrentPage(1);
   }, []);
+
   const handleStatusFilterChange = useCallback((status: string) => {
     startTransition(() => {
       setStatusFilter(status);
       setCurrentPage(1);
     });
   }, []);
-  const [returnNav, setReturnNav] = useState<string | null>(null);
 
-  const selectTicket = useCallback((ticketId: string) => {
-    startTransition(() => {
-      setReturnNav(null);
-      setSelectedTicketId(ticketId);
-    });
-  }, []);
-
-  const openNotificationTicket = useCallback((ticketId: string) => {
-    startTransition(() => {
-      setReturnNav("notifications");
-      setSelectedTicketId(ticketId);
-    });
-  }, []);
-
-  const clearSelection = useCallback(() => {
-    startTransition(() => {
-      setSelectedTicketId(null);
-      if (returnNav) {
-        setActiveNav(returnNav);
-      }
-    });
-    if (returnNav) {
-      const targetNav = returnNav;
+  const selectTicket = useCallback(
+    (ticketId: string) => {
       setReturnNav(null);
       void navigate({
         to: "/dashboard",
-        search: { nav: targetNav },
-        replace: true,
+        search: (prev: WorkspaceSearch) => ({
+          ...prev,
+          ticketId,
+        }),
       });
-    }
-  }, [returnNav, navigate]);
+    },
+    [navigate],
+  );
+
+  const openNotificationTicket = useCallback(
+    (ticketId: string) => {
+      setReturnNav("notifications");
+      void navigate({
+        to: "/dashboard",
+        search: (prev: WorkspaceSearch) => ({
+          ...prev,
+          nav: "notifications",
+          ticketId,
+        }),
+      });
+    },
+    [navigate],
+  );
+
+  const clearSelection = useCallback(() => {
+    const targetNav = returnNav || activeNav;
+    setReturnNav(null);
+    void navigate({
+      to: "/dashboard",
+      search: (prev: WorkspaceSearch) => {
+        const { ticketId: _ticketId, ...next } = prev;
+        return { ...next, nav: targetNav };
+      },
+      replace: true,
+    });
+  }, [returnNav, activeNav, navigate]);
 
   const openCreatedTicket = useCallback(
     (ticketId: string) => {
-      startTransition(() => {
-        setReturnNav(null);
-        setActiveNav("all-tickets");
-        setActiveCategory(null);
-        setSearchQuery("");
-        setStatusFilter("ALL");
-        setCurrentPage(1);
-        setSelectedTicketId(ticketId);
-      });
+      setReturnNav(null);
+      setActiveCategory(null);
+      setSearchQuery("");
+      setStatusFilter("ALL");
+      setCurrentPage(1);
       void navigate({
         to: "/dashboard",
-        search: { nav: "all-tickets" },
-        replace: true,
+        search: { nav: "all-tickets", ticketId },
       });
       void queryClient.invalidateQueries({ queryKey: ["ticket-list"] });
     },
     [navigate, queryClient],
   );
 
-  const prevSearchNavRef = useRef(searchNav);
-  useEffect(() => {
-    if (searchNav !== prevSearchNavRef.current) {
-      prevSearchNavRef.current = searchNav;
-      if (searchNav) {
-        setActiveNav(searchNav);
-        setCurrentPage(1);
-        setSelectedTicketId(null);
-      }
-    }
-  }, [searchNav]);
-
-  const ticketQuery = useQuery({
+  const ticketListQuery = useQuery({
     ...ticketListQueryOptions({
       activeNav,
       activeCategory,
@@ -173,9 +177,10 @@ export function useTicketWorkspace({
     }),
     placeholderData: (previousData) => previousData,
   });
+
   const prefetchPage = useCallback(
     (targetPage: number) => {
-      const maxPages = ticketQuery.data?.totalPages ?? 1;
+      const maxPages = ticketListQuery.data?.totalPages ?? 1;
       if (targetPage < 1 || targetPage > maxPages) return;
       void queryClient.prefetchQuery(
         ticketListQueryOptions({
@@ -193,113 +198,249 @@ export function useTicketWorkspace({
       queryClient,
       debouncedSearchQuery,
       statusFilter,
-      ticketQuery.data?.totalPages,
+      ticketListQuery.data?.totalPages,
     ],
   );
+
   const categoryQuery = useQuery(forumCategoriesQueryOptions(isStaff));
   const categories = categoryQuery.data ?? [];
   const activeCategories = categories.filter((category) => category.isActive);
-  const isLoading = ticketQuery.isPending;
-  const error = ticketQuery.isError ? "TICKET_FEED_UNAVAILABLE" : null;
+  const isLoading = ticketListQuery.isPending;
+  const error = ticketListQuery.isError ? "TICKET_FEED_UNAVAILABLE" : null;
+  const tickets = ticketListQuery.data?.tickets ?? [];
 
   useEffect(() => {
-    const body = ticketQuery.data;
+    const body = ticketListQuery.data;
     if (!body) return;
     logTelemetry(`QUERY: ${activeNav.toUpperCase()} (${body.tickets.length} records)`);
-    setTickets(body.tickets);
-    setSelectedTicketId((current) => {
-      if (!current || body.tickets.some((ticket) => ticket.id === current)) return current;
-      return ticketQuery.isFetching ? current : null;
-    });
-  }, [activeNav, ticketQuery.data, ticketQuery.isFetching]);
+  }, [activeNav, ticketListQuery.data]);
 
-  const loadStatusHistory = useCallback(
-    async (ticketId: string, signal?: AbortSignal) => {
-      if (!isStaff) return [];
-      const response = await fetch(
-        new URL(`/api/tickets/${ticketId}/status-history`, env.VITE_SERVER_URL),
-        { credentials: "include", signal },
-      );
-      if (!response.ok) throw new Error("Status history request failed");
-      // SAFETY: Status history endpoint returns JSON with history array matching StatusHistoryEntry[].
-      const body = (await response.json()) as { history: StatusHistoryEntry[] };
-      return body.history;
+  const ticketDetailQuery = useQuery(ticketDetailQueryOptions(selectedTicketId));
+  const selectedTicket = ticketDetailQuery.data ?? null;
+
+  const statusHistoryQuery = useQuery(statusHistoryQueryOptions(selectedTicketId, isStaff));
+  const statusHistory = statusHistoryQuery.data ?? [];
+
+  const invalidateTicketQueries = useCallback(
+    async (ticketId: string) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["ticket-detail", ticketId] }),
+        queryClient.invalidateQueries({ queryKey: ["ticket-list"] }),
+        queryClient.invalidateQueries({ queryKey: ["ticket-status-history", ticketId] }),
+      ]);
     },
-    [isStaff],
+    [queryClient],
   );
 
-  useEffect(() => {
-    if (!selectedTicketId) {
-      setSelectedTicket(null);
-      setStatusHistory([]);
-      return;
+  const replyMutation = useMutation({
+    mutationFn: async ({ ticketId, body }: { ticketId: string; body: string }) => {
+      return createComment(ticketId, body);
+    },
+    onSuccess: async (_, variables) => {
+      await invalidateTicketQueries(variables.ticketId);
+    },
+    onError: (err) => {
+      if (err instanceof ApiError && err.status === 401) return;
+      setActionError("COMMENT_CREATE_FAILED");
+    },
+  });
+
+  const handleReplySubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedTicket || !replyBody.trim() || replyMutation.isPending) return;
+
+    const submittedBody = replyBody;
+    setReplyBody("");
+    setActionError(null);
+
+    try {
+      await replyMutation.mutateAsync({
+        ticketId: selectedTicket.id,
+        body: submittedBody,
+      });
+    } catch {
+      setReplyBody(submittedBody);
     }
-    let active = true;
-    const controller = new AbortController();
-    const targetTicketId = selectedTicketId;
-    async function loadDetail() {
-      try {
-        const [ticket, history] = await Promise.all([
-          queryClient.fetchQuery(ticketDetailQueryOptions(targetTicketId)),
-          loadStatusHistory(targetTicketId, controller.signal),
-        ]);
-        if (active) {
-          setSelectedTicket(ticket);
-          setStatusHistory(history);
-        }
-      } catch (requestError: unknown) {
-        if (requestError instanceof DOMException && requestError.name === "AbortError") return;
-        if (active) {
-          setSelectedTicket(null);
-          setStatusHistory([]);
-        }
+  };
+
+  const statusMutation = useMutation({
+    mutationFn: async ({ ticketId, status }: { ticketId: string; status: Ticket["status"] }) => {
+      return updateTicketStatus(ticketId, status);
+    },
+    onSuccess: async (_, variables) => {
+      await invalidateTicketQueries(variables.ticketId);
+    },
+    onError: (err) => {
+      if (err instanceof ApiError && err.status === 401) return;
+      setActionError("TICKET_ACTION_FAILED");
+    },
+  });
+
+  const changeStatus = async (status: Ticket["status"]): Promise<boolean> => {
+    if (!selectedTicket) return false;
+    setActionError(null);
+    try {
+      await statusMutation.mutateAsync({ ticketId: selectedTicket.id, status });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const claimMutation = useMutation({
+    mutationFn: async (ticketId: string) => {
+      return claimTicket(ticketId);
+    },
+    onSuccess: async (_, ticketId) => {
+      await invalidateTicketQueries(ticketId);
+    },
+    onError: (err) => {
+      if (err instanceof ApiError && err.status === 401) return;
+      setActionError("TICKET_ACTION_FAILED");
+    },
+  });
+
+  const toggleClaim = async (): Promise<boolean> => {
+    if (!selectedTicket) return false;
+    setActionError(null);
+    try {
+      await claimMutation.mutateAsync(selectedTicket.id);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const solutionMutation = useMutation({
+    mutationFn: async ({ ticketId, commentId }: { ticketId: string; commentId?: string }) => {
+      if (commentId) {
+        return selectSolution(ticketId, commentId);
       }
+      return clearSolution(ticketId);
+    },
+    onSuccess: async (_, variables) => {
+      await invalidateTicketQueries(variables.ticketId);
+    },
+    onError: (err) => {
+      if (err instanceof ApiError && err.status === 401) return;
+      setActionError("TICKET_ACTION_FAILED");
+    },
+  });
+
+  const selectSolutionAction = async (commentId: string): Promise<boolean> => {
+    if (!selectedTicket) return false;
+    setActionError(null);
+    try {
+      await solutionMutation.mutateAsync({ ticketId: selectedTicket.id, commentId });
+      return true;
+    } catch {
+      return false;
     }
+  };
 
-    void loadDetail();
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [selectedTicketId, isStaff, loadStatusHistory, queryClient]);
+  const clearSolutionAction = async (): Promise<boolean> => {
+    if (!selectedTicket) return false;
+    setActionError(null);
+    try {
+      await solutionMutation.mutateAsync({ ticketId: selectedTicket.id });
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
-  const refreshTicket = async (ticketId: string) => {
-    await queryClient.invalidateQueries({ queryKey: ["ticket-detail", ticketId] });
-    const [ticketDetail, history] = await Promise.all([
-      queryClient.fetchQuery(ticketDetailQueryOptions(ticketId)),
-      loadStatusHistory(ticketId),
-    ]);
-    setSelectedTicket(ticketDetail);
-    setStatusHistory(history);
-    setTickets((current) =>
-      current.map((ticket) =>
-        ticket.id === ticketId
-          ? {
-              ...ticket,
-              status: ticketDetail.status,
-              updatedAt: ticketDetail.updatedAt,
-              repliesCount: ticketDetail.repliesCount,
-            }
-          : ticket,
-      ),
-    );
-    queryClient.setQueriesData<TicketListResponse>({ queryKey: ["ticket-list"] }, (data) => {
-      if (!data) return data;
-      return {
-        ...data,
-        tickets: data.tickets.map((ticket) =>
-          ticket.id === ticketId
-            ? {
-                ...ticket,
-                status: ticketDetail.status,
-                assigneeId: ticketDetail.assigneeId,
-                updatedAt: ticketDetail.updatedAt,
-                repliesCount: ticketDetail.repliesCount,
-              }
-            : ticket,
-        ),
-      };
-    });
+  const deleteCommentMutation = useMutation({
+    mutationFn: async ({ ticketId, commentId }: { ticketId: string; commentId: string }) => {
+      return apiDeleteComment(ticketId, commentId);
+    },
+    onSuccess: async (_, variables) => {
+      await invalidateTicketQueries(variables.ticketId);
+    },
+    onError: (err) => {
+      if (err instanceof ApiError && err.status === 401) return;
+      setActionError("TICKET_ACTION_FAILED");
+    },
+  });
+
+  const deleteCommentAction = async (commentId: string): Promise<boolean> => {
+    if (!selectedTicket) return false;
+    setActionError(null);
+    try {
+      await deleteCommentMutation.mutateAsync({ ticketId: selectedTicket.id, commentId });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const editCommentMutation = useMutation({
+    mutationFn: async ({
+      ticketId,
+      commentId,
+      body,
+    }: {
+      ticketId: string;
+      commentId: string;
+      body: string;
+    }) => {
+      return apiUpdateComment(ticketId, commentId, body);
+    },
+    onSuccess: async (_, variables) => {
+      await invalidateTicketQueries(variables.ticketId);
+    },
+    onError: (err) => {
+      if (err instanceof ApiError && err.status === 401) return;
+      setActionError("TICKET_ACTION_FAILED");
+    },
+  });
+
+  const handleCommentEditSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedTicket || !editingCommentId || !editingCommentBody.trim()) return;
+    try {
+      await editCommentMutation.mutateAsync({
+        ticketId: selectedTicket.id,
+        commentId: editingCommentId,
+        body: editingCommentBody,
+      });
+      setEditingCommentId(null);
+      setEditingCommentBody("");
+    } catch {}
+  };
+
+  const reportMutation = useMutation({
+    mutationFn: async (input: {
+      ticketId?: string;
+      commentId?: string;
+      reason: string;
+      detail?: string;
+    }) => {
+      return createReport(input);
+    },
+    onSuccess: async (_, variables) => {
+      if (variables.ticketId) {
+        await invalidateTicketQueries(variables.ticketId);
+      }
+      await queryClient.invalidateQueries({ queryKey: ["moderation-reports"] });
+    },
+    onError: () => {
+      setActionError("REPORT_CREATE_FAILED");
+    },
+  });
+
+  const reportTarget = async (input: {
+    ticketId?: string;
+    commentId?: string;
+    reason: string;
+    detail?: string;
+  }): Promise<boolean> => {
+    setActionError(null);
+    try {
+      await reportMutation.mutateAsync(input);
+      return true;
+    } catch {
+      return false;
+    }
   };
 
   const loadMoreComments = async () => {
@@ -311,219 +452,22 @@ export function useTicketWorkspace({
         undefined,
         selectedTicket.commentsNextCursor,
       );
-      setSelectedTicket((current) => {
-        if (!current || current.id !== nextPage.id) return current;
-        const merged = {
-          ...current,
-          comments: [...current.comments, ...nextPage.comments],
-          commentsNextCursor: nextPage.commentsNextCursor,
-        };
-        queryClient.setQueryData(ticketDetailQueryOptions(current.id).queryKey, merged);
-        return merged;
-      });
+      queryClient.setQueryData<Ticket>(
+        ticketDetailQueryOptions(selectedTicket.id).queryKey,
+        (current) => {
+          if (!current || current.id !== nextPage.id) return current;
+          return {
+            ...current,
+            comments: [...current.comments, ...nextPage.comments],
+            commentsNextCursor: nextPage.commentsNextCursor,
+          };
+        },
+      );
     } catch {
       setActionError("COMMENTS_LOAD_FAILED");
     }
   };
 
-  const handleReplySubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!selectedTicket || !replyBody.trim() || isReplying) return;
-
-    const previousSelectedTicket = selectedTicket;
-    const previousTickets = tickets;
-    const submittedBody = replyBody;
-
-    const optimisticComment: Comment = {
-      id: `temp-${Date.now()}`,
-      body: submittedBody,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      isSolution: false,
-      isRedacted: false,
-      isAuthor: true,
-      author: { name: "You", role: sessionRole || "STUDENT" },
-      images: [],
-    };
-
-    setSelectedTicket({
-      ...selectedTicket,
-      comments: [...selectedTicket.comments, optimisticComment],
-      repliesCount: selectedTicket.repliesCount + 1,
-    });
-    setTickets((current) =>
-      current.map((ticket) =>
-        ticket.id === selectedTicket.id
-          ? {
-              ...ticket,
-              repliesCount: ticket.repliesCount + 1,
-              updatedAt: new Date().toISOString(),
-            }
-          : ticket,
-      ),
-    );
-    setReplyBody("");
-    setIsReplying(true);
-    setActionError(null);
-
-    try {
-      const response = await fetch(
-        new URL(`/api/tickets/${selectedTicket.id}/comments`, env.VITE_SERVER_URL),
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ body: submittedBody }),
-        },
-      );
-      if (response.status === 401) {
-        setSelectedTicket(previousSelectedTicket);
-        setTickets(previousTickets);
-        setReplyBody(submittedBody);
-        redirectToSignIn();
-        return;
-      }
-      if (!response.ok) throw new Error("COMMENT_CREATE_FAILED");
-      await refreshTicket(selectedTicket.id);
-    } catch {
-      setSelectedTicket(previousSelectedTicket);
-      setTickets(previousTickets);
-      setReplyBody(submittedBody);
-      setActionError("COMMENT_CREATE_FAILED");
-    } finally {
-      setIsReplying(false);
-    }
-  };
-
-  const runTicketAction = async (path: string, init?: RequestInit) => {
-    if (!selectedTicket) return false;
-    setActionError(null);
-    try {
-      const response = await fetch(new URL(path, env.VITE_SERVER_URL), {
-        ...init,
-        credentials: "include",
-        headers: { "content-type": "application/json", ...init?.headers },
-      });
-      if (response.status === 401) {
-        redirectToSignIn();
-        return false;
-      }
-      if (!response.ok) throw new Error("TICKET_ACTION_FAILED");
-      await refreshTicket(selectedTicket.id);
-      return true;
-    } catch {
-      setActionError("TICKET_ACTION_FAILED");
-      return false;
-    }
-  };
-
-  const changeStatus = async (status: Ticket["status"]) => {
-    if (!selectedTicket) return false;
-    const previousSelectedTicket = selectedTicket;
-    const previousTickets = tickets;
-
-    setSelectedTicket({
-      ...selectedTicket,
-      status,
-      updatedAt: new Date().toISOString(),
-    });
-    setTickets((current) =>
-      current.map((ticket) =>
-        ticket.id === selectedTicket.id
-          ? { ...ticket, status, updatedAt: new Date().toISOString() }
-          : ticket,
-      ),
-    );
-
-    setActionError(null);
-    try {
-      const response = await fetch(
-        new URL(`/api/tickets/${selectedTicket.id}/status`, env.VITE_SERVER_URL),
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ status }),
-        },
-      );
-      if (response.status === 401) {
-        setSelectedTicket(previousSelectedTicket);
-        setTickets(previousTickets);
-        redirectToSignIn();
-        return false;
-      }
-      if (!response.ok) throw new Error("TICKET_ACTION_FAILED");
-      await refreshTicket(selectedTicket.id);
-      return true;
-    } catch {
-      setSelectedTicket(previousSelectedTicket);
-      setTickets(previousTickets);
-      setActionError("TICKET_ACTION_FAILED");
-      return false;
-    }
-  };
-
-  const toggleClaim = async () => {
-    if (!selectedTicket) return false;
-    const previousTicket = selectedTicket;
-    const isCurrentlyClaimedBySelf = selectedTicket.assigneeId === sessionUserId;
-    setSelectedTicket({
-      ...selectedTicket,
-      assigneeId: isCurrentlyClaimedBySelf ? null : (sessionUserId ?? null),
-    });
-    const ok = await runTicketAction(`/api/tickets/${selectedTicket.id}/claim`, { method: "POST" });
-    if (!ok) setSelectedTicket(previousTicket);
-    return ok;
-  };
-  const selectSolution = (commentId: string) =>
-    runTicketAction(`/api/tickets/${selectedTicket?.id ?? ""}/solution`, {
-      method: "POST",
-      body: JSON.stringify({ commentId }),
-    });
-  const clearSolution = () =>
-    runTicketAction(`/api/tickets/${selectedTicket?.id ?? ""}/solution`, { method: "DELETE" });
-  const deleteComment = (commentId: string) =>
-    runTicketAction(`/api/tickets/${selectedTicket?.id ?? ""}/comments/${commentId}`, {
-      method: "DELETE",
-    });
-
-  const reportTarget = async (input: {
-    ticketId?: string;
-    commentId?: string;
-    reason: string;
-    detail?: string;
-  }) => {
-    setActionError(null);
-    try {
-      const response = await fetch(new URL("/api/forum/reports", env.VITE_SERVER_URL), {
-        method: "POST",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(input),
-      });
-      if (!response.ok) throw new Error("REPORT_CREATE_FAILED");
-      return true;
-    } catch {
-      setActionError("REPORT_CREATE_FAILED");
-      return false;
-    }
-  };
-
-  const handleCommentEditSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!selectedTicket || !editingCommentId || !editingCommentBody.trim()) return;
-    const updated = await runTicketAction(
-      `/api/tickets/${selectedTicket.id}/comments/${editingCommentId}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify({ body: editingCommentBody }),
-      },
-    );
-    if (updated) {
-      setEditingCommentId(null);
-      setEditingCommentBody("");
-    }
-  };
   const auditLabels = {
     title: t("detail.auditTitle"),
     created: t("common.created"),
@@ -560,11 +504,10 @@ export function useTicketWorkspace({
       isLoading,
       error,
       currentPage,
-      totalPages: ticketQuery.data?.totalPages ?? 1,
-      totalCount: ticketQuery.data?.totalCount ?? tickets.length,
+      totalPages: ticketListQuery.data?.totalPages ?? 1,
+      totalCount: ticketListQuery.data?.totalCount ?? tickets.length,
       onPageChange: (page: number) => {
         setCurrentPage(page);
-        setSelectedTicketId(null);
       },
       onPrefetchPage: prefetchPage,
     },
@@ -572,7 +515,7 @@ export function useTicketWorkspace({
       selectedTicket,
       viewer: {
         isStaff,
-        isAdmin: sessionRole === "ADMIN",
+        isAdmin,
         isClaimedByViewer: Boolean(selectedTicket?.assigneeId === sessionUserId),
       },
       statusHistory,
@@ -582,9 +525,9 @@ export function useTicketWorkspace({
       availableStatusTransitions: AVAILABLE_STATUS_TRANSITIONS,
       onChangeStatus: changeStatus,
       onToggleClaim: toggleClaim,
-      onSelectSolution: selectSolution,
-      onClearSolution: clearSolution,
-      onDeleteComment: deleteComment,
+      onSelectSolution: selectSolutionAction,
+      onClearSolution: clearSolutionAction,
+      onDeleteComment: deleteCommentAction,
       onSubmitCommentEdit: handleCommentEditSubmit,
       editingCommentId,
       editingCommentBody,
@@ -599,7 +542,7 @@ export function useTicketWorkspace({
       onEditingCommentBodyChange: setEditingCommentBody,
       replyBody,
       onReplyBodyChange: setReplyBody,
-      isReplying,
+      isReplying: replyMutation.isPending,
       onSubmitReply: handleReplySubmit,
       onReportTarget: reportTarget,
       onLoadMoreComments: loadMoreComments,

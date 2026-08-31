@@ -18,6 +18,7 @@ export const ticketStatusHistory = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
+    index("ticket_status_history_changed_by_idx").on(table.changedById),
     index("ticket_status_history_ticket_idx").on(table.ticketId, table.createdAt, table.id),
   ],
 );

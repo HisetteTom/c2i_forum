@@ -212,12 +212,12 @@ export function TicketFeed({
                     logTelemetry(`PREFETCH: PAGE [${currentPage - 1}]`);
                   }
                 }}
-                className="inline-flex items-center justify-center h-8 px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-0 sm:h-8 px-3.5 sm:px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               >
                 [{language === "fr" ? "PRÉC" : "PREV"}]
               </button>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto max-w-[280px] py-0.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto max-w-[280px] py-1 sm:py-0.5">
                 {Array.from({ length: Math.max(totalPages, 1) }, (_, i) => i + 1).map((p) => {
                   const isSelected = p === currentPage;
                   return (
@@ -230,7 +230,7 @@ export function TicketFeed({
                         logTelemetry(`PREFETCH: PAGE [${p}]`);
                       }}
                       className={cn(
-                        "min-w-[32px] h-8 px-2 border rounded font-mono text-xs font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.95] cursor-pointer",
+                        "min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-0 sm:h-8 px-2 border rounded font-mono text-xs font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.95] cursor-pointer flex items-center justify-center",
                         isSelected
                           ? "bg-primary/20 border-primary text-primary"
                           : "bg-card border-border/60 hover:border-primary/50 hover:bg-muted/20 text-muted-foreground hover:text-foreground",
@@ -252,7 +252,7 @@ export function TicketFeed({
                     logTelemetry(`PREFETCH: PAGE [${currentPage + 1}]`);
                   }
                 }}
-                className="inline-flex items-center justify-center h-8 px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-0 sm:h-8 px-3.5 sm:px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               >
                 [{language === "fr" ? "SUIV" : "NEXT"}]
               </button>
@@ -263,6 +263,19 @@ export function TicketFeed({
             <HudTerminal className="size-8 text-muted-foreground/40 mb-3 animate-pulse" />
             <span className="text-xs font-bold text-muted-foreground">{t("feed.noRecords")}</span>
             <span className="text-[10px] text-muted-foreground/60 mt-1">{t("feed.refine")}</span>
+            {(searchQuery.trim() || activeCategory || statusFilter !== "ALL") && (
+              <button
+                type="button"
+                onClick={() => {
+                  onSearchChange("");
+                  onCategoryChange(null);
+                  onStatusFilterChange("ALL");
+                }}
+                className="mt-4 inline-flex items-center justify-center min-h-[44px] sm:min-h-8 px-4 py-2 sm:py-1 rounded border border-primary/60 bg-primary/10 text-primary hover:bg-primary/20 text-xs font-bold transition-[background-color,border-color,transform] active:scale-95 cursor-pointer shadow-[0_0_8px_rgba(245,169,127,0.1)]"
+              >
+                [{language === "fr" ? "RÉINITIALISER LES FILTRES" : "RESET ALL FILTERS"}]
+              </button>
+            )}
           </div>
         )}
       </div>

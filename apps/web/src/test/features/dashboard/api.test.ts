@@ -1,12 +1,23 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
+  ApiError,
   buildTicketListUrl,
+  claimTicket,
+  clearSolution,
   compactTicketId,
+  createComment,
+  createReport,
+  deleteComment,
   emptyTicketDraft,
   formatTicketDate,
   readCategories,
   readTicketDraft,
+  readTicketStatusHistory,
+  selectSolution,
+  statusHistoryQueryOptions,
   ticketDraftStorageKey,
+  updateComment,
+  updateTicketStatus,
   uploadForumImage,
 } from "@/features/dashboard/api";
 
@@ -190,5 +201,137 @@ describe("uploadForumImage", () => {
     expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain(
       expect.stringContaining("/url"),
     );
+  });
+});
+
+describe("dashboard typed API mutation helpers", () => {
+  test("createComment sends POST request and returns comment", async () => {
+    const mockComment = { id: "c-1", body: "Hello", isAuthor: true };
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ comment: mockComment }), { status: 201 }),
+      ) as typeof fetch;
+
+    const result = await createComment("t-1", "Hello");
+    expect(result).toEqual(mockComment);
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: "/api/tickets/t-1/comments" }),
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ body: "Hello" }),
+      }),
+    );
+  });
+
+  test("updateTicketStatus sends POST request and returns updated ticket info", async () => {
+    const mockTicket = { id: "t-1", status: "IN_PROGRESS", updatedAt: "2026-01-01" };
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ ticket: mockTicket }), { status: 200 }),
+      ) as typeof fetch;
+
+    const result = await updateTicketStatus("t-1", "IN_PROGRESS");
+    expect(result).toEqual(mockTicket);
+  });
+
+  test("claimTicket sends POST request and returns assignee info", async () => {
+    const mockClaim = { ticketId: "t-1", assigneeId: "u-1" };
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(mockClaim), { status: 200 })) as typeof fetch;
+
+    const result = await claimTicket("t-1");
+    expect(result).toEqual(mockClaim);
+  });
+
+  test("selectSolution and clearSolution send appropriate requests", async () => {
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ commentId: "c-1", isSolution: true }), { status: 200 }),
+      ) as typeof fetch;
+
+    const selectRes = await selectSolution("t-1", "c-1");
+    expect(selectRes.isSolution).toBe(true);
+
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ isSolution: false }), { status: 200 }),
+      ) as typeof fetch;
+
+    const clearRes = await clearSolution("t-1");
+    expect(clearRes.isSolution).toBe(false);
+  });
+
+  test("deleteComment and updateComment send DELETE and PATCH requests", async () => {
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ success: true }), { status: 200 }),
+      ) as typeof fetch;
+
+    await expect(deleteComment("t-1", "c-1")).resolves.toBeUndefined();
+
+    const mockUpdated = { id: "c-1", body: "Updated" };
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ comment: mockUpdated }), { status: 200 }),
+      ) as typeof fetch;
+
+    const updateRes = await updateComment("t-1", "c-1", "Updated");
+    expect(updateRes).toEqual(mockUpdated);
+  });
+
+  test("createReport sends POST request with report data", async () => {
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ report: { id: "r-1" } }), { status: 201 }),
+      ) as typeof fetch;
+
+    await expect(
+      createReport({ ticketId: "t-1", reason: "SPAM", detail: "Spam content" }),
+    ).resolves.toBeUndefined();
+  });
+
+  test("readTicketStatusHistory returns history array and configures query options", async () => {
+    const mockHistory = [{ id: "h-1", fromStatus: "OPEN", toStatus: "IN_PROGRESS" }];
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ history: mockHistory }), { status: 200 }),
+      ) as typeof fetch;
+
+    const history = await readTicketStatusHistory("t-1");
+    expect(history).toEqual(mockHistory);
+
+    const options = statusHistoryQueryOptions("t-1", true);
+    expect(options.queryKey).toEqual(["ticket-status-history", "t-1"]);
+    expect(options.enabled).toBe(true);
+
+    const disabledOptions = statusHistoryQueryOptions(null, false);
+    expect(disabledOptions.enabled).toBe(false);
+  });
+
+  test("handles 401 unauthorized errors with ApiError", async () => {
+    // SAFETY: vi.fn mock matches the global fetch signature for testing.
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 401 })) as typeof fetch;
+
+    await expect(claimTicket("t-1")).rejects.toThrow(ApiError);
   });
 });
