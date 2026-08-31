@@ -216,6 +216,12 @@ systemRouter.post("/api/sentry-tunnel", async (c) => {
       headers: upstreamHeaders,
     });
 
+    if (!response.ok) {
+      const errorBody = await response.text();
+      // SAFETY: Forward upstream Sentry error HTTP status code directly to client.
+      return c.text(errorBody, response.status as 500);
+    }
+
     const responseBody = await response.text();
     // SAFETY: Forward upstream Sentry HTTP status code directly to client.
     return c.text(responseBody, response.status as 200);

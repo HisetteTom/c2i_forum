@@ -143,7 +143,7 @@ export function DashboardWorkspace() {
       {/* Main Workspace Content */}
       <div className="flex-1 flex flex-col h-full overflow-hidden relative z-10 pb-14 md:pb-0 min-w-0">
         {(!telemetry.isOnline || !telemetry.dbConnected) && (
-          <div className="px-3 py-1.5 bg-destructive/15 border-b border-destructive/40 text-destructive text-[11px] font-mono flex items-center justify-between gap-2 shrink-0 animate-in fade-in duration-200">
+          <div className="px-3 py-1.5 bg-destructive/15 border-b border-destructive/40 text-destructive text-[11px] font-mono flex items-center justify-between gap-2 shrink-0 animate-in fade-in transition-opacity duration-200">
             <div className="flex items-center gap-2">
               <span className="font-bold">[SYS_ALERT]</span>
               <span>

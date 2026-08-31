@@ -417,6 +417,12 @@ export function useTicketWorkspace({
     }) => {
       return createReport(input);
     },
+    onSuccess: async (_, variables) => {
+      if (variables.ticketId) {
+        await invalidateTicketQueries(variables.ticketId);
+      }
+      await queryClient.invalidateQueries({ queryKey: ["moderation-reports"] });
+    },
     onError: () => {
       setActionError("REPORT_CREATE_FAILED");
     },

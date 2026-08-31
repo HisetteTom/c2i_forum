@@ -93,7 +93,7 @@ export async function markAllNotificationsRead(recipientId: string) {
 }
 
 export async function markNotificationRead(input: { id: string; recipientId: string }) {
-  if (!z.string().uuid().safeParse(input.id).success) {
+  if (!z.uuid().safeParse(input.id).success) {
     return { kind: "invalid-id" as const };
   }
   const [updated] = await db
@@ -108,7 +108,7 @@ export async function markNotificationRead(input: { id: string; recipientId: str
 }
 
 export async function deleteNotification(input: { id: string; recipientId: string }) {
-  if (!z.string().uuid().safeParse(input.id).success) {
+  if (!z.uuid().safeParse(input.id).success) {
     return { kind: "invalid-id" as const };
   }
   const [deleted] = await db

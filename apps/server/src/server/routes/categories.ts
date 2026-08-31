@@ -12,12 +12,9 @@ import {
 import {
   archiveCategory,
   createCategory,
-  invalidateCategoryCache,
   listCategories,
   updateCategory,
 } from "../category-service";
-
-export { invalidateCategoryCache };
 
 export const categoriesRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 

@@ -39,24 +39,27 @@ export function NewTicketForm({
   }, [draft, draftStorageKey, canPersistDraft]);
 
   useEffect(() => {
-    if (draft.categorySlug || !categories[0]) return;
-    setDraft((current) => ({ ...current, categorySlug: categories[0].slug }));
-  }, [categories, draft.categorySlug]);
+    if (!isSubmitting) return;
+    setCurrentStage(1);
+    setSubmitProgress(5);
+    const progressInterval = setInterval(() => {
+      setSubmitProgress((prev) => Math.min(prev + 5, 95));
+    }, 80);
+    const s2Timer = setTimeout(() => setCurrentStage(2), 550);
+    const s3Timer = setTimeout(() => setCurrentStage(3), 1200);
+
+    return () => {
+      clearInterval(progressInterval);
+      clearTimeout(s2Timer);
+      clearTimeout(s3Timer);
+    };
+  }, [isSubmitting]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting) return;
     setIsSubmitting(true);
-    setCurrentStage(1);
-    setSubmitProgress(5);
     setError(null);
-
-    const progressInterval = setInterval(() => {
-      setSubmitProgress((prev) => Math.min(prev + 5, 95));
-    }, 80);
-
-    const s2Timer = setTimeout(() => setCurrentStage(2), 550);
-    const s3Timer = setTimeout(() => setCurrentStage(3), 1200);
 
     try {
       const [response] = await Promise.all([
@@ -69,24 +72,15 @@ export function NewTicketForm({
         new Promise((resolve) => setTimeout(resolve, 1750)),
       ]);
       if (response.status === 401) {
-        clearInterval(progressInterval);
-        clearTimeout(s2Timer);
-        clearTimeout(s3Timer);
         window.location.assign("/login");
         return;
       }
       if (!response.ok) {
-        clearInterval(progressInterval);
-        clearTimeout(s2Timer);
-        clearTimeout(s3Timer);
         setError(response.status === 409 ? "CATEGORY_ARCHIVED" : "TICKET_CREATE_FAILED");
         return;
       }
       // SAFETY: Server ticket creation endpoint returns { ticket: { id: string } } on success.
       const body = (await response.json()) as { ticket: { id: string } };
-      clearInterval(progressInterval);
-      clearTimeout(s2Timer);
-      clearTimeout(s3Timer);
       setCurrentStage(3);
       setSubmitProgress(100);
 
@@ -100,9 +94,6 @@ export function NewTicketForm({
       });
       onCreated(body.ticket.id);
     } catch {
-      clearInterval(progressInterval);
-      clearTimeout(s2Timer);
-      clearTimeout(s3Timer);
       setError("TICKET_CREATE_FAILED");
     } finally {
       setIsSubmitting(false);
