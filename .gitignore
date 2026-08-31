@@ -65,3 +65,4 @@ CONTEXT.md
 .desloppify/
 skills-lock.json
 .gstack/
+tools/oxlint/anti-slop/
