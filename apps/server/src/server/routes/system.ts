@@ -5,6 +5,7 @@ import { db } from "@c2i_forum/db";
 import { user } from "@c2i_forum/db/schema/auth";
 import { asc, count, eq, sql } from "drizzle-orm";
 import { roleUpdateSchema } from "../schemas";
+import { jsonError } from "../http";
 
 export const systemRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
@@ -76,7 +77,7 @@ systemRouter.openapi(getSessionRoute, (c) => {
 
 systemRouter.openapi(getAdminUsersRoute, async (c) => {
   if (c.get("forumSession").user.role !== "ADMIN") {
-    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+    return jsonError(c, 403, "FORBIDDEN", "Admin access required");
   }
 
   const users = await db
@@ -89,20 +90,17 @@ systemRouter.openapi(getAdminUsersRoute, async (c) => {
 
 systemRouter.openapi(updateAdminUserRoleRoute, async (c) => {
   if (c.get("forumSession").user.role !== "ADMIN") {
-    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+    return jsonError(c, 403, "FORBIDDEN", "Admin access required");
   }
 
   const userId = c.req.param("id");
   if (!userId.trim()) {
-    return c.json(
-      { error: { code: "INVALID_USER_ID", message: "User identifier is invalid" } },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_USER_ID", "User identifier is invalid");
   }
 
   const parsed = roleUpdateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
-    return c.json({ error: { code: "INVALID_ROLE", message: "User role is invalid" } }, 400);
+    return jsonError(c, 400, "INVALID_ROLE", "User role is invalid");
   }
 
   const result = await db.transaction(async (tx) => {
@@ -133,25 +131,16 @@ systemRouter.openapi(updateAdminUserRoleRoute, async (c) => {
   });
 
   if (result.kind === "not-found") {
-    return c.json({ error: { code: "USER_NOT_FOUND", message: "User was not found" } }, 404);
+    return jsonError(c, 404, "USER_NOT_FOUND", "User was not found");
   }
   if (result.kind === "unchanged") {
-    return c.json(
-      { error: { code: "ROLE_UNCHANGED", message: "User already has that role" } },
-      409,
-    );
+    return jsonError(c, 409, "ROLE_UNCHANGED", "User already has that role");
   }
   if (result.kind === "final-admin") {
-    return c.json(
-      { error: { code: "FINAL_ADMIN_PROTECTED", message: "The final Admin cannot be demoted" } },
-      409,
-    );
+    return jsonError(c, 409, "FINAL_ADMIN_PROTECTED", "The final Admin cannot be demoted");
   }
   if (result.kind === "failed") {
-    return c.json(
-      { error: { code: "ROLE_UPDATE_FAILED", message: "User role could not be updated" } },
-      500,
-    );
+    return jsonError(c, 500, "ROLE_UPDATE_FAILED", "User role could not be updated");
   }
 
   return c.json({ user: result.user });

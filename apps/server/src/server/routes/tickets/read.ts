@@ -6,6 +6,7 @@ import { category } from "@c2i_forum/db/schema/category";
 import { user } from "@c2i_forum/db/schema/auth";
 import { and, count, desc, eq, lt, ne, or, sql } from "drizzle-orm";
 import { ticketListQuerySchema } from "../../schemas";
+import { jsonError } from "../../http";
 import {
   decodeTicketCursor,
   decodeCommentCursor,
@@ -66,28 +67,12 @@ ticketReadRouter.openapi(getTicketsRoute, async (c) => {
     page: c.req.query("page") || undefined,
   });
   if (!parsed.success) {
-    return c.json(
-      {
-        error: {
-          code: "INVALID_TICKET_QUERY",
-          message: "Ticket filters are invalid",
-        },
-      },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_TICKET_QUERY", "Ticket filters are invalid");
   }
 
   const cursor = parsed.data.cursor ? decodeTicketCursor(parsed.data.cursor) : null;
   if (parsed.data.cursor && !cursor) {
-    return c.json(
-      {
-        error: {
-          code: "INVALID_CURSOR",
-          message: "Ticket cursor is invalid",
-        },
-      },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_CURSOR", "Ticket cursor is invalid");
   }
 
   const viewer = c.get("forumSession").user;
@@ -174,38 +159,19 @@ ticketReadRouter.openapi(getTicketsRoute, async (c) => {
 ticketReadRouter.openapi(getTicketByIdRoute, async (c) => {
   const id = c.req.param("id");
   if (!z.uuid().safeParse(id).success) {
-    return c.json(
-      {
-        error: {
-          code: "INVALID_TICKET_ID",
-          message: "Ticket identifier is invalid",
-        },
-      },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_TICKET_ID", "Ticket identifier is invalid");
   }
 
   const viewer = c.get("forumSession").user;
   const commentsCursorValue = c.req.query("commentsCursor");
   const commentsCursor = commentsCursorValue ? decodeCommentCursor(commentsCursorValue) : null;
   if (commentsCursorValue && !commentsCursor) {
-    return c.json(
-      { error: { code: "INVALID_COMMENTS_CURSOR", message: "Comments cursor is invalid" } },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_COMMENTS_CURSOR", "Comments cursor is invalid");
   }
   const row = await findVisibleTicket(id, viewer.id, viewer.role, commentsCursor);
 
   if (!row) {
-    return c.json(
-      {
-        error: {
-          code: "TICKET_NOT_FOUND",
-          message: "Ticket was not found",
-        },
-      },
-      404,
-    );
+    return jsonError(c, 404, "TICKET_NOT_FOUND", "Ticket was not found");
   }
 
   return c.json({

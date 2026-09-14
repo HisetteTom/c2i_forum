@@ -3,6 +3,7 @@ import type { AppVariables } from "../../session";
 import { findVisibleTicket, serializeTicket } from "../../serializers";
 import { claimTicket } from "../../ticket-discussion-service";
 import { invalidTicketIdError, isValidUuid } from "./helpers";
+import { jsonError } from "../../http";
 
 export const ticketTriageRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
@@ -36,21 +37,18 @@ ticketTriageRouter.openapi(claimTicketRoute, async (c) => {
   });
 
   if (result.kind === "forbidden") {
-    return c.json({ error: { code: "FORBIDDEN", message: "Staff access required" } }, 403);
+    return jsonError(c, 403, "FORBIDDEN", "Staff access required");
   }
   if (result.kind === "not-found") {
-    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
+    return jsonError(c, 404, "TICKET_NOT_FOUND", "Ticket was not found");
   }
   if (result.kind === "assigned") {
-    return c.json(
-      { error: { code: "TICKET_ASSIGNED", message: "Ticket is already assigned" } },
-      409,
-    );
+    return jsonError(c, 409, "TICKET_ASSIGNED", "Ticket is already assigned");
   }
 
   const detail = await findVisibleTicket(ticketId, session.user.id, session.user.role);
   if (!detail) {
-    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
+    return jsonError(c, 404, "TICKET_NOT_FOUND", "Ticket was not found");
   }
   return c.json({
     ticket: serializeTicket({ ...detail, isAuthor: detail.ticket.authorId === session.user.id }),

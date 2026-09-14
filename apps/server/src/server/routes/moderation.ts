@@ -2,6 +2,7 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppVariables } from "../session";
 import { moderationDecisionSchema } from "../schemas";
 import { isAdminRole } from "../session";
+import { jsonError } from "../http";
 import {
   decideModeration,
   getModerationAuditLog,
@@ -55,7 +56,7 @@ const postModerationDecisionRoute = createRoute({
 moderationRouter.openapi(getModerationQueueRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
-    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+    return jsonError(c, 403, "FORBIDDEN", "Admin access required");
   }
   const items = await getModerationQueue();
   return c.json({ items });
@@ -64,7 +65,7 @@ moderationRouter.openapi(getModerationQueueRoute, async (c) => {
 moderationRouter.openapi(getModerationAuditRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
-    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+    return jsonError(c, 403, "FORBIDDEN", "Admin access required");
   }
   const audit = await getModerationAuditLog(200);
   return c.json({ audit });
@@ -73,22 +74,16 @@ moderationRouter.openapi(getModerationAuditRoute, async (c) => {
 moderationRouter.openapi(postModerationDecisionRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
-    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+    return jsonError(c, 403, "FORBIDDEN", "Admin access required");
   }
   const targetType = c.req.param("targetType").toUpperCase();
   const targetId = c.req.param("id");
   if (!["TICKET", "COMMENT"].includes(targetType) || !z.uuid().safeParse(targetId).success) {
-    return c.json(
-      { error: { code: "INVALID_MODERATION_TARGET", message: "Moderation target is invalid" } },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_MODERATION_TARGET", "Moderation target is invalid");
   }
   const parsed = moderationDecisionSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
-    return c.json(
-      { error: { code: "INVALID_MODERATION_DECISION", message: "Moderation decision is invalid" } },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_MODERATION_DECISION", "Moderation decision is invalid");
   }
 
   // SAFETY: targetType is validated above against ["TICKET", "COMMENT"].
@@ -101,12 +96,7 @@ moderationRouter.openapi(postModerationDecisionRoute, async (c) => {
   });
 
   if (result.kind === "not-found") {
-    return c.json(
-      {
-        error: { code: "MODERATION_TARGET_NOT_FOUND", message: "Moderation target was not found" },
-      },
-      404,
-    );
+    return jsonError(c, 404, "MODERATION_TARGET_NOT_FOUND", "Moderation target was not found");
   }
 
   return c.json({ decision: result.decision, target: result.target });

@@ -8,6 +8,7 @@ import {
   getImageUrl,
 } from "../image-service";
 import { imageAuthorizeSchema } from "../schemas";
+import { jsonError } from "../http";
 
 export const imagesRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
@@ -86,7 +87,7 @@ const cleanupImagesRoute = createRoute({
 imagesRouter.openapi(authorizeImageRoute, async (c) => {
   const parsed = imageAuthorizeSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
-    return c.json({ error: { code: "INVALID_IMAGE", message: "Image metadata is invalid" } }, 400);
+    return jsonError(c, 400, "INVALID_IMAGE", "Image metadata is invalid");
   }
 
   const result = await authorizeImage({
@@ -96,10 +97,7 @@ imagesRouter.openapi(authorizeImageRoute, async (c) => {
     size: parsed.data.size,
   });
   if (result.kind === "storage-unavailable") {
-    return c.json(
-      { error: { code: "IMAGE_STORAGE_UNAVAILABLE", message: "Image upload is unavailable" } },
-      503,
-    );
+    return jsonError(c, 503, "IMAGE_STORAGE_UNAVAILABLE", "Image upload is unavailable");
   }
   return c.json(result.authorization, 201);
 });
@@ -114,16 +112,10 @@ imagesRouter.openapi(completeImageRoute, async (c) => {
     uploaderId: c.get("forumSession").user.id,
   });
   if (result.kind === "not-found") {
-    return c.json(
-      { error: { code: "IMAGE_NOT_FOUND", message: "Image upload was not found" } },
-      404,
-    );
+    return jsonError(c, 404, "IMAGE_NOT_FOUND", "Image upload was not found");
   }
   if (result.kind === "invalid-content") {
-    return c.json(
-      { error: { code: "INVALID_IMAGE_CONTENT", message: "Image content could not be accepted" } },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_IMAGE_CONTENT", "Image content could not be accepted");
   }
   return c.json({ image: result.image });
 });
@@ -140,7 +132,7 @@ imagesRouter.openapi(getImageUrlRoute, async (c) => {
     viewerRole: viewer.role,
   });
   if (result.kind === "not-found") {
-    return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
+    return jsonError(c, 404, "IMAGE_NOT_FOUND", "Image was not found");
   }
   return c.json({ url: result.url, expiresIn: result.expiresIn });
 });
@@ -158,7 +150,7 @@ imagesRouter.openapi(downloadImageRoute, async (c) => {
     download: true,
   });
   if (result.kind === "not-found") {
-    return c.json({ error: { code: "IMAGE_NOT_FOUND", message: "Image was not found" } }, 404);
+    return jsonError(c, 404, "IMAGE_NOT_FOUND", "Image was not found");
   }
   return c.redirect(result.url, 302);
 });
@@ -166,10 +158,7 @@ imagesRouter.openapi(downloadImageRoute, async (c) => {
 imagesRouter.openapi(cleanupImagesRoute, async (c) => {
   const expectedToken = env.BETTER_AUTH_SECRET;
   if (c.req.header("x-cleanup-token") !== expectedToken) {
-    return c.json(
-      { error: { code: "CLEANUP_TOKEN_INVALID", message: "Cleanup authorization failed" } },
-      401,
-    );
+    return jsonError(c, 401, "CLEANUP_TOKEN_INVALID", "Cleanup authorization failed");
   }
   return c.json({ deleted: await cleanupQuarantinedImages() });
 });

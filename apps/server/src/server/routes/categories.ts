@@ -1,6 +1,7 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppVariables } from "../session";
 import { isStaffRole } from "../session";
+import { jsonError } from "../http";
 import {
   categoriesResponseSchema,
   categoryCreateSchema,
@@ -172,14 +173,11 @@ categoriesRouter.openapi(createCategoryRoute, async (c) => {
 
   const parsed = categoryCreateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
-    return c.json(
-      {
-        error: {
-          code: "INVALID_CATEGORY",
-          message: "Category name, slug, description, or icon is invalid",
-        },
-      },
+    return jsonError(
+      c,
       400,
+      "INVALID_CATEGORY",
+      "Category name, slug, description, or icon is invalid",
     );
   }
   if (!categorySlugPattern.test(parsed.data.slug)) {
@@ -194,27 +192,11 @@ categoriesRouter.openapi(createCategoryRoute, async (c) => {
   });
 
   if (result.kind === "duplicate") {
-    return c.json(
-      {
-        error: {
-          code: "DUPLICATE_SLUG",
-          message: "Category slug is already in use",
-        },
-      },
-      409,
-    );
+    return jsonError(c, 409, "DUPLICATE_SLUG", "Category slug is already in use");
   }
 
   if (result.kind === "failed") {
-    return c.json(
-      {
-        error: {
-          code: "CATEGORY_CREATE_FAILED",
-          message: "Category could not be created",
-        },
-      },
-      500,
-    );
+    return jsonError(c, 500, "CATEGORY_CREATE_FAILED", "Category could not be created");
   }
 
   return c.json({ category: result.category }, 201);
@@ -232,15 +214,7 @@ categoriesRouter.openapi(updateCategoryRoute, async (c) => {
 
   const parsed = categoryUpdateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
-    return c.json(
-      {
-        error: {
-          code: "INVALID_CATEGORY",
-          message: "Category name, description, or icon is invalid",
-        },
-      },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_CATEGORY", "Category name, description, or icon is invalid");
   }
 
   const result = await updateCategory({
@@ -251,15 +225,7 @@ categoriesRouter.openapi(updateCategoryRoute, async (c) => {
   });
 
   if (result.kind === "not-found") {
-    return c.json(
-      {
-        error: {
-          code: "CATEGORY_NOT_FOUND",
-          message: "Category was not found",
-        },
-      },
-      404,
-    );
+    return jsonError(c, 404, "CATEGORY_NOT_FOUND", "Category was not found");
   }
 
   return c.json({ category: result.category }, 200);
@@ -277,15 +243,7 @@ categoriesRouter.openapi(archiveCategoryRoute, async (c) => {
 
   const result = await archiveCategory(slug);
   if (result.kind === "not-found") {
-    return c.json(
-      {
-        error: {
-          code: "CATEGORY_NOT_FOUND",
-          message: "Category was not found",
-        },
-      },
-      404,
-    );
+    return jsonError(c, 404, "CATEGORY_NOT_FOUND", "Category was not found");
   }
 
   return c.json({ category: result.category }, 200);

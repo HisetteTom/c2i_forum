@@ -271,6 +271,41 @@ export async function createComment(input: CreateCommentInput) {
   return result;
 }
 
+type CommentGuardError =
+  | { kind: "not-found" }
+  | { kind: "closed" }
+  | { kind: "forbidden" }
+  | { kind: "redacted" }
+  | { kind: "solution-protected" };
+
+// Loads ticket + comment under lock and applies the shared edit/delete guards.
+async function loadEditableComment(
+  tx: DiscussionTransaction,
+  input: { ticketId: string; commentId: string; authorId: string },
+): Promise<CommentGuardError | undefined> {
+  await lockTicket(tx, input.ticketId);
+  const [[currentTicket], [currentComment]] = await Promise.all([
+    tx
+      .select({ status: ticket.status, isVisible: ticket.isVisible })
+      .from(ticket)
+      .where(eq(ticket.id, input.ticketId))
+      .limit(1),
+    tx
+      .select()
+      .from(comment)
+      .where(and(eq(comment.id, input.commentId), eq(comment.ticketId, input.ticketId)))
+      .limit(1),
+  ]);
+  if (!currentTicket || !currentTicket.isVisible || !currentComment) {
+    return { kind: "not-found" };
+  }
+  if (currentTicket.status === "CLOSED") return { kind: "closed" };
+  if (currentComment.authorId !== input.authorId) return { kind: "forbidden" };
+  if (currentComment.isRedacted) return { kind: "redacted" };
+  if (currentComment.isSolution) return { kind: "solution-protected" };
+  return undefined;
+}
+
 export async function updateComment(input: {
   ticketId: string;
   commentId: string;
@@ -294,26 +329,8 @@ export async function updateComment(input: {
   }
 
   return db.transaction(async (tx) => {
-    await lockTicket(tx, input.ticketId);
-    const [[currentTicket], [currentComment]] = await Promise.all([
-      tx
-        .select({ status: ticket.status, isVisible: ticket.isVisible })
-        .from(ticket)
-        .where(eq(ticket.id, input.ticketId))
-        .limit(1),
-      tx
-        .select()
-        .from(comment)
-        .where(and(eq(comment.id, input.commentId), eq(comment.ticketId, input.ticketId)))
-        .limit(1),
-    ]);
-    if (!currentTicket || !currentTicket.isVisible || !currentComment) {
-      return { kind: "not-found" as const };
-    }
-    if (currentTicket.status === "CLOSED") return { kind: "closed" as const };
-    if (currentComment.authorId !== input.authorId) return { kind: "forbidden" as const };
-    if (currentComment.isRedacted) return { kind: "redacted" as const };
-    if (currentComment.isSolution) return { kind: "solution-protected" as const };
+    const guardError = await loadEditableComment(tx, input);
+    if (guardError) return guardError;
 
     await replaceCommentImages(tx, {
       ids: imageReferences.ids,
@@ -336,26 +353,8 @@ export async function deleteComment(input: {
   authorId: string;
 }) {
   return db.transaction(async (tx) => {
-    await lockTicket(tx, input.ticketId);
-    const [[currentTicket], [currentComment]] = await Promise.all([
-      tx
-        .select({ status: ticket.status, isVisible: ticket.isVisible })
-        .from(ticket)
-        .where(eq(ticket.id, input.ticketId))
-        .limit(1),
-      tx
-        .select()
-        .from(comment)
-        .where(and(eq(comment.id, input.commentId), eq(comment.ticketId, input.ticketId)))
-        .limit(1),
-    ]);
-    if (!currentTicket || !currentTicket.isVisible || !currentComment) {
-      return { kind: "not-found" as const };
-    }
-    if (currentTicket.status === "CLOSED") return { kind: "closed" as const };
-    if (currentComment.authorId !== input.authorId) return { kind: "forbidden" as const };
-    if (currentComment.isRedacted) return { kind: "redacted" as const };
-    if (currentComment.isSolution) return { kind: "solution-protected" as const };
+    const guardError = await loadEditableComment(tx, input);
+    if (guardError) return guardError;
 
     const [redacted] = await tx
       .update(comment)

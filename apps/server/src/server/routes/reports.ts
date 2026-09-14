@@ -3,6 +3,7 @@ import type { AppVariables } from "../session";
 import { reportCreateSchema } from "../schemas";
 import { serializeReport } from "../serializers";
 import { createReport } from "../moderation-service";
+import { jsonError } from "../http";
 
 export const reportsRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
@@ -24,12 +25,7 @@ reportsRouter.openapi(createReportRoute, async (c) => {
   const session = c.get("forumSession");
   const parsed = reportCreateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
-    return c.json(
-      {
-        error: { code: "INVALID_REPORT", message: "Report target, reason, and detail are invalid" },
-      },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_REPORT", "Report target, reason, and detail are invalid");
   }
 
   const result = await createReport({
@@ -41,27 +37,13 @@ reportsRouter.openapi(createReportRoute, async (c) => {
   });
 
   if (result.kind === "duplicate") {
-    return c.json(
-      {
-        error: {
-          code: "DUPLICATE_REPORT",
-          message: "An open report already exists for this target",
-        },
-      },
-      409,
-    );
+    return jsonError(c, 409, "DUPLICATE_REPORT", "An open report already exists for this target");
   }
   if (result.kind === "target-not-found" || result.kind === "invalid-target") {
-    return c.json(
-      { error: { code: "REPORT_TARGET_NOT_FOUND", message: "Report target was not found" } },
-      404,
-    );
+    return jsonError(c, 404, "REPORT_TARGET_NOT_FOUND", "Report target was not found");
   }
   if (result.kind === "failed") {
-    return c.json(
-      { error: { code: "REPORT_CREATE_FAILED", message: "Report could not be created" } },
-      500,
-    );
+    return jsonError(c, 500, "REPORT_CREATE_FAILED", "Report could not be created");
   }
 
   return c.json(

@@ -3,6 +3,7 @@ import type { AppVariables } from "../../session";
 import { categorySlugPattern, ticketCreateSchema } from "../../schemas";
 import { serializeTicket } from "../../serializers";
 import { createTicket } from "../../ticket-discussion-service";
+import { jsonError } from "../../http";
 
 export const createTicketRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
@@ -30,22 +31,14 @@ const errorMap = {
 createTicketRouter.openapi(createTicketRoute, async (c) => {
   const parsed = ticketCreateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
-    return c.json(
-      {
-        error: { code: "INVALID_TICKET", message: "Ticket title, body, and Category are invalid" },
-      },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_TICKET", "Ticket title, body, and Category are invalid");
   }
   if (!categorySlugPattern.test(parsed.data.categorySlug)) {
-    return c.json(
-      {
-        error: {
-          code: "INVALID_CATEGORY",
-          message: "Category slug must use lowercase letters, numbers, and hyphens",
-        },
-      },
+    return jsonError(
+      c,
       400,
+      "INVALID_CATEGORY",
+      "Category slug must use lowercase letters, numbers, and hyphens",
     );
   }
 

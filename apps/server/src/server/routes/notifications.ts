@@ -1,5 +1,6 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppVariables } from "../session";
+import { jsonError } from "../http";
 import { streamSSE } from "hono/streaming";
 import {
   clearNotifications,
@@ -95,16 +96,10 @@ notificationsRouter.openapi(markNotificationReadRoute, async (c) => {
   });
 
   if (result.kind === "invalid-id") {
-    return c.json(
-      { error: { code: "INVALID_NOTIFICATION_ID", message: "Notification identifier is invalid" } },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_NOTIFICATION_ID", "Notification identifier is invalid");
   }
   if (result.kind === "not-found") {
-    return c.json(
-      { error: { code: "NOTIFICATION_NOT_FOUND", message: "Notification was not found" } },
-      404,
-    );
+    return jsonError(c, 404, "NOTIFICATION_NOT_FOUND", "Notification was not found");
   }
   return c.json({ notification: result.notification });
 });
@@ -117,16 +112,10 @@ notificationsRouter.openapi(deleteNotificationRoute, async (c) => {
   });
 
   if (result.kind === "invalid-id") {
-    return c.json(
-      { error: { code: "INVALID_NOTIFICATION_ID", message: "Notification identifier is invalid" } },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_NOTIFICATION_ID", "Notification identifier is invalid");
   }
   if (result.kind === "not-found") {
-    return c.json(
-      { error: { code: "NOTIFICATION_NOT_FOUND", message: "Notification was not found" } },
-      404,
-    );
+    return jsonError(c, 404, "NOTIFICATION_NOT_FOUND", "Notification was not found");
   }
   return c.json({ success: true });
 });

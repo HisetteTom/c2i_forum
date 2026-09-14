@@ -3,6 +3,7 @@ import type { AppVariables } from "../session";
 import { reportResolutionSchema } from "../schemas";
 import { isAdminRole } from "../session";
 import { decideModeration } from "../moderation-service";
+import { jsonError } from "../http";
 
 export const reportResolutionRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
@@ -25,21 +26,15 @@ const resolveReportRoute = createRoute({
 reportResolutionRouter.openapi(resolveReportRoute, async (c) => {
   const session = c.get("forumSession");
   if (!isAdminRole(session.user.role)) {
-    return c.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, 403);
+    return jsonError(c, 403, "FORBIDDEN", "Admin access required");
   }
   const reportId = c.req.param("id");
   if (!z.uuid().safeParse(reportId).success) {
-    return c.json(
-      { error: { code: "INVALID_REPORT_ID", message: "Report identifier is invalid" } },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_REPORT_ID", "Report identifier is invalid");
   }
   const parsed = reportResolutionSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
-    return c.json(
-      { error: { code: "INVALID_REPORT_RESOLUTION", message: "Report resolution is invalid" } },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_REPORT_RESOLUTION", "Report resolution is invalid");
   }
 
   const result = await decideModeration({
@@ -50,7 +45,7 @@ reportResolutionRouter.openapi(resolveReportRoute, async (c) => {
   });
 
   if (result.kind === "not-found") {
-    return c.json({ error: { code: "REPORT_NOT_FOUND", message: "Report was not found" } }, 404);
+    return jsonError(c, 404, "REPORT_NOT_FOUND", "Report was not found");
   }
 
   return c.json({ report: result.report, decision: result.decision });

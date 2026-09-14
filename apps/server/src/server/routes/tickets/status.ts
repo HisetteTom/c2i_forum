@@ -4,6 +4,7 @@ import { isStaffRole } from "../../session";
 import { changeTicketStatus, getTicketStatusHistory } from "../../ticket-discussion-service";
 import { statusChangeSchema } from "../../schemas";
 import { invalidTicketIdError, isValidUuid } from "./helpers";
+import { jsonError } from "../../http";
 
 export const ticketStatusRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
@@ -48,12 +49,12 @@ ticketStatusRouter.openapi(changeTicketStatusRoute, async (c) => {
   }
   const session = c.get("forumSession");
   if (!isStaffRole(session.user.role)) {
-    return c.json({ error: { code: "FORBIDDEN", message: "Staff access required" } }, 403);
+    return jsonError(c, 403, "FORBIDDEN", "Staff access required");
   }
 
   const parsed = statusChangeSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
-    return c.json({ error: { code: "INVALID_STATUS", message: "Ticket status is invalid" } }, 400);
+    return jsonError(c, 400, "INVALID_STATUS", "Ticket status is invalid");
   }
 
   const result = await changeTicketStatus({
@@ -63,25 +64,16 @@ ticketStatusRouter.openapi(changeTicketStatusRoute, async (c) => {
     actorRole: session.user.role,
   });
   if (result.kind === "not-found") {
-    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
+    return jsonError(c, 404, "TICKET_NOT_FOUND", "Ticket was not found");
   }
   if (result.kind === "unchanged") {
-    return c.json(
-      { error: { code: "STATUS_UNCHANGED", message: "Ticket already has that status" } },
-      409,
-    );
+    return jsonError(c, 409, "STATUS_UNCHANGED", "Ticket already has that status");
   }
   if (result.kind === "invalid-transition") {
-    return c.json(
-      { error: { code: "INVALID_STATUS_TRANSITION", message: "Status transition is not allowed" } },
-      409,
-    );
+    return jsonError(c, 409, "INVALID_STATUS_TRANSITION", "Status transition is not allowed");
   }
   if (result.kind === "failed") {
-    return c.json(
-      { error: { code: "STATUS_UPDATE_FAILED", message: "Ticket status could not be updated" } },
-      500,
-    );
+    return jsonError(c, 500, "STATUS_UPDATE_FAILED", "Ticket status could not be updated");
   }
 
   return c.json({ ticket: result.ticket });
@@ -94,12 +86,12 @@ ticketStatusRouter.openapi(getStatusHistoryRoute, async (c) => {
   }
   const session = c.get("forumSession");
   if (!isStaffRole(session.user.role)) {
-    return c.json({ error: { code: "FORBIDDEN", message: "Staff access required" } }, 403);
+    return jsonError(c, 403, "FORBIDDEN", "Staff access required");
   }
 
   const result = await getTicketStatusHistory(ticketId);
   if (result.kind === "not-found") {
-    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
+    return jsonError(c, 404, "TICKET_NOT_FOUND", "Ticket was not found");
   }
   return c.json({ history: result.history });
 });

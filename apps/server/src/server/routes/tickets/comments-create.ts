@@ -3,6 +3,7 @@ import type { AppVariables } from "../../session";
 import { createComment } from "../../ticket-discussion-service";
 import { commentCreateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
+import { jsonError } from "../../http";
 import {
   handleImageResultError,
   invalidTicketIdError,
@@ -37,7 +38,7 @@ commentsCreateRouter.openapi(createCommentRoute, async (c) => {
 
   const parsed = commentCreateSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
-    return c.json({ error: { code: "INVALID_COMMENT", message: "Comment body is invalid" } }, 400);
+    return jsonError(c, 400, "INVALID_COMMENT", "Comment body is invalid");
   }
 
   const session = c.get("forumSession");
@@ -49,29 +50,20 @@ commentsCreateRouter.openapi(createCommentRoute, async (c) => {
   });
 
   if (result.kind === "duplicate") {
-    return c.json(
-      { error: { code: "DUPLICATE_SUBMISSION", message: "Duplicate submission detected" } },
-      409,
-    );
+    return jsonError(c, 409, "DUPLICATE_SUBMISSION", "Duplicate submission detected");
   }
   if (isImageResultError(result)) {
     const imageError = handleImageResultError(result);
     return c.json(imageError.body, imageError.status);
   }
   if (result.kind === "not-found") {
-    return c.json({ error: { code: "TICKET_NOT_FOUND", message: "Ticket was not found" } }, 404);
+    return jsonError(c, 404, "TICKET_NOT_FOUND", "Ticket was not found");
   }
   if (result.kind === "closed") {
-    return c.json(
-      { error: { code: "TICKET_CLOSED", message: "Closed Tickets are read-only" } },
-      409,
-    );
+    return jsonError(c, 409, "TICKET_CLOSED", "Closed Tickets are read-only");
   }
   if (result.kind === "failed") {
-    return c.json(
-      { error: { code: "COMMENT_CREATE_FAILED", message: "Comment could not be created" } },
-      500,
-    );
+    return jsonError(c, 500, "COMMENT_CREATE_FAILED", "Comment could not be created");
   }
 
   return c.json(

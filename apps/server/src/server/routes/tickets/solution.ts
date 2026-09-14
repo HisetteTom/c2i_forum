@@ -3,6 +3,7 @@ import type { AppVariables } from "../../session";
 import { clearSolution, setSolution } from "../../ticket-discussion-service";
 import { solutionSchema } from "../../schemas";
 import { invalidTicketIdError, isValidUuid } from "./helpers";
+import { jsonError } from "../../http";
 
 export const ticketSolutionRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
@@ -71,10 +72,7 @@ ticketSolutionRouter.openapi(setSolutionRoute, async (c) => {
   }
   const parsed = solutionSchema.safeParse(await c.req.json().catch(() => undefined));
   if (!parsed.success) {
-    return c.json(
-      { error: { code: "INVALID_SOLUTION", message: "A valid Comment is required" } },
-      400,
-    );
+    return jsonError(c, 400, "INVALID_SOLUTION", "A valid Comment is required");
   }
 
   const session = c.get("forumSession");
@@ -88,13 +86,10 @@ ticketSolutionRouter.openapi(setSolutionRoute, async (c) => {
     return c.json(commonError.body, commonError.status);
   }
   if (result.kind === "comment-not-found") {
-    return c.json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment was not found" } }, 404);
+    return jsonError(c, 404, "COMMENT_NOT_FOUND", "Comment was not found");
   }
   if (result.kind === "comment-redacted" || result.kind === "failed") {
-    return c.json(
-      { error: { code: "SOLUTION_UPDATE_FAILED", message: "Solution could not be recorded" } },
-      500,
-    );
+    return jsonError(c, 500, "SOLUTION_UPDATE_FAILED", "Solution could not be recorded");
   }
 
   return c.json({ ticket: result.ticket });
@@ -113,10 +108,7 @@ ticketSolutionRouter.openapi(clearSolutionRoute, async (c) => {
     return c.json(commonError.body, commonError.status);
   }
   if (result.kind === "failed") {
-    return c.json(
-      { error: { code: "SOLUTION_CLEAR_FAILED", message: "Solution could not be cleared" } },
-      500,
-    );
+    return jsonError(c, 500, "SOLUTION_CLEAR_FAILED", "Solution could not be cleared");
   }
   return c.json({ ticket: result.ticket });
 });

@@ -232,10 +232,26 @@ export function useTicketWorkspace({
     [queryClient],
   );
 
+  // Shared error handling for ticket mutations: silent on auth expiry (apiFetch redirects).
+  const onActionError = (err: Error) => {
+    if (err instanceof ApiError && err.status === 401) return;
+    setActionError("TICKET_ACTION_FAILED");
+  };
+
+  // Runs a mutation with the standard action protocol: clear error, report success.
+  const runAction = async (run: () => Promise<object | void>): Promise<boolean> => {
+    setActionError(null);
+    try {
+      await run();
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const replyMutation = useMutation({
-    mutationFn: async ({ ticketId, body }: { ticketId: string; body: string }) => {
-      return createComment(ticketId, body);
-    },
+    mutationFn: ({ ticketId, body }: { ticketId: string; body: string }) =>
+      createComment(ticketId, body),
     onSuccess: async (_, variables) => {
       await invalidateTicketQueries(variables.ticketId);
     },
@@ -264,117 +280,52 @@ export function useTicketWorkspace({
   };
 
   const statusMutation = useMutation({
-    mutationFn: async ({ ticketId, status }: { ticketId: string; status: Ticket["status"] }) => {
-      return updateTicketStatus(ticketId, status);
-    },
+    mutationFn: ({ ticketId, status }: { ticketId: string; status: Ticket["status"] }) =>
+      updateTicketStatus(ticketId, status),
     onSuccess: async (_, variables) => {
       await invalidateTicketQueries(variables.ticketId);
     },
-    onError: (err) => {
-      if (err instanceof ApiError && err.status === 401) return;
-      setActionError("TICKET_ACTION_FAILED");
-    },
+    onError: onActionError,
   });
 
-  const changeStatus = async (status: Ticket["status"]): Promise<boolean> => {
-    if (!selectedTicket) return false;
-    setActionError(null);
-    try {
-      await statusMutation.mutateAsync({ ticketId: selectedTicket.id, status });
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const changeStatus = (status: Ticket["status"]): Promise<boolean> =>
+    selectedTicket
+      ? runAction(() => statusMutation.mutateAsync({ ticketId: selectedTicket.id, status }))
+      : Promise.resolve(false);
 
   const claimMutation = useMutation({
-    mutationFn: async (ticketId: string) => {
-      return claimTicket(ticketId);
-    },
+    mutationFn: (ticketId: string) => claimTicket(ticketId),
     onSuccess: async (_, ticketId) => {
       await invalidateTicketQueries(ticketId);
     },
-    onError: (err) => {
-      if (err instanceof ApiError && err.status === 401) return;
-      setActionError("TICKET_ACTION_FAILED");
-    },
+    onError: onActionError,
   });
 
-  const toggleClaim = async (): Promise<boolean> => {
-    if (!selectedTicket) return false;
-    setActionError(null);
-    try {
-      await claimMutation.mutateAsync(selectedTicket.id);
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const toggleClaim = (): Promise<boolean> =>
+    selectedTicket
+      ? runAction(() => claimMutation.mutateAsync(selectedTicket.id))
+      : Promise.resolve(false);
 
   const solutionMutation = useMutation({
-    mutationFn: async ({ ticketId, commentId }: { ticketId: string; commentId?: string }) => {
-      if (commentId) {
-        return selectSolution(ticketId, commentId);
-      }
-      return clearSolution(ticketId);
-    },
+    mutationFn: ({ ticketId, commentId }: { ticketId: string; commentId?: string }) =>
+      commentId ? selectSolution(ticketId, commentId) : clearSolution(ticketId),
     onSuccess: async (_, variables) => {
       await invalidateTicketQueries(variables.ticketId);
     },
-    onError: (err) => {
-      if (err instanceof ApiError && err.status === 401) return;
-      setActionError("TICKET_ACTION_FAILED");
-    },
+    onError: onActionError,
   });
-
-  const selectSolutionAction = async (commentId: string): Promise<boolean> => {
-    if (!selectedTicket) return false;
-    setActionError(null);
-    try {
-      await solutionMutation.mutateAsync({ ticketId: selectedTicket.id, commentId });
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
-  const clearSolutionAction = async (): Promise<boolean> => {
-    if (!selectedTicket) return false;
-    setActionError(null);
-    try {
-      await solutionMutation.mutateAsync({ ticketId: selectedTicket.id });
-      return true;
-    } catch {
-      return false;
-    }
-  };
 
   const deleteCommentMutation = useMutation({
-    mutationFn: async ({ ticketId, commentId }: { ticketId: string; commentId: string }) => {
-      return apiDeleteComment(ticketId, commentId);
-    },
+    mutationFn: ({ ticketId, commentId }: { ticketId: string; commentId: string }) =>
+      apiDeleteComment(ticketId, commentId),
     onSuccess: async (_, variables) => {
       await invalidateTicketQueries(variables.ticketId);
     },
-    onError: (err) => {
-      if (err instanceof ApiError && err.status === 401) return;
-      setActionError("TICKET_ACTION_FAILED");
-    },
+    onError: onActionError,
   });
 
-  const deleteCommentAction = async (commentId: string): Promise<boolean> => {
-    if (!selectedTicket) return false;
-    setActionError(null);
-    try {
-      await deleteCommentMutation.mutateAsync({ ticketId: selectedTicket.id, commentId });
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
   const editCommentMutation = useMutation({
-    mutationFn: async ({
+    mutationFn: ({
       ticketId,
       commentId,
       body,
@@ -382,16 +333,11 @@ export function useTicketWorkspace({
       ticketId: string;
       commentId: string;
       body: string;
-    }) => {
-      return apiUpdateComment(ticketId, commentId, body);
-    },
+    }) => apiUpdateComment(ticketId, commentId, body),
     onSuccess: async (_, variables) => {
       await invalidateTicketQueries(variables.ticketId);
     },
-    onError: (err) => {
-      if (err instanceof ApiError && err.status === 401) return;
-      setActionError("TICKET_ACTION_FAILED");
-    },
+    onError: onActionError,
   });
 
   const handleCommentEditSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -405,18 +351,18 @@ export function useTicketWorkspace({
       });
       setEditingCommentId(null);
       setEditingCommentBody("");
-    } catch {}
+    } catch {
+      // Failure is surfaced through editCommentMutation's onError.
+    }
   };
 
   const reportMutation = useMutation({
-    mutationFn: async (input: {
+    mutationFn: (input: {
       ticketId?: string;
       commentId?: string;
       reason: string;
       detail?: string;
-    }) => {
-      return createReport(input);
-    },
+    }) => createReport(input),
     onSuccess: async (_, variables) => {
       if (variables.ticketId) {
         await invalidateTicketQueries(variables.ticketId);
@@ -427,21 +373,6 @@ export function useTicketWorkspace({
       setActionError("REPORT_CREATE_FAILED");
     },
   });
-
-  const reportTarget = async (input: {
-    ticketId?: string;
-    commentId?: string;
-    reason: string;
-    detail?: string;
-  }): Promise<boolean> => {
-    setActionError(null);
-    try {
-      await reportMutation.mutateAsync(input);
-      return true;
-    } catch {
-      return false;
-    }
-  };
 
   const loadMoreComments = async () => {
     if (!selectedTicket?.commentsNextCursor) return;
@@ -525,9 +456,22 @@ export function useTicketWorkspace({
       availableStatusTransitions: AVAILABLE_STATUS_TRANSITIONS,
       onChangeStatus: changeStatus,
       onToggleClaim: toggleClaim,
-      onSelectSolution: selectSolutionAction,
-      onClearSolution: clearSolutionAction,
-      onDeleteComment: deleteCommentAction,
+      onSelectSolution: (commentId: string): Promise<boolean> =>
+        selectedTicket
+          ? runAction(() =>
+              solutionMutation.mutateAsync({ ticketId: selectedTicket.id, commentId }),
+            )
+          : Promise.resolve(false),
+      onClearSolution: (): Promise<boolean> =>
+        selectedTicket
+          ? runAction(() => solutionMutation.mutateAsync({ ticketId: selectedTicket.id }))
+          : Promise.resolve(false),
+      onDeleteComment: (commentId: string): Promise<boolean> =>
+        selectedTicket
+          ? runAction(() =>
+              deleteCommentMutation.mutateAsync({ ticketId: selectedTicket.id, commentId }),
+            )
+          : Promise.resolve(false),
       onSubmitCommentEdit: handleCommentEditSubmit,
       editingCommentId,
       editingCommentBody,
@@ -544,7 +488,8 @@ export function useTicketWorkspace({
       onReplyBodyChange: setReplyBody,
       isReplying: replyMutation.isPending,
       onSubmitReply: handleReplySubmit,
-      onReportTarget: reportTarget,
+      onReportTarget: (input: Parameters<typeof reportMutation.mutateAsync>[0]): Promise<boolean> =>
+        runAction(() => reportMutation.mutateAsync(input)),
       onLoadMoreComments: loadMoreComments,
     },
   };

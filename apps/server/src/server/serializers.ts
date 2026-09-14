@@ -69,15 +69,13 @@ export const encodeTicketCursor = (r: Pick<TicketRecord, "updatedAt" | "id">) =>
   encodeCursor({ updatedAt: r.updatedAt.toISOString(), id: r.id });
 export const decodeTicketCursor = (val: string) => decodeCursor(val, ticketCursorSchema);
 
-export const encodeCommentCursor = (r: { cursorCreatedAt: string; id: string }) =>
+const encodeCommentCursor = (r: { cursorCreatedAt: string; id: string }) =>
   encodeCursor({ createdAt: r.cursorCreatedAt, id: r.id });
 export const decodeCommentCursor = (val: string) => decodeCursor(val, commentCursorSchema);
 
-const markdownImagePattern = /!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])/gi;
-
-export function markdownExcerpt(markdown: string) {
+function markdownExcerpt(markdown: string) {
   return markdown
-    .replace(markdownImagePattern, "")
+    .replace(/!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])/gi, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/```[\s\S]*?```/g, "")
     .replace(/`([^`]+)`/g, "$1")
