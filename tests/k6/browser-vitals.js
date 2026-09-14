@@ -1,5 +1,11 @@
-import { chromium } from "k6/experimental/browser";
+import { browser } from "k6/browser";
 import { check } from "k6";
+
+// IMPORTANT: run against a PRODUCTION build, not the Vite dev server.
+// Dev server serves unbundled /src/... modules — Sentry shows current vitals
+// are polluted by dev-mode traffic. Build + preview first:
+//   cd apps/web && bun run build && bun run serve   # vite preview on :4173
+//   k6 run -e APP_URL=http://localhost:4173 tests/k6/browser-vitals.js
 
 export const options = {
   scenarios: {
@@ -24,24 +30,20 @@ export const options = {
 const BASE_URL = __ENV.APP_URL || "http://localhost:3001";
 
 export default async function () {
-  const browser = chromium.launch({ headless: true });
-  const page = browser.newPage();
+  const page = await browser.newPage();
 
   try {
-    // 1. Visit landing page
     await page.goto(BASE_URL);
     check(page, {
       "landing page loaded": () => page.locator("main").isVisible(),
     });
 
-    // 2. Visit dashboard
     await page.goto(`${BASE_URL}/dashboard`);
     const navBtn = page.locator("button, a").first();
     if (await navBtn.isVisible()) {
       await navBtn.click();
     }
   } finally {
-    page.close();
-    browser.close();
+    await page.close();
   }
 }

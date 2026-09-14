@@ -14,10 +14,12 @@ export const options = {
 };
 
 const BASE_URL = __ENV.TARGET_URL || "http://localhost:3000";
+const AUTH_COOKIE = __ENV.AUTH_COOKIE || ""; // e.g. 'better-auth.session_token=…'
+const headers = AUTH_COOKIE ? { Cookie: AUTH_COOKIE } : {};
 
 export default function () {
   group("Session Status", () => {
-    const res = http.get(`${BASE_URL}/api/forum/session`);
+    const res = http.get(`${BASE_URL}/api/forum/session`, { headers });
     check(res, {
       "status is 200": (r) => r.status === 200,
       "TTFB < 100ms": (r) => r.timings.waiting < 100,
@@ -25,7 +27,7 @@ export default function () {
   });
 
   group("Categories Listing", () => {
-    const res = http.get(`${BASE_URL}/api/categories`);
+    const res = http.get(`${BASE_URL}/api/forum/categories`, { headers });
     check(res, {
       "categories status is 200": (r) => r.status === 200,
       "categories TTFB < 150ms": (r) => r.timings.waiting < 150,
@@ -33,7 +35,7 @@ export default function () {
   });
 
   group("Ticket Feed Query", () => {
-    const res = http.get(`${BASE_URL}/api/tickets?page=1&status=ALL`);
+    const res = http.get(`${BASE_URL}/api/tickets?page=1&limit=20`, { headers });
     check(res, {
       "tickets query status is 200": (r) => r.status === 200,
       "tickets TTFB < 200ms": (r) => r.timings.waiting < 200,

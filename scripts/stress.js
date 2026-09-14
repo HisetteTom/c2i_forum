@@ -56,6 +56,13 @@ export const options = {
     http_req_duration: ["p(95)<1500", "p(99)<3000"], // 95% of requests under 1.5s
     errors: ["rate<0.05"], // Error rate strictly below 5%
     image_upload_duration: ["p(95)<2500"],
+    // Per-endpoint budgets (prod p95 baselines: categories 79ms, tickets 129ms,
+    // detail 228ms, notifications 110ms) — catch regressions, not just collapse
+    "http_req_duration{name:GET /api/auth/get-session}": ["p(95)<100"],
+    "http_req_duration{name:GET /api/forum/categories}": ["p(95)<200"],
+    "http_req_duration{name:GET /api/tickets search}": ["p(95)<300"],
+    "http_req_duration{name:GET /api/tickets detail}": ["p(95)<300"],
+    "http_req_duration{name:GET /api/notifications}": ["p(95)<200"],
   },
   insecureSkipTLSVerify: true,
 };
@@ -101,8 +108,19 @@ export default function () {
     }
   }
 
+  // Session resolution — 2nd most common prod call
+  const sessionRes = http.get(`${BASE_URL}/api/auth/get-session`, {
+    headers: authHeaders,
+    tags: { name: "GET /api/auth/get-session" },
+  });
+  const sessionOk = check(sessionRes, { "session status 200": (r) => r.status === 200 });
+  errorRate.add(!sessionOk);
+
   // 2. Category & Ticket Discovery / Navigation
-  const categoriesRes = http.get(`${BASE_URL}/api/forum/categories`, { headers: authHeaders });
+  const categoriesRes = http.get(`${BASE_URL}/api/forum/categories`, {
+    headers: authHeaders,
+    tags: { name: "GET /api/forum/categories" },
+  });
   const catOk = check(categoriesRes, { "categories status 200": (r) => r.status === 200 });
   errorRate.add(!catOk);
 
@@ -118,7 +136,7 @@ export default function () {
   const searchStart = Date.now();
   const ticketsRes = http.get(
     `${BASE_URL}/api/tickets?limit=20&search=${encodeURIComponent(searchTerm)}&status=OPEN`,
-    { headers: authHeaders },
+    { headers: authHeaders, tags: { name: "GET /api/tickets search" } },
   );
   ticketSearchDuration.add(Date.now() - searchStart);
 
@@ -138,6 +156,7 @@ export default function () {
 
     const detailRes = http.get(`${BASE_URL}/api/tickets/${sampleTicket.id}`, {
       headers: authHeaders,
+      tags: { name: "GET /api/tickets detail" },
     });
     const detailOk = check(detailRes, { "ticket detail 200": (r) => r.status === 200 });
     errorRate.add(!detailOk);
@@ -151,7 +170,10 @@ export default function () {
   }
 
   // 3. Realtime Notification Ingestion & Read Operations
-  const notifRes = http.get(`${BASE_URL}/api/notifications`, { headers: authHeaders });
+  const notifRes = http.get(`${BASE_URL}/api/notifications`, {
+    headers: authHeaders,
+    tags: { name: "GET /api/notifications" },
+  });
   const notifOk = check(notifRes, { "notifications feed 200": (r) => r.status === 200 });
   errorRate.add(!notifOk);
   if (notifOk) {
@@ -175,8 +197,6 @@ export default function () {
         }
       }
     } catch {}
-  } else {
-    errorRate.add(1);
   }
 
   // 4. Multi-Step Image Upload Pipeline (BIG focus)
