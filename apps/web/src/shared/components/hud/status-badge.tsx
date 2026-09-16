@@ -4,18 +4,33 @@ interface StatusBadgeProps {
   status: string;
   label?: string;
   className?: string;
+  size?: "sm" | "md";
 }
 
 const statusVariants = {
-  OPEN: "text-primary border-primary/40 bg-primary/10 shadow-[0_0_8px_rgba(245,169,127,0.12)]",
-  IN_PROGRESS:
-    "text-[#b7bdf8] border-[#b7bdf8]/40 bg-[#b7bdf8]/10 shadow-[0_0_8px_rgba(183,189,248,0.12)]",
-  RESOLVED:
-    "text-[#a6da95] border-[#a6da95]/40 bg-[#a6da95]/10 shadow-[0_0_8px_rgba(166,218,149,0.12)]",
-  CLOSED: "text-[#8087a2] border-[#8087a2]/40 bg-[#8087a2]/10",
-} as const satisfies Record<string, string>;
+  OPEN: {
+    labelColor: "text-primary",
+    accentBg: "bg-primary",
+    underline: "border-b-primary/60",
+  },
+  IN_PROGRESS: {
+    labelColor: "text-[#b7bdf8]",
+    accentBg: "bg-[#b7bdf8]",
+    underline: "border-b-[#b7bdf8]/60",
+  },
+  RESOLVED: {
+    labelColor: "text-[#a6da95]",
+    accentBg: "bg-[#a6da95]",
+    underline: "border-b-[#a6da95]/60",
+  },
+  CLOSED: {
+    labelColor: "text-[#8087a2]",
+    accentBg: "bg-[#8087a2]",
+    underline: "border-b-[#8087a2]/40",
+  },
+} as const satisfies Record<string, { labelColor: string; accentBg: string; underline: string }>;
 
-export function StatusBadge({ status, label, className }: StatusBadgeProps) {
+export function StatusBadge({ status, label, className, size = "sm" }: StatusBadgeProps) {
   // SAFETY: in operator confirms status is a valid key of statusVariants.
   const variant =
     status in statusVariants
@@ -26,12 +41,23 @@ export function StatusBadge({ status, label, className }: StatusBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center px-1.5 py-0.5 rounded-xs text-[9.5px] font-mono font-bold border transition-[background-color,border-color,color,box-shadow] duration-200 uppercase tracking-wide shrink-0 select-none status-badge-morph",
-        variant,
+        "inline-flex items-center gap-1.5 font-mono font-bold uppercase tracking-wider select-none shrink-0",
+        size === "md" ? "text-[11px]" : "text-[10px]",
         className,
       )}
     >
-      [{display}]
+      <span className="text-muted-foreground/50 text-[9px] font-normal tracking-tight">
+        STATUS:
+      </span>
+      <span
+        className={cn(
+          "border-b transition-colors duration-150 pb-px font-semibold",
+          variant.labelColor,
+          variant.underline,
+        )}
+      >
+        {display}
+      </span>
     </span>
   );
 }

@@ -82,7 +82,7 @@
       pointer !important;
   }
 
-    /* 7. Disabled / Not-Allowed Elements */
+  /* 7. Disabled / Not-Allowed Elements */
   :disabled,
   :disabled *,
   [aria-disabled="true"],
@@ -96,8 +96,7 @@
         9 9,
       not-allowed !important;
   }
-
-      }
+}
 
 /* Working Spinner Ring Overlay Component */
 .win11-spinner-overlay-container {

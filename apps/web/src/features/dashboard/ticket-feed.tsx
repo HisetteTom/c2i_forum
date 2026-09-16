@@ -29,6 +29,13 @@ interface TicketCardProps {
   t: (key: string, values?: Record<string, string | number>) => string;
 }
 
+const statusTopBorderColors = {
+  OPEN: "border-t-primary/70",
+  IN_PROGRESS: "border-t-[#b7bdf8]/70",
+  RESOLVED: "border-t-[#a6da95]/70",
+  CLOSED: "border-t-[#8087a2]/40",
+} as const satisfies Record<string, string>;
+
 export const TicketCard = memo(function TicketCard({
   ticket,
   isSelected,
@@ -36,6 +43,8 @@ export const TicketCard = memo(function TicketCard({
   language,
   t,
 }: TicketCardProps) {
+  const topAccent = statusTopBorderColors[ticket.status] ?? "border-t-border/60";
+
   return (
     <div
       role="button"
@@ -48,7 +57,8 @@ export const TicketCard = memo(function TicketCard({
         }
       }}
       className={cn(
-        "p-3.5 sm:p-4 border rounded bg-card/25 cursor-pointer relative overflow-hidden transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.985] group select-none flex flex-col gap-2",
+        "p-3.5 sm:p-4 border border-t-2 rounded-xs bg-card/25 cursor-pointer relative overflow-hidden transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.985] group select-none flex flex-col gap-2",
+        topAccent,
         isSelected
           ? "border-primary/80 bg-primary/[0.04] shadow-[0_0_16px_rgba(245,169,127,0.14)]"
           : "border-border/60 hover:border-primary/50 hover:bg-muted/15",

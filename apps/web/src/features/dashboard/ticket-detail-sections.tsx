@@ -35,9 +35,15 @@ export function TicketDetailHeader({
 
   return (
     <div className="p-2 sm:p-4 border-b border-border bg-card/10 flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-2">{onBack && <HudBackButton onClick={onBack} />}</div>
+      <div className="flex items-center gap-3">
+        {onBack && <HudBackButton onClick={onBack} />}
+        <StatusBadge
+          status={selectedTicket.status}
+          label={t(`status.${selectedTicket.status}`)}
+          size="md"
+        />
+      </div>
       <div className="flex flex-wrap items-center justify-end gap-2 font-mono text-[10px]">
-        <StatusBadge status={selectedTicket.status} label={t(`status.${selectedTicket.status}`)} />
         {isStaff && (
           <div className="flex items-center gap-1.5 flex-wrap">
             {/* Technician Workflow Toolstrip */}
@@ -163,12 +169,8 @@ export function TicketOriginalPost({
 
   return (
     <div className="rounded-md border border-primary/40 bg-card/40 p-4 sm:p-5 space-y-3 shadow-[0_0_20px_rgba(245,169,127,0.06)] relative overflow-hidden">
-      <div className="absolute top-0 right-0 px-3 py-1 bg-primary/10 border-b border-l border-primary/30 font-mono text-[9px] font-bold text-primary tracking-wider uppercase rounded-bl-sm select-none">
-        [ORIGINAL_POST]
-      </div>
-
-      {/* Reddit-style compact top metadata row: Category, Status, OP, Date, Report closely together */}
-      <div className="flex items-center flex-wrap gap-1.5 font-mono text-[10.5px] text-muted-foreground pr-24 sm:pr-28">
+      {/* Reddit-style compact top metadata row: Category, Status, Date, Report */}
+      <div className="flex items-center flex-wrap gap-1.5 font-mono text-[10.5px] text-muted-foreground">
         <span className="flex items-center gap-1 text-primary/90 font-bold">
           <CategoryIcon name={selectedTicket.category.icon} className="size-3.5 text-primary" />[
           {selectedTicket.category.slug.toUpperCase()}]
@@ -176,9 +178,6 @@ export function TicketOriginalPost({
         <span className="text-border/80 select-none">•</span>
         <StatusBadge status={selectedTicket.status} label={t(`status.${selectedTicket.status}`)} />
         <span className="text-border/80 select-none">•</span>
-        <span className="px-1.5 py-0.5 rounded-xs bg-primary/15 text-primary font-bold text-[9px]">
-          [OP]
-        </span>
         <span className="font-semibold text-foreground">{selectedTicket.author.name}</span>
         <span className="text-border/80 select-none">•</span>
         <span className="text-muted-foreground/80">
