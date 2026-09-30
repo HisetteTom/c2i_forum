@@ -107,7 +107,7 @@ export const auth = betterAuth({
   advanced: {
     defaultCookieAttributes: {
       sameSite: env.NODE_ENV === "production" ? "none" : "lax",
-      secure: env.NODE_ENV === "production" || env.BETTER_AUTH_URL.startsWith("https://"),
+      secure: env.NODE_ENV === "production" || Boolean(env.BETTER_AUTH_URL?.startsWith("https://")),
       httpOnly: true,
     },
   },
