@@ -12,6 +12,9 @@ export const env = createEnv({
       env: Record<string, string | boolean | undefined>;
     }
   ).env,
-  skipValidation: process.env.SKIP_ENV_VALIDATION === "true",
+  skipValidation:
+    process.env.NODE_ENV === "test" ||
+    process.env.SKIP_ENV_VALIDATION === "true" ||
+    process.env.SKIP_ENV_VALIDATION === "1",
   emptyStringAsUndefined: true,
 });

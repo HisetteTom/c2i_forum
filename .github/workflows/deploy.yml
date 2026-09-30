@@ -17,6 +17,11 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+    env:
+      NODE_ENV: test
+      SKIP_ENV_VALIDATION: "true"
+      VITE_SERVER_URL: "http://localhost:3000"
+      BETTER_AUTH_SECRET: "32-character-secret-for-test-environments-in-ci"
 
     steps:
       - name: Checkout repository

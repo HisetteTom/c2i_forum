@@ -150,6 +150,7 @@
         "@c2i_forum/db": "workspace:*",
         "@c2i_forum/env": "workspace:*",
         "better-auth": "catalog:",
+        "zod": "catalog:",
       },
       "devDependencies": {
         "@c2i_forum/config": "workspace:*",
