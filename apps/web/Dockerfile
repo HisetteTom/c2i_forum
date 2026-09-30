@@ -6,6 +6,7 @@ FROM oven/bun:${BUN_VERSION} AS builder
 WORKDIR /app
 ENV SKIP_ENV_VALIDATION=1
 ENV NODE_ENV=production
+ENV PATH="/app/node_modules/.bin:${PATH}"
 
 COPY package.json bun.lock ./
 COPY apps/web/package.json apps/web/package.json
@@ -13,7 +14,7 @@ COPY apps/server/package.json apps/server/package.json
 COPY apps/native/package.json apps/native/package.json
 COPY packages packages
 RUN --mount=type=cache,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile --filter web
+    bun install --frozen-lockfile
 
 COPY apps/web apps/web
 COPY tsconfig.json vite.config.ts ./
