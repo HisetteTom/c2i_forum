@@ -34,7 +34,6 @@ async function fetchImageUrl(imageId: string): Promise<string | null> {
     credentials: "include",
   });
   if (!response.ok) return null;
-  // SAFETY: Image URL endpoint returns a JSON payload containing an optional url string.
   const result = (await response.json()) as { url?: string };
   return result.url ?? null;
 }

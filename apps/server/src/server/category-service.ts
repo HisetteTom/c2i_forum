@@ -1,7 +1,7 @@
 import { db } from "@c2i_forum/db";
 import { category } from "@c2i_forum/db/schema/category";
 import { asc, eq } from "drizzle-orm";
-import { traceCacheGet, traceCacheInvalidate, traceCachePut } from "./sentry";
+import { traceCacheGet, traceCacheInvalidate, traceCachePut } from "./telemetry";
 
 export type CategoryRecord = typeof category.$inferSelect;
 

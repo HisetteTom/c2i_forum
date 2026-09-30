@@ -18,7 +18,6 @@ export async function createCategory(cookie: string, slug: string) {
     body: JSON.stringify({ name: slug.toUpperCase(), slug }),
   });
   expect(response.status).toBe(201);
-  // SAFETY: Category creation endpoint returns { category: { id: string } }.
   const body = (await response.json()) as { category: { id: string } };
   return body.category.id;
 }

@@ -85,7 +85,7 @@ export function NotFoundPage() {
         <div className="space-y-3 max-w-md">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground flex items-center justify-center gap-2">
             <Terminal className="size-5 text-primary" />
-            <DecryptedText text="PAGE NOT FOUND" speed={25} maxIterations={14} />
+            <DecryptedText text="Page Not Found" speed={25} maxIterations={14} />
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             The page you are looking for does not exist or has been moved.
@@ -97,11 +97,11 @@ export function NotFoundPage() {
               to="/"
               className={cn(
                 buttonVariants({ variant: "default" }),
-                "bg-primary text-primary-foreground font-mono text-xs uppercase tracking-wider h-10 px-6 border border-primary/40 hover:bg-primary/90 shadow-[0_0_20px_rgba(245,169,127,0.35)] transition-all flex items-center justify-center gap-2 font-bold",
+                "bg-primary text-primary-foreground font-mono text-xs h-10 px-6 border border-primary/40 hover:bg-primary/90 shadow-[0_0_20px_rgba(245,169,127,0.35)] transition-all flex items-center justify-center gap-2 font-bold",
               )}
             >
               <ArrowLeft className="size-4" />
-              RETURN TO HOME
+              Return to Home
             </Link>
 
             <Link
@@ -109,21 +109,21 @@ export function NotFoundPage() {
               search={{ nav: "all-tickets" }}
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "border-border bg-card/60 hover:bg-card hover:text-foreground font-mono text-xs uppercase tracking-wider h-10 px-6 transition-all flex items-center justify-center gap-2",
+                "border-border bg-card/60 hover:bg-card hover:text-foreground font-mono text-xs h-10 px-6 transition-all flex items-center justify-center gap-2 font-bold",
               )}
             >
               <Compass className="size-4 text-primary" />
-              EXPLORE FORUM
+              Explore Forum
             </Link>
           </div>
         </div>
       </div>
 
       {/* Bottom CRT Telemetry Status */}
-      <div className="relative z-30 flex items-center justify-between w-full max-w-4xl text-[10px] text-muted-foreground/60 font-mono tracking-widest uppercase border-t border-border/30 pt-3">
-        <span>CRT_FREQ: 60.00 Hz // NTSC</span>
-        <span>RGB_CONVERGENCE: -4.04%</span>
-        <span>H-SYNC: UNLOCKED</span>
+      <div className="relative z-30 flex items-center justify-between w-full max-w-4xl text-[10px] text-muted-foreground/60 font-mono tracking-wide border-t border-border/30 pt-3">
+        <span>CRT Freq: 60.00 Hz · NTSC</span>
+        <span>RGB Convergence: -4.04%</span>
+        <span>H-Sync: Unlocked</span>
       </div>
     </div>
   );

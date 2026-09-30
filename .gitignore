@@ -66,3 +66,4 @@ CONTEXT.md
 skills-lock.json
 .gstack/
 tools/oxlint/anti-slop/
+benchmark/out/

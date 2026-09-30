@@ -11,8 +11,7 @@ import { compress } from "hono/compress";
 import { requireForumSession, type AppVariables } from "./session";
 import { cleanupQuarantinedImages } from "./image-service";
 import { abuseProtection } from "./abuse-protection";
-import { initSentry, captureException, sentryTracingMiddleware } from "./sentry";
-import { metricsMiddleware } from "./metrics";
+import { initTelemetry, captureException, telemetryMiddleware } from "./telemetry";
 import { systemRouter } from "./routes/system";
 import { categoriesRouter } from "./routes/categories";
 import { imagesRouter } from "./routes/images";
@@ -22,9 +21,8 @@ import { moderationRouter } from "./routes/moderation";
 import { reportResolutionRouter } from "./routes/report-resolution";
 import { ticketsRouter } from "./routes/tickets";
 
-initSentry();
+initTelemetry();
 initLogger({ env: { service: "c2i_forum-server" } });
-// SAFETY: BetterAuth instance from @c2i_forum/auth conforms to evlog BetterAuthInstance interface.
 const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
   exclude: ["/api/auth/**"],
   maskEmail: true,
@@ -52,8 +50,7 @@ app.notFound((c) => {
 });
 
 app.use(compress());
-app.use(sentryTracingMiddleware);
-app.use(metricsMiddleware);
+app.use(telemetryMiddleware);
 app.use(evlog());
 app.use("*", async (c, next) => {
   await identifyUser(c.get("log"), c.req.raw.headers, c.req.path);
@@ -76,7 +73,7 @@ app.use(
       return env.CORS_ORIGIN;
     },
     allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization", "sentry-trace", "baggage", "X-Requested-With"],
+    allowHeaders: ["Content-Type", "Authorization", "traceparent", "baggage", "X-Requested-With"],
     credentials: true,
   }),
 );

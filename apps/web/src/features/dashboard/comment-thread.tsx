@@ -70,8 +70,8 @@ export function CommentThread({
                         {t("comments.solution")}
                       </span>
                     ) : (
-                      <span className="px-1.5 py-0.5 rounded-xs bg-card/60 border border-border/40 text-muted-foreground text-[9px] font-bold">
-                        [REPLY]
+                      <span className="px-1.5 py-0.5 rounded-xs bg-card/60 border border-border/40 text-muted-foreground text-[9px] font-medium">
+                        Reply
                       </span>
                     )}
                     <span className="font-semibold text-foreground truncate max-w-[160px]">
@@ -103,7 +103,7 @@ export function CommentThread({
                           onClick={() => void onClearSolution()}
                           className="text-[9px] font-mono text-[#a6da95]/70 hover:text-[#a6da95] active:scale-[0.96] transition-[color,transform] cursor-pointer"
                         >
-                          [{t("comments.clear")}]
+                          {t("comments.clear")}
                         </button>
                       )}
                   </div>
@@ -129,7 +129,7 @@ export function CommentThread({
                     onClick={() => onReportComment(comment.id)}
                     className="min-h-8 sm:min-h-7 px-2 font-mono text-[10px] text-muted-foreground transition-colors hover:text-destructive active:scale-[0.96] cursor-pointer inline-flex items-center"
                   >
-                    [{t("report.action")}]
+                    {t("report.action")}
                   </button>
                 </div>
                 {editingCommentId === comment.id ? (
@@ -220,7 +220,7 @@ export function CommentThread({
             onClick={() => void onLoadMoreComments()}
             className="border border-primary/40 bg-primary/5 px-3 py-2 font-mono text-[9px] font-bold text-primary transition-[background-color,border-color] hover:bg-primary/10"
           >
-            LOAD_MORE_COMMENTS
+            Load more comments
           </button>
         )}
       </div>

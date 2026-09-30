@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import { tracewayDebugIds } from "@tracewayapp/bundler-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
@@ -28,12 +29,10 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   build: {
+    sourcemap: true,
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes("node_modules/@sentry")) {
-            return "vendor-sentry";
-          }
           if (id.includes("node_modules/@phosphor-icons")) {
             return "vendor-icons";
           }
@@ -57,5 +56,6 @@ export default defineConfig({
       autoCodeSplitting: true,
     }),
     react(),
+    tracewayDebugIds(),
   ],
 });

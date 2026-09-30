@@ -16,11 +16,9 @@ beforeEach(resetDatabase);
 describe("moderation service", () => {
   async function setupUsers() {
     const adminRes = await signUp("mod-srv-admin@junia.com");
-    // SAFETY: signUp endpoint returns JSON payload with user object.
     const adminJson = (await adminRes.json()) as { user: { id: string } };
     await db.execute(sql`UPDATE "user" SET role = 'ADMIN' WHERE email = 'mod-srv-admin@junia.com'`);
     const studentRes = await signUp("mod-srv-student@junia.com");
-    // SAFETY: signUp endpoint returns JSON payload with user object.
     const studentJson = (await studentRes.json()) as { user: { id: string } };
     const [createdCategory] = await db
       .insert(category)

@@ -26,7 +26,6 @@ export function useAuthHandoff() {
     setStage("granted");
     window.setTimeout(() => setIsExiting(true), 1350);
     window.setTimeout(() => {
-      // SAFETY: Modern browsers implement document.startViewTransition for page transitions.
       const documentWithViewTransition = document as Document & {
         startViewTransition?: (callback: () => void) => void;
       };
@@ -102,8 +101,8 @@ export function AuthGrantedPanel({
       </div>
 
       <div className="mb-5">
-        <h2 className="text-sm font-bold tracking-widest text-primary">
-          <DecryptedText text="[ ACCESS GRANTED ]" speed={30} maxIterations={12} />
+        <h2 className="text-sm font-bold tracking-wider text-primary">
+          <DecryptedText text="Access Granted" speed={30} maxIterations={12} />
         </h2>
         <span className="text-[9px] text-muted-foreground/70 block mt-1 opacity-0 animate-hud-line delay-hud-1">
           {subtitle}

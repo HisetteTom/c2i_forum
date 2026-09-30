@@ -82,15 +82,13 @@ export function NotificationInbox({
           <div>
             <div className="flex items-center gap-2">
               <HudTerminal className="size-3.5 text-primary" />
-              <p className="text-[10px] font-bold tracking-wider text-primary">
-                // SIGNAL_TELEMETRY
-              </p>
+              <p className="text-[10px] font-bold tracking-wider text-primary">Notifications</p>
             </div>
             <h1 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
-              NOTIFICATIONS
+              Notifications
               {unreadItems.length > 0 && (
-                <span className="rounded-xs bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary border border-primary/40">
-                  [{unreadItems.length} NEW]
+                <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary border border-primary/40">
+                  {unreadItems.length} new
                 </span>
               )}
             </h1>
@@ -111,8 +109,8 @@ export function NotificationInbox({
             )}
           >
             <HudCheck className="size-3.5" />
-            <span className="hidden sm:inline">MARK ALL READ</span>
-            <span className="sm:hidden">ALL READ</span>
+            <span className="hidden sm:inline">Mark all read</span>
+            <span className="sm:hidden">All read</span>
           </button>
 
           <button
@@ -127,8 +125,8 @@ export function NotificationInbox({
             )}
           >
             <HudTrash className="size-3.5" />
-            <span className="hidden sm:inline">CLEAR READ</span>
-            <span className="sm:hidden">CLEAR</span>
+            <span className="hidden sm:inline">Clear read</span>
+            <span className="sm:hidden">Clear</span>
           </button>
         </div>
       </header>
@@ -146,7 +144,7 @@ export function NotificationInbox({
                 : "border-transparent text-muted-foreground hover:text-foreground hover:border-border/50",
             )}
           >
-            ALL SIGNALS ({items.length})
+            All ({items.length})
           </button>
           <button
             type="button"
@@ -158,12 +156,12 @@ export function NotificationInbox({
                 : "border-transparent text-muted-foreground hover:text-foreground hover:border-border/50",
             )}
           >
-            UNREAD ({unreadItems.length})
+            Unread ({unreadItems.length})
           </button>
         </div>
 
         <span className="text-[10px] text-muted-foreground/60 hidden sm:inline">
-          [AUTO_SYNC_ENABLED]
+          Auto-sync active
         </span>
       </div>
 
@@ -172,11 +170,11 @@ export function NotificationInbox({
         {notifications.isPending ? (
           <div className="flex flex-col items-center justify-center p-12 border border-border/30 bg-card/20 rounded-xs space-y-3">
             <div className="size-4 border-2 border-primary border-t-transparent animate-spin rounded-xs" />
-            <p className="text-xs text-muted-foreground tracking-wider">// LOADING_SIGNALS…</p>
+            <p className="text-xs text-muted-foreground tracking-wider">Loading notifications…</p>
           </div>
         ) : notifications.isError ? (
           <div className="p-6 border border-destructive/40 bg-destructive/10 rounded-xs text-center space-y-2">
-            <p className="text-xs font-bold text-destructive">// SIGNAL_STREAM_UNAVAILABLE</p>
+            <p className="text-xs font-bold text-destructive">Notifications unavailable</p>
             <p className="text-[11px] text-muted-foreground">
               Unable to fetch notifications from server.
             </p>
@@ -206,13 +204,13 @@ export function NotificationInbox({
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={cn(
-                          "px-1.5 py-0.5 text-[9px] font-bold border rounded-xs tracking-wider",
+                          "px-1.5 py-0.5 text-[9px] font-semibold border rounded-xs tracking-wider",
                           isUnread
                             ? "border-primary/60 text-primary bg-primary/20"
                             : "border-border/60 text-muted-foreground/80 bg-black/20",
                         )}
                       >
-                        [{item.type}]
+                        {item.type}
                       </span>
                       {item.ticketId && (
                         <span className="text-[10px] text-primary/80 flex items-center gap-1 font-semibold">
@@ -271,12 +269,12 @@ export function NotificationInbox({
           <div className="flex flex-col items-center justify-center p-12 border border-dashed border-border/40 bg-card/10 rounded-xs text-center space-y-2">
             <HudBell className="size-8 text-muted-foreground/40" />
             <p className="text-xs font-bold text-muted-foreground tracking-wider">
-              {filterMode === "unread" ? "// NO_UNREAD_SIGNALS" : "// NO_SIGNALS_LOGGED"}
+              {filterMode === "unread" ? "No unread notifications" : "No notifications"}
             </p>
             <p className="text-[11px] text-muted-foreground/60">
               {filterMode === "unread"
-                ? "All incoming signals have been acknowledged."
-                : "You will receive real-time signals when activity occurs on your tickets."}
+                ? "All incoming notifications have been acknowledged."
+                : "You will receive notifications when activity occurs on your tickets."}
             </p>
           </div>
         )}

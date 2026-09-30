@@ -5,9 +5,8 @@ export const env = createEnv({
   clientPrefix: "VITE_",
   client: {
     VITE_SERVER_URL: z.url(),
-    VITE_SENTRY_DSN: z.string().url().optional(),
+    VITE_TRACEWAY_CONNECTION_STRING: z.string().optional(),
   },
-  // SAFETY: Vite runtime injects the env object onto import.meta.
   runtimeEnv: (
     import.meta as ImportMeta & {
       env: Record<string, string | boolean | undefined>;

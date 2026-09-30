@@ -41,7 +41,6 @@ export function useTicketWorkspace({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
-  // SAFETY: Dashboard search params optionally contain the active nav tab and ticketId for deep-linking.
   const routeSearch = useSearch({ strict: false }) as WorkspaceSearch;
   const activeNav = routeSearch?.nav || "all-tickets";
   const selectedTicketId = routeSearch?.ticketId || null;

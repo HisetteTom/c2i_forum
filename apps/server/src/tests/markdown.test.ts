@@ -21,7 +21,6 @@ describe("Markdown HTTP contract", () => {
         categorySlug: "networking",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket with body.
     const body = (await response.json()) as { ticket: { id: string; body: string } };
 
     expect(response.status).toBe(201);

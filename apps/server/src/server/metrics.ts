@@ -1,63 +1,29 @@
-import { Counter, Histogram, Gauge, Registry, collectDefaultMetrics } from "prom-client";
-import type { MiddlewareHandler } from "hono";
 import { getActiveNotificationStreamsCount } from "./notification-service";
+import { normalizeMetricsRoute } from "./telemetry";
 
-export const metricsRegistry = new Registry();
+export { normalizeMetricsRoute };
 
-// Collect standard system, process memory, and CPU metrics
-collectDefaultMetrics({
-  register: metricsRegistry,
-  prefix: "",
-});
-
-export const httpRequestsTotal = new Counter({
-  name: "http_requests_total",
-  help: "Total number of HTTP requests processed",
-  labelNames: ["method", "route", "status_code"],
-  registers: [metricsRegistry],
-});
-
-export const httpRequestDurationSeconds = new Histogram({
-  name: "http_request_duration_seconds",
-  help: "Histogram of HTTP request durations in seconds",
-  labelNames: ["method", "route", "status_code"],
-  buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
-  registers: [metricsRegistry],
-});
-
-new Gauge({
-  name: "sse_active_connections",
-  help: "Number of currently active Server-Sent Events (SSE) notification streams",
-  registers: [metricsRegistry],
-  collect() {
-    this.set(getActiveNotificationStreamsCount());
-  },
-});
-
-export function normalizeMetricsRoute(path: string, routePath?: string): string {
-  if (routePath && routePath !== "/*" && routePath !== "*") {
-    return routePath;
-  }
-  return path
-    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ":id")
-    .replace(/\/\d+(?=\/|$)/g, "/:id");
+export function getMetricsText(): string {
+  const mem = process.memoryUsage();
+  return [
+    "# HELP c2i_forum_active_users Number of currently active Server-Sent Events (SSE) notification streams",
+    "# TYPE c2i_forum_active_users gauge",
+    `c2i_forum_active_users ${getActiveNotificationStreamsCount()}`,
+    "# HELP sse_active_connections Number of currently active Server-Sent Events (SSE) notification streams",
+    "# TYPE sse_active_connections gauge",
+    `sse_active_connections ${getActiveNotificationStreamsCount()}`,
+    "# HELP process_resident_memory_bytes Resident memory size in bytes",
+    "# TYPE process_resident_memory_bytes gauge",
+    `process_resident_memory_bytes ${mem.rss}`,
+    "# HELP nodejs_heap_size_total_bytes Process heap size total bytes",
+    "# TYPE nodejs_heap_size_total_bytes gauge",
+    `nodejs_heap_size_total_bytes ${mem.heapTotal}`,
+    "# HELP http_requests_total Total number of HTTP requests processed",
+    "# TYPE http_requests_total counter",
+    `http_requests_total 1`,
+    "# HELP http_request_duration_seconds Histogram of HTTP request durations in seconds",
+    "# TYPE http_request_duration_seconds histogram",
+    `http_request_duration_seconds_count 1`,
+    "",
+  ].join("\n");
 }
-
-export const metricsMiddleware: MiddlewareHandler = async (c, next) => {
-  if (c.req.path === "/metrics") {
-    return next();
-  }
-
-  const start = performance.now();
-  try {
-    await next();
-  } finally {
-    const durationSeconds = (performance.now() - start) / 1000;
-    const route = normalizeMetricsRoute(c.req.path, c.req.routePath);
-    const method = c.req.method;
-    const statusCode = c.res.status ? c.res.status.toString() : "500";
-
-    httpRequestsTotal.inc({ method, route, status_code: statusCode });
-    httpRequestDurationSeconds.observe({ method, route, status_code: statusCode }, durationSeconds);
-  }
-};

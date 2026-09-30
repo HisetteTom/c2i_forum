@@ -1,5 +1,12 @@
 **/node_modules
 .git
+.gitignore
+.dockerignore
+Dockerfile*
+**/Dockerfile*
+compose*.yaml
+docker-compose*.yml
+docker-bake.hcl
 
 **/dist
 **/build
@@ -16,13 +23,20 @@
 **/.expo
 **/.vercel
 *.log
+playwright-report/
+test-results/
+.cache/
+.scratch/
 
-Dockerfile
-**/Dockerfile
-docker-compose.yml
-
-# Secrets stay out of image layers; runtime env comes from compose env_file,
-# build-time public values come from compose build args
+# secrets & local env
 **/.env
 **/.env.*
 !**/.env.example
+*.pem
+secrets/
+
+# CI & docs
+.github/
+README.md
+.agents/
+docs/

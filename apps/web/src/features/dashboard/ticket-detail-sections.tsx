@@ -52,7 +52,6 @@ export function TicketDetailHeader({
                 aria-label={t("detail.status")}
                 value=""
                 onChange={(event) => {
-                  // SAFETY: Options are rendered from availableStatusTransitions, ensuring valid Ticket["status"].
                   const nextStatus = event.target.value as Ticket["status"];
                   void onChangeStatus(nextStatus);
                 }}
@@ -72,7 +71,7 @@ export function TicketDetailHeader({
                 onClick={() => void onToggleClaim()}
                 className="border border-primary/50 bg-primary/10 px-2 py-1 text-[10px] font-bold text-primary transition-[background-color,transform] duration-150 hover:bg-primary/20 active:scale-[0.96] rounded-xs cursor-pointer"
               >
-                {isClaimedByViewer ? "RELEASE" : "CLAIM"}
+                {isClaimedByViewer ? "Release" : "Claim"}
               </button>
             </div>
 
@@ -86,7 +85,7 @@ export function TicketDetailHeader({
                   : "border-border/60 bg-black/40 text-muted-foreground hover:text-foreground hover:border-primary/50",
               )}
             >
-              META {showMetadata ? "▲" : "▼"}
+              Metadata {showMetadata ? "▲" : "▼"}
             </button>
           </div>
         )}
@@ -112,7 +111,7 @@ export function TicketMetadata({
     <div className="p-3 border border-primary/40 bg-primary/[0.03] rounded font-mono text-[10px] space-y-3">
       <div className="space-y-1.5">
         <div className="flex justify-between border-b border-border/30 pb-1 font-bold text-primary">
-          <span>// TELEMETRY_STAMP</span>
+          <span>{t("detail.toggleMetadata")}</span>
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground font-semibold">{t("detail.ticketId")}</span>
@@ -140,7 +139,7 @@ export function TicketMetadata({
               <div key={entry.id} className="grid grid-cols-[1fr_auto] gap-2 text-muted-foreground">
                 <span>
                   {entry.fromStatus ? t(`status.${entry.fromStatus}`) : auditLabels.created} →{" "}
-                  {t(`status.${entry.toStatus}`)} // {entry.changedBy.name}
+                  {t(`status.${entry.toStatus}`)} · {entry.changedBy.name}
                 </span>
                 <time dateTime={entry.createdAt} className="text-muted-foreground/60">
                   {formatTicketDate(entry.createdAt, language)}
@@ -172,8 +171,8 @@ export function TicketOriginalPost({
       {/* Reddit-style compact top metadata row: Category, Status, Date, Report */}
       <div className="flex items-center flex-wrap gap-1.5 font-mono text-[10.5px] text-muted-foreground">
         <span className="flex items-center gap-1 text-primary/90 font-bold">
-          <CategoryIcon name={selectedTicket.category.icon} className="size-3.5 text-primary" />[
-          {selectedTicket.category.slug.toUpperCase()}]
+          <CategoryIcon name={selectedTicket.category.icon} className="size-3.5 text-primary" />
+          <span>{selectedTicket.category.name}</span>
         </span>
         <span className="text-border/80 select-none">•</span>
         <StatusBadge status={selectedTicket.status} label={t(`status.${selectedTicket.status}`)} />
@@ -189,7 +188,7 @@ export function TicketOriginalPost({
           onClick={onReport}
           className="text-[10px] text-muted-foreground hover:text-destructive active:scale-[0.96] transition-colors cursor-pointer font-bold"
         >
-          [{t("report.action")}]
+          {t("report.action")}
         </button>
       </div>
 

@@ -34,7 +34,6 @@ describe("reports and moderation queue", () => {
         categorySlug: "networking",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket.
     const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
 
     const malformed = await app.request("/api/forum/reports", {
@@ -116,7 +115,6 @@ describe("reports and moderation queue", () => {
         categorySlug: "networking",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket.
     const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
 
     const studentReport = await app.request("/api/forum/reports", {
@@ -133,7 +131,6 @@ describe("reports and moderation queue", () => {
         detail: "Needs staff review.",
       }),
     });
-    // SAFETY: Report creation endpoint returns created report.
     const reportBody = (await reportResponse.json()) as { report: { id: string } };
     expect(studentReport.status).toBe(201);
     expect(reportResponse.status).toBe(201);
@@ -141,7 +138,6 @@ describe("reports and moderation queue", () => {
     const queueResponse = await app.request("/api/admin/moderation", {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Moderation queue endpoint returns list of items.
     const queue = (await queueResponse.json()) as { items: Array<{ id: string; source: string }> };
     expect(queueResponse.status).toBe(200);
     expect(queue.items).toEqual(
@@ -164,7 +160,6 @@ describe("reports and moderation queue", () => {
     const auditResponse = await app.request("/api/admin/moderation/audit", {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Moderation audit log endpoint returns audit entries array.
     const audit = (await auditResponse.json()) as {
       audit: Array<{ action: string; source: string; targetId: string }>;
     };
@@ -194,7 +189,6 @@ describe("reports and moderation queue", () => {
         categorySlug: "networking",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket.
     const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
     await db.execute(
       sql`UPDATE "ticket" SET moderation_status = 'PENDING', is_visible = false WHERE id = ${ticketBody.ticket.id}`,
@@ -209,11 +203,8 @@ describe("reports and moderation queue", () => {
     const queueResponse = await app.request("/api/admin/moderation", {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Ticket list endpoint returns tickets array.
     const observerBody = (await observerList.json()) as { tickets: Array<{ id: string }> };
-    // SAFETY: Ticket list endpoint returns tickets array.
     const authorBody = (await authorList.json()) as { tickets: Array<{ id: string }> };
-    // SAFETY: Moderation queue endpoint returns list of items.
     const queue = (await queueResponse.json()) as {
       items: Array<{ target: { id: string }; source: string }>;
     };
@@ -256,14 +247,12 @@ describe("reports and moderation queue", () => {
         categorySlug: "networking",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket.
     const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
     const commentResponse = await app.request(`/api/tickets/${ticketBody.ticket.id}/comments`, {
       method: "POST",
       headers: { ...headers, cookie: authorCookie },
       body: JSON.stringify({ body: "Comment to report." }),
     });
-    // SAFETY: Comment creation endpoint returns created comment.
     const commentBody = (await commentResponse.json()) as { comment: { id: string } };
     const commentReport = await app.request("/api/forum/reports", {
       method: "POST",
@@ -277,7 +266,6 @@ describe("reports and moderation queue", () => {
     const queue = await app.request("/api/admin/moderation", {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Moderation queue returns items array.
     const queueBody = (await queue.json()) as {
       items: Array<{ target: { type: string; id: string }; targetPreview: unknown }>;
     };
@@ -292,7 +280,6 @@ describe("reports and moderation queue", () => {
       ]),
     );
 
-    // SAFETY: Report creation endpoint returns created report.
     const reportBody = (await commentReport.json()) as { report: { id: string } };
     const invalidId = await app.request("/api/admin/reports/not-a-uuid", {
       method: "PATCH",
@@ -321,14 +308,12 @@ describe("reports and moderation queue", () => {
         categorySlug: "networking",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket.
     const deletedTicket = (await deletedTicketResponse.json()) as { ticket: { id: string } };
     const deletedReport = await app.request("/api/forum/reports", {
       method: "POST",
       headers: { ...headers, cookie: reporterCookie },
       body: JSON.stringify({ ticketId: deletedTicket.ticket.id, reason: "SPAM" }),
     });
-    // SAFETY: Report creation endpoint returns created report.
     const deletedReportBody = (await deletedReport.json()) as { report: { id: string } };
     const deleted = await app.request(`/api/admin/reports/${deletedReportBody.report.id}`, {
       method: "PATCH",
@@ -351,14 +336,12 @@ describe("reports and moderation queue", () => {
         body: JSON.stringify({ body: "Second comment to delete." }),
       },
     );
-    // SAFETY: Comment creation endpoint returns created comment.
     const secondComment = (await secondCommentResponse.json()) as { comment: { id: string } };
     const secondCommentReport = await app.request("/api/forum/reports", {
       method: "POST",
       headers: { ...headers, cookie: reporterCookie },
       body: JSON.stringify({ commentId: secondComment.comment.id, reason: "SPAM" }),
     });
-    // SAFETY: Report creation endpoint returns created report.
     const secondCommentReportBody = (await secondCommentReport.json()) as {
       report: { id: string };
     };
@@ -396,7 +379,6 @@ describe("reports and moderation queue", () => {
         categorySlug: "networking",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket.
     const heldTicket = (await heldTicketResponse.json()) as {
       ticket: { id: string; moderationStatus: string };
     };
@@ -412,14 +394,12 @@ describe("reports and moderation queue", () => {
         categorySlug: "networking",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket.
     const safeTicket = (await safeTicketResponse.json()) as { ticket: { id: string } };
     const heldCommentResponse = await app.request(`/api/tickets/${safeTicket.ticket.id}/comments`, {
       method: "POST",
       headers: { ...headers, cookie: observerCookie },
       body: JSON.stringify({ body: "merde needs review" }),
     });
-    // SAFETY: Comment creation endpoint returns created comment.
     const heldComment = (await heldCommentResponse.json()) as {
       comment: { id: string; moderationStatus: string };
     };
@@ -431,7 +411,6 @@ describe("reports and moderation queue", () => {
         body: JSON.stringify({ body: "merde delete this" }),
       },
     );
-    // SAFETY: Comment creation endpoint returns created comment.
     const heldDeleteComment = (await heldDeleteCommentResponse.json()) as {
       comment: { id: string };
     };
@@ -442,7 +421,6 @@ describe("reports and moderation queue", () => {
     const queueResponse = await app.request("/api/admin/moderation", {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Moderation queue endpoint returns list of items.
     const queue = (await queueResponse.json()) as { items: Array<{ target: { id: string } }> };
     expect(queue.items).toEqual(
       expect.arrayContaining([
@@ -501,7 +479,6 @@ describe("reports and moderation queue", () => {
     const authorDetail = await app.request(`/api/tickets/${safeTicket.ticket.id}`, {
       headers: { origin, cookie: observerCookie },
     });
-    // SAFETY: Ticket detail endpoint returns ticket with comments.
     const authorDetailBody = (await authorDetail.json()) as {
       ticket: { comments: Array<{ isRedacted: boolean }> };
     };

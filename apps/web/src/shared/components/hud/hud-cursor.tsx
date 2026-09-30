@@ -54,7 +54,6 @@ export function HudCursor() {
       pos.current.x = e.clientX;
       pos.current.y = e.clientY;
 
-      // SAFETY: MouseEvent target in browser DOM is either an Element or null.
       const targetElement = e.target as Element | null;
       pos.current.isWorking = detectWorkingState(targetElement);
     };

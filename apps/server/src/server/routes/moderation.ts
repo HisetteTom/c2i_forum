@@ -86,7 +86,6 @@ moderationRouter.openapi(postModerationDecisionRoute, async (c) => {
     return jsonError(c, 400, "INVALID_MODERATION_DECISION", "Moderation decision is invalid");
   }
 
-  // SAFETY: targetType is validated above against ["TICKET", "COMMENT"].
   const result = await decideModeration({
     targetType: targetType as ModerationTargetType,
     targetId,

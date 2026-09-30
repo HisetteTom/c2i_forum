@@ -11,9 +11,7 @@ async function fetchModerationData() {
     fetch(new URL("/api/admin/moderation/audit", env.VITE_SERVER_URL), { credentials: "include" }),
   ]);
   if (!queueResponse.ok || !auditResponse.ok) throw new Error("MODERATION_QUEUE_UNAVAILABLE");
-  // SAFETY: Server moderation endpoint returns JSON payload with items array matching QueueItem schema.
   const queueData = (await queueResponse.json()) as { items: QueueItem[] };
-  // SAFETY: Server moderation audit endpoint returns JSON payload with audit array matching AuditEntry schema.
   const auditData = ((await auditResponse.json()) as { audit: AuditEntry[] }).audit;
   return { items: queueData.items, audit: auditData };
 }

@@ -7,7 +7,7 @@ import Header from "@/shared/components/layout/header";
 import { HudCursor } from "@/shared/components/hud/hud-cursor";
 import { authClient } from "@/lib/auth-client";
 import { I18nProvider } from "@/lib/i18n";
-import { setUser } from "@/lib/sentry";
+import { setUser } from "@/lib/traceway";
 import { ThemeProvider } from "@/shared/components/layout/theme-provider";
 
 import "../index.css";
@@ -56,7 +56,6 @@ function RootComponent() {
 
   useEffect(() => {
     if (session.data?.user) {
-      // SAFETY: Better-Auth user model exposes optional role on authenticated users.
       const userRole = (session.data.user as { role?: string }).role;
       setUser({
         id: session.data.user.id,

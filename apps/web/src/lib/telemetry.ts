@@ -55,7 +55,6 @@ async function ping() {
         latencyMs: Math.round(performance.now() - start),
       };
     } else {
-      // SAFETY: The /readyz endpoint returns a JSON payload with an optional status field.
       const data = (await res.json()) as { status?: string };
       state = {
         ...state,

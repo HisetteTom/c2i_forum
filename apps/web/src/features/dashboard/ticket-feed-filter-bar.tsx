@@ -64,7 +64,6 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
       {/* Top telemetry inspection readout */}
       <div className="flex items-center justify-between text-[11px] text-muted-foreground font-semibold px-0.5">
         <div className="flex items-center gap-2">
-          <span className="text-primary font-bold">&gt;&gt;</span>
           <span>{t("feed.databaseInspect", { count: totalCount ?? ticketsLength })}</span>
         </div>
         {hasActiveFilters && (
@@ -129,7 +128,7 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
                   <HudFolders className="size-3.5 text-primary/80 shrink-0" />
                 )}
                 <span className="truncate">
-                  {currentCategory ? currentCategory.name : `[${t("nav.categories")}]`}
+                  {currentCategory ? currentCategory.name : t("nav.categories")}
                 </span>
               </div>
               <ChevronDown className="size-3.5 text-muted-foreground group-hover:text-foreground transition-transform duration-250 ease-[cubic-bezier(0.175,0.885,0.32,1.5)] group-data-popup-open:rotate-180 group-aria-expanded:rotate-180 shrink-0 ml-1" />
@@ -141,8 +140,8 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
               className="w-auto min-w-[280px] sm:min-w-[340px] max-w-[calc(100vw-32px)] sm:max-w-[420px] font-mono text-xs bg-card/95 backdrop-blur-xl border border-border/80 p-1.5 shadow-lg rounded-md overflow-x-hidden"
             >
               <DropdownMenuGroup>
-                <DropdownMenuLabel className="text-[10px] font-bold text-primary px-2.5 py-1 tracking-wider uppercase">
-                  // {t("nav.categories")}
+                <DropdownMenuLabel className="text-[10px] font-bold text-primary px-2.5 py-1 tracking-wider">
+                  {t("nav.categories")}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="my-1 bg-border/50" />
 
@@ -200,7 +199,7 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
                             </span>
                             {!cat.isActive && (
                               <span className="text-[9px] text-muted-foreground/70 mt-0.5">
-                                [{t("common.archived")}]
+                                ({t("common.archived")})
                               </span>
                             )}
                           </div>
@@ -226,7 +225,7 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
                   : "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",
               )}
             >
-              <span className="whitespace-nowrap">[{t(`status.${statusFilter}`)}]</span>
+              <span className="whitespace-nowrap">{t(`status.${statusFilter}`)}</span>
               <ChevronDown className="size-3.5 text-muted-foreground group-hover:text-foreground transition-transform duration-250 ease-[cubic-bezier(0.175,0.885,0.32,1.5)] group-data-popup-open:rotate-180 group-aria-expanded:rotate-180 shrink-0 ml-1" />
             </DropdownMenuTrigger>
 
@@ -236,8 +235,8 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
               className="w-auto min-w-[200px] sm:min-w-[240px] font-mono text-xs bg-card/95 backdrop-blur-xl border border-border/80 p-1.5 shadow-lg rounded-md overflow-x-hidden"
             >
               <DropdownMenuGroup>
-                <DropdownMenuLabel className="text-[10px] font-bold text-primary px-2.5 py-1 tracking-wider uppercase">
-                  // STATUS_PIPELINE
+                <DropdownMenuLabel className="text-[10px] font-bold text-primary px-2.5 py-1 tracking-wider">
+                  Status
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="my-1 bg-border/50" />
 
@@ -257,13 +256,8 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
                         onStatusFilterChange(status.id);
                       }}
                     >
-                      <span className="font-semibold">[{t(`status.${status.id}`)}]</span>
-                      <div className="flex items-center gap-2 shrink-0 ml-3">
-                        <span className="text-[10px] text-muted-foreground/60">
-                          [{status.code}]
-                        </span>
-                        {isSelected && <Check className="size-3.5 text-primary shrink-0" />}
-                      </div>
+                      <span className="font-semibold">{t(`status.${status.id}`)}</span>
+                      {isSelected && <Check className="size-3.5 text-primary shrink-0 ml-2" />}
                     </DropdownMenuItem>
                   );
                 })}

@@ -33,7 +33,6 @@ export function normalizeModerationText(value: string) {
     .toLowerCase()
     .replace(/[013457@$]/g, (character) => {
       if (character in leetReplacements) {
-        // SAFETY: The in operator check guarantees character is a key of leetReplacements.
         return leetReplacements[character as keyof typeof leetReplacements];
       }
       return character;

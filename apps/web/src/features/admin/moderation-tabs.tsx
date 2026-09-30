@@ -84,9 +84,7 @@ export const ModerationTabs = memo(function ModerationTabs({
                   {t(`moderation.source.${item.source}`)}
                 </span>
                 <span>
-                  [
                   {item.target.type === "TICKET" ? t("moderation.ticket") : t("moderation.comment")}
-                  ]
                 </span>
                 <span className="font-semibold text-foreground">{item.author.name}</span>
                 <span className="text-primary font-mono">#{item.target.id.slice(0, 8)}</span>
@@ -154,12 +152,12 @@ export const ModerationTabs = memo(function ModerationTabs({
               className="border-b border-border/30 py-2 text-[10px] text-muted-foreground flex flex-wrap items-center gap-1.5"
             >
               <span className="text-primary font-bold">
-                [{t(`moderation.source.${item.source}`)}]
+                {t(`moderation.source.${item.source}`)}
               </span>
               <span className="font-semibold text-foreground">
                 {t(`moderation.audit.${item.action}`)}
               </span>
-              <span>[{item.targetType}]</span>
+              <span>{item.targetType}</span>
               <span className="text-muted-foreground/70">#{item.targetId.slice(0, 8)}</span>
               <span className="ml-auto text-primary/80">{item.actor.name}</span>
             </div>

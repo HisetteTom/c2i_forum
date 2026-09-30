@@ -197,7 +197,6 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
       ref={cardRef}
       onPointerMove={handlePointerMove}
       className={`border-glow-card ${className}`}
-      // SAFETY: CSS custom properties and gradient strings are valid React CSSProperties on DOM elements.
       style={
         {
           "--card-bg": backgroundColor,

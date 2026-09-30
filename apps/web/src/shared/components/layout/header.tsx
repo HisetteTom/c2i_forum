@@ -16,12 +16,10 @@ export default function Header() {
   const session = useRouterState({
     select: (state): AuthSessionData | undefined => {
       const authMatch = state.matches.find((match) => match.routeId === "/_auth");
-      // SAFETY: The /_auth route context provides the auth session query result.
       return (authMatch?.context as { session?: { data?: AuthSessionData } } | undefined)?.session
         ?.data;
     },
   });
-  // SAFETY: Dashboard search params optionally contain the active nav identifier.
   const search = useSearch({ strict: false }) as { nav?: string };
   const currentNav = search?.nav || "all-tickets";
 
@@ -47,20 +45,21 @@ export default function Header() {
           </Link>
           {!isPublic && (
             <div className="hidden items-center border-l border-border/60 pl-6 font-mono text-xs text-muted-foreground md:flex">
-              <span>
-                [<span className="font-semibold text-primary">SYS:</span>{" "}
+              <span className="flex items-center gap-2">
+                <span className="font-semibold text-primary">SYS:</span>{" "}
                 <span className={isOnline ? "text-[#a6da95]" : "text-destructive"}>
-                  {isOnline ? "ONLINE" : "OFFLINE"}
+                  {isOnline ? "Online" : "Offline"}
                 </span>{" "}
-                DB:{" "}
+                <span className="text-border/60">•</span>
+                <span>DB:</span>{" "}
                 <span className={dbConnected ? "text-[#a6da95]" : "text-destructive"}>
-                  {dbConnected ? "CONNECTED" : "DISCONNECTED"}
+                  {dbConnected ? "Connected" : "Disconnected"}
                 </span>{" "}
-                LATENCY:{" "}
+                <span className="text-border/60">•</span>
+                <span>Latency:</span>{" "}
                 <span className="text-[#7dc4e4] tabular-nums">
                   {latencyMs !== null ? `${latencyMs}ms` : "---"}
                 </span>
-                ]
               </span>
             </div>
           )}
@@ -82,7 +81,6 @@ export default function Header() {
                         "border-primary/50 text-primary shadow-[0_0_8px_rgba(245,169,127,0.15)]",
                     )}
                   >
-                    <span className="mr-1 text-[10px] text-primary opacity-70">[{code}]</span>
                     {label}
                   </Link>
                 );

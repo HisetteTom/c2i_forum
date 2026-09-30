@@ -43,7 +43,6 @@ const LegalNotice = lazy(() =>
 );
 
 export function DashboardWorkspace() {
-  // SAFETY: Route context under /_auth provides session data containing user id and role.
   const context = useRouteContext({ strict: false }) as {
     session?: { data?: { user?: { id?: string; role?: string } } };
   };
@@ -145,14 +144,14 @@ export function DashboardWorkspace() {
         {(!telemetry.isOnline || !telemetry.dbConnected) && (
           <div className="px-3 py-1.5 bg-destructive/15 border-b border-destructive/40 text-destructive text-[11px] font-mono flex items-center justify-between gap-2 shrink-0 animate-in fade-in transition-opacity duration-200">
             <div className="flex items-center gap-2">
-              <span className="font-bold">[SYS_ALERT]</span>
+              <span className="font-bold">System Alert</span>
               <span>
                 {!telemetry.isOnline
-                  ? "SYSTEM: OFFLINE — SERVER UNREACHABLE"
-                  : "DATABASE: DISCONNECTED — WRITES PAUSED"}
+                  ? "System: Offline — Server unreachable"
+                  : "Database: Disconnected — Writes paused"}
               </span>
             </div>
-            <span className="text-[9px] opacity-80 uppercase tracking-wide">[RECONNECTING...]</span>
+            <span className="text-[9px] opacity-80 tracking-wide">Reconnecting...</span>
           </div>
         )}
         <Suspense fallback={<DashboardSkeleton />}>

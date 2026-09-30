@@ -58,7 +58,6 @@ createTicketRouter.openapi(createTicketRoute, async (c) => {
     return c.json({ error: { code, message: result.message } }, 400);
   }
   if (result.kind !== "created") {
-    // SAFETY: Remaining failure kinds match the errorMap exhaustive failure keys.
     const [status, code, message] = errorMap[result.kind];
     return c.json({ error: { code, message } }, status);
   }

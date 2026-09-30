@@ -28,7 +28,6 @@ export async function readNotifications(signal?: AbortSignal): Promise<ForumNoti
     signal,
   });
   if (!response.ok) throw new Error("Notification request failed");
-  // SAFETY: Server notifications endpoint returns { items: ForumNotification[] }.
   return ((await response.json()) as { items: ForumNotification[] }).items;
 }
 
@@ -80,7 +79,6 @@ export async function readCategories(includeArchived: boolean): Promise<ForumCat
 
   const response = await fetch(url, { credentials: "include" });
   if (!response.ok) throw new Error("Category request failed");
-  // SAFETY: Server categories endpoint returns { categories: ForumCategory[] }.
   const body = (await response.json()) as { categories: ForumCategory[] };
   return body.categories;
 }
@@ -136,7 +134,6 @@ export async function readTicketList(
 ): Promise<TicketListResponse> {
   const response = await fetch(buildTicketListUrl(params), { credentials: "include", signal });
   if (!response.ok) throw new Error("Ticket request failed");
-  // SAFETY: Server ticket list endpoint returns TicketListResponse structure.
   return (await response.json()) as TicketListResponse;
 }
 
@@ -167,7 +164,6 @@ export async function readTicketDetail(
     signal,
   });
   if (!response.ok) throw new Error("Ticket detail request failed");
-  // SAFETY: Server ticket detail endpoint returns { ticket: Ticket }.
   return ((await response.json()) as { ticket: Ticket }).ticket;
 }
 
@@ -226,7 +222,6 @@ export async function apiFetch<T>(path: string | URL, init?: RequestInit): Promi
     );
   }
 
-  // SAFETY: Server JSON responses are parsed and cast to expected payload type T.
   return (await response.json()) as T;
 }
 
@@ -399,7 +394,6 @@ export async function uploadForumImage(file: File): Promise<UploadedForumImage> 
     }),
   });
   if (!authorizationResponse.ok) throw new Error("IMAGE_AUTHORIZE_FAILED");
-  // SAFETY: Image authorization endpoint returns image id and presigned upload configuration.
   const authorization = (await authorizationResponse.json()) as {
     image: { id: string };
     upload: { url: string; method: "PUT"; headers: Record<string, string> };

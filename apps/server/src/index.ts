@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { closeAllNotificationStreams } from "./server/notification-service";
 import { createRoute, z } from "@hono/zod-openapi";
 import { env } from "@c2i_forum/env/server";
-import { metricsRegistry } from "./server/metrics";
+import { getMetricsText } from "./server/metrics";
 
 let isShuttingDown = false;
 
@@ -92,9 +92,9 @@ app.openapi(metricsRoute, async (c) => {
     }
   }
 
-  const metrics = await metricsRegistry.metrics();
+  const metrics = getMetricsText();
   return c.text(metrics, 200, {
-    "Content-Type": metricsRegistry.contentType,
+    "Content-Type": "text/plain; version=0.0.4; charset=utf-8",
   });
 });
 

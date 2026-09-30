@@ -16,12 +16,10 @@ export function HudDispatchModal({ isOpen, stage, progress }: HudDispatchModalPr
         <div className="flex items-center justify-between border-b border-border/50 pb-3">
           <div className="flex items-center gap-2">
             <span className="size-2 rounded-full bg-primary" />
-            <span className="text-xs font-bold text-primary tracking-widest uppercase">
-              // SYSTEM_DISPATCH_PROTOCOL
-            </span>
+            <span className="text-xs font-bold text-primary tracking-wide">Submitting Ticket</span>
           </div>
           <span className="text-[10px] text-muted-foreground font-bold">
-            STAGE 0{Math.min(stage, 3)}/03
+            Stage {Math.min(stage, 3)} of 3
           </span>
         </div>
 
@@ -34,7 +32,7 @@ export function HudDispatchModal({ isOpen, stage, progress }: HudDispatchModalPr
                 : "border-border/40 text-muted-foreground/60 bg-black/20"
             }`}
           >
-            {stage > 1 ? "✓ 01. VALIDATE" : stage === 1 ? "● 01. VALIDATE" : "01. VALIDATE"}
+            {stage > 1 ? "✓ 1. Validate" : stage === 1 ? "● 1. Validate" : "1. Validate"}
           </div>
 
           <div
@@ -44,7 +42,7 @@ export function HudDispatchModal({ isOpen, stage, progress }: HudDispatchModalPr
                 : "border-border/40 text-muted-foreground/60 bg-black/20"
             }`}
           >
-            {stage > 2 ? "✓ 02. ENCRYPT" : stage === 2 ? "● 02. ENCRYPT" : "02. ENCRYPT"}
+            {stage > 2 ? "✓ 2. Encrypt" : stage === 2 ? "● 2. Encrypt" : "2. Encrypt"}
           </div>
 
           <div
@@ -54,7 +52,7 @@ export function HudDispatchModal({ isOpen, stage, progress }: HudDispatchModalPr
                 : "border-border/40 text-muted-foreground/60 bg-black/20"
             }`}
           >
-            {stage >= 3 ? "✓ 03. DISPATCH" : "03. DISPATCH"}
+            {stage >= 3 ? "✓ 3. Dispatch" : "3. Dispatch"}
           </div>
         </div>
 
@@ -64,9 +62,9 @@ export function HudDispatchModal({ isOpen, stage, progress }: HudDispatchModalPr
             <span className="flex items-center gap-2 text-foreground font-bold">
               <HudSend className="size-3.5 text-primary" />
               {stage >= 3 ? (
-                <span className="text-[#a6da95]">TRANSMISSION_COMPLETE</span>
+                <span className="text-[#a6da95]">Complete</span>
               ) : (
-                <span>DISPATCHING_PAYLOAD...</span>
+                <span>Submitting...</span>
               )}
             </span>
             <span className="font-bold text-primary tabular-nums">{progress}%</span>

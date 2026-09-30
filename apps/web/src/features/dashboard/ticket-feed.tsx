@@ -78,7 +78,7 @@ export const TicketCard = memo(function TicketCard({
       <div className="flex items-center gap-1.5 font-mono text-[10.5px] text-muted-foreground flex-wrap">
         <div className="flex items-center gap-1 text-primary font-bold shrink-0">
           {getCategoryIcon(ticket.category)}
-          <span className="text-[10px] tracking-tight">[{ticket.category.slug.toUpperCase()}]</span>
+          <span className="text-[10px] tracking-tight">{ticket.category.name}</span>
         </div>
         <span className="text-border/80 shrink-0 select-none">•</span>
         <StatusBadge status={ticket.status} label={t(`status.${ticket.status}`)} />
@@ -120,7 +120,7 @@ export const TicketCard = memo(function TicketCard({
             {ticket.repliesCount}
           </span>
           <span className="text-[9px] text-muted-foreground/70">
-            {ticket.repliesCount === 1 ? "REPLY" : "REPLIES"}
+            {ticket.repliesCount === 1 ? "reply" : "replies"}
           </span>
         </div>
       </div>
@@ -224,7 +224,7 @@ export function TicketFeed({
                 }}
                 className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-0 sm:h-8 px-3.5 sm:px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               >
-                [{language === "fr" ? "PRÉC" : "PREV"}]
+                {language === "fr" ? "Précédent" : "Previous"}
               </button>
 
               <div className="flex items-center gap-1.5 overflow-x-auto max-w-[280px] py-1 sm:py-0.5">
@@ -246,7 +246,7 @@ export function TicketFeed({
                           : "bg-card border-border/60 hover:border-primary/50 hover:bg-muted/20 text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      {p < 10 ? `0${p}` : p}
+                      {p}
                     </button>
                   );
                 })}
@@ -264,7 +264,7 @@ export function TicketFeed({
                 }}
                 className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-0 sm:h-8 px-3.5 sm:px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               >
-                [{language === "fr" ? "SUIV" : "NEXT"}]
+                {language === "fr" ? "Suivant" : "Next"}
               </button>
             </div>
           </>
@@ -283,7 +283,7 @@ export function TicketFeed({
                 }}
                 className="mt-4 inline-flex items-center justify-center min-h-[44px] sm:min-h-8 px-4 py-2 sm:py-1 rounded border border-primary/60 bg-primary/10 text-primary hover:bg-primary/20 text-xs font-bold transition-[background-color,border-color,transform] active:scale-95 cursor-pointer shadow-[0_0_8px_rgba(245,169,127,0.1)]"
               >
-                [{language === "fr" ? "RÉINITIALISER LES FILTRES" : "RESET ALL FILTERS"}]
+                {language === "fr" ? "Réinitialiser les filtres" : "Reset all filters"}
               </button>
             )}
           </div>

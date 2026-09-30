@@ -22,7 +22,6 @@ describe("Ticket domain module (ticket-discussion-service)", () => {
     const authorId = await createUser("student-domain@junia.com");
     if (!authorId) throw new Error("Author user not created");
 
-    // 1. Missing category
     const missingRes = await createTicket({
       authorId,
       categorySlug: "nonexistent",
@@ -31,7 +30,6 @@ describe("Ticket domain module (ticket-discussion-service)", () => {
     });
     expect(missingRes.kind).toBe("category-not-found");
 
-    // 2. Active category creation
     const createdRes = await createTicket({
       authorId,
       categorySlug: "hardware",
@@ -44,7 +42,6 @@ describe("Ticket domain module (ticket-discussion-service)", () => {
     expect(createdRes.ticket.status).toBe("OPEN");
     expect(createdRes.ticket.moderationStatus).toBe("APPROVED");
 
-    // 3. Duplicate detection within 10 minutes
     const duplicateRes = await createTicket({
       authorId,
       categorySlug: "hardware",
@@ -53,7 +50,6 @@ describe("Ticket domain module (ticket-discussion-service)", () => {
     });
     expect(duplicateRes.kind).toBe("duplicate");
 
-    // 4. Inactive / archived category
     await db.execute(sql`UPDATE "category" SET is_active = false WHERE slug = 'hardware'`);
     const inactiveRes = await createTicket({
       authorId,
@@ -151,7 +147,6 @@ describe("Ticket domain module (ticket-discussion-service)", () => {
     if (createdRes.kind !== "created") throw new Error("Ticket creation failed");
     const ticketId = createdRes.ticket.id;
 
-    // 1. Student adds comment
     const studentComment = await createComment({
       ticketId,
       authorId: studentId,
@@ -162,7 +157,6 @@ describe("Ticket domain module (ticket-discussion-service)", () => {
     if (studentComment.kind !== "created") return;
     expect(studentComment.status).toBe("OPEN");
 
-    // 2. Technician adds comment -> auto-transition to IN_PROGRESS
     const techComment = await createComment({
       ticketId,
       authorId: technicianId,
@@ -173,7 +167,6 @@ describe("Ticket domain module (ticket-discussion-service)", () => {
     if (techComment.kind !== "created") return;
     expect(techComment.status).toBe("IN_PROGRESS");
 
-    // 3. Edit & Delete (redact) comment
     const updateRes = await updateComment({
       ticketId,
       commentId: studentComment.comment.id,
@@ -192,7 +185,6 @@ describe("Ticket domain module (ticket-discussion-service)", () => {
       expect(deleteRes.comment.isRedacted).toBe(true);
     }
 
-    // 4. Solution toggle
     const setSolRes = await setSolution({
       ticketId,
       commentId: techComment.comment.id,
@@ -219,7 +211,6 @@ describe("Ticket domain module (ticket-discussion-service)", () => {
     });
     expect(clearSolRes.kind).toBe("cleared");
 
-    // 5. Change ticket status and inspect history
     const statusRes = await changeTicketStatus({
       ticketId,
       status: "CLOSED",

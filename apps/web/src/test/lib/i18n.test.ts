@@ -53,7 +53,7 @@ describe("forum language contract", () => {
   });
 
   test("translates system state without changing API enum values", () => {
-    expect(translate("fr", "status.OPEN")).toBe("OUVERT");
+    expect(translate("fr", "status.OPEN")).toBe("Ouvert");
     expect(translate("fr", "feed.databaseInspect", { count: 3 })).toContain("3");
     expect(translateError("fr", "TICKET_CREATE_FAILED")).toBe("Le ticket n'a pas pu être créé.");
     expect(translate("fr", "unknown.key")).toBe("unknown.key");

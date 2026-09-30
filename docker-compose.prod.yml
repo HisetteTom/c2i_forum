@@ -1,0 +1,123 @@
+name: c2i_forum
+
+services:
+  web:
+    container_name: c2i_forum-web
+    image: ${WEB_IMAGE:-ghcr.io/hisettetom/c2i_forum-web:latest}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - internal
+      - proxy
+
+  server:
+    container_name: c2i_forum-server
+    image: ${SERVER_IMAGE:-ghcr.io/hisettetom/c2i_forum-server:latest}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/c2i_forum
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: https://forum.c2i.club
+      CORS_ORIGIN: https://forum.c2i.club
+      RUSTFS_ENDPOINT: http://rustfs:9000
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+      RUSTFS_BUCKET: c2i-forum-images
+      TRACEWAY_URL: http://traceway:80
+      TRACEWAY_BACKEND_TOKEN: ${TRACEWAY_BACKEND_TOKEN}
+      METRICS_AUTH_TOKEN: ${METRICS_AUTH_TOKEN}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "fetch('http://localhost:3000/readyz').then((res) => { if (!res.ok) process.exit(1); }).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - internal
+      - proxy
+
+  postgres:
+    image: postgres:18.4-alpine3.24
+    restart: unless-stopped
+    command:
+      - "postgres"
+      - "-c"
+      - "config_file=/etc/postgresql/postgresql.conf"
+    environment:
+      POSTGRES_DB: c2i_forum
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - c2i_forum_postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d c2i_forum"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  rustfs:
+    image: rustfs/rustfs:latest
+    restart: unless-stopped
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+    volumes:
+      - c2i_forum_rustfs_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - internal
+
+  traceway:
+    image: ghcr.io/tracewayapp/traceway:latest
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: ${TRACEWAY_JWT_SECRET}
+    ports:
+      - "${TAILSCALE_IP:-127.0.0.1}:8080:80"
+    volumes:
+      - c2i_forum_traceway_ch:/var/lib/clickhouse
+      - c2i_forum_traceway_pg:/var/lib/postgresql/data
+      - c2i_forum_traceway_storage:/app/storage
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge
+  proxy:
+    external: true
+
+volumes:
+  c2i_forum_postgres_data:
+  c2i_forum_rustfs_data:
+  c2i_forum_traceway_ch:
+  c2i_forum_traceway_pg:
+  c2i_forum_traceway_storage:

@@ -1,7 +1,7 @@
 import { auth, type AuthSession, isAdminRole, isStaffRole } from "@c2i_forum/auth";
 import type { EvlogVariables } from "evlog/hono";
 import type { MiddlewareHandler } from "hono";
-import { setUser } from "./sentry";
+import { setUser } from "./telemetry";
 
 export { isAdminRole, isStaffRole };
 
@@ -24,7 +24,6 @@ export const requireForumSession: MiddlewareHandler<{ Variables: AppVariables }>
   if (!session || !session.user) {
     return c.json({ error: { code: "UNAUTHORIZED", message: "Authentication required" } }, 401);
   }
-  // SAFETY: The database guarantees user role is populated on authenticated session objects.
   const forumSession = session as ForumSession;
   c.set("forumSession", forumSession);
   setUser({

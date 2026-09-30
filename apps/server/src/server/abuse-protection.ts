@@ -21,7 +21,6 @@ type RateEntry = { startedAt: number; count: number };
 const rateLedger = new Map<string, RateEntry>();
 
 function getClientKey(c: Parameters<MiddlewareHandler>[0]) {
-  // SAFETY: forumSession context variable is populated by the session middleware with the user session.
   const session = c.get("forumSession") as { user?: { id?: string } } | undefined;
   if (session?.user?.id) return `user:${session.user.id}`;
 

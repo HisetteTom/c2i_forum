@@ -54,7 +54,6 @@ describe("ticket discovery", () => {
         categorySlug: "networking",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket.
     const body = (await response.json()) as {
       ticket: {
         id: string;
@@ -157,7 +156,6 @@ describe("ticket discovery", () => {
       body: "Original support context.",
       categorySlug: "networking",
     });
-    // SAFETY: Ticket creation endpoint returns created ticket.
     const validBody = (await validResponse.json()) as { ticket: { id: string } };
     const duplicateResponse = await request({
       title: "Immutable request",
@@ -173,11 +171,8 @@ describe("ticket discovery", () => {
       method: "DELETE",
       headers: { origin, cookie: studentCookie },
     });
-    // SAFETY: Missing category error response returns error code.
     const missingCategoryBody = (await missingCategory.json()) as { error: { code: string } };
-    // SAFETY: Archived category error response returns error code.
     const archivedCategoryBody = (await archivedCategory.json()) as { error: { code: string } };
-    // SAFETY: Invalid category slug error response returns error code.
     const invalidCategoryBody = (await invalidCategorySlug.json()) as { error: { code: string } };
 
     expect(invalidCategorySlug.status).toBe(400);
@@ -258,7 +253,6 @@ describe("ticket discovery", () => {
     const firstResponse = await app.request("/api/tickets?limit=1", {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Ticket list endpoint returns tickets array and nextCursor.
     const firstBody = (await firstResponse.json()) as {
       tickets: Array<{ id: string }>;
       nextCursor: string | null;
@@ -270,7 +264,6 @@ describe("ticket discovery", () => {
     const feedResponse = await app.request("/api/tickets?limit=50", {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Ticket list endpoint returns tickets array.
     const feedBody = (await feedResponse.json()) as { tickets: Array<{ id: string }> };
     expect(feedBody.tickets.map((item) => item.id)).toEqual([ids.newest, ids.older]);
     const hiddenDetailResponse = await app.request(`/api/tickets/${ids.hidden}`, {
@@ -282,7 +275,6 @@ describe("ticket discovery", () => {
       headers: { origin, cookie: adminCookie },
     });
     expect(pageTwoResponse.status).toBe(200);
-    // SAFETY: Ticket list endpoint returns paginated ticket metadata.
     const pageTwoBody = (await pageTwoResponse.json()) as {
       tickets: Array<{ id: string }>;
       totalCount: number;
@@ -298,28 +290,24 @@ describe("ticket discovery", () => {
       `/api/tickets?limit=1&cursor=${encodeURIComponent(firstBody.nextCursor ?? "")}`,
       { headers: { origin, cookie: adminCookie } },
     );
-    // SAFETY: Ticket list endpoint returns tickets array.
     const secondBody = (await secondResponse.json()) as { tickets: Array<{ id: string }> };
     expect(secondBody.tickets.map((item) => item.id)).toEqual([ids.older]);
 
     const searchResponse = await app.request("/api/tickets?search=matlab", {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Ticket search endpoint returns tickets array.
     const searchBody = (await searchResponse.json()) as { tickets: Array<{ id: string }> };
     expect(searchBody.tickets.map((item) => item.id)).toEqual([ids.older]);
 
     const categoryResponse = await app.request("/api/tickets?category=software", {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Ticket category query returns tickets array.
     const categoryBody = (await categoryResponse.json()) as { tickets: Array<{ id: string }> };
     expect(categoryBody.tickets.map((item) => item.id)).toEqual([ids.older]);
 
     const closedResponse = await app.request("/api/tickets?status=CLOSED", {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Ticket status query returns tickets array.
     const closedBody = (await closedResponse.json()) as { tickets: Array<{ id: string }> };
     expect(closedBody.tickets.map((item) => item.id)).toEqual([ids.closed]);
   });
@@ -342,7 +330,6 @@ describe("ticket discovery", () => {
     const response = await app.request(`/api/tickets/${id}`, {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Ticket detail endpoint returns ticket with author and category info.
     const body = (await response.json()) as {
       ticket: {
         id: string;
@@ -386,7 +373,6 @@ describe("ticket discovery", () => {
     const listRes = await app.request("/api/tickets", {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Ticket list returns array of tickets with bodyExcerpt.
     const listData = (await listRes.json()) as {
       tickets: Array<{ id: string; body?: string; bodyExcerpt: string }>;
     };
@@ -398,7 +384,6 @@ describe("ticket discovery", () => {
     const detailRes = await app.request(`/api/tickets/${id}`, {
       headers: { origin, cookie: adminCookie },
     });
-    // SAFETY: Ticket detail returns ticket with full body string.
     const detailData = (await detailRes.json()) as { ticket: { id: string; body: string } };
     expect(detailData.ticket.body).toEqual(longBody);
   });

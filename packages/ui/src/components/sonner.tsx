@@ -15,7 +15,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
-      // SAFETY: next-themes string value conforms to sonner theme union ("light" | "dark" | "system").
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       icons={{
@@ -25,7 +24,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
         error: <OctagonXIcon className="size-4" />,
         loading: <Loader2Icon className="size-4 animate-spin" />,
       }}
-      // SAFETY: Custom CSS variables for sonner popover styling are valid React CSSProperties.
       style={
         {
           "--normal-bg": "var(--popover)",

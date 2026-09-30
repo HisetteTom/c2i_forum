@@ -14,7 +14,6 @@ function getServerUrl(url: string) {
     return `${window.location.origin}${normalized}`;
   }
 
-  // SAFETY: Node/Vercel environments define process.env on globalThis.
   const processEnv = (
     globalThis as {
       process?: { env?: Record<string, string | undefined> };

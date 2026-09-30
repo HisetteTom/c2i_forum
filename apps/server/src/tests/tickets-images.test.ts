@@ -31,7 +31,6 @@ describe("ticket discovery", () => {
         size: png.byteLength,
       }),
     });
-    // SAFETY: Image authorization endpoint returns image ID and object key.
     const authorization = (await authorizationResponse.json()) as {
       image: { id: string; objectKey: string };
     };
@@ -57,14 +56,12 @@ describe("ticket discovery", () => {
         categorySlug: "accounts",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket with ID.
     const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
     expect(ticketResponse.status).toBe(201);
 
     const detailResponse = await app.request(`/api/tickets/${ticketBody.ticket.id}`, {
       headers: { origin, cookie: studentCookie },
     });
-    // SAFETY: Ticket detail endpoint returns ticket with images and body.
     const detailBody = (await detailResponse.json()) as {
       ticket: {
         images: Array<{ id: string; url: string; width: number; height: number }>;
@@ -85,7 +82,6 @@ describe("ticket discovery", () => {
       headers: { origin, cookie: studentCookie },
     });
     expect(refreshResponse.status).toBe(200);
-    // SAFETY: Image refresh URL endpoint returns expiresIn number.
     const refreshBody = (await refreshResponse.json()) as { expiresIn: number };
     expect(refreshBody).toMatchObject({
       expiresIn: 3600,
@@ -184,7 +180,6 @@ describe("ticket discovery", () => {
       headers: { ...headers, cookie: studentCookie },
       body: JSON.stringify({ fileName: "invalid.png", contentType: "image/png", size: 4 }),
     });
-    // SAFETY: Image authorization endpoint returns image ID and object key.
     const authorization = (await authorizationResponse.json()) as {
       image: { id: string; objectKey: string };
     };
@@ -214,7 +209,6 @@ describe("ticket discovery", () => {
       headers: { ...headers, cookie: studentCookie },
       body: JSON.stringify({ fileName: "mismatch.png", contentType: "image/png", size: 4 }),
     });
-    // SAFETY: Image authorization endpoint returns image ID and object key.
     const mismatchAuthorization = (await mismatchAuthorizationResponse.json()) as {
       image: { id: string; objectKey: string };
     };
@@ -245,7 +239,6 @@ describe("ticket discovery", () => {
       headers: { ...headers, cookie: studentCookie },
       body: JSON.stringify({ fileName: "stale.png", contentType: "image/png", size: 4 }),
     });
-    // SAFETY: Image authorization endpoint returns image ID.
     const quarantine = (await quarantineResponse.json()) as { image: { id: string } };
     await db.execute(
       sql`UPDATE "image" SET "expires_at" = now() - interval '1 hour' WHERE "id" = ${quarantine.image.id}`,
@@ -257,7 +250,6 @@ describe("ticket discovery", () => {
       },
     });
     expect(cleanupResponse.status).toBe(200);
-    // SAFETY: Cleanup endpoint returns number of deleted images.
     const cleanupBody = (await cleanupResponse.json()) as { deleted: number };
     expect(cleanupBody).toMatchObject({ deleted: 1 });
     const emptyCleanupResponse = await app.request("/api/internal/images/cleanup", {
@@ -267,7 +259,6 @@ describe("ticket discovery", () => {
       },
     });
     expect(emptyCleanupResponse.status).toBe(200);
-    // SAFETY: Cleanup endpoint returns number of deleted images.
     const emptyCleanupBody = (await emptyCleanupResponse.json()) as { deleted: number };
     expect(emptyCleanupBody).toEqual({ deleted: 0 });
   });

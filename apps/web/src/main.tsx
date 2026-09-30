@@ -4,7 +4,7 @@ import ReactDOM from "react-dom/client";
 
 import Loader from "@/shared/components/hud/loader";
 import { queryClient } from "./lib/query-client";
-import { ErrorBoundary, initSentry, reactErrorHandler } from "./lib/sentry";
+import { TelemetryProvider, reactErrorHandler } from "./lib/traceway";
 import { routeTree } from "./routeTree.gen";
 
 const router = createRouter({
@@ -14,8 +14,6 @@ const router = createRouter({
   defaultPendingComponent: () => <Loader />,
   context: {},
 });
-
-initSentry(router);
 
 declare module "@tanstack/react-router" {
   interface Register {
@@ -36,10 +34,10 @@ if (!rootElement.innerHTML) {
     onRecoverableError: reactErrorHandler(),
   });
   root.render(
-    <ErrorBoundary fallback={<Loader />}>
+    <TelemetryProvider fallback={<Loader />}>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </ErrorBoundary>,
+    </TelemetryProvider>,
   );
 }

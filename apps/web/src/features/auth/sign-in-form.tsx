@@ -128,7 +128,7 @@ export default function SignInForm({
             <div>
               <div className="space-y-1.5">
                 <label htmlFor="email" className="block text-[10px] font-bold text-primary/80">
-                  [01] {t("auth.identityEmail")}
+                  {t("auth.identityEmail")}
                 </label>
                 <div className="relative flex items-center rounded border border-border bg-black/40 px-3 py-2 transition-[border-color] focus-within:border-primary/50">
                   <span className="mr-1.5 text-xs font-bold text-primary">&gt;</span>
@@ -146,7 +146,7 @@ export default function SignInForm({
                 </div>
                 {errors.email && (
                   <p id="email-error" className="mt-1 font-mono text-[10px] text-[#ed8796]">
-                    [ERR] {errors.email}
+                    {errors.email}
                   </p>
                 )}
               </div>
@@ -155,7 +155,7 @@ export default function SignInForm({
             <div>
               <div className="space-y-1.5">
                 <label htmlFor="password" className="block text-[10px] font-bold text-primary/80">
-                  [02] {t("auth.accessKey")}
+                  {t("auth.accessKey")}
                 </label>
                 <div className="relative flex items-center rounded border border-border bg-black/40 px-3 py-2 transition-[border-color] focus-within:border-primary/50">
                   <span className="mr-1.5 text-xs font-bold text-primary">&gt;</span>
@@ -174,7 +174,7 @@ export default function SignInForm({
                 </div>
                 {errors.password && (
                   <p id="password-error" className="mt-1 font-mono text-[10px] text-[#ed8796]">
-                    [ERR] {errors.password}
+                    {errors.password}
                   </p>
                 )}
               </div>

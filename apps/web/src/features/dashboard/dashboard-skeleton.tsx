@@ -64,10 +64,43 @@ function TicketFeedSkeleton({ cardCount = 5 }: { cardCount?: number }) {
   );
 }
 
-export function DashboardSkeleton() {
+export function TicketDetailSkeleton() {
   return (
-    <div className="flex flex-col h-full overflow-hidden w-full">
-      <TicketFeedSkeleton cardCount={5} />
+    <div
+      data-testid="ticket-detail-skeleton"
+      className="flex-1 overflow-y-auto p-4 space-y-4 font-mono select-none"
+    >
+      <Skeleton className="h-8 w-2/3 rounded" />
+      <div className="flex items-center gap-2">
+        <Skeleton className="size-6 rounded-full" />
+        <Skeleton className="h-4 w-32 rounded" />
+      </div>
+      <div className="space-y-2 pt-2">
+        <Skeleton className="h-4 w-full rounded" />
+        <Skeleton className="h-4 w-5/6 rounded" />
+        <Skeleton className="h-4 w-4/6 rounded" />
+      </div>
+    </div>
+  );
+}
+
+export function DashboardSkeleton({
+  includeSidebar = true,
+}: {
+  includeSidebar?: boolean;
+} = {}) {
+  return (
+    <div data-testid="dashboard-skeleton" className="flex h-full w-full overflow-hidden font-mono">
+      {includeSidebar && (
+        <div className="hidden md:flex w-[260px] border-r border-border flex-col p-3 space-y-3 bg-card/20 shrink-0">
+          <Skeleton className="h-8 w-full rounded" />
+          <Skeleton className="h-6 w-3/4 rounded" />
+          <Skeleton className="h-6 w-1/2 rounded" />
+        </div>
+      )}
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+        <TicketFeedSkeleton cardCount={5} />
+      </div>
     </div>
   );
 }

@@ -156,7 +156,6 @@ export async function createReport(input: CreateReportInput) {
       .returning();
     return created ? { kind: "created" as const, report: created } : { kind: "failed" as const };
   } catch (cause: unknown) {
-    // SAFETY: Database unique violation errors are Error instances with a Postgres code property.
     if (
       cause instanceof Error &&
       "code" in cause &&

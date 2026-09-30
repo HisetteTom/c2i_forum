@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import {
   HudFolders,
@@ -12,8 +12,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { notificationsQueryOptions } from "@/features/dashboard/api";
 import { useI18n } from "@/lib/i18n";
-import { useTelemetry, logTelemetry } from "@/lib/telemetry";
-import DecryptedText from "@/shared/components/hud/decrypted-text";
+import { logTelemetry } from "@/lib/telemetry";
 
 interface SidebarProps {
   activeNav?: string;
@@ -61,83 +60,6 @@ function ScrambleText({ text, trigger }: { text: string; trigger?: boolean }) {
   }, [trigger, text]);
 
   return <span>{displayText}</span>;
-}
-
-function TelemetryConsole({ isCollapsed }: { isCollapsed: boolean }) {
-  const { t } = useI18n();
-  const { logs } = useTelemetry();
-  const logsContainerRef = useRef<HTMLDivElement>(null);
-  const displayLogs = useMemo(() => [...logs].reverse(), [logs]);
-  const [bootKey, setBootKey] = useState(0);
-
-  // Trigger ReactBits animation sweep on every expansion
-  useEffect(() => {
-    if (!isCollapsed) {
-      setBootKey((k) => k + 1);
-    }
-  }, [isCollapsed]);
-
-  useEffect(() => {
-    if (logsContainerRef.current) {
-      logsContainerRef.current.scrollTo({
-        top: logsContainerRef.current.scrollHeight,
-        behavior: "smooth",
-      });
-    }
-  }, [displayLogs]);
-
-  return (
-    <div
-      className={cn(
-        "hidden md:block overflow-hidden transition-[max-height,opacity,padding,border] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-top",
-        isCollapsed
-          ? "max-h-0 opacity-0 p-0 border-b-0 pointer-events-none"
-          : "max-h-56 opacity-100 p-4 border-b border-border/60",
-      )}
-    >
-      {!isCollapsed && (
-        <div key={bootKey} className="relative animate-hud-unfold space-y-2">
-          {/* Monospace Header */}
-          <div className="flex items-center justify-between font-mono text-xs font-semibold text-primary/80">
-            <div className="flex items-center gap-2 min-w-0">
-              <HudTerminal className="size-3.5 text-primary shrink-0" />
-              <DecryptedText
-                text={t("nav.consoleTelemetry")}
-                speed={20}
-                maxIterations={10}
-                className="font-bold tracking-tight text-foreground truncate"
-              />
-            </div>
-            <span className="text-[9px] font-mono text-muted-foreground/60 shrink-0 ml-2">
-              [STREAM]
-            </span>
-          </div>
-
-          <div
-            ref={logsContainerRef}
-            className="max-h-24 overflow-y-auto p-2.5 rounded bg-card/60 dark:bg-black/40 border border-border/30 font-mono text-[10px] leading-normal space-y-1 select-text scroll-smooth"
-          >
-            {displayLogs.map((log, index) => {
-              const isLatest = index === displayLogs.length - 1;
-              return (
-                <div
-                  key={log.id}
-                  style={{ animationDelay: `${Math.min(index * 25, 180)}ms` }}
-                  className={cn(
-                    "truncate telemetry-log-item transition-colors duration-200 animate-log-cascade",
-                    isLatest ? "text-primary font-semibold" : "text-muted-foreground/70",
-                  )}
-                >
-                  <span className="text-primary font-bold mr-1">&gt;</span>
-                  {log.text}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
 }
 
 export default function Sidebar({
@@ -199,26 +121,23 @@ export default function Sidebar({
         }}
         title={isCollapsed ? item.label : undefined}
         className={cn(
-          "group relative w-full flex items-center px-3 py-2.5 font-mono text-xs border rounded-sm transition-[background-color,border-color,color,box-shadow,transform] duration-300 ease-out active:scale-[0.97] text-left overflow-hidden cursor-pointer select-none",
+          "group relative w-full flex items-center px-3 py-2.5 font-mono text-xs border rounded-md transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] text-left overflow-hidden cursor-pointer select-none",
           isCollapsed ? "justify-center px-0" : "justify-between",
           isActive
-            ? "bg-primary/15 border-primary text-primary shadow-[0_0_15px_rgba(245,169,127,0.22)] font-semibold"
-            : "border-transparent hover:border-border/70 hover:bg-muted/40 text-muted-foreground hover:text-foreground",
+            ? "bg-card/75 dark:bg-card/45 border-primary/35 text-foreground font-semibold shadow-[0_4px_16px_rgba(0,0,0,0.25)]"
+            : "border-transparent hover:border-border/50 hover:bg-muted/25 text-muted-foreground hover:text-foreground",
         )}
       >
-        {/* Animated Active Indicator Bar (Left Edge) */}
-        <span
-          className={cn(
-            "absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r-full bg-primary transition-[height,opacity,transform,box-shadow] duration-300 ease-out",
-            isActive
-              ? "h-5 opacity-100 scale-y-100 shadow-[0_0_10px_rgba(245,169,127,0.7)]"
-              : "h-0 opacity-0 scale-y-0",
-          )}
-        />
-
-        {/* Cyberpunk Border Beam Glow effect on Active/Hover */}
+        {/* Top-Lit Ambient Flare on Active (Aceternity / 21st.dev style) */}
         {isActive && (
-          <span className="absolute inset-0 bg-linear-to-r from-primary/10 via-transparent to-transparent pointer-events-none animate-pulse" />
+          <>
+            {/* 1px Top Hairline Highlight */}
+            <span className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/80 to-transparent pointer-events-none" />
+            {/* Ambient Top Glow Flare */}
+            <span className="absolute -top-3 left-1/2 -translate-x-1/2 h-6 w-32 bg-primary/20 blur-md pointer-events-none" />
+            {/* Soft Top-Down Ambient Wash */}
+            <span className="absolute inset-0 bg-linear-to-b from-primary/[0.07] via-transparent to-transparent pointer-events-none" />
+          </>
         )}
 
         <div
@@ -240,26 +159,13 @@ export default function Sidebar({
             <span className="truncate flex items-center gap-1.5">
               <ScrambleText text={item.label} trigger={isHovered} />
               {item.id === "notifications" && unreadCount > 0 && (
-                <span className="rounded-xs bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold text-primary border border-primary/40">
-                  [{unreadCount}]
+                <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold text-primary border border-primary/40">
+                  {unreadCount}
                 </span>
               )}
             </span>
           )}
         </div>
-
-        {!isCollapsed && (
-          <span
-            className={cn(
-              "text-[10px] font-mono shrink-0 transition-colors duration-200",
-              isActive
-                ? "text-primary font-bold"
-                : "text-muted-foreground/45 group-hover:text-muted-foreground/80",
-            )}
-          >
-            [{item.code}]
-          </span>
-        )}
       </button>
     );
   };
@@ -271,8 +177,8 @@ export default function Sidebar({
         isCollapsed ? "w-[72px]" : "w-[260px]",
       )}
     >
-      {/* 1. Terminal / Telemetry Header */}
-      <TelemetryConsole isCollapsed={isCollapsed} />
+      {/* 1. Terminal / Telemetry Header (commented out per design update) */}
+      {/* <TelemetryConsole isCollapsed={isCollapsed} /> */}
 
       {/* 2. Main Navigation */}
       <div className="flex-1 overflow-y-auto p-3 space-y-5">

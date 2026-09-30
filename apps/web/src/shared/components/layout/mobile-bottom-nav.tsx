@@ -95,7 +95,7 @@ export const MobileBottomNav = memo(function MobileBottomNav({
           )}
         >
           <HudTerminal className="size-4 mb-0.5" />
-          <span>[MORE]</span>
+          <span>More</span>
         </button>
       </div>
     </div>

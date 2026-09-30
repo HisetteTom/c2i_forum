@@ -27,7 +27,6 @@ const originalLocalStorage = globalThis.localStorage;
 afterEach(() => {
   globalThis.fetch = originalFetch;
   if (originalLocalStorage === undefined) {
-    // SAFETY: Global test cleanup resets localStorage property.
     delete (globalThis as { localStorage?: Storage }).localStorage;
   } else {
     globalThis.localStorage = originalLocalStorage;
@@ -67,7 +66,6 @@ describe("dashboard API helpers", () => {
     const fetchMock = vi
       .fn()
       .mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ categories: [] }))));
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = fetchMock as typeof fetch;
 
     await expect(readCategories(true)).resolves.toEqual([]);
@@ -77,7 +75,6 @@ describe("dashboard API helpers", () => {
   });
 
   test("rejects failed category requests", async () => {
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(new Response(null, { status: 500 })) as typeof fetch;
@@ -116,7 +113,6 @@ describe("dashboard API helpers", () => {
   });
 
   test("uses an empty draft when localStorage is unavailable", () => {
-    // SAFETY: Simulating browser environment where localStorage is absent.
     delete (globalThis as { localStorage?: Storage }).localStorage;
     expect(readTicketDraft("missing")).toEqual(emptyTicketDraft);
   });
@@ -125,7 +121,6 @@ describe("dashboard API helpers", () => {
 describe("uploadForumImage", () => {
   test("rejects an image larger than 10 MB before making a request", async () => {
     const fetchMock = vi.fn();
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = fetchMock as typeof fetch;
     await expect(
       uploadForumImage(new File([new Uint8Array(10 * 1024 * 1024 + 1)], "large.png")),
@@ -167,7 +162,6 @@ describe("uploadForumImage", () => {
         .mockResolvedValueOnce(new Response(null, { status: 200 }))
         .mockResolvedValueOnce(new Response(null, { status: 400 }));
     }
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = fetchMock as typeof fetch;
 
     await expect(uploadForumImage(new File(["image"], "diagnostic.png"))).rejects.toThrow(message);
@@ -187,7 +181,6 @@ describe("uploadForumImage", () => {
       )
       .mockResolvedValueOnce(new Response(null, { status: 200 }))
       .mockResolvedValueOnce(new Response(null, { status: 200 }));
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = fetchMock as typeof fetch;
 
     await expect(
@@ -207,7 +200,6 @@ describe("uploadForumImage", () => {
 describe("dashboard typed API mutation helpers", () => {
   test("createComment sends POST request and returns comment", async () => {
     const mockComment = { id: "c-1", body: "Hello", isAuthor: true };
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(
@@ -227,7 +219,6 @@ describe("dashboard typed API mutation helpers", () => {
 
   test("updateTicketStatus sends POST request and returns updated ticket info", async () => {
     const mockTicket = { id: "t-1", status: "IN_PROGRESS", updatedAt: "2026-01-01" };
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(
@@ -240,7 +231,6 @@ describe("dashboard typed API mutation helpers", () => {
 
   test("claimTicket sends POST request and returns assignee info", async () => {
     const mockClaim = { ticketId: "t-1", assigneeId: "u-1" };
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(new Response(JSON.stringify(mockClaim), { status: 200 })) as typeof fetch;
@@ -250,7 +240,6 @@ describe("dashboard typed API mutation helpers", () => {
   });
 
   test("selectSolution and clearSolution send appropriate requests", async () => {
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(
@@ -260,7 +249,6 @@ describe("dashboard typed API mutation helpers", () => {
     const selectRes = await selectSolution("t-1", "c-1");
     expect(selectRes.isSolution).toBe(true);
 
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(
@@ -272,7 +260,6 @@ describe("dashboard typed API mutation helpers", () => {
   });
 
   test("deleteComment and updateComment send DELETE and PATCH requests", async () => {
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(
@@ -282,7 +269,6 @@ describe("dashboard typed API mutation helpers", () => {
     await expect(deleteComment("t-1", "c-1")).resolves.toBeUndefined();
 
     const mockUpdated = { id: "c-1", body: "Updated" };
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(
@@ -294,7 +280,6 @@ describe("dashboard typed API mutation helpers", () => {
   });
 
   test("createReport sends POST request with report data", async () => {
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(
@@ -308,7 +293,6 @@ describe("dashboard typed API mutation helpers", () => {
 
   test("readTicketStatusHistory returns history array and configures query options", async () => {
     const mockHistory = [{ id: "h-1", fromStatus: "OPEN", toStatus: "IN_PROGRESS" }];
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(
@@ -327,7 +311,6 @@ describe("dashboard typed API mutation helpers", () => {
   });
 
   test("handles 401 unauthorized errors with ApiError", async () => {
-    // SAFETY: vi.fn mock matches the global fetch signature for testing.
     globalThis.fetch = vi
       .fn()
       .mockResolvedValue(new Response(null, { status: 401 })) as typeof fetch;

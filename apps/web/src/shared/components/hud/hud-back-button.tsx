@@ -12,11 +12,12 @@ interface HudBackButtonProps {
 export const HudBackButton = memo(function HudBackButton({
   onClick,
   label,
-  mobileLabel = "[RETOUR]",
+  mobileLabel,
   className,
 }: HudBackButtonProps) {
-  const { t } = useI18n();
+  const { language, t } = useI18n();
   const displayLabel = label ?? t("common.backToTickets");
+  const displayMobileLabel = mobileLabel ?? (language === "fr" ? "Retour" : "Back");
 
   return (
     <button
@@ -33,7 +34,7 @@ export const HudBackButton = memo(function HudBackButton({
           ≪
         </span>
         <span className="hidden sm:inline">{displayLabel}</span>
-        <span className="sm:hidden">{mobileLabel}</span>
+        <span className="sm:hidden">{displayMobileLabel}</span>
       </span>
     </button>
   );

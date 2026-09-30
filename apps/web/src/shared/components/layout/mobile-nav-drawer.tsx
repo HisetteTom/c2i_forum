@@ -95,12 +95,11 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
               <HudTerminal className="size-4 text-primary" />
               <span>{t("nav.notifications")}</span>
               {unreadCount > 0 && (
-                <span className="rounded-xs bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold text-primary border border-primary/40">
-                  [{unreadCount} NEW]
+                <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold text-primary border border-primary/40">
+                  {unreadCount} new
                 </span>
               )}
             </div>
-            <span className="text-[10px] text-primary/70">[04]</span>
           </button>
         </div>
 
@@ -134,7 +133,6 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
                       <Icon className="size-4 text-primary" />
                       <span>{item.label}</span>
                     </div>
-                    <span className="text-[10px] text-primary/70">[{item.code}]</span>
                   </button>
                 );
               })}
@@ -145,7 +143,7 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
         {/* 3. System Links (About Us, Legal Notice) */}
         <div className="space-y-2 pt-2 border-t border-border/40">
           <span className="text-[10px] font-bold text-muted-foreground/80 tracking-wider px-1">
-            INFORMATION
+            Information
           </span>
           <div className="grid grid-cols-2 gap-1.5">
             <button

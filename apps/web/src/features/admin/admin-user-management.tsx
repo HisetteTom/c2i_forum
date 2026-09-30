@@ -47,7 +47,6 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error("USER_MANAGEMENT_UNAVAILABLE");
-        // SAFETY: Server users endpoint returns JSON payload with ManagedUser array.
         const body = (await response.json()) as { users: ManagedUser[] };
         if (active) setUsers(body.users);
       } catch (requestError: unknown) {
@@ -79,13 +78,11 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
         },
       );
       if (!response.ok) {
-        // SAFETY: Server error responses return standard { error?: { code?: string } } structure.
         const body = (await response.json().catch(() => null)) as {
           error?: { code?: string };
         } | null;
         throw new Error(body?.error?.code ?? "ROLE_UPDATE_FAILED");
       }
-      // SAFETY: Server role update endpoint returns JSON payload with updated ManagedUser.
       const body = (await response.json()) as { user: ManagedUser };
       setUsers((current) => current.map((user) => (user.id === userId ? body.user : user)));
     } catch (requestError) {
@@ -123,7 +120,7 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
         {/* Search Console */}
         <div className="relative flex items-center rounded border border-border/70 bg-black/30 px-3 py-2 transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:shadow-[0_0_8px_rgba(245,169,127,0.15)]">
           <span className="mr-2 text-xs font-bold text-primary shrink-0 whitespace-nowrap">
-            // SEARCH
+            Search
           </span>
           <input
             type="text"
@@ -137,7 +134,6 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
 
         {error && (
           <div className="border border-destructive/40 bg-destructive/10 p-3 text-[10px] text-destructive">
-            //{" "}
             {error === "USER_MANAGEMENT_UNAVAILABLE"
               ? t("admin.userManagementError")
               : error === "FINAL_ADMIN_PROTECTED"
@@ -179,7 +175,6 @@ export function AdminUserManagement({ onBack }: { onBack: () => void }) {
                   value={user.role}
                   disabled={updatingId === user.id}
                   onChange={(event) => {
-                    // SAFETY: Select element options are strictly populated from ROLES array.
                     const nextRole = event.target.value as ManagedUser["role"];
                     void updateRole(user.id, nextRole);
                   }}

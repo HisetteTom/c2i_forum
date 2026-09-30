@@ -19,7 +19,6 @@ const CategoryIconPicker = lazy(() => import("./category-icon-picker"));
 const categoriesUrl = new URL("/api/forum/categories", env.VITE_SERVER_URL);
 
 async function categoryMutationError(response: Response, fallback: string) {
-  // SAFETY: Server error responses return standard { error?: { message?: string } } structure.
   const data = (await response.json().catch(() => null)) as {
     error?: { message?: string };
   } | null;

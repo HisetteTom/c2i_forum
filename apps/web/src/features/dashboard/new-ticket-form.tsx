@@ -79,7 +79,6 @@ export function NewTicketForm({
         setError(response.status === 409 ? "CATEGORY_ARCHIVED" : "TICKET_CREATE_FAILED");
         return;
       }
-      // SAFETY: Server ticket creation endpoint returns { ticket: { id: string } } on success.
       const body = (await response.json()) as { ticket: { id: string } };
       setCurrentStage(3);
       setSubmitProgress(100);
@@ -89,7 +88,7 @@ export function NewTicketForm({
 
       localStorage.removeItem(draftStorageKey);
       setDraft({ ...emptyTicketDraft });
-      toast.success("[TICKET_DISPATCHED_SUCCESSFULLY]", {
+      toast.success("Ticket created successfully", {
         description: `ID: #${body.ticket.id.slice(0, 8)}`,
       });
       onCreated(body.ticket.id);

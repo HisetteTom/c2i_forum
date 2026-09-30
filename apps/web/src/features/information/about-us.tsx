@@ -12,7 +12,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
       <div className="flex items-center justify-between gap-2 border-b border-border bg-card/10 p-2.5 sm:p-4 shrink-0">
         <div className="truncate text-left">
           <div className="text-xs font-bold text-foreground truncate">
-            {isFr ? "// A_PROPOS_DE_NOUS" : "// ABOUT_US"}
+            {isFr ? "À propos de nous" : "About Us"}
           </div>
           <div className="mt-0.5 text-[10px] text-muted-foreground truncate">
             {isFr
@@ -45,15 +45,15 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
 
           {/* Contact Info Cards Grid */}
           <div className="space-y-4">
-            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider text-center">
-              {isFr ? "// NOUS_CONTACTER_&_RETROUVER" : "// CONTACT_&_LOCATION"}
+            <h3 className="text-xs font-bold text-muted-foreground tracking-wider text-center">
+              {isFr ? "Nous contacter" : "Contact & Location"}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Discord */}
               <div className="p-4 border border-border/60 bg-black/30 rounded space-y-2.5 flex flex-col items-center text-center transition-[border-color,box-shadow] hover:border-primary/40">
                 <div className="flex items-center justify-center gap-2 text-primary font-bold text-xs">
                   <HudMessage className="size-4" />
-                  <span>DISCORD</span>
+                  <span>Discord</span>
                 </div>
                 <p className="text-xs text-foreground">
                   {isFr ? "Rejoignez notre serveur communautaire :" : "Join our community server:"}
@@ -72,7 +72,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
               <div className="p-4 border border-border/60 bg-black/30 rounded space-y-2.5 flex flex-col items-center text-center transition-[border-color,box-shadow] hover:border-primary/40">
                 <div className="flex items-center justify-center gap-2 text-primary font-bold text-xs">
                   <HudUser className="size-4" />
-                  <span>INSTAGRAM</span>
+                  <span>Instagram</span>
                 </div>
                 <p className="text-xs text-foreground">
                   {isFr
@@ -93,7 +93,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
               <div className="p-4 border border-border/60 bg-black/30 rounded space-y-2.5 flex flex-col items-center text-center transition-[border-color,box-shadow] hover:border-primary/40">
                 <div className="flex items-center justify-center gap-2 text-primary font-bold text-xs">
                   <HudTerminal className="size-4" />
-                  <span>{isFr ? "PERMANENCE PHYSIQUE" : "PHYSICAL LOCATION"}</span>
+                  <span>{isFr ? "Permanence physique" : "Physical Location"}</span>
                 </div>
                 <p className="text-xs text-foreground">
                   {isFr ? "Venez nous rencontrer sur le campus :" : "Visit our office on campus:"}
@@ -101,9 +101,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
                 <div className="text-xs font-bold text-foreground">
                   {isFr ? "Salle A817 à IC2" : "Room A817 at IC2"}
                 </div>
-                <div className="text-[10px] text-muted-foreground">
-                  Bâtiment IC2 // Campus JUNIA
-                </div>
+                <div className="text-[10px] text-muted-foreground">Bâtiment IC2 · Campus JUNIA</div>
               </div>
             </div>
           </div>

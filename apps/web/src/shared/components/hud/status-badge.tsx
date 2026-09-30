@@ -31,7 +31,6 @@ const statusVariants = {
 } as const satisfies Record<string, { labelColor: string; accentBg: string; underline: string }>;
 
 export function StatusBadge({ status, label, className, size = "sm" }: StatusBadgeProps) {
-  // SAFETY: in operator confirms status is a valid key of statusVariants.
   const variant =
     status in statusVariants
       ? statusVariants[status as keyof typeof statusVariants]

@@ -21,7 +21,6 @@ export function useNotificationStream({
 
     const handleNotification = (event: MessageEvent) => {
       try {
-        // SAFETY: Notification SSE stream emits JSON-encoded ForumNotification objects.
         const item = JSON.parse(event.data) as ForumNotification;
         void queryClient.invalidateQueries({ queryKey: ["notifications"] });
 

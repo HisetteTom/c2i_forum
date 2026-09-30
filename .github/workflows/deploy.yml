@@ -1,0 +1,195 @@
+name: Build, Publish & Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Unit & Observability Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun runtime
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.0
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run unit & observability tests
+        run: bun test apps/server/src/tests/observability.test.ts apps/web/src/test/lib/traceway.test.ts
+
+  publish-server:
+    name: Publish Server Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: test
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f7ce87c1d6bead3e36075b2ce75da1f6cc28aaca # v3.9.0
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata for Server
+        id: meta
+        uses: docker/metadata-action@902fa8ec7d6ecbf8d84d538b9b233a880e428804 # v5.7.0
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/c2i_forum-server
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long
+
+      - name: Build and push Server Image
+        id: build
+        uses: docker/build-push-action@4f58ea79222b3b9dc2c8bbdd6debcef730109a75 # v6.9.0
+        with:
+          context: .
+          file: apps/server/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
+
+  publish-web:
+    name: Publish Web Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: test
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f7ce87c1d6bead3e36075b2ce75da1f6cc28aaca # v3.9.0
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata for Web
+        id: meta
+        uses: docker/metadata-action@902fa8ec7d6ecbf8d84d538b9b233a880e428804 # v5.7.0
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/c2i_forum-web
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long
+
+      - name: Build and push Web Image
+        id: build
+        uses: docker/build-push-action@4f58ea79222b3b9dc2c8bbdd6debcef730109a75 # v6.9.0
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          build-args: |
+            VITE_SERVER_URL=https://forum.c2i.club
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
+
+  deploy:
+    name: Deploy to Production VPS over Tailscale
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [publish-server, publish-web]
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Connect to Private Tailscale Mesh
+        uses: tailscale/github-action@d1b6cd204f8dceda5b3eaad7f1f767be390056cd # v4.2.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Deploy Image Digests via SSH
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          SERVER_DIGEST: ${{ needs.publish-server.outputs.digest }}
+          WEB_DIGEST: ${{ needs.publish-web.outputs.digest }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
+          REGISTRY_USER: ${{ github.actor }}
+        with:
+          host: 100.80.142.45
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: SERVER_DIGEST,WEB_DIGEST,GHCR_TOKEN,REGISTRY_USER
+          script: |
+            set -euo pipefail
+            cd /root/c2i_forum
+
+            # Authenticate Docker daemon to pull private GHCR packages
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
+
+            # Set immutable image digest pins
+            SERVER_IMAGE="ghcr.io/hisettetom/c2i_forum-server@${SERVER_DIGEST}"
+            WEB_IMAGE="ghcr.io/hisettetom/c2i_forum-web@${WEB_DIGEST}"
+
+            touch .env
+            grep -q '^SERVER_IMAGE=' .env && sed -i "s|^SERVER_IMAGE=.*|SERVER_IMAGE=${SERVER_IMAGE}|" .env || echo "SERVER_IMAGE=${SERVER_IMAGE}" >> .env
+            grep -q '^WEB_IMAGE=' .env && sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=${WEB_IMAGE}|" .env || echo "WEB_IMAGE=${WEB_IMAGE}" >> .env
+
+            # Fast pull pre-built layers (< 5 seconds, zero VPS build CPU)
+            docker compose -f docker-compose.prod.yml pull server web
+
+            # Execute programmatic DB migrations before traffic switch
+            docker compose -f docker-compose.prod.yml run --rm server bun run --cwd packages/db db:migrate
+
+            # Gracefully restart application containers
+            docker compose -f docker-compose.prod.yml up -d --remove-orphans server web
+
+            # Verify active health status
+            docker compose -f docker-compose.prod.yml ps

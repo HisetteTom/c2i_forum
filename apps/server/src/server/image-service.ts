@@ -18,7 +18,7 @@ import { env } from "@c2i_forum/env/server";
 import { and, asc, eq, gt, inArray, isNull, lt, notInArray, or } from "drizzle-orm";
 import sharp from "sharp";
 import { z } from "zod";
-import { traceCacheGet, traceCachePut } from "./sentry";
+import { traceCacheGet, traceCachePut } from "./telemetry";
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const MAX_IMAGES_PER_CONTENT = 5;
@@ -257,7 +257,6 @@ function imageObjectKey(id: string) {
 }
 
 export function isAllowedImageType(value: string): value is AllowedImageType {
-  // SAFETY: allowedImageTypes contains string literal elements corresponding to AllowedImageType union.
   return (allowedImageTypes as readonly string[]).includes(value);
 }
 

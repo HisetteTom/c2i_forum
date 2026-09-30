@@ -18,7 +18,7 @@ function DataControllerSection({ isFr }: { isFr: boolean }) {
   return (
     <LegalSectionCard>
       <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-        <span>{isFr ? "01_RESPONSABLE_DE_TRAITEMENT" : "01_DATA_CONTROLLER_IDENTITY"}</span>
+        <span>{isFr ? "Responsable du traitement" : "Data Controller Identity"}</span>
       </h2>
       <div className="text-xs text-foreground space-y-2">
         <p>
@@ -56,9 +56,7 @@ function CollectedDataSection({ isFr }: { isFr: boolean }) {
   return (
     <LegalSectionCard>
       <h2 className="text-sm font-bold text-primary">
-        <span>
-          {isFr ? "02_DONNEES_COLLECTEES_&_BASE_LEGALE" : "02_COLLECTED_DATA_&_LEGAL_BASIS"}
-        </span>
+        <span>{isFr ? "Données collectées & base légale" : "Collected Data & Legal Basis"}</span>
       </h2>
       <p className="text-xs text-foreground">
         {isFr
@@ -100,7 +98,7 @@ function CookiesMatrixSection({ isFr }: { isFr: boolean }) {
     <LegalSectionCard>
       <h2 className="text-sm font-bold text-primary">
         <span>
-          {isFr ? "03_MATRICE_DES_COOKIES_&_STOCKAGE_LOCAL" : "03_COOKIES_&_LOCAL_STORAGE_MATRIX"}
+          {isFr ? "Matrice des cookies & stockage local" : "Cookies & Local Storage Matrix"}
         </span>
       </h2>
       <p className="text-xs text-foreground">
@@ -159,9 +157,7 @@ function InfrastructureSection({ isFr }: { isFr: boolean }) {
   return (
     <LegalSectionCard>
       <h2 className="text-sm font-bold text-primary">
-        <span>
-          {isFr ? "04_SOUS_TRAITANTS_&_INFRASTRUCTURE" : "04_SUB_PROCESSORS_&_INFRASTRUCTURE"}
-        </span>
+        <span>{isFr ? "Sous-traitants & infrastructure" : "Sub-processors & Infrastructure"}</span>
       </h2>
       <p className="text-xs text-foreground">
         {isFr
@@ -193,7 +189,7 @@ function DataRetentionSection({ isFr }: { isFr: boolean }) {
   return (
     <LegalSectionCard>
       <h2 className="text-sm font-bold text-primary">
-        <span>{isFr ? "05_DUREE_DE_CONSERVATION_DES_DONNEES" : "05_DATA_RETENTION_TIMELINE"}</span>
+        <span>{isFr ? "Durée de conservation des données" : "Data Retention Timeline"}</span>
       </h2>
       <ul className="list-disc list-inside space-y-1.5 text-xs text-foreground/90 pl-1">
         <li>
@@ -231,8 +227,8 @@ function RightsSection({ isFr }: { isFr: boolean }) {
       <h2 className="text-sm font-bold text-primary">
         <span>
           {isFr
-            ? "06_EXERCICE_DES_DROITS_RGPD_&_RECLAMATION_CNIL"
-            : "06_GDPR_RIGHTS_&_CNIL_COMPLAINT_PATH"}
+            ? "Exercice des droits RGPD & réclamation CNIL"
+            : "GDPR Rights & CNIL Complaint Path"}
         </span>
       </h2>
       <p className="text-xs text-foreground">
@@ -295,7 +291,7 @@ export function LegalNotice({ onBack }: { onBack: () => void }) {
         <div className="truncate">
           <div className="text-xs font-bold text-foreground truncate flex items-center gap-2">
             <span>
-              {isFr ? "POLITIQUE_DE_CONFIDENTIALITE_&_GDPR" : "PRIVACY_POLICY_&_GDPR_NOTICE"}
+              {isFr ? "Politique de confidentialité & RGPD" : "Privacy Policy & GDPR Notice"}
             </span>
           </div>
           <div className="mt-0.5 text-[10px] text-muted-foreground truncate">

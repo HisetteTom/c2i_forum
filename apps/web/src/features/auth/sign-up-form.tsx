@@ -134,7 +134,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                       htmlFor={field.name}
                       className="text-[10px] text-primary/80 font-bold block"
                     >
-                      [01] {t("auth.username")}
+                      {t("auth.username")}
                     </Label>
                     <div className="relative flex items-center bg-black/40 border border-border rounded px-3 py-2 focus-within:border-primary/50 transition-[border-color]">
                       <span className="text-primary mr-1.5 text-xs font-bold">&gt;</span>
@@ -150,7 +150,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                     </div>
                     {field.state.meta.errors.map((error) => (
                       <p key={error?.message} className="text-[#ed8796] text-[10px] font-mono mt-1">
-                        [ERR] {error?.message}
+                        {error?.message}
                       </p>
                     ))}
                   </div>
@@ -166,7 +166,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                       htmlFor={field.name}
                       className="text-[10px] text-primary/80 font-bold block"
                     >
-                      [02] {t("auth.identityEmail")}
+                      {t("auth.identityEmail")}
                     </Label>
                     <div className="relative flex items-center bg-black/40 border border-border rounded px-3 py-2 focus-within:border-primary/50 transition-[border-color]">
                       <span className="text-primary mr-1.5 text-xs font-bold">&gt;</span>
@@ -183,7 +183,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                     </div>
                     {field.state.meta.errors.map((error) => (
                       <p key={error?.message} className="text-[#ed8796] text-[10px] font-mono mt-1">
-                        [ERR] {error?.message}
+                        {error?.message}
                       </p>
                     ))}
                   </div>
@@ -199,7 +199,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                       htmlFor={field.name}
                       className="text-[10px] text-primary/80 font-bold block"
                     >
-                      [03] {t("auth.accessKey")}
+                      {t("auth.accessKey")}
                     </Label>
                     <div className="relative flex items-center bg-black/40 border border-border rounded px-3 py-2 focus-within:border-primary/50 transition-[border-color]">
                       <span className="text-primary mr-1.5 text-xs font-bold">&gt;</span>
@@ -216,7 +216,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
                     </div>
                     {field.state.meta.errors.map((error) => (
                       <p key={error?.message} className="text-[#ed8796] text-[10px] font-mono mt-1">
-                        [ERR] {error?.message}
+                        {error?.message}
                       </p>
                     ))}
                   </div>

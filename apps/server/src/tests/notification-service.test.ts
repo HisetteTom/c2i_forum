@@ -191,7 +191,6 @@ describe("Notification domain module (notification-service)", () => {
 
     if (!n1 || !n2 || !n3) throw new Error("Notifications creation failed");
 
-    // 1. getUserNotifications respects limit and user isolation
     const user1Inbox = await getUserNotifications(user1, 2);
     expect(user1Inbox).toHaveLength(2);
     expect(user1Inbox[0]?.id).toBe(n3.id);
@@ -199,7 +198,6 @@ describe("Notification domain module (notification-service)", () => {
     const user2Inbox = await getUserNotifications(user2);
     expect(user2Inbox).toHaveLength(0);
 
-    // 2. markNotificationRead
     const invalidIdRes = await markNotificationRead({ id: "invalid-uuid", recipientId: user1 });
     expect(invalidIdRes.kind).toBe("invalid-id");
 
@@ -212,11 +210,9 @@ describe("Notification domain module (notification-service)", () => {
       expect(markRes.notification.readAt).not.toBeNull();
     }
 
-    // 3. markAllNotificationsRead
     const markAllRes = await markAllNotificationsRead(user1);
     expect(markAllRes.updatedCount).toBe(2); // n2 and n3 were unread
 
-    // 4. deleteNotification
     const deleteInvalidRes = await deleteNotification({ id: "invalid-uuid", recipientId: user1 });
     expect(deleteInvalidRes.kind).toBe("invalid-id");
 
@@ -226,7 +222,6 @@ describe("Notification domain module (notification-service)", () => {
     const deleteRes = await deleteNotification({ id: n2.id, recipientId: user1 });
     expect(deleteRes.kind).toBe("ok");
 
-    // 5. clearNotifications
     // User1 has n1 (read) and n3 (read). Delete read notifications.
     const clearReadRes = await clearNotifications({ recipientId: user1, filter: "read" });
     expect(clearReadRes.deletedCount).toBe(2);

@@ -19,7 +19,6 @@ describe("ticket discovery", () => {
         categorySlug: "networking",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket with ID.
     const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
     const ticketId = ticketBody.ticket.id;
 
@@ -28,7 +27,6 @@ describe("ticket discovery", () => {
       headers: { ...headers, cookie: studentCookie },
       body: JSON.stringify({ body: "The outage started this morning." }),
     });
-    // SAFETY: Comment creation endpoint returns created comment object.
     const studentCommentBody = (await studentCommentResponse.json()) as {
       comment: { id: string };
     };
@@ -39,7 +37,6 @@ describe("ticket discovery", () => {
       headers: { ...headers, cookie: adminCookie },
       body: JSON.stringify({ body: "I am investigating the access point." }),
     });
-    // SAFETY: Staff comment creation endpoint returns created comment and updated ticket.
     const staffCommentBody = (await staffCommentResponse.json()) as {
       comment: { id: string };
       ticket: { status: string };
@@ -53,14 +50,12 @@ describe("ticket discovery", () => {
       body: JSON.stringify({ commentId: studentCommentBody.comment.id }),
     });
     expect(solutionResponse.status).toBe(200);
-    // SAFETY: Ticket solution endpoint returns updated ticket status.
     const solutionBody = (await solutionResponse.json()) as { ticket: { status: string } };
     expect(solutionBody.ticket.status).toBe("RESOLVED");
 
     const detailResponse = await app.request(`/api/tickets/${ticketId}`, {
       headers: { origin, cookie: studentCookie },
     });
-    // SAFETY: Ticket detail endpoint returns ticket with comments and repliesCount.
     const detailBody = (await detailResponse.json()) as {
       ticket: {
         comments: Array<{ id: string; isSolution: boolean }>;
@@ -125,7 +120,6 @@ describe("ticket discovery", () => {
         categorySlug: "concurrency",
       }),
     });
-    // SAFETY: Ticket creation endpoint returns created ticket with ID.
     const ticketBody = (await ticketResponse.json()) as { ticket: { id: string } };
     expect(ticketResponse.status).toBe(201);
 
@@ -146,7 +140,6 @@ describe("ticket discovery", () => {
       `/api/tickets/${ticketBody.ticket.id}/status-history`,
       { headers: { origin, cookie: adminCookie } },
     );
-    // SAFETY: Status history endpoint returns history array.
     const historyBody = (await historyResponse.json()) as {
       history: Array<{ fromStatus: string | null; toStatus: string }>;
     };
