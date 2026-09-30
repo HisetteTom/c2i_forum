@@ -19,7 +19,7 @@ const { auth } = await import("../packages/auth/src/index");
 const { category } = await import("../packages/db/src/schema/category");
 const { user } = await import("../packages/db/src/schema/auth");
 const { ticket } = await import("../packages/db/src/schema/ticket");
-const { eq, sql } = await import("drizzle-orm");
+const { eq, sql } = await import("../packages/db/src/index");
 
 try {
   await db.execute(

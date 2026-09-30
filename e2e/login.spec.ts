@@ -16,7 +16,7 @@ test.describe("authentication flow", () => {
 
     await page.locator('input[name="email"]').fill(adminAccount.email);
     await page.locator('input[name="password"]').fill(adminAccount.password);
-    await page.getByRole("button", { name: "ESTABLISH_CONNECTION" }).click();
+    await page.locator('button[type="submit"]').click();
 
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.locator("main")).toBeVisible();
@@ -29,10 +29,10 @@ test.describe("authentication flow", () => {
 
     await page.locator('input[name="email"]').fill("attacker@external.com");
     await page.locator('input[name="password"]').fill("validPassword123");
-    await page.getByRole("button", { name: "ESTABLISH_CONNECTION" }).click();
+    await page.locator('button[type="submit"]').click();
 
-    await expect(page).toHaveURL(/\/login$/);
-    await expect(page.getByText(/@junia\.com/i)).toBeVisible();
+    await expect(page.locator("#email-error")).toBeVisible();
+    await expect(page.getByText(/junia\.com/i)).toBeVisible();
   });
 
   test("rejects incorrect passwords with access denied", async ({ context, page }) => {
@@ -41,7 +41,7 @@ test.describe("authentication flow", () => {
 
     await page.locator('input[name="email"]').fill(adminAccount.email);
     await page.locator('input[name="password"]').fill("wrongPassword999");
-    await page.getByRole("button", { name: "ESTABLISH_CONNECTION" }).click();
+    await page.locator('button[type="submit"]').click();
 
     await expect(page).toHaveURL(/\/login$/);
   });

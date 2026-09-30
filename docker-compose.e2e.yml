@@ -7,6 +7,7 @@ services:
       POSTGRES_DB: c2i_forum_e2e
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: e2e-password
+      PGDATA: /var/lib/postgresql/data/pgdata
     ports:
       - "127.0.0.1:55432:5432"
     tmpfs:

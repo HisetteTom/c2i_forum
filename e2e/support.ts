@@ -7,6 +7,8 @@ export const e2eAccount = {
   name: "Playwright Admin",
 } as const;
 
+export const adminAccount = e2eAccount;
+
 export const e2eCategory = {
   name: "E2E Network",
   slug: "e2e-network",
