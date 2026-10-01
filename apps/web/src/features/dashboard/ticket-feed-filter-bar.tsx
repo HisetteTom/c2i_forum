@@ -157,9 +157,7 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
                 >
                   <div className="flex items-center gap-2.5">
                     <HudFolders className="size-4 text-primary/80 shrink-0" />
-                    <span className="font-semibold">
-                      {t("nav.allCategories") || "All Categories"}
-                    </span>
+                    <span className="font-semibold">{t("nav.allCategories")}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0 ml-3">
                     <span className="text-[10px] text-muted-foreground/80 font-mono tabular-nums">

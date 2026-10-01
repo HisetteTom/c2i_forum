@@ -67,7 +67,7 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
         {/* Header Bar */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <span className="text-sm font-semibold text-foreground tracking-wide">
-            {t("nav.controlPanel") || "Navigation"}
+            {t("nav.controlPanel")}
           </span>
           <button
             type="button"

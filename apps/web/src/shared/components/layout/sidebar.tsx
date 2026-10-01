@@ -162,13 +162,13 @@ export default function Sidebar({
             logTelemetry(`SIDEBAR: ${isCollapsed ? "EXPAND" : "COLLAPSE"}`);
             setIsCollapsed((prev) => !prev);
           }}
-          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={isCollapsed ? t("common.expandSidebar") : t("common.collapseSidebar")}
           className={cn(
             "w-full flex items-center gap-2 px-2.5 py-2 text-xs font-sans font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 border border-transparent hover:border-border/50 rounded-md transition-colors active:scale-[0.98] cursor-pointer",
             isCollapsed ? "justify-center px-0" : "justify-between",
           )}
         >
-          {!isCollapsed && <span>{t("common.collapseSidebar") || "Collapse"}</span>}
+          {!isCollapsed && <span>{t("common.collapseSidebar")}</span>}
           <PanelLeftClose
             className={cn(
               "size-4 shrink-0 transition-transform duration-200",
