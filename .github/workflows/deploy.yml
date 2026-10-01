@@ -41,6 +41,14 @@ jobs:
       - name: Run unit & observability tests
         run: bun test apps/server/src/tests/observability.test.ts apps/web/src/test/lib/traceway.test.ts
 
+      - name: Build Web & Upload Source Maps to Traceway
+        env:
+          VITE_SERVER_URL: "https://forum.c2i.club"
+          VITE_TRACEWAY_CONNECTION_STRING: "eedd93af254e4555bc736ff8fa04f545@https://forum.c2i.club/api/report"
+        run: |
+          bun run --cwd apps/web build
+          bunx @tracewayapp/sourcemap-upload --url https://forum.c2i.club --token 7c74859e6fccb3b3a9b49bce53fde9a1 --directory apps/web/dist
+
   publish-server:
     name: Publish Server Image
     runs-on: ubuntu-latest
@@ -136,6 +144,7 @@ jobs:
           push: true
           build-args: |
             VITE_SERVER_URL=https://forum.c2i.club
+            VITE_TRACEWAY_CONNECTION_STRING=eedd93af254e4555bc736ff8fa04f545@https://forum.c2i.club/api/report
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

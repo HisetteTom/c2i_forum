@@ -108,6 +108,7 @@ services:
       - c2i_forum_traceway_storage:/app/storage
     networks:
       - internal
+      - proxy
 
 networks:
   internal:
