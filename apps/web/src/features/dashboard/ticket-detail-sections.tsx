@@ -168,37 +168,39 @@ export function TicketOriginalPost({
 
   return (
     <div className="rounded-md border border-primary/40 bg-card/40 p-4 sm:p-5 space-y-3 shadow-[0_0_20px_rgba(245,169,127,0.06)] relative overflow-hidden">
-      {/* Reddit-style compact top metadata row: Category, Status, Date, Report */}
-      <div className="flex items-center flex-wrap gap-1.5 font-mono text-[10.5px] text-muted-foreground">
-        <span className="flex items-center gap-1 text-primary/90 font-bold">
+      {/* Top metadata row: Category, Status, Date, Report */}
+      <div className="flex items-center flex-wrap gap-1.5 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1 text-primary/90 font-semibold font-sans">
           <CategoryIcon name={selectedTicket.category.icon} className="size-3.5 text-primary" />
           <span>{selectedTicket.category.name}</span>
         </span>
         <span className="text-border/80 select-none">•</span>
         <StatusBadge status={selectedTicket.status} label={t(`status.${selectedTicket.status}`)} />
         <span className="text-border/80 select-none">•</span>
-        <span className="font-semibold text-foreground">{selectedTicket.author.name}</span>
+        <span className="font-semibold text-foreground font-sans">
+          {selectedTicket.author.name}
+        </span>
         <span className="text-border/80 select-none">•</span>
-        <span className="text-muted-foreground/80">
+        <span className="text-muted-foreground/80 font-mono text-[10.5px] tabular-nums">
           {formatTicketDate(selectedTicket.createdAt, language)}
         </span>
         <span className="text-border/80 select-none">•</span>
         <button
           type="button"
           onClick={onReport}
-          className="text-[10px] text-muted-foreground hover:text-destructive active:scale-[0.96] transition-colors cursor-pointer font-bold"
+          className="text-xs text-muted-foreground hover:text-destructive active:scale-[0.96] transition-colors cursor-pointer font-medium font-sans"
         >
           {t("report.action")}
         </button>
       </div>
 
       {/* Prominent Large Title */}
-      <h2 className="text-2xl sm:text-3xl font-extrabold sm:font-bold leading-tight sm:leading-snug text-foreground font-mono tracking-tight break-words">
+      <h2 className="text-2xl sm:text-3xl font-bold leading-tight sm:leading-snug text-foreground font-sans tracking-tight break-words">
         {selectedTicket.title}
       </h2>
 
       {/* Refined Post Body */}
-      <div className="pt-3 border-t border-border/30 text-xs sm:text-sm leading-relaxed text-foreground/90 font-mono">
+      <div className="pt-3 border-t border-border/30 text-sm leading-relaxed text-foreground/90 font-sans">
         <MarkdownViewer
           value={selectedTicket.body}
           imageUrls={selectedImageUrls}

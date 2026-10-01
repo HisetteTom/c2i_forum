@@ -43,9 +43,7 @@ export function useAuthHandoff() {
 
 export function AuthHudShell({ children, isExiting }: AuthHandoffProps) {
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center p-6 font-mono overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none opacity-[0.15] bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:16px_16px]" />
-
+    <div className="relative w-full h-full flex flex-col items-center justify-center p-6 font-sans overflow-hidden">
       {isExiting && (
         <div className="fixed inset-x-0 h-1 bg-[#f5a97f] shadow-[0_0_25px_#f5a97f,0_0_50px_#f5a97f] pointer-events-none animate-hud-scan-sweep z-50" />
       )}

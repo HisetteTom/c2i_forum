@@ -28,7 +28,7 @@ export default function UserMenu({ session }: { session: AuthSessionData | undef
   if (!session) {
     return (
       <Link to="/login">
-        <Button variant="outline" className="font-mono text-xs font-semibold">
+        <Button variant="outline" className="font-sans text-xs font-medium rounded-md">
           {t("common.signIn")}
         </Button>
       </Link>
@@ -41,7 +41,7 @@ export default function UserMenu({ session }: { session: AuthSessionData | undef
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "group relative inline-flex items-center justify-between gap-2 h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
+          "group relative inline-flex items-center justify-between gap-2 h-9 px-3 rounded-md border font-sans text-xs font-medium cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
           "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",
         )}
       >
@@ -55,10 +55,10 @@ export default function UserMenu({ session }: { session: AuthSessionData | undef
       <DropdownMenuContent
         align="end"
         sideOffset={6}
-        className="w-auto min-w-[260px] sm:min-w-[280px] max-w-[calc(100vw-32px)] font-mono text-xs bg-card/95 backdrop-blur-xl border border-border/80 p-1.5 shadow-lg rounded-md overflow-x-hidden"
+        className="w-auto min-w-[260px] sm:min-w-[280px] max-w-[calc(100vw-32px)] font-sans text-xs bg-card/95 backdrop-blur-xl border border-border/80 p-1.5 shadow-lg rounded-md overflow-x-hidden"
       >
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="text-[10px] font-bold text-primary px-2.5 py-1 tracking-wider">
+          <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground px-2.5 py-1 tracking-wider uppercase">
             {t("common.myAccount")}
           </DropdownMenuLabel>
           <DropdownMenuSeparator className="my-1 bg-border/50" />

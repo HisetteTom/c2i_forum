@@ -39,13 +39,10 @@ export function CommentThread({
   const hasActiveSolution = selectedTicket.comments.some((comment) => comment.isSolution);
   return (
     <>
-      {/* Response Log Feed */}
+      {/* Response Feed */}
       <div className="space-y-3 pt-2">
-        <div className="text-xs font-mono font-bold text-muted-foreground/90 tracking-wider uppercase border-b border-border/40 pb-2 flex items-center justify-between">
+        <div className="text-xs font-sans font-semibold text-muted-foreground tracking-wide uppercase border-b border-border/40 pb-2 flex items-center justify-between">
           <span>{t("comments.logs", { count: selectedTicket.comments.length })}</span>
-          <span className="text-[9px] text-muted-foreground/60 font-normal">
-            {t("comments.tunnel")}
-          </span>
         </div>
 
         <div className="space-y-3 pl-2 md:pl-4 border-l border-border/20">
@@ -55,7 +52,7 @@ export function CommentThread({
                 key={comment.id}
                 style={{ animationDelay: `${index * 60}ms` }}
                 className={cn(
-                  "p-3 rounded-r-md border-y border-r text-xs md:text-sm leading-relaxed font-mono transition-[background-color,border-color,color,box-shadow,transform] duration-200 animate-in fade-in slide-in-from-bottom-2 fill-mode-backwards group/comment",
+                  "p-3.5 rounded-r-md border-y border-r text-sm leading-relaxed font-sans transition-[background-color,border-color,color,box-shadow,transform] duration-200 animate-in fade-in slide-in-from-bottom-2 fill-mode-backwards group/comment",
                   comment.isSolution
                     ? "bg-[#a6da95]/[0.06] border-l-2 border-l-[#a6da95] border-[#a6da95]/30 ml-2 md:ml-4 shadow-[0_0_12px_rgba(166,218,149,0.12)]"
                     : isStaffRole(comment.author.role)
@@ -63,24 +60,24 @@ export function CommentThread({
                       : "bg-black/20 border-l-2 border-l-border/60 border-border/40 ml-2 md:ml-4 hover:border-l-primary/50 hover:border-border/70 hover:bg-black/30",
                 )}
               >
-                <div className="flex items-center justify-between gap-1.5 font-mono text-[10px] sm:text-[11px] text-muted-foreground mb-1.5 flex-wrap">
+                <div className="flex items-center justify-between gap-1.5 text-xs text-muted-foreground mb-1.5 flex-wrap">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {comment.isSolution ? (
-                      <span className="px-1.5 py-0.5 rounded-xs bg-[#a6da95]/15 border border-[#a6da95]/40 text-[#a6da95] text-[9px] font-bold tracking-wider">
+                      <span className="px-1.5 py-0.5 rounded-xs bg-[#a6da95]/15 border border-[#a6da95]/40 text-[#a6da95] text-[10px] font-bold tracking-wider font-sans">
                         {t("comments.solution")}
                       </span>
                     ) : (
-                      <span className="px-1.5 py-0.5 rounded-xs bg-card/60 border border-border/40 text-muted-foreground text-[9px] font-medium">
+                      <span className="px-1.5 py-0.5 rounded-xs bg-card/60 border border-border/40 text-muted-foreground text-[10px] font-medium font-sans">
                         Reply
                       </span>
                     )}
-                    <span className="font-semibold text-foreground truncate max-w-[160px]">
+                    <span className="font-semibold text-foreground truncate max-w-[160px] font-sans">
                       {comment.author.name}
                     </span>
                     {isStaffRole(comment.author.role) && (
                       <div
                         className={cn(
-                          "flex items-center gap-1 font-mono text-[9px] font-bold border px-1 py-0.5 rounded-xs",
+                          "flex items-center gap-1 font-sans text-[10px] font-semibold border px-1.5 py-0.5 rounded-xs",
                           comment.author.role === "ADMIN"
                             ? "text-[#ed8796] border-[#ed8796]/30 bg-[#ed8796]/10"
                             : "text-[#a6da95] border-[#a6da95]/30 bg-[#a6da95]/10",
@@ -90,7 +87,7 @@ export function CommentThread({
                       </div>
                     )}
                     <span className="text-border/80 select-none">•</span>
-                    <span className="text-muted-foreground/75 tabular-nums">
+                    <span className="text-muted-foreground/75 font-mono text-[10.5px] tabular-nums">
                       {formatTicketDate(comment.createdAt, language)}
                     </span>
                   </div>
@@ -101,14 +98,14 @@ export function CommentThread({
                         <button
                           type="button"
                           onClick={() => void onClearSolution()}
-                          className="text-[9px] font-mono text-[#a6da95]/70 hover:text-[#a6da95] active:scale-[0.96] transition-[color,transform] cursor-pointer"
+                          className="text-xs font-sans text-[#a6da95]/70 hover:text-[#a6da95] active:scale-[0.96] transition-[color,transform] cursor-pointer"
                         >
                           {t("comments.clear")}
                         </button>
                       )}
                   </div>
                 </div>
-                <div className="text-xs sm:text-[13px] leading-relaxed text-foreground/90 font-mono">
+                <div className="text-sm leading-relaxed text-foreground/90 font-sans">
                   <MarkdownViewer
                     value={comment.body}
                     className={comment.isRedacted ? "italic text-muted-foreground" : ""}
@@ -119,7 +116,7 @@ export function CommentThread({
                   />
                 </div>
                 {comment.moderationMessage && (
-                  <div className="mt-2 border border-primary/40 bg-primary/5 p-2 font-mono text-[9px] text-primary">
+                  <div className="mt-2 border border-primary/40 bg-primary/5 p-2 font-sans text-xs text-primary rounded-md">
                     {t("detail.moderationPending")}
                   </div>
                 )}

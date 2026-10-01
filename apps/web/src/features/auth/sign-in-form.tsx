@@ -141,11 +141,11 @@ export default function SignInForm({
                     aria-invalid={errors.email ? true : undefined}
                     aria-describedby={errors.email ? "email-error" : undefined}
                     placeholder={t("auth.emailPlaceholder")}
-                    className="h-9 w-full border-none bg-transparent font-mono text-base sm:text-xs text-foreground outline-none placeholder:text-muted-foreground/25"
+                    className="h-9 w-full border-none bg-transparent font-sans text-base sm:text-xs text-foreground outline-none placeholder:text-muted-foreground/25"
                   />
                 </div>
                 {errors.email && (
-                  <p id="email-error" className="mt-1 font-mono text-[10px] text-[#ed8796]">
+                  <p id="email-error" className="mt-1 font-sans text-[10px] text-[#ed8796]">
                     {errors.email}
                   </p>
                 )}
@@ -169,11 +169,11 @@ export default function SignInForm({
                     aria-invalid={errors.password ? true : undefined}
                     aria-describedby={errors.password ? "password-error" : undefined}
                     placeholder="••••••••••••••"
-                    className="h-9 w-full border-none bg-transparent font-mono text-base sm:text-xs text-foreground outline-none placeholder:text-muted-foreground/25"
+                    className="h-9 w-full border-none bg-transparent font-sans text-base sm:text-xs text-foreground outline-none placeholder:text-muted-foreground/25"
                   />
                 </div>
                 {errors.password && (
-                  <p id="password-error" className="mt-1 font-mono text-[10px] text-[#ed8796]">
+                  <p id="password-error" className="mt-1 font-sans text-[10px] text-[#ed8796]">
                     {errors.password}
                   </p>
                 )}

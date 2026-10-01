@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { cn } from "@c2i_forum/ui/lib/utils";
+import { PanelLeftClose } from "lucide-react";
 import {
   HudFolders,
   HudPlus,
@@ -21,47 +22,6 @@ interface SidebarProps {
   isAdmin?: boolean;
 }
 
-// ReactBits Decrypt / Text Scramble Effect
-function ScrambleText({ text, trigger }: { text: string; trigger?: boolean }) {
-  const [displayText, setDisplayText] = useState(text);
-  const chars = "!@#$%^&*()_+-=[]{}|;:,.<>?/~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-  useEffect(() => {
-    if (!trigger) {
-      setDisplayText(text);
-      return;
-    }
-    let iteration = 0;
-    let animFrameId: number;
-    let lastTime = performance.now();
-
-    const step = (currentTime: number) => {
-      if (currentTime - lastTime >= 35) {
-        lastTime = currentTime;
-        setDisplayText(
-          text
-            .split("")
-            .map((char, index) => {
-              if (index < iteration) return text[index];
-              if (char === " ") return " ";
-              return chars[Math.floor(Math.random() * chars.length)];
-            })
-            .join(""),
-        );
-        iteration += 1 / 3;
-      }
-      if (iteration < text.length) {
-        animFrameId = requestAnimationFrame(step);
-      }
-    };
-
-    animFrameId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(animFrameId);
-  }, [trigger, text]);
-
-  return <span>{displayText}</span>;
-}
-
 export default function Sidebar({
   activeNav = "all-tickets",
   setActiveNav,
@@ -73,7 +33,6 @@ export default function Sidebar({
   const unreadCount = notificationsQuery.data?.filter((item) => !item.readAt).length ?? 0;
 
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
   const coreItems = [
     { id: "all-tickets", label: t("nav.allTickets"), code: "01", icon: HudTicket },
@@ -107,35 +66,29 @@ export default function Sidebar({
   }) => {
     const Icon = item.icon;
     const isActive = activeNav === item.id;
-    const isHovered = hoveredNav === item.id;
 
     return (
       <button
         type="button"
         key={item.id}
-        onMouseEnter={() => setHoveredNav(item.id)}
-        onMouseLeave={() => setHoveredNav(null)}
         onClick={() => {
           logTelemetry(`NAV: [${item.id.toUpperCase()}]`);
           setActiveNav?.(item.id);
         }}
         title={isCollapsed ? item.label : undefined}
         className={cn(
-          "group relative w-full flex items-center px-3 py-2.5 font-mono text-xs border rounded-md transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] text-left overflow-hidden cursor-pointer select-none",
+          "group relative w-full flex items-center px-3 py-2 font-sans text-sm border rounded-md transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] text-left overflow-hidden cursor-pointer select-none",
           isCollapsed ? "justify-center px-0" : "justify-between",
           isActive
             ? "bg-card/75 dark:bg-card/45 border-primary/35 text-foreground font-semibold shadow-[0_4px_16px_rgba(0,0,0,0.25)]"
             : "border-transparent hover:border-border/50 hover:bg-muted/25 text-muted-foreground hover:text-foreground",
         )}
       >
-        {/* Top-Lit Ambient Flare on Active (Aceternity / 21st.dev style) */}
+        {/* Top-Lit Ambient Flare on Active */}
         {isActive && (
           <>
-            {/* 1px Top Hairline Highlight */}
             <span className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/80 to-transparent pointer-events-none" />
-            {/* Ambient Top Glow Flare */}
             <span className="absolute -top-3 left-1/2 -translate-x-1/2 h-6 w-32 bg-primary/20 blur-md pointer-events-none" />
-            {/* Soft Top-Down Ambient Wash */}
             <span className="absolute inset-0 bg-linear-to-b from-primary/[0.07] via-transparent to-transparent pointer-events-none" />
           </>
         )}
@@ -156,10 +109,10 @@ export default function Sidebar({
           />
 
           {!isCollapsed && (
-            <span className="truncate flex items-center gap-1.5">
-              <ScrambleText text={item.label} trigger={isHovered} />
+            <span className="truncate flex items-center gap-1.5 font-medium">
+              <span>{item.label}</span>
               {item.id === "notifications" && unreadCount > 0 && (
-                <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold text-primary border border-primary/40">
+                <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold text-primary border border-primary/40 font-mono tabular-nums">
                   {unreadCount}
                 </span>
               )}
@@ -177,14 +130,11 @@ export default function Sidebar({
         isCollapsed ? "w-[72px]" : "w-[260px]",
       )}
     >
-      {/* 1. Terminal / Telemetry Header (commented out per design update) */}
-      {/* <TelemetryConsole isCollapsed={isCollapsed} /> */}
-
       {/* 2. Main Navigation */}
       <div className="flex-1 overflow-y-auto p-3 space-y-5">
         <div className="space-y-1.5">
           {!isCollapsed && (
-            <span className="block font-mono text-[10px] text-primary px-2 font-bold tracking-wider">
+            <span className="block font-sans text-xs text-muted-foreground/80 px-2 font-semibold uppercase tracking-wider">
               {t("nav.coreSystem")}
             </span>
           )}
@@ -195,7 +145,7 @@ export default function Sidebar({
         {adminItems.length > 0 && (
           <div className="space-y-1.5 pt-2 border-t border-border/40">
             {!isCollapsed && (
-              <span className="block font-mono text-[10px] text-primary/80 px-2 font-bold tracking-wider">
+              <span className="block font-sans text-xs text-muted-foreground/80 px-2 font-semibold uppercase tracking-wider">
                 {t("nav.adminModeration")}
               </span>
             )}
@@ -204,21 +154,27 @@ export default function Sidebar({
         )}
       </div>
 
-      {/* 4. Aceternity Style Collapse Toggle Footer */}
-      <div className="p-3 border-t border-border/60 bg-card/40 flex items-center justify-between">
+      {/* Minimalist Collapse Toggle Footer */}
+      <div className="p-2.5 border-t border-border/50 bg-card/30 flex items-center">
         <button
           type="button"
           onClick={() => {
             logTelemetry(`SIDEBAR: ${isCollapsed ? "EXPAND" : "COLLAPSE"}`);
             setIsCollapsed((prev) => !prev);
           }}
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           className={cn(
-            "w-full flex items-center gap-2 px-2.5 py-1.5 text-[11px] font-mono font-bold text-primary/90 hover:text-primary border border-primary/40 hover:border-primary bg-primary/5 hover:bg-primary/10 rounded transition-[background-color,border-color,color,transform] duration-200 active:scale-95 cursor-pointer",
-            isCollapsed ? "justify-center" : "justify-between",
+            "w-full flex items-center gap-2 px-2.5 py-2 text-xs font-sans font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 border border-transparent hover:border-border/50 rounded-md transition-colors active:scale-[0.98] cursor-pointer",
+            isCollapsed ? "justify-center px-0" : "justify-between",
           )}
         >
-          {!isCollapsed && <span>COLLAPSE_HUD</span>}
-          <span className="text-xs">{isCollapsed ? "≫" : "≪"}</span>
+          {!isCollapsed && <span>{t("common.collapseSidebar") || "Collapse"}</span>}
+          <PanelLeftClose
+            className={cn(
+              "size-4 shrink-0 transition-transform duration-200",
+              isCollapsed && "rotate-180",
+            )}
+          />
         </button>
       </div>
     </div>

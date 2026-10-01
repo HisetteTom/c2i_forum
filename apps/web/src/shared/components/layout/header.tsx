@@ -3,7 +3,6 @@ import { cn } from "@c2i_forum/ui/lib/utils";
 
 import type { AuthSessionData } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
-import { useTelemetry } from "@/lib/telemetry";
 import { C2ILogo } from "./c2i-logo";
 import { LanguageToggle } from "./language-toggle";
 import { ModeToggle } from "./mode-toggle";
@@ -12,7 +11,6 @@ import UserMenu from "./user-menu";
 export default function Header() {
   const isPublic = useLocation().pathname === "/login";
   const { t } = useI18n();
-  const { isOnline, dbConnected, latencyMs } = useTelemetry();
   const session = useRouterState({
     select: (state): AuthSessionData | undefined => {
       const authMatch = state.matches.find((match) => match.routeId === "/_auth");
@@ -43,31 +41,11 @@ export default function Header() {
           <Link to="/" className="transition-transform active:scale-[0.96]">
             <C2ILogo />
           </Link>
-          {!isPublic && (
-            <div className="hidden items-center border-l border-border/60 pl-6 font-mono text-xs text-muted-foreground md:flex">
-              <span className="flex items-center gap-2">
-                <span className="font-semibold text-primary">SYS:</span>{" "}
-                <span className={isOnline ? "text-[#a6da95]" : "text-destructive"}>
-                  {isOnline ? "Online" : "Offline"}
-                </span>{" "}
-                <span className="text-border/60">•</span>
-                <span>DB:</span>{" "}
-                <span className={dbConnected ? "text-[#a6da95]" : "text-destructive"}>
-                  {dbConnected ? "Connected" : "Disconnected"}
-                </span>{" "}
-                <span className="text-border/60">•</span>
-                <span>Latency:</span>{" "}
-                <span className="text-[#7dc4e4] tabular-nums">
-                  {latencyMs !== null ? `${latencyMs}ms` : "---"}
-                </span>
-              </span>
-            </div>
-          )}
         </div>
 
         <div className="flex items-center gap-2 sm:gap-6">
           {!isPublic && (
-            <nav className="hidden gap-4 font-mono text-sm md:flex">
+            <nav className="hidden gap-2 font-sans text-sm font-medium md:flex">
               {links.map(({ to, search: linkSearch, label, code }) => {
                 const isActive = isLinkActive(code);
                 return (
@@ -76,9 +54,9 @@ export default function Header() {
                     to={to}
                     search={linkSearch}
                     className={cn(
-                      "relative rounded-sm border border-transparent px-3 py-1.5 text-muted-foreground transition-[border-color,color,transform] hover:border-primary/30 hover:text-primary active:scale-[0.96]",
+                      "relative rounded-md border border-transparent px-3 py-1.5 text-muted-foreground transition-[border-color,color,background-color,transform] hover:text-foreground hover:bg-muted/20 active:scale-[0.96]",
                       isActive &&
-                        "border-primary/50 text-primary shadow-[0_0_8px_rgba(245,169,127,0.15)]",
+                        "border-border/60 bg-card/60 text-foreground font-semibold shadow-xs",
                     )}
                   >
                     {label}

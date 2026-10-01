@@ -31,7 +31,7 @@
 .tiptap h2,
 .tiptap h3 {
   color: hsl(var(--primary));
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-weight: 700;
 }
 

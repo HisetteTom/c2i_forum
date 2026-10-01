@@ -10,6 +10,7 @@ import { ticketDraftStorageKey } from "@/features/dashboard/api";
 import { useRouteContext } from "@tanstack/react-router";
 import { BackgroundSpotlight } from "@/shared/components/hud/background-spotlight";
 import { useTelemetry } from "@/lib/telemetry";
+import { FooterDiagnosticsTray } from "@/shared/components/layout/footer-diagnostics-tray";
 
 const NewTicketForm = lazy(() =>
   import("./new-ticket-form").then((module) => ({ default: module.NewTicketForm })),
@@ -126,7 +127,7 @@ export function DashboardWorkspace() {
   }, []);
 
   return (
-    <div className="flex flex-col md:flex md:flex-row h-full overflow-hidden bg-background relative text-foreground font-mono">
+    <div className="flex flex-col md:flex md:flex-row h-full overflow-hidden bg-background relative text-foreground font-sans">
       <BackgroundSpotlight />
 
       {/* Desktop Sidebar */}
@@ -142,7 +143,7 @@ export function DashboardWorkspace() {
       {/* Main Workspace Content */}
       <div className="flex-1 flex flex-col h-full overflow-hidden relative z-10 pb-14 md:pb-0 min-w-0">
         {(!telemetry.isOnline || !telemetry.dbConnected) && (
-          <div className="px-3 py-1.5 bg-destructive/15 border-b border-destructive/40 text-destructive text-[11px] font-mono flex items-center justify-between gap-2 shrink-0 animate-in fade-in transition-opacity duration-200">
+          <div className="px-3 py-1.5 bg-destructive/15 border-b border-destructive/40 text-destructive text-xs font-sans flex items-center justify-between gap-2 shrink-0 animate-in fade-in transition-opacity duration-200">
             <div className="flex items-center gap-2">
               <span className="font-bold">System Alert</span>
               <span>
@@ -151,40 +152,43 @@ export function DashboardWorkspace() {
                   : "Database: Disconnected — Writes paused"}
               </span>
             </div>
-            <span className="text-[9px] opacity-80 tracking-wide">Reconnecting...</span>
+            <span className="text-[10px] opacity-80 tracking-wide font-mono">Reconnecting...</span>
           </div>
         )}
-        <Suspense fallback={<DashboardSkeleton />}>
-          {isFirstLoginSettling && workspace.feed.isLoading ? (
-            <DashboardSkeleton />
-          ) : navigation.activeNav === "user-management" && isAdmin ? (
-            <AdminUserManagement onBack={navigation.goToAllTickets} />
-          ) : navigation.activeNav === "categories" && isStaff ? (
-            <CategoryManagement onBack={navigation.goToAllTickets} />
-          ) : navigation.activeNav === "moderation" && isAdmin ? (
-            <ModerationQueue onBack={navigation.goToAllTickets} />
-          ) : navigation.activeNav === "about-us" ? (
-            <AboutUs onBack={navigation.goToAllTickets} />
-          ) : navigation.activeNav === "legal-notice" ? (
-            <LegalNotice onBack={navigation.goToAllTickets} />
-          ) : navigation.activeNav === "new-ticket" ? (
-            <NewTicketForm
-              categories={navigation.activeCategories}
-              draftStorageKey={ticketDraftStorageKey(sessionUser?.id ?? "anonymous")}
-              onCancel={navigation.goToAllTickets}
-              onCreated={workspace.navigation.openCreatedTicket}
-            />
-          ) : navigation.activeNav === "notifications" && !workspace.feed.selectedTicketId ? (
-            <NotificationInbox
-              onBack={navigation.goToAllTickets}
-              onSelectTicket={workspace.navigation.openNotificationTicket}
-            />
-          ) : workspace.feed.selectedTicketId ? (
-            <TicketDetail {...workspace.detail} onBack={navigation.clearSelection} />
-          ) : (
-            <TicketFeed {...workspace.feed} />
-          )}
-        </Suspense>
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <Suspense fallback={<DashboardSkeleton />}>
+            {isFirstLoginSettling && workspace.feed.isLoading ? (
+              <DashboardSkeleton />
+            ) : navigation.activeNav === "user-management" && isAdmin ? (
+              <AdminUserManagement onBack={navigation.goToAllTickets} />
+            ) : navigation.activeNav === "categories" && isStaff ? (
+              <CategoryManagement onBack={navigation.goToAllTickets} />
+            ) : navigation.activeNav === "moderation" && isAdmin ? (
+              <ModerationQueue onBack={navigation.goToAllTickets} />
+            ) : navigation.activeNav === "about-us" ? (
+              <AboutUs onBack={navigation.goToAllTickets} />
+            ) : navigation.activeNav === "legal-notice" ? (
+              <LegalNotice onBack={navigation.goToAllTickets} />
+            ) : navigation.activeNav === "new-ticket" ? (
+              <NewTicketForm
+                categories={navigation.activeCategories}
+                draftStorageKey={ticketDraftStorageKey(sessionUser?.id ?? "anonymous")}
+                onCancel={navigation.goToAllTickets}
+                onCreated={workspace.navigation.openCreatedTicket}
+              />
+            ) : navigation.activeNav === "notifications" && !workspace.feed.selectedTicketId ? (
+              <NotificationInbox
+                onBack={navigation.goToAllTickets}
+                onSelectTicket={workspace.navigation.openNotificationTicket}
+              />
+            ) : workspace.feed.selectedTicketId ? (
+              <TicketDetail {...workspace.detail} onBack={navigation.clearSelection} />
+            ) : (
+              <TicketFeed {...workspace.feed} />
+            )}
+          </Suspense>
+        </div>
+        <FooterDiagnosticsTray />
       </div>
 
       {/* Mobile Drawer & Sticky Bottom Nav */}

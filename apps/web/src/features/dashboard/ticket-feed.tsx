@@ -74,30 +74,30 @@ export const TicketCard = memo(function TicketCard({
         </>
       )}
 
-      {/* Top Reddit-style metadata row: Category, Status, Author, Date tightly packed */}
-      <div className="flex items-center gap-1.5 font-mono text-[10.5px] text-muted-foreground flex-wrap">
-        <div className="flex items-center gap-1 text-primary font-bold shrink-0">
+      {/* Top metadata row: Category, Status, Author, Date tightly packed */}
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground flex-wrap">
+        <div className="flex items-center gap-1 text-primary font-semibold shrink-0 font-sans">
           {getCategoryIcon(ticket.category)}
-          <span className="text-[10px] tracking-tight">{ticket.category.name}</span>
+          <span className="text-xs tracking-tight">{ticket.category.name}</span>
         </div>
         <span className="text-border/80 shrink-0 select-none">•</span>
         <StatusBadge status={ticket.status} label={t(`status.${ticket.status}`)} />
         <span className="text-border/80 shrink-0 select-none">•</span>
-        <div className="flex items-center gap-1 truncate max-w-[130px] sm:max-w-[170px] text-foreground/90 font-medium shrink-0">
+        <div className="flex items-center gap-1 truncate max-w-[130px] sm:max-w-[170px] text-foreground/90 font-medium shrink-0 font-sans">
           <HudUser className="size-3 text-muted-foreground/80 shrink-0" />
           <span className="truncate">{ticket.author.name}</span>
         </div>
         <span className="text-border/80 shrink-0 select-none">•</span>
-        <div className="flex items-center gap-1 text-muted-foreground/75 shrink-0">
+        <div className="flex items-center gap-1 text-muted-foreground/75 shrink-0 font-mono text-[10.5px]">
           <HudClock className="size-3 text-muted-foreground/70 shrink-0" />
           <span className="tabular-nums">{formatTicketDate(ticket.updatedAt, language)}</span>
         </div>
       </div>
 
-      {/* Hero Title (Even bigger font, high contrast) */}
+      {/* Hero Title */}
       <h3
         className={cn(
-          "font-mono text-base sm:text-[17px] md:text-lg font-bold leading-snug tracking-tight line-clamp-2",
+          "font-sans text-base sm:text-[17px] font-semibold leading-snug tracking-tight line-clamp-2",
           isSelected
             ? "text-primary"
             : "text-foreground group-hover:text-primary transition-colors duration-150",
@@ -107,19 +107,19 @@ export const TicketCard = memo(function TicketCard({
         {ticket.title}
       </h3>
 
-      {/* Body excerpt (Smaller, refined secondary font) */}
-      <p className="text-[11px] text-muted-foreground/85 line-clamp-2 leading-relaxed font-mono font-normal">
+      {/* Body excerpt */}
+      <p className="text-xs sm:text-[13px] text-muted-foreground/80 line-clamp-2 leading-relaxed font-sans">
         {ticket.bodyExcerpt}
       </p>
 
       {/* Footer / Replies count */}
-      <div className="flex items-center justify-between pt-1 border-t border-border/20 font-mono text-[10px]">
-        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-xs bg-black/25 border border-border/40 text-muted-foreground group-hover:border-primary/30 transition-colors">
+      <div className="flex items-center justify-between pt-1 border-t border-border/20 text-xs">
+        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-black/25 border border-border/40 text-muted-foreground group-hover:border-primary/30 transition-colors">
           <HudMessage className="size-3 text-muted-foreground/80" />
-          <span className="tabular-nums font-semibold text-foreground/90">
+          <span className="tabular-nums font-semibold text-foreground/90 font-mono text-[11px]">
             {ticket.repliesCount}
           </span>
-          <span className="text-[9px] text-muted-foreground/70">
+          <span className="text-[11px] text-muted-foreground/70 font-sans">
             {ticket.repliesCount === 1 ? "reply" : "replies"}
           </span>
         </div>
@@ -211,7 +211,7 @@ export function TicketFeed({
               />
             ))}
             {/* Pagination Controls with Background Query Prefetch on Hover */}
-            <div className="flex items-center justify-between border-t border-border/40 pt-4 mt-3 font-mono text-xs select-none">
+            <div className="flex items-center justify-between border-t border-border/40 pt-4 mt-3 font-sans text-xs select-none">
               <button
                 type="button"
                 disabled={currentPage <= 1}
@@ -222,7 +222,7 @@ export function TicketFeed({
                     logTelemetry(`PREFETCH: PAGE [${currentPage - 1}]`);
                   }
                 }}
-                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-0 sm:h-8 px-3.5 sm:px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-0 sm:h-8 px-3.5 sm:px-3 border border-border/70 rounded-md bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               >
                 {language === "fr" ? "Précédent" : "Previous"}
               </button>
@@ -262,7 +262,7 @@ export function TicketFeed({
                     logTelemetry(`PREFETCH: PAGE [${currentPage + 1}]`);
                   }
                 }}
-                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-0 sm:h-8 px-3.5 sm:px-3 border border-border/70 rounded bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-0 sm:h-8 px-3.5 sm:px-3 border border-border/70 rounded-md bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               >
                 {language === "fr" ? "Suivant" : "Next"}
               </button>

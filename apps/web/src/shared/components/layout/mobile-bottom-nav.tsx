@@ -20,8 +20,8 @@ export const MobileBottomNav = memo(function MobileBottomNav({
   const { t } = useI18n();
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 border-t border-border/80 backdrop-blur-md px-2 py-1.5 select-none font-mono">
-      <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 border-t border-border/80 backdrop-blur-md px-2 py-1.5 select-none font-sans">
+      <div className="grid grid-cols-4 gap-1.5 max-w-md mx-auto">
         <button
           type="button"
           onClick={() => {
@@ -29,9 +29,9 @@ export const MobileBottomNav = memo(function MobileBottomNav({
             onNavChange("all-tickets");
           }}
           className={cn(
-            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-sm border transition-[background-color,border-color,color] text-[10px]",
+            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[11px] font-medium",
             activeNav === "all-tickets" && !isDrawerOpen
-              ? "bg-primary/15 border-primary text-primary font-bold shadow-[0_0_8px_rgba(245,169,127,0.15)]"
+              ? "bg-primary/15 border-primary text-primary font-semibold shadow-xs"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border/50",
           )}
         >
@@ -46,9 +46,9 @@ export const MobileBottomNav = memo(function MobileBottomNav({
             onNavChange("new-ticket");
           }}
           className={cn(
-            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-sm border transition-[background-color,border-color,color] text-[10px]",
+            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[11px] font-medium",
             activeNav === "new-ticket" && !isDrawerOpen
-              ? "bg-primary/15 border-primary text-primary font-bold shadow-[0_0_8px_rgba(245,169,127,0.15)]"
+              ? "bg-primary/15 border-primary text-primary font-semibold shadow-xs"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border/50",
           )}
         >
@@ -63,9 +63,9 @@ export const MobileBottomNav = memo(function MobileBottomNav({
             onNavChange("my-tickets");
           }}
           className={cn(
-            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-sm border transition-[background-color,border-color,color] text-[10px]",
+            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[11px] font-medium",
             activeNav === "my-tickets" && !isDrawerOpen
-              ? "bg-primary/15 border-primary text-primary font-bold shadow-[0_0_8px_rgba(245,169,127,0.15)]"
+              ? "bg-primary/15 border-primary text-primary font-semibold shadow-xs"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border/50",
           )}
         >
@@ -80,7 +80,7 @@ export const MobileBottomNav = memo(function MobileBottomNav({
             onToggleDrawer();
           }}
           className={cn(
-            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-sm border transition-[background-color,border-color,color] text-[10px]",
+            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[11px] font-medium",
             isDrawerOpen ||
               [
                 "categories",
@@ -90,7 +90,7 @@ export const MobileBottomNav = memo(function MobileBottomNav({
                 "about-us",
                 "legal-notice",
               ].includes(activeNav)
-              ? "bg-primary/20 border-primary text-primary font-bold shadow-[0_0_8px_rgba(245,169,127,0.2)]"
+              ? "bg-primary/20 border-primary text-primary font-semibold shadow-xs"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border/50",
           )}
         >

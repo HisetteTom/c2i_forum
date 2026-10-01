@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { cn } from "@c2i_forum/ui/lib/utils";
+import { X } from "lucide-react";
 import {
   HudFolders,
   HudShieldWarning,
@@ -52,7 +53,7 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
   ];
 
   return (
-    <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end select-none font-mono">
+    <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end select-none font-sans">
       {/* Semi-transparent backdrop overlay with smooth fade-in */}
       <button
         type="button"
@@ -61,17 +62,20 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
         className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity animate-in fade-in duration-300 cursor-pointer"
       />
 
-      {/* Micro-animated Bottom Menu Panel (Square HUD Blueprint Style) */}
-      <div className="relative z-10 bg-card/95 border-t border-border backdrop-blur-xl max-h-[75vh] overflow-y-auto p-4 space-y-5 shadow-2xl animate-in slide-in-from-bottom transition-transform duration-300 cubic-bezier(0.16,1,0.3,1)">
+      {/* Bottom Menu Panel */}
+      <div className="relative z-10 bg-card/95 border-t border-border backdrop-blur-xl max-h-[75vh] overflow-y-auto p-4 space-y-5 shadow-2xl animate-in slide-in-from-bottom transition-transform duration-300 cubic-bezier(0.16,1,0.3,1) rounded-t-xl">
         {/* Header Bar */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
-          <span className="text-xs font-bold text-primary tracking-wide">CONTROL_PANEL</span>
+          <span className="text-sm font-semibold text-foreground tracking-wide">
+            {t("nav.controlPanel") || "Navigation"}
+          </span>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] px-3 text-[11px] font-bold text-primary border border-primary/50 hover:bg-primary/10 rounded-none active:scale-95 transition-[background-color,border-color,transform] duration-150 cursor-pointer"
+            aria-label="Close"
+            className="size-8 flex items-center justify-center text-muted-foreground hover:text-foreground rounded-md hover:bg-muted/20 active:scale-95 transition-colors cursor-pointer"
           >
-            ✕ CLOSE
+            <X className="size-4" />
           </button>
         </div>
 
@@ -85,7 +89,7 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
               onClose();
             }}
             className={cn(
-              "w-full flex items-center justify-between min-h-[44px] px-3 py-2 text-xs border rounded-none transition-colors text-left font-semibold",
+              "w-full flex items-center justify-between min-h-[44px] px-3 py-2 text-sm border rounded-md transition-colors text-left font-medium",
               activeNav === "notifications"
                 ? "bg-primary/20 border-primary text-primary shadow-[0_0_8px_rgba(245,169,127,0.15)]"
                 : "border-border/40 bg-black/20 text-muted-foreground hover:text-foreground hover:border-border",
@@ -95,7 +99,7 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
               <HudTerminal className="size-4 text-primary" />
               <span>{t("nav.notifications")}</span>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold text-primary border border-primary/40">
+                <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold text-primary border border-primary/40 font-mono tabular-nums">
                   {unreadCount} new
                 </span>
               )}
@@ -106,7 +110,7 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
         {/* Admin & Moderation Section */}
         {adminItems.length > 0 && (
           <div className="space-y-2 pt-2 border-t border-border/40">
-            <span className="text-[10px] font-bold text-primary tracking-wider px-1">
+            <span className="text-xs font-semibold text-muted-foreground/80 tracking-wider px-1 uppercase">
               {t("nav.adminModeration")}
             </span>
             <div className="grid grid-cols-1 gap-1.5">
@@ -123,7 +127,7 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
                       onClose();
                     }}
                     className={cn(
-                      "w-full flex items-center justify-between min-h-[44px] px-3 py-2 text-xs border rounded-none transition-colors text-left font-semibold",
+                      "w-full flex items-center justify-between min-h-[44px] px-3 py-2 text-sm border rounded-md transition-colors text-left font-medium",
                       isActive
                         ? "bg-primary/20 border-primary text-primary shadow-[0_0_8px_rgba(245,169,127,0.15)]"
                         : "border-border/40 bg-black/20 text-muted-foreground hover:text-foreground hover:border-border",
@@ -142,10 +146,10 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
 
         {/* 3. System Links (About Us, Legal Notice) */}
         <div className="space-y-2 pt-2 border-t border-border/40">
-          <span className="text-[10px] font-bold text-muted-foreground/80 tracking-wider px-1">
+          <span className="text-xs font-semibold text-muted-foreground/80 tracking-wider px-1 uppercase">
             Information
           </span>
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => {
@@ -153,9 +157,9 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
                 onClose();
               }}
               className={cn(
-                "flex items-center justify-center min-h-[40px] px-2 py-1.5 text-[10px] border rounded-none text-center transition-colors font-bold",
+                "flex items-center justify-center min-h-[40px] px-3 py-2 text-xs border rounded-md text-center transition-colors font-medium",
                 activeNav === "about-us"
-                  ? "bg-primary/20 border-primary text-primary"
+                  ? "bg-primary/20 border-primary text-primary font-semibold"
                   : "border-border/40 bg-black/20 text-muted-foreground hover:text-foreground",
               )}
             >
@@ -169,9 +173,9 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
                 onClose();
               }}
               className={cn(
-                "flex items-center justify-center min-h-[40px] px-2 py-1.5 text-[10px] border rounded-none text-center transition-colors font-bold",
+                "flex items-center justify-center min-h-[40px] px-3 py-2 text-xs border rounded-md text-center transition-colors font-medium",
                 activeNav === "legal-notice"
-                  ? "bg-primary/20 border-primary text-primary"
+                  ? "bg-primary/20 border-primary text-primary font-semibold"
                   : "border-border/40 bg-black/20 text-muted-foreground hover:text-foreground",
               )}
             >

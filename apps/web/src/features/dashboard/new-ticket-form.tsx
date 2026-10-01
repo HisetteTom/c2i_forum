@@ -124,7 +124,7 @@ export function NewTicketForm({
         <div className="space-y-2">
           <label
             htmlFor="ticket-title"
-            className="text-[10px] text-primary/80 font-bold block font-mono tracking-wider"
+            className="text-xs text-primary/90 font-semibold block font-sans tracking-wide"
           >
             {t("newTicket.enterTitle")}
           </label>
@@ -135,9 +135,9 @@ export function NewTicketForm({
             value={draft.title}
             onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))}
             placeholder={t("newTicket.titlePlaceholder")}
-            className="w-full bg-black/30 border border-border/70 rounded px-3 py-2.5 outline-none font-mono text-base sm:text-xs text-foreground placeholder:text-muted-foreground/35 focus:border-primary/70 focus:shadow-[0_0_12px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow] duration-200"
+            className="w-full bg-black/30 border border-border/70 rounded-md px-3 py-2.5 outline-none font-sans text-sm text-foreground placeholder:text-muted-foreground/35 focus:border-primary/70 focus:shadow-[0_0_12px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow] duration-200"
           />
-          <div className="text-right text-[9px] text-muted-foreground/60 font-mono">
+          <div className="text-right text-[10px] text-muted-foreground/60 font-mono tabular-nums">
             {draft.title.length}/160
           </div>
         </div>
@@ -145,7 +145,7 @@ export function NewTicketForm({
         <div className="space-y-2">
           <label
             htmlFor="ticket-category"
-            className="text-[10px] text-primary/80 font-bold block font-mono tracking-wider"
+            className="text-xs text-primary/90 font-semibold block font-sans tracking-wide"
           >
             {t("newTicket.selectDomain")}
           </label>
@@ -156,7 +156,7 @@ export function NewTicketForm({
             onChange={(event) =>
               setDraft((current) => ({ ...current, categorySlug: event.target.value }))
             }
-            className="w-full bg-black/30 border border-border/70 rounded px-3 py-2.5 outline-none font-mono text-base sm:text-xs text-foreground focus:border-primary/70 focus:shadow-[0_0_12px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow] duration-200 cursor-pointer"
+            className="w-full bg-black/30 border border-border/70 rounded-md px-3 py-2.5 outline-none font-sans text-sm text-foreground focus:border-primary/70 focus:shadow-[0_0_12px_rgba(245,169,127,0.15)] transition-[border-color,box-shadow] duration-200 cursor-pointer"
           >
             <option value="" disabled>
               {t("newTicket.selectCategory")}
@@ -168,7 +168,7 @@ export function NewTicketForm({
             ))}
           </select>
           {categories.length === 0 && (
-            <div className="border border-dashed border-border/60 p-3 text-[10px] text-muted-foreground">
+            <div className="border border-dashed border-border/60 p-3 text-xs text-muted-foreground rounded-md font-sans">
               {t("newTicket.noCategories")}
             </div>
           )}
@@ -177,7 +177,7 @@ export function NewTicketForm({
         <div className="space-y-2">
           <label
             htmlFor="ticket-body"
-            className="text-[10px] text-primary/80 font-bold block font-mono tracking-wider"
+            className="text-xs text-primary/90 font-semibold block font-sans tracking-wide"
           >
             {t("newTicket.enterBody")}
           </label>
@@ -191,13 +191,13 @@ export function NewTicketForm({
             onUploadError={setError}
             minHeight="min-h-56"
           />
-          <div className="text-right text-[9px] text-muted-foreground/60 font-mono">
+          <div className="text-right text-[10px] text-muted-foreground/60 font-mono tabular-nums">
             {draft.body.length}/20,000
           </div>
         </div>
 
         {error && (
-          <div className="border border-destructive/40 bg-destructive/10 p-3 text-[10px] text-destructive font-mono animate-in fade-in transition-opacity duration-200">
+          <div className="border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive font-sans rounded-md animate-in fade-in transition-opacity duration-200">
             {translateError(error) || error}
           </div>
         )}
@@ -207,10 +207,10 @@ export function NewTicketForm({
           disabled={
             isSubmitting || !draft.title.trim() || !draft.body.trim() || !draft.categorySlug
           }
-          className="group w-full py-3.5 bg-primary text-primary-foreground font-bold hover:bg-primary/85 rounded flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-50 text-xs font-mono"
+          className="group w-full py-3 bg-primary text-primary-foreground font-semibold hover:bg-primary/85 rounded-md flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-50 text-sm font-sans"
         >
           <HudSend className="size-4 group-hover:translate-x-0.5 transition-transform" />
-          <span className="font-mono font-bold tracking-wider">
+          <span className="font-sans font-semibold tracking-wide">
             {isSubmitting ? t("newTicket.transmitting") : t("newTicket.submit")}
           </span>
         </button>

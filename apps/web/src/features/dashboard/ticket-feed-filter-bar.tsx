@@ -60,9 +60,9 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
   };
 
   return (
-    <div className="flex flex-col gap-2.5 font-mono">
-      {/* Top telemetry inspection readout */}
-      <div className="flex items-center justify-between text-[11px] text-muted-foreground font-semibold px-0.5">
+    <div className="flex flex-col gap-2.5 font-sans">
+      {/* Top inspection readout */}
+      <div className="flex items-center justify-between text-xs text-muted-foreground font-medium px-0.5">
         <div className="flex items-center gap-2">
           <span>{t("feed.databaseInspect", { count: totalCount ?? ticketsLength })}</span>
         </div>
@@ -70,7 +70,7 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
           <button
             type="button"
             onClick={handleResetFilters}
-            className="flex items-center gap-1 text-[10px] text-primary hover:text-primary/80 hover:underline cursor-pointer transition-colors active:scale-95"
+            className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 hover:underline cursor-pointer transition-colors active:scale-95"
             title="Reset all filters"
           >
             <RotateCcw className="size-3" />
@@ -82,16 +82,13 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
       {/* Query Bar + Dropdowns */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         {/* 1. Compact Search Console */}
-        <div className="relative flex-1 min-w-[180px] flex items-center bg-card border border-border/70 rounded px-2.5 py-1.5 sm:py-2 focus-within:border-primary/60 transition-colors duration-200">
-          <span className="text-primary font-bold mr-2 text-xs shrink-0 whitespace-nowrap select-none">
-            {t("feed.queryLabel")}
-          </span>
+        <div className="relative flex-1 min-w-[180px] flex items-center bg-card border border-border/70 rounded-md px-3 py-1.5 sm:py-2 focus-within:border-primary/60 transition-colors duration-200">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t("feed.searchPlaceholder")}
-            className="w-full bg-transparent border-none outline-none font-mono text-xs text-foreground placeholder:text-muted-foreground/60"
+            className="w-full bg-transparent border-none outline-none font-sans text-sm sm:text-xs text-foreground placeholder:text-muted-foreground/60"
           />
           {searchQuery ? (
             <button
@@ -108,13 +105,13 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
 
         {/* Dropdowns Row */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* 2. Category Dropdown (Appica-style) */}
+          {/* 2. Category Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger
               className={cn(
-                "group relative inline-flex items-center justify-between gap-2 min-h-[40px] sm:min-h-9 h-10 sm:h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
+                "group relative inline-flex items-center justify-between gap-2 min-h-[40px] sm:min-h-9 h-10 sm:h-9 px-3 rounded-md border font-sans text-xs font-medium cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
                 activeCategory
-                  ? "bg-primary/15 border-primary text-primary"
+                  ? "bg-primary/15 border-primary text-primary font-semibold"
                   : "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",
               )}
             >
@@ -137,10 +134,10 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
             <DropdownMenuContent
               align="start"
               sideOffset={6}
-              className="w-auto min-w-[280px] sm:min-w-[340px] max-w-[calc(100vw-32px)] sm:max-w-[420px] font-mono text-xs bg-card/95 backdrop-blur-xl border border-border/80 p-1.5 shadow-lg rounded-md overflow-x-hidden"
+              className="w-auto min-w-[280px] sm:min-w-[340px] max-w-[calc(100vw-32px)] sm:max-w-[420px] font-sans text-xs bg-card/95 backdrop-blur-xl border border-border/80 p-1.5 shadow-lg rounded-md overflow-x-hidden"
             >
               <DropdownMenuGroup>
-                <DropdownMenuLabel className="text-[10px] font-bold text-primary px-2.5 py-1 tracking-wider">
+                <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground px-2.5 py-1 uppercase tracking-wider">
                   {t("nav.categories")}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="my-1 bg-border/50" />
@@ -160,10 +157,12 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
                 >
                   <div className="flex items-center gap-2.5">
                     <HudFolders className="size-4 text-primary/80 shrink-0" />
-                    <span className="font-semibold">[ALL CATEGORIES]</span>
+                    <span className="font-semibold">
+                      {t("nav.allCategories") || "All Categories"}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0 ml-3">
-                    <span className="text-[10px] text-muted-foreground/80 font-normal">
+                    <span className="text-[10px] text-muted-foreground/80 font-mono tabular-nums">
                       ({categories.length})
                     </span>
                     {!activeCategory && <Check className="size-3.5 text-primary shrink-0" />}
@@ -215,13 +214,13 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* 3. Status Dropdown (Appica-style) */}
+          {/* 3. Status Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger
               className={cn(
-                "group relative inline-flex items-center justify-between gap-2 min-h-[40px] sm:min-h-9 h-10 sm:h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
+                "group relative inline-flex items-center justify-between gap-2 min-h-[40px] sm:min-h-9 h-10 sm:h-9 px-3 rounded-md border font-sans text-xs font-medium cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
                 statusFilter !== "ALL"
-                  ? "bg-primary/15 border-primary text-primary"
+                  ? "bg-primary/15 border-primary text-primary font-semibold"
                   : "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",
               )}
             >
@@ -232,10 +231,10 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
             <DropdownMenuContent
               align="end"
               sideOffset={6}
-              className="w-auto min-w-[200px] sm:min-w-[240px] font-mono text-xs bg-card/95 backdrop-blur-xl border border-border/80 p-1.5 shadow-lg rounded-md overflow-x-hidden"
+              className="w-auto min-w-[200px] sm:min-w-[240px] font-sans text-xs bg-card/95 backdrop-blur-xl border border-border/80 p-1.5 shadow-lg rounded-md overflow-x-hidden"
             >
               <DropdownMenuGroup>
-                <DropdownMenuLabel className="text-[10px] font-bold text-primary px-2.5 py-1 tracking-wider">
+                <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground px-2.5 py-1 uppercase tracking-wider">
                   Status
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="my-1 bg-border/50" />
