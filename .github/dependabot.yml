@@ -3,20 +3,32 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
     cooldown:
       default-days: 7
 
   - package-ecosystem: "docker"
     directory: "/apps/server"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    groups:
+      docker-server:
+        patterns:
+          - "*"
     cooldown:
       default-days: 7
 
   - package-ecosystem: "docker"
     directory: "/apps/web"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    groups:
+      docker-web:
+        patterns:
+          - "*"
     cooldown:
       default-days: 7
