@@ -153,7 +153,6 @@ async function main() {
   const runApi = !onlyFlag || onlyFlag === "api";
   const runBrowser = !onlyFlag || onlyFlag === "browser";
 
-  // Step 1: Build production preview bundle
   console.log("\x1b[36m[1/6] Building production web preview bundle...\x1b[0m");
   const buildResult = await runCapture(["bun", "run", "build"], "web-build.log");
   if (buildResult.code !== 0) {
@@ -161,7 +160,6 @@ async function main() {
     process.exit(1);
   }
 
-  // Step 2: Start isolated API server
   console.log(`\x1b[36m[2/6] Starting isolated API server on ${apiOrigin}...\x1b[0m`);
   const serverEnvironment = { ...process.env };
   for (const key of [
@@ -188,7 +186,6 @@ async function main() {
   children.push(() => api.kill());
   await waitForUrl(`${apiOrigin}/readyz`);
 
-  // Step 3: Start production preview server
   console.log(`\x1b[36m[3/6] Starting web preview on ${previewOrigin}...\x1b[0m`);
   const preview = Bun.spawn(
     [
@@ -215,7 +212,6 @@ async function main() {
   children.push(() => preview.kill());
   await waitForUrl(previewOrigin);
 
-  // Step 4: Obtain session cookie & discover sample ticket ID
   console.log("\x1b[36m[4/6] Authenticating and probing initial dataset...\x1b[0m");
   const signIn = await fetch(`${apiOrigin}/api/auth/sign-in/email`, {
     method: "POST",
@@ -258,7 +254,6 @@ async function main() {
     K6_NO_USAGE_REPORT: "true",
   };
 
-  // Step 5: Multi-Page Lighthouse
   let lighthouseSummaries: TargetAuditSummary[] = [];
   if (runLighthouse) {
     console.log(
@@ -279,7 +274,6 @@ async function main() {
     });
   }
 
-  // Step 6: k6 API Load Suite
   let apiExit = 0;
   let apiLog = "";
   if (runApi) {
@@ -307,7 +301,6 @@ async function main() {
     apiLog = res.output;
   }
 
-  // Step 7: k6 Browser Web Vitals Suite
   let browserExit = 0;
   let browserLog = "";
   if (runBrowser) {
@@ -348,7 +341,6 @@ async function main() {
   }
   const qualityGates: QualityGate[] = [];
 
-  // Gate 1: Ticket feed query p95 < 50ms
   const feedMs = parseDurationMs(apiMetrics.feedP95);
   if (feedMs !== null) {
     qualityGates.push({
@@ -359,7 +351,6 @@ async function main() {
     });
   }
 
-  // Gate 2: Ticket mutation p95 < 150ms
   const ticketCreateMs = parseDurationMs(apiMetrics.ticketCreateP95);
   if (ticketCreateMs !== null) {
     qualityGates.push({
@@ -370,7 +361,6 @@ async function main() {
     });
   }
 
-  // Gate 3: Comment mutation p95 < 150ms
   const commentCreateMs = parseDurationMs(apiMetrics.commentCreateP95);
   if (commentCreateMs !== null) {
     qualityGates.push({
@@ -381,7 +371,6 @@ async function main() {
     });
   }
 
-  // Gate 4: API Error rate < 1%
   if (apiMetrics.failedRate !== "N/A") {
     const errorRateVal = parseFloat(apiMetrics.failedRate);
     qualityGates.push({
@@ -392,7 +381,6 @@ async function main() {
     });
   }
 
-  // Gate 5: Lighthouse mobile scores >= 90
   for (const lh of lighthouseSummaries) {
     qualityGates.push({
       name: `Lighthouse Mobile (${lh.pathname})`,

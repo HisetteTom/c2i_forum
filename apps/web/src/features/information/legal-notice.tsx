@@ -14,37 +14,47 @@ function LegalSectionCard({ children }: { children: React.ReactNode }) {
   );
 }
 
-function DataControllerSection({ isFr }: { isFr: boolean }) {
+function PublisherAndHostSection({ isFr }: { isFr: boolean }) {
   return (
     <LegalSectionCard>
       <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-        <span>{isFr ? "Responsable du traitement" : "Data Controller Identity"}</span>
+        <span>{isFr ? "Mentions Légales & Hébergement" : "Legal Notice & Hosting"}</span>
       </h2>
       <div className="text-xs text-foreground space-y-2">
         <p>
           {isFr
-            ? "Le responsable du traitement des données est l'équipe C2I."
-            : "The data controller responsible for processing is the C2I team."}
+            ? "Informations légales relatives à l'éditeur et à l'hébergement de la plateforme C2I Support Forum :"
+            : "Legal disclosures concerning the publisher and hosting of the C2I Support Forum platform:"}
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 pt-3 border-t border-border/40 font-mono text-[11px]">
           <div>
-            <span className="text-muted-foreground">{isFr ? "Entité : " : "Entity: "}</span>
-            <span className="font-semibold text-foreground">Équipe C2I</span>
+            <span className="text-muted-foreground">{isFr ? "Éditeur : " : "Publisher: "}</span>
+            <span className="font-semibold text-foreground">
+              Équipe C2I (Club Informatique ISEN)
+            </span>
           </div>
           <div>
-            <span className="text-muted-foreground">{isFr ? "Localisation : " : "Location: "}</span>
-            <span className="font-semibold text-foreground">Salle A817 (Bâtiment IC2)</span>
+            <span className="text-muted-foreground">{isFr ? "Localisation : " : "Office: "}</span>
+            <span className="font-semibold text-foreground">Salle A817 (Bâtiment IC2) - JUNIA</span>
           </div>
           <div>
             <span className="text-muted-foreground">
               {isFr ? "Contact support : " : "Support contact: "}
             </span>
-            <span className="font-semibold text-primary">Instagram @c2i.junia</span>
+            <span className="font-semibold text-primary">Instagram @c2i.junia / Salle A817</span>
           </div>
           <div>
-            <span className="text-muted-foreground">{isFr ? "Cadre : " : "Framework: "}</span>
-            <span className="font-semibold text-foreground">UE RGPD 2016/679</span>
+            <span className="text-muted-foreground">{isFr ? "Hébergeur : " : "Hosting: "}</span>
+            <span className="font-semibold text-foreground">Contabo</span>
+          </div>
+          <div className="sm:col-span-2">
+            <span className="text-muted-foreground">
+              {isFr ? "Infrastructure : " : "Infrastructure: "}
+            </span>
+            <span className="font-semibold text-primary">
+              {isFr ? "Hébergement complet en Europe." : "Full hosting in Europe."}
+            </span>
           </div>
         </div>
       </div>
@@ -60,8 +70,8 @@ function CollectedDataSection({ isFr }: { isFr: boolean }) {
       </h2>
       <p className="text-xs text-foreground">
         {isFr
-          ? "Dans le cadre du fonctionnement du forum, les données suivantes sont collectées pour assurer la gestion de vos demandes (Art. 6 § 1 f du RGPD) :"
-          : "To run the forum, the following data is collected to manage your requests (Art. 6 § 1(f) GDPR):"}
+          ? "Dans le cadre strict du fonctionnement du forum d'assistance, les informations suivantes sont traitées (Art. 6 § 1 f du RGPD - Intérêt légitime) :"
+          : "Strictly to operate the technical support forum, the following data is processed (Art. 6 § 1(f) GDPR - Legitimate Interest):"}
       </p>
       <ul className="list-disc list-inside space-y-1.5 text-xs text-foreground/90 pl-1">
         <li>
@@ -69,24 +79,24 @@ function CollectedDataSection({ isFr }: { isFr: boolean }) {
             {isFr ? "Données d'identité : " : "Identity data: "}
           </strong>
           {isFr
-            ? "Adresse e-mail JUNIA (@junia.com), nom d'utilisateur public."
-            : "JUNIA email address (@junia.com), public username."}
+            ? "Adresse e-mail JUNIA (@junia.com) et nom d'utilisateur public."
+            : "JUNIA email address (@junia.com) and public username."}
         </li>
         <li>
           <strong className="text-foreground">
             {isFr ? "Données de contenu : " : "Content data: "}
           </strong>
           {isFr
-            ? "Tickets d'assistance, commentaires, pièces jointes et catégories d'incidents."
-            : "Support tickets, discussion comments, attached diagnostic files, incident tags."}
+            ? "Tickets de support, commentaires, fichiers et captures d'écran joints."
+            : "Support tickets, discussion comments, attached files and diagnostic screenshots."}
         </li>
         <li>
           <strong className="text-foreground">
-            {isFr ? "Données techniques : " : "Technical logs: "}
+            {isFr ? "Données techniques de sécurité : " : "Technical security logs: "}
           </strong>
           {isFr
-            ? "Journaux d'accès serveur, adresse IP anonymisée, dates et heures des actions."
-            : "Server access logs, anonymized IP addresses, action dates and timestamps."}
+            ? "Journaux d'accès serveur, adresse IP anonymisée, horodatages des requêtes."
+            : "Server access logs, anonymized IP addresses, request timestamps."}
         </li>
       </ul>
     </LegalSectionCard>
@@ -103,8 +113,8 @@ function CookiesMatrixSection({ isFr }: { isFr: boolean }) {
       </h2>
       <p className="text-xs text-foreground">
         {isFr
-          ? "Conformément aux directives de la CNIL et à la directive ePrivacy, ce site utilise exclusivement des traceurs et clés de stockage local strictement nécessaires au fonctionnement du service. Aucun cookie tiers à visée publicitaire ou de profilage n'est utilisé."
-          : "In compliance with CNIL guidelines and the ePrivacy Directive, this platform uses strictly necessary cookies and browser local storage keys essential for operating the service. No third-party advertising or profiling cookies are used."}
+          ? "Conformément aux directives de la CNIL et à la directive ePrivacy, ce site utilise exclusivement des traceurs strictement nécessaires au fonctionnement du service. Ils sont exemptés de recueil préalable de consentement. Aucun cookie publicitaire, marketing ou de profilage tiers n'est déposé."
+          : "Under CNIL guidelines and the ePrivacy Directive, this site strictly uses technical cookies necessary for operation. They are exempt from prior consent banners. No advertising, tracking, or third-party profiling cookies are used."}
       </p>
 
       <div className="overflow-x-auto pt-2">
@@ -119,67 +129,35 @@ function CookiesMatrixSection({ isFr }: { isFr: boolean }) {
           </thead>
           <tbody className="divide-y divide-border/30">
             <tr>
-              <td className="py-2 px-2 text-primary font-bold">i18n-lang</td>
-              <td className="py-2 px-2">LocalStorage</td>
-              <td className="py-2 px-2">
-                {isFr
-                  ? "Mémorisation de la langue (FR/EN)"
-                  : "Persist interface language preference"}
-              </td>
-              <td className="py-2 px-2">{isFr ? "Permanente" : "Persistent"}</td>
-            </tr>
-            <tr>
               <td className="py-2 px-2 text-primary font-bold">c2i_session</td>
               <td className="py-2 px-2">Cookie HTTP (Strict)</td>
               <td className="py-2 px-2">
                 {isFr
-                  ? "Authentification sécurisée de la session"
+                  ? "Authentification sécurisée de la session utilisateur"
                   : "Secure session authentication"}
               </td>
               <td className="py-2 px-2">{isFr ? "Session / 24h" : "Session / 24h"}</td>
             </tr>
             <tr>
+              <td className="py-2 px-2 text-primary font-bold">i18n-lang</td>
+              <td className="py-2 px-2">LocalStorage</td>
+              <td className="py-2 px-2">
+                {isFr
+                  ? "Mémorisation de la langue d'affichage (FR/EN)"
+                  : "Interface language preference persistence"}
+              </td>
+              <td className="py-2 px-2">{isFr ? "Permanente" : "Persistent"}</td>
+            </tr>
+            <tr>
               <td className="py-2 px-2 text-primary font-bold">theme_mode</td>
               <td className="py-2 px-2">LocalStorage</td>
               <td className="py-2 px-2">
-                {isFr ? "Préférence de thème d'affichage HUD" : "HUD visual theme preference"}
+                {isFr ? "Préférence du thème visuel HUD" : "HUD visual theme preference"}
               </td>
               <td className="py-2 px-2">{isFr ? "Permanente" : "Persistent"}</td>
             </tr>
           </tbody>
         </table>
-      </div>
-    </LegalSectionCard>
-  );
-}
-
-function InfrastructureSection({ isFr }: { isFr: boolean }) {
-  return (
-    <LegalSectionCard>
-      <h2 className="text-sm font-bold text-primary">
-        <span>{isFr ? "Sous-traitants & infrastructure" : "Sub-processors & Infrastructure"}</span>
-      </h2>
-      <p className="text-xs text-foreground">
-        {isFr
-          ? "Vos données sont hébergées en Union Européenne via les services suivants :"
-          : "Your data is hosted in the European Union using the following services:"}
-      </p>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 font-mono text-[11px]">
-        <div className="p-2.5 border border-border/50 bg-card/30 rounded">
-          <div className="font-bold text-foreground">
-            {isFr ? "Hébergement & Backend" : "Hosting & Backend"}
-          </div>
-          <div className="text-muted-foreground mt-0.5">JUNIA Private Cloud / EU Datacenter</div>
-          <div className="text-primary text-[10px] mt-1">Conforme RGPD Art. 28</div>
-        </div>
-        <div className="p-2.5 border border-border/50 bg-card/30 rounded">
-          <div className="font-bold text-foreground">
-            {isFr ? "Base de données" : "Database Engine"}
-          </div>
-          <div className="text-muted-foreground mt-0.5">PostgreSQL Cluster (Encrypted at Rest)</div>
-          <div className="text-primary text-[10px] mt-1">Serveurs ISO 27001</div>
-        </div>
       </div>
     </LegalSectionCard>
   );
@@ -197,16 +175,16 @@ function DataRetentionSection({ isFr }: { isFr: boolean }) {
             {isFr ? "Comptes utilisateurs : " : "User accounts: "}
           </strong>
           {isFr
-            ? "Conservés tant que votre compte JUNIA est actif, puis supprimés sous 90 jours."
-            : "Retained while your JUNIA account is active, then deleted within 90 days."}
+            ? "Conservés tant que votre compte étudiant est actif, puis supprimés après départ du cursus."
+            : "Retained while student account is active, deleted after departure from campus."}
         </li>
         <li>
           <strong className="text-foreground">
             {isFr ? "Tickets de support : " : "Support tickets: "}
           </strong>
           {isFr
-            ? "Archivés 24 mois après résolution pour le suivi des tickets, puis anonymisés."
-            : "Archived for 24 months after resolution, then anonymized."}
+            ? "Archivés pour la base de connaissances commune, puis anonymisés sur simple demande."
+            : "Archived for collective technical knowledge base, anonymized upon request."}
         </li>
         <li>
           <strong className="text-foreground">
@@ -233,47 +211,20 @@ function RightsSection({ isFr }: { isFr: boolean }) {
       </h2>
       <p className="text-xs text-foreground">
         {isFr
-          ? "Conformément aux articles 15 à 21 du RGPD, vous disposez des droits suivants concernant vos données personnelles :"
-          : "In accordance with Articles 15 through 21 of the GDPR, you hold the following rights regarding your personal data:"}
+          ? "Conformément aux articles 15 à 21 du RGPD, vous disposez des droits d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition sur vos données personnelles."
+          : "Under Articles 15 through 21 of the GDPR, you have the right to access, rectify, erase, restrict, port, and object to processing of your personal data."}
       </p>
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-[10px] py-1">
-        <div className="p-2 border border-border/40 bg-card/20 rounded">
-          <span className="text-primary font-bold">Art. 15</span> -{" "}
-          {isFr ? "Droit d'accès" : "Right of Access"}
-        </div>
-        <div className="p-2 border border-border/40 bg-card/20 rounded">
-          <span className="text-primary font-bold">Art. 16</span> -{" "}
-          {isFr ? "Rectification" : "Rectification"}
-        </div>
-        <div className="p-2 border border-border/40 bg-card/20 rounded">
-          <span className="text-primary font-bold">Art. 17</span> -{" "}
-          {isFr ? "Effacement" : "Erasure / Right to be forgotten"}
-        </div>
-        <div className="p-2 border border-border/40 bg-card/20 rounded">
-          <span className="text-primary font-bold">Art. 18</span> -{" "}
-          {isFr ? "Limitation" : "Restriction"}
-        </div>
-        <div className="p-2 border border-border/40 bg-card/20 rounded">
-          <span className="text-primary font-bold">Art. 20</span> -{" "}
-          {isFr ? "Portabilité" : "Portability"}
-        </div>
-        <div className="p-2 border border-border/40 bg-card/20 rounded">
-          <span className="text-primary font-bold">Art. 21</span> -{" "}
-          {isFr ? "Opposition" : "Objection"}
-        </div>
-      </div>
 
       <div className="text-xs text-foreground pt-2 space-y-2 border-t border-border/40">
         <p>
           {isFr
-            ? "Pour exercer vos droits ou pour toute question concernant le traitement de vos données, vous pouvez vous adresser à l'équipe C2I sur Instagram (@c2i.junia) ou directement en salle A817."
-            : "To exercise your rights or for any questions regarding data processing, contact the C2I team on Instagram (@c2i.junia) or in person at Room A817."}
+            ? "Pour toute question ou demande de suppression de données, contactez l'équipe C2I sur Instagram (@c2i.junia) ou directement lors des permanences en salle A817 (IC2)."
+            : "For questions or data deletion requests, contact the C2I team on Instagram (@c2i.junia) or in person at Room A817 (IC2)."}
         </p>
         <p className="text-[11px] text-muted-foreground font-mono">
           {isFr
-            ? "Si vous estimez, après nous avoir contactés, que vos droits RGPD ne sont pas respectés, vous pouvez adresser une réclamation auprès de la CNIL (Commission Nationale de l'Informatique et des Libertés - cnil.fr)."
-            : "If you believe, after contacting us, that your GDPR rights are not respected, you may submit a complaint to CNIL (French Data Protection Authority - cnil.fr)."}
+            ? "En cas de difficulté non résolue, vous pouvez adresser une réclamation auprès de la CNIL (Commission Nationale de l'Informatique et des Libertés - cnil.fr)."
+            : "If an issue remains unresolved, you may lodge a complaint with the French Data Protection Authority (CNIL - cnil.fr)."}
         </p>
       </div>
     </LegalSectionCard>
@@ -291,13 +242,13 @@ export function LegalNotice({ onBack }: { onBack: () => void }) {
         <div className="truncate">
           <div className="text-xs font-bold text-foreground truncate flex items-center gap-2">
             <span>
-              {isFr ? "Politique de confidentialité & RGPD" : "Privacy Policy & GDPR Notice"}
+              {isFr ? "Mentions Légales & Confidentialité" : "Legal Notice & Privacy Policy"}
             </span>
           </div>
           <div className="mt-0.5 text-[10px] text-muted-foreground truncate">
             {isFr
-              ? "Traitements des données personnelles, cookies et exercice des droits RGPD"
-              : "Personal data processing, cookies matrix, and GDPR data subject rights"}
+              ? "Éditeur C2I, hébergeur Contabo, hébergement complet en Europe et RGPD"
+              : "C2I Publisher, Contabo host, full hosting in Europe, and GDPR"}
           </div>
         </div>
         <HudBackButton onClick={onBack} />
@@ -305,10 +256,9 @@ export function LegalNotice({ onBack }: { onBack: () => void }) {
 
       {/* Main Content */}
       <div className="p-4 sm:p-6 space-y-6 max-w-4xl mx-auto w-full text-xs text-foreground leading-relaxed">
-        <DataControllerSection isFr={isFr} />
+        <PublisherAndHostSection isFr={isFr} />
         <CollectedDataSection isFr={isFr} />
         <CookiesMatrixSection isFr={isFr} />
-        <InfrastructureSection isFr={isFr} />
         <DataRetentionSection isFr={isFr} />
         <RightsSection isFr={isFr} />
       </div>
