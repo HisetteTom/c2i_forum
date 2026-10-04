@@ -63,7 +63,7 @@ export const MobileNavDrawer = memo(function MobileNavDrawer({
       />
 
       {/* Bottom Menu Panel */}
-      <div className="relative z-10 bg-card/95 border-t border-border backdrop-blur-xl max-h-[75vh] overflow-y-auto p-4 space-y-5 shadow-2xl animate-in slide-in-from-bottom transition-transform duration-300 cubic-bezier(0.16,1,0.3,1) rounded-t-xl">
+      <div className="relative z-10 bg-card/95 border-t border-border backdrop-blur-xl max-h-[75vh] overflow-y-auto p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-5 shadow-2xl animate-in slide-in-from-bottom transition-transform duration-300 cubic-bezier(0.16,1,0.3,1) rounded-t-xl">
         {/* Header Bar */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <span className="text-sm font-semibold text-foreground tracking-wide">

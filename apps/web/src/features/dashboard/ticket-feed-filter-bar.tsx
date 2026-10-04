@@ -104,18 +104,18 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
         </div>
 
         {/* Dropdowns Row */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto sm:items-center">
           {/* 2. Category Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger
               className={cn(
-                "group relative inline-flex items-center justify-between gap-2 min-h-[40px] sm:min-h-9 h-10 sm:h-9 px-3 rounded-md border font-sans text-xs font-medium cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
+                "group relative inline-flex items-center justify-between gap-1.5 sm:gap-2 min-h-[40px] sm:min-h-9 h-10 sm:h-9 px-2.5 sm:px-3 rounded-md border font-sans text-xs font-medium cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px w-full sm:w-auto min-w-0",
                 activeCategory
                   ? "bg-primary/15 border-primary text-primary font-semibold"
                   : "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",
               )}
             >
-              <div className="flex items-center gap-2 max-w-[180px] sm:max-w-[260px] min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 max-w-full sm:max-w-[260px]">
                 {currentCategory ? (
                   <CategoryIcon
                     name={currentCategory.icon}
@@ -216,13 +216,13 @@ export const TicketFeedFilterBar = memo(function TicketFeedFilterBar({
           <DropdownMenu>
             <DropdownMenuTrigger
               className={cn(
-                "group relative inline-flex items-center justify-between gap-2 min-h-[40px] sm:min-h-9 h-10 sm:h-9 px-3 rounded-md border font-sans text-xs font-medium cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
+                "group relative inline-flex items-center justify-between gap-1.5 sm:gap-2 min-h-[40px] sm:min-h-9 h-10 sm:h-9 px-2.5 sm:px-3 rounded-md border font-sans text-xs font-medium cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px w-full sm:w-auto min-w-0",
                 statusFilter !== "ALL"
                   ? "bg-primary/15 border-primary text-primary font-semibold"
                   : "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",
               )}
             >
-              <span className="whitespace-nowrap">{t(`status.${statusFilter}`)}</span>
+              <span className="truncate">{t(`status.${statusFilter}`)}</span>
               <ChevronDown className="size-3.5 text-muted-foreground group-hover:text-foreground transition-transform duration-250 ease-[cubic-bezier(0.175,0.885,0.32,1.5)] group-data-popup-open:rotate-180 group-aria-expanded:rotate-180 shrink-0 ml-1" />
             </DropdownMenuTrigger>
 

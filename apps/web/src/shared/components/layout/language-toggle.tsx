@@ -12,7 +12,7 @@ export function LanguageToggle() {
       aria-label={t("common.switchLanguage")}
       title={t("common.switchLanguage")}
       className={cn(
-        "group relative inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-all duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
+        "group relative inline-flex items-center justify-center gap-1.5 h-8 px-2 sm:h-9 sm:px-3 rounded border font-mono text-[11px] sm:text-xs font-semibold cursor-pointer select-none transition-all duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
         "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",
       )}
     >

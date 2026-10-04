@@ -12,7 +12,7 @@ export function FooterDiagnosticsTray() {
   const isFr = language === "fr";
 
   return (
-    <div className="hidden sm:block border-t border-border/40 bg-card/25 backdrop-blur-sm select-none z-20 shrink-0">
+    <div className="hidden md:block border-t border-border/40 bg-card/25 backdrop-blur-sm select-none z-20 shrink-0">
       {/* Expanded Diagnostics Drawer */}
       {isExpanded && (
         <div className="px-4 py-3 border-b border-border/30 bg-card/40 flex flex-wrap items-center justify-between gap-4 text-xs font-sans animate-in slide-in-from-bottom-2 duration-150">

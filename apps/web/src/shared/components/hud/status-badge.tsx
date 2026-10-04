@@ -45,7 +45,7 @@ export function StatusBadge({ status, label, className, size = "sm" }: StatusBad
         className,
       )}
     >
-      <span className="text-muted-foreground/50 text-[9px] font-normal tracking-tight">
+      <span className="text-muted-foreground/50 text-[9px] font-normal tracking-tight hidden sm:inline">
         STATUS:
       </span>
       <span

@@ -20,7 +20,7 @@ export const MobileBottomNav = memo(function MobileBottomNav({
   const { t } = useI18n();
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 border-t border-border/80 backdrop-blur-md px-2 py-1.5 select-none font-sans">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 border-t border-border/80 backdrop-blur-md px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] select-none font-sans">
       <div className="grid grid-cols-4 gap-1.5 max-w-md mx-auto">
         <button
           type="button"
@@ -29,14 +29,16 @@ export const MobileBottomNav = memo(function MobileBottomNav({
             onNavChange("all-tickets");
           }}
           className={cn(
-            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[11px] font-medium",
+            "flex flex-col items-center justify-center h-12 py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[10px] font-medium leading-none min-w-0 overflow-hidden",
             activeNav === "all-tickets" && !isDrawerOpen
               ? "bg-primary/15 border-primary text-primary font-semibold shadow-xs"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border/50",
           )}
         >
-          <HudTicket className="size-4 mb-0.5" />
-          <span>{t("nav.allTickets")}</span>
+          <HudTicket className="size-4 mb-0.5 shrink-0" />
+          <span className="truncate max-w-full text-center tracking-tight mt-0.5">
+            {t("nav.allTickets")}
+          </span>
         </button>
 
         <button
@@ -46,14 +48,16 @@ export const MobileBottomNav = memo(function MobileBottomNav({
             onNavChange("new-ticket");
           }}
           className={cn(
-            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[11px] font-medium",
+            "flex flex-col items-center justify-center h-12 py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[10px] font-medium leading-none min-w-0 overflow-hidden",
             activeNav === "new-ticket" && !isDrawerOpen
               ? "bg-primary/15 border-primary text-primary font-semibold shadow-xs"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border/50",
           )}
         >
-          <HudPlus className="size-4 mb-0.5" />
-          <span>{t("nav.newTicket")}</span>
+          <HudPlus className="size-4 mb-0.5 shrink-0" />
+          <span className="truncate max-w-full text-center tracking-tight mt-0.5">
+            {t("nav.newTicket")}
+          </span>
         </button>
 
         <button
@@ -63,14 +67,16 @@ export const MobileBottomNav = memo(function MobileBottomNav({
             onNavChange("my-tickets");
           }}
           className={cn(
-            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[11px] font-medium",
+            "flex flex-col items-center justify-center h-12 py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[10px] font-medium leading-none min-w-0 overflow-hidden",
             activeNav === "my-tickets" && !isDrawerOpen
               ? "bg-primary/15 border-primary text-primary font-semibold shadow-xs"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border/50",
           )}
         >
-          <HudFolders className="size-4 mb-0.5" />
-          <span>{t("nav.myTickets")}</span>
+          <HudFolders className="size-4 mb-0.5 shrink-0" />
+          <span className="truncate max-w-full text-center tracking-tight mt-0.5">
+            {t("nav.myTickets")}
+          </span>
         </button>
 
         <button
@@ -80,7 +86,7 @@ export const MobileBottomNav = memo(function MobileBottomNav({
             onToggleDrawer();
           }}
           className={cn(
-            "flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[11px] font-medium",
+            "flex flex-col items-center justify-center h-12 py-1 px-1 rounded-md border transition-[background-color,border-color,color] text-[10px] font-medium leading-none min-w-0 overflow-hidden",
             isDrawerOpen ||
               [
                 "categories",
@@ -94,8 +100,10 @@ export const MobileBottomNav = memo(function MobileBottomNav({
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border/50",
           )}
         >
-          <HudTerminal className="size-4 mb-0.5" />
-          <span>More</span>
+          <HudTerminal className="size-4 mb-0.5 shrink-0" />
+          <span className="truncate max-w-full text-center tracking-tight mt-0.5">
+            {t("nav.more")}
+          </span>
         </button>
       </div>
     </div>

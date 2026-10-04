@@ -222,12 +222,18 @@ export function TicketFeed({
                     logTelemetry(`PREFETCH: PAGE [${currentPage - 1}]`);
                   }
                 }}
-                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-0 sm:h-8 px-3.5 sm:px-3 border border-border/70 rounded-md bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                className="inline-flex items-center justify-center min-h-[40px] px-3 sm:min-h-8 sm:h-8 sm:px-3 border border-border/70 rounded-md bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-xs"
               >
                 {language === "fr" ? "Précédent" : "Previous"}
               </button>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto max-w-[280px] py-1 sm:py-0.5">
+              {/* Mobile compact page readout */}
+              <div className="sm:hidden font-mono text-xs text-muted-foreground tabular-nums px-2">
+                {currentPage} / {Math.max(totalPages, 1)}
+              </div>
+
+              {/* Desktop numbered page buttons */}
+              <div className="hidden sm:flex items-center gap-1.5 overflow-x-auto max-w-[280px] py-0.5">
                 {Array.from({ length: Math.max(totalPages, 1) }, (_, i) => i + 1).map((p) => {
                   const isSelected = p === currentPage;
                   return (
@@ -240,7 +246,7 @@ export function TicketFeed({
                         logTelemetry(`PREFETCH: PAGE [${p}]`);
                       }}
                       className={cn(
-                        "min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-0 sm:h-8 px-2 border rounded font-mono text-xs font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.95] cursor-pointer flex items-center justify-center",
+                        "min-w-[32px] h-8 px-2 border rounded font-mono text-xs font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.95] cursor-pointer flex items-center justify-center",
                         isSelected
                           ? "bg-primary/20 border-primary text-primary"
                           : "bg-card border-border/60 hover:border-primary/50 hover:bg-muted/20 text-muted-foreground hover:text-foreground",
@@ -262,7 +268,7 @@ export function TicketFeed({
                     logTelemetry(`PREFETCH: PAGE [${currentPage + 1}]`);
                   }
                 }}
-                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-0 sm:h-8 px-3.5 sm:px-3 border border-border/70 rounded-md bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                className="inline-flex items-center justify-center min-h-[40px] px-3 sm:min-h-8 sm:h-8 sm:px-3 border border-border/70 rounded-md bg-card hover:border-primary/50 hover:bg-muted/20 text-foreground font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-xs"
               >
                 {language === "fr" ? "Suivant" : "Next"}
               </button>

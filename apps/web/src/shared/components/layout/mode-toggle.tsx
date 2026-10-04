@@ -19,7 +19,7 @@ export function ModeToggle() {
       aria-label={t("common.toggleTheme")}
       title={t("common.toggleTheme")}
       className={cn(
-        "group relative inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-all duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
+        "group relative inline-flex items-center justify-center gap-1.5 h-8 w-8 sm:h-9 sm:w-auto px-0 sm:px-3 rounded border font-mono text-xs font-semibold cursor-pointer select-none transition-all duration-200 ease-out outline-none active:scale-[0.97] active:translate-y-px",
         "bg-card border-border/70 hover:border-primary/50 hover:bg-muted/20 text-foreground",
       )}
     >
@@ -28,7 +28,9 @@ export function ModeToggle() {
       ) : (
         <Sun className="size-3.5 text-primary shrink-0 transition-transform duration-200 group-hover:scale-110" />
       )}
-      <span className="truncate uppercase">[{isDark ? t("common.dark") : t("common.light")}]</span>
+      <span className="hidden sm:inline truncate uppercase">
+        [{isDark ? t("common.dark") : t("common.light")}]
+      </span>
     </button>
   );
 }
