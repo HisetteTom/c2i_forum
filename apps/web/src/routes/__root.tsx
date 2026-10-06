@@ -45,7 +45,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     links: [
       {
         rel: "canonical",
-        href: "https://forum.c2i-isen.fr",
+        href: "https://forum.c2i.club",
       },
     ],
   }),

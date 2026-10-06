@@ -3,4 +3,4 @@ Allow: /
 Allow: /login
 Disallow: /dashboard
 
-Sitemap: https://forum.c2i-isen.fr/sitemap.xml
+Sitemap: https://forum.c2i.club/sitemap.xml
