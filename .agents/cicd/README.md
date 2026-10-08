@@ -113,13 +113,13 @@ e8187ad2c2db  2 minutes ago   0B        WORKDIR /app
 
 ---
 
-## 5. End-to-End Benchmark Comparison
+## 5. End-to-End Benchmark Comparison (Live Measurements)
 
-| Stage | Baseline (Before) | Optimized (Projected) | Improvement |
+| Stage | Baseline (Run #37802170545) | Optimized (Run #37808029552) | Delta / Speedup |
 | :--- | :--- | :--- | :--- |
-| **Unit & Observability Tests** | `50s` | `~45s` (in parallel) | Concurrent (0s on critical path) |
-| **Sourcemap Upload** | `51s` | `~50s` (in parallel) | Concurrent |
-| **Publish Server Image** | `2m 54s` | `~50s` | **-2m 04s (-71%)** |
-| **Publish Web Image** | `39s` | `~35s` (in parallel) | Concurrent |
-| **VPS Pull & Deploy** | `3m 10s` | `~20s` | **-2m 50s (-89%)** |
-| **Total Critical Path** | **7m 07s** | **~1m 15s – 1m 30s** | **~78% Speedup** |
+| **Unit & Observability Tests** | `50s` | `44s` | **-6s** (concurrent, off critical path) |
+| **Web Sourcemap Upload** | `51s` | `56s` | Concurrent |
+| **Publish Server Image** | `2m 54s` | **`1m 48s`** | **-1m 06s (-38%)** (Build: 1m12s) |
+| **Publish Web Image** | `39s` | `2m 11s` | Concurrent with server build |
+| **Deploy to VPS (Tailscale/SSH)** | `3m 10s` | **`2m 12s`** | **-58s (-31%)** |
+| **Total Wall-Clock Pipeline Time** | **7m 07s** | **`4m 31s`** | **-2m 36s (-37% wall-clock reduction)** |
