@@ -38,7 +38,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
             </h2>
             <p className="text-xs leading-relaxed text-foreground max-w-2xl mx-auto">
               {isFr
-                ? "Bienvenue sur la plateforme de support informatique C2I de JUNIA. Notre équipe d'étudiants et de techniciens est dédiée à vous accompagner dans la résolution de vos problèmes réseau, matériels, logiciels et d'accès aux services informatiques du campus."
+                ? "Bienvenue sur la plateforme de support informatique C2I de JUNIA. Notre équipe étudiante et technique est dédiée à vous accompagner dans la résolution de vos problèmes réseau, matériels, logiciels et d'accès aux services informatiques du campus."
                 : "Welcome to the JUNIA C2I IT Support Platform. Our team of students and technicians is dedicated to assisting you with networking, hardware, software, and campus digital account access issues."}
             </p>
           </div>
