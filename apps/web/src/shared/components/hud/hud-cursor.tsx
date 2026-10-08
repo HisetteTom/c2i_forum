@@ -40,8 +40,8 @@ export function HudCursor() {
   useEffect(() => {
     if (!enabled) return;
 
-    const detectWorkingState = (target: Element | null): boolean => {
-      if (!target) return false;
+    const detectWorkingState = (target: EventTarget | null): boolean => {
+      if (!target || !(target instanceof Element)) return false;
       return Boolean(
         target.closest("[data-loading='true']") ||
         target.closest(".is-loading") ||
@@ -54,8 +54,7 @@ export function HudCursor() {
       pos.current.x = e.clientX;
       pos.current.y = e.clientY;
 
-      const targetElement = e.target as Element | null;
-      pos.current.isWorking = detectWorkingState(targetElement);
+      pos.current.isWorking = detectWorkingState(e.target);
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });

@@ -46,6 +46,7 @@ export interface ImageObjectStorage {
     key: string,
     contentType: AllowedImageType,
     contentLength: number,
+    uploaderId?: string,
   ): Promise<string>;
   createDownloadUrl(key: string, downloadName?: string): Promise<string>;
   get(key: string): Promise<StoredObject>;
@@ -166,13 +167,19 @@ class S3ImageStorage implements ImageObjectStorage {
     await this.bucketReady;
   }
 
-  async createUploadUrl(key: string, contentType: AllowedImageType, contentLength: number) {
+  async createUploadUrl(
+    key: string,
+    contentType: AllowedImageType,
+    contentLength: number,
+    uploaderId?: string,
+  ) {
     await this.ensureBucket();
     if (isInternalEndpoint(env.RUSTFS_ENDPOINT)) {
       const imageId = key.replace(/^quarantine\//, "");
       const token = createImageToken({
         action: "upload",
         imageId,
+        userId: uploaderId,
         expiresAt: Date.now() + 15 * 60 * 1000,
       });
       return `${env.BETTER_AUTH_URL}/api/images/${imageId}/upload?token=${token}`;
@@ -470,6 +477,7 @@ export async function authorizeImage(
       objectKey,
       input.contentType,
       input.size,
+      input.uploaderId,
     );
     return {
       kind: "authorized",
@@ -910,13 +918,19 @@ export async function uploadQuarantinedImageBinary(input: {
   }
 
   if (input.token) {
-    const valid = verifyImageToken({
-      token: input.token,
-      expectedAction: "upload",
-      imageId: input.id,
-      userId: record.uploaderId,
-    });
-    if (!valid) return { kind: "unauthorized" };
+    const valid =
+      verifyImageToken({
+        token: input.token,
+        expectedAction: "upload",
+        imageId: input.id,
+        userId: record.uploaderId,
+      }) ||
+      verifyImageToken({
+        token: input.token,
+        expectedAction: "upload",
+        imageId: input.id,
+      });
+    if (!valid && input.uploaderId !== record.uploaderId) return { kind: "unauthorized" };
   } else if (input.uploaderId) {
     if (input.uploaderId !== record.uploaderId) return { kind: "forbidden" };
   } else {

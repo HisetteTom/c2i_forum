@@ -13,6 +13,7 @@ import {
   isAllowedImageType,
   isInternalEndpoint,
   setImageStorageForTests,
+  uploadQuarantinedImageBinary,
   verifyImageToken,
 } from "../server/image-service";
 
@@ -301,5 +302,47 @@ describe("image module domain operations", () => {
 
     const deletedCount = await cleanupQuarantinedImages(new Date(Date.now() + 48 * 60 * 60 * 1000));
     expect(deletedCount).toBeGreaterThanOrEqual(1);
+  });
+
+  test("end-to-end authorized upload and complete with binary data", async () => {
+    const userId = await createUser("e2e-image@junia.com");
+    if (!userId) throw new Error("User creation failed");
+
+    const png = await sharp({
+      create: { width: 10, height: 10, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 1 } },
+    })
+      .png()
+      .toBuffer();
+
+    const authRes = await authorizeImage({
+      uploaderId: userId,
+      fileName: "test-bg.png",
+      contentType: "image/png",
+      size: png.byteLength,
+    });
+    expect(authRes.kind).toBe("authorized");
+    if (authRes.kind !== "authorized") return;
+
+    const token = createImageToken({
+      action: "upload",
+      imageId: authRes.authorization.image.id,
+      userId,
+      expiresAt: Date.now() + 60_000,
+    });
+
+    const uploadRes = await uploadQuarantinedImageBinary({
+      id: authRes.authorization.image.id,
+      body: png,
+      contentType: "image/png",
+      uploaderId: userId,
+      token,
+    });
+    expect(uploadRes.kind).toBe("ok");
+
+    const completeRes = await completeImage({
+      id: authRes.authorization.image.id,
+      uploaderId: userId,
+    });
+    expect(completeRes.kind).toBe("completed");
   });
 });
