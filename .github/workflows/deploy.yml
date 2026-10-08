@@ -3,6 +3,11 @@ name: Build, Publish & Deploy
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - '.scratch/**'
+      - '.agents/**'
 
 permissions: {}
 
@@ -53,7 +58,6 @@ jobs:
     name: Web Sourcemap Upload
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: test
     permissions:
       contents: read
 
@@ -91,7 +95,6 @@ jobs:
     name: Publish Server Image
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: test
     permissions:
       contents: read
       packages: write
@@ -133,7 +136,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=min
+          cache-to: type=gha,mode=max
           provenance: true
           sbom: true
 
@@ -141,7 +144,6 @@ jobs:
     name: Publish Web Image
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: test
     permissions:
       contents: read
       packages: write
@@ -186,7 +188,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=min
+          cache-to: type=gha,mode=max
           provenance: true
           sbom: true
 
@@ -194,7 +196,7 @@ jobs:
     name: Deploy to Production VPS over Tailscale
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [publish-server, publish-web]
+    needs: [test, publish-server, publish-web]
     environment: production
     permissions:
       contents: read
@@ -236,7 +238,7 @@ jobs:
             grep -q '^WEB_IMAGE=' .env && sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=${WEB_IMAGE}|" .env || echo "WEB_IMAGE=${WEB_IMAGE}" >> .env
 
             # Fast parallel pull pre-built layers (< 10 seconds, zero VPS build CPU)
-            docker compose -f docker-compose.prod.yml pull --parallel server web
+            docker compose -f docker-compose.prod.yml pull server web
 
             # Gracefully restart application containers (migrations run inside server entrypoint CMD)
             docker compose -f docker-compose.prod.yml up -d --remove-orphans server web

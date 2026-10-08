@@ -25,7 +25,16 @@ COPY tsconfig.json vite.config.ts ./
 RUN bun run --cwd apps/server build
 
 FROM base AS runner
-COPY --from=build /app /app
-RUN rm -rf apps/server/src apps/web apps/native packages/ui tsconfig.json vite.config.ts
+# 1. Dependency layer: node_modules and package structures from deps stage (~200MB)
+# CACHED in Docker: Source stage is 'deps' which only invalidates when package.json or bun.lock changes
+COPY --from=deps /app /app
+
+# 2. Workspace packages needed by server or migrations (< 1MB)
+COPY packages ./packages
+
+# 3. Application bundle (~1.9MB)
+# Only this tiny layer changes during daily feature/bugfix commits
+COPY --from=build /app/apps/server/dist ./apps/server/dist
+
 EXPOSE 3000
 CMD ["sh", "-c", "bun run --cwd packages/db db:migrate && exec bun run --cwd apps/server start"]
