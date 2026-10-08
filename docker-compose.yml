@@ -143,6 +143,25 @@ services:
         max-size: "20m"
         max-file: "2"
 
+  studio:
+    container_name: c2i_forum-studio
+    build:
+      context: .
+      dockerfile: docker/studio/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/c2i_forum
+    ports:
+      - "${STUDIO_PORT:-4983}:4983"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "2"
+
 volumes:
   c2i_forum_postgres_data:
   c2i_forum_rustfs_data:

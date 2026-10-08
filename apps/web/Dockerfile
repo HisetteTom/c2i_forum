@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG BUN_VERSION=1
+ARG BUN_VERSION=1.4.0
 ARG NGINX_VERSION=alpine
 
 FROM oven/bun:${BUN_VERSION} AS builder
@@ -12,10 +12,15 @@ COPY package.json bun.lock ./
 COPY apps/web/package.json apps/web/package.json
 COPY apps/server/package.json apps/server/package.json
 COPY apps/native/package.json apps/native/package.json
-COPY packages packages
+COPY packages/auth/package.json packages/auth/package.json
+COPY packages/config/package.json packages/config/package.json
+COPY packages/db/package.json packages/db/package.json
+COPY packages/env/package.json packages/env/package.json
+COPY packages/ui/package.json packages/ui/package.json
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile
 
+COPY packages packages
 COPY apps/web apps/web
 COPY tsconfig.json vite.config.ts ./
 

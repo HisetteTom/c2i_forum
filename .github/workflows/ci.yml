@@ -3,6 +3,11 @@ name: CI Quality Gate
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - '.scratch/**'
+      - '.agents/**'
 
 permissions: {}
 
@@ -35,6 +40,14 @@ jobs:
         with:
           bun-version: 1.4.0
 
+      - name: Cache Bun dependencies
+        uses: actions/cache@d4323d4df104b026a6aa633fdb11d772146be0bf # v4.2.2
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
@@ -42,12 +55,23 @@ jobs:
         run: bun test apps/server/src/tests/observability.test.ts apps/web/src/test/lib/traceway.test.ts
 
   build-check:
-    name: Docker Build Validation
+    name: Docker Build Validation (${{ matrix.target }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: test
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: server
+            dockerfile: apps/server/Dockerfile
+            build-args: ""
+          - target: web
+            dockerfile: apps/web/Dockerfile
+            build-args: |
+              VITE_SERVER_URL=https://forum.c2i.club
 
     steps:
       - name: Checkout repository
@@ -58,20 +82,11 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Build Server Container (Validation)
+      - name: Build Container Validation
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          file: apps/server/Dockerfile
+          file: ${{ matrix.dockerfile }}
           push: false
-          cache-from: type=gha
-
-      - name: Build Web Container (Validation)
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: apps/web/Dockerfile
-          push: false
-          build-args: |
-            VITE_SERVER_URL=https://forum.c2i.club
+          build-args: ${{ matrix.build-args }}
           cache-from: type=gha

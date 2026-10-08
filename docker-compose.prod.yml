@@ -106,6 +106,39 @@ services:
       - c2i_forum_traceway_ch:/var/lib/clickhouse
       - c2i_forum_traceway_pg:/var/lib/postgresql/data
       - c2i_forum_traceway_storage:/app/storage
+      - ./docker/traceway/tuning.xml:/etc/clickhouse-server/config.d/tuning.xml:ro
+    networks:
+      - internal
+      - proxy
+
+  studio:
+    container_name: c2i_forum-studio
+    build:
+      context: .
+      dockerfile: docker/studio/Dockerfile
+    image: ${STUDIO_IMAGE:-ghcr.io/hisettetom/c2i_forum-studio:latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/c2i_forum
+    ports:
+      - "${TAILSCALE_IP:-127.0.0.1}:4983:4983"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+      - proxy
+
+  db-manager:
+    image: sosedoff/pgweb:latest
+    container_name: c2i_forum-db-manager
+    restart: unless-stopped
+    command: ["/usr/bin/pgweb", "--bind=0.0.0.0", "--listen=8081"]
+    environment:
+      PGWEB_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/c2i_forum?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - internal
       - proxy
