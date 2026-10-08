@@ -18,7 +18,7 @@ COPY packages/db/package.json packages/db/package.json
 COPY packages/env/package.json packages/env/package.json
 COPY packages/ui/package.json packages/ui/package.json
 RUN --mount=type=cache,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile --filter web
+    bun install --frozen-lockfile
 
 COPY packages packages
 COPY apps/web apps/web
