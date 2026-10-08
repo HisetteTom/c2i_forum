@@ -36,7 +36,7 @@ jobs:
           bun-version: 1.4.0
 
       - name: Cache Bun dependencies
-        uses: actions/cache@d4323d4df104b026a6aa633fdb11d772146be0bf # v4.2.2
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.bun/install/cache
           key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
@@ -69,7 +69,7 @@ jobs:
           bun-version: 1.4.0
 
       - name: Cache Bun dependencies
-        uses: actions/cache@d4323d4df104b026a6aa633fdb11d772146be0bf # v4.2.2
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.bun/install/cache
           key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
@@ -133,7 +133,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: type=gha,mode=min
           provenance: true
           sbom: true
 
@@ -186,7 +186,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: type=gha,mode=min
           provenance: true
           sbom: true
 
@@ -194,7 +194,7 @@ jobs:
     name: Deploy to Production VPS over Tailscale
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [publish-server, publish-web, sourcemap-upload]
+    needs: [publish-server, publish-web]
     environment: production
     permissions:
       contents: read
@@ -235,13 +235,10 @@ jobs:
             grep -q '^SERVER_IMAGE=' .env && sed -i "s|^SERVER_IMAGE=.*|SERVER_IMAGE=${SERVER_IMAGE}|" .env || echo "SERVER_IMAGE=${SERVER_IMAGE}" >> .env
             grep -q '^WEB_IMAGE=' .env && sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=${WEB_IMAGE}|" .env || echo "WEB_IMAGE=${WEB_IMAGE}" >> .env
 
-            # Fast pull pre-built layers (< 5 seconds, zero VPS build CPU)
-            docker compose -f docker-compose.prod.yml pull server web
+            # Fast parallel pull pre-built layers (< 10 seconds, zero VPS build CPU)
+            docker compose -f docker-compose.prod.yml pull --parallel server web
 
-            # Execute programmatic DB migrations before traffic switch
-            docker compose -f docker-compose.prod.yml run --rm server bun run --cwd packages/db db:migrate
-
-            # Gracefully restart application containers
+            # Gracefully restart application containers (migrations run inside server entrypoint CMD)
             docker compose -f docker-compose.prod.yml up -d --remove-orphans server web
 
             # Verify active health status
