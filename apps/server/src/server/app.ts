@@ -72,7 +72,7 @@ app.use(
       }
       return env.CORS_ORIGIN;
     },
-    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization", "traceparent", "baggage", "X-Requested-With"],
     credentials: true,
   }),
@@ -223,7 +223,16 @@ app.doc("/doc", {
   },
 });
 app.use("/api/images", requireForumSession);
-app.use("/api/images/*", requireForumSession);
+app.use("/api/images/*", async (c, next) => {
+  const path = c.req.path;
+  if (path.endsWith("/upload") || path.endsWith("/content")) {
+    const token = c.req.query("token");
+    if (token) {
+      return next();
+    }
+  }
+  return requireForumSession(c, next);
+});
 app.use("/api/forum/*", requireForumSession);
 app.use("/api/notifications", requireForumSession);
 app.use("/api/notifications/*", requireForumSession);

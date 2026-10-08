@@ -398,9 +398,13 @@ export async function uploadForumImage(file: File): Promise<UploadedForumImage> 
     image: { id: string };
     upload: { url: string; method: "PUT"; headers: Record<string, string> };
   };
-  const uploadResponse = await fetch(authorization.upload.url, {
+  const uploadUrl = authorization.upload.url.startsWith("http")
+    ? authorization.upload.url
+    : new URL(authorization.upload.url, env.VITE_SERVER_URL).toString();
+  const uploadResponse = await fetch(uploadUrl, {
     method: authorization.upload.method,
     headers: authorization.upload.headers,
+    credentials: "include",
     body: file,
   });
   if (!uploadResponse.ok) throw new Error("IMAGE_UPLOAD_FAILED");

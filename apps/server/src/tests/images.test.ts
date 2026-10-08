@@ -6,11 +6,14 @@ import {
   authorizeImage,
   cleanupQuarantinedImages,
   completeImage,
+  createImageToken,
   extractImageReferences,
   getImageStorage,
   getImageUrl,
   isAllowedImageType,
+  isInternalEndpoint,
   setImageStorageForTests,
+  verifyImageToken,
 } from "../server/image-service";
 
 beforeEach(async () => {
@@ -47,6 +50,87 @@ describe("image module domain operations", () => {
     await expect(storage.get("key")).resolves.toEqual(object);
     await storage.delete("key");
     await expect(storage.get("key")).rejects.toThrow("not found");
+  });
+
+  test("generates and cryptographically verifies image access tokens", () => {
+    const id = "c4b7ef15-cc12-40ec-a21a-6d5ca632170a";
+    const uploaderId = "user-123";
+    const expiresAt = Date.now() + 60_000;
+
+    const uploadToken = createImageToken({
+      action: "upload",
+      imageId: id,
+      userId: uploaderId,
+      expiresAt,
+    });
+    expect(
+      verifyImageToken({
+        token: uploadToken,
+        expectedAction: "upload",
+        imageId: id,
+        userId: uploaderId,
+      }),
+    ).toBe(true);
+    expect(
+      verifyImageToken({
+        token: uploadToken,
+        expectedAction: "read",
+        imageId: id,
+        userId: uploaderId,
+      }),
+    ).toBe(false);
+    expect(
+      verifyImageToken({
+        token: uploadToken,
+        expectedAction: "upload",
+        imageId: id,
+        userId: "wrong-user",
+      }),
+    ).toBe(false);
+    expect(
+      verifyImageToken({
+        token: uploadToken,
+        expectedAction: "upload",
+        imageId: "different-id",
+        userId: uploaderId,
+      }),
+    ).toBe(false);
+
+    // Expired token
+    const expiredToken = createImageToken({
+      action: "upload",
+      imageId: id,
+      userId: uploaderId,
+      expiresAt: Date.now() - 1000,
+    });
+    expect(
+      verifyImageToken({
+        token: expiredToken,
+        expectedAction: "upload",
+        imageId: id,
+        userId: uploaderId,
+      }),
+    ).toBe(false);
+
+    // Tampered token
+    const tampered = uploadToken.slice(0, -4) + "abcd";
+    expect(
+      verifyImageToken({
+        token: tampered,
+        expectedAction: "upload",
+        imageId: id,
+        userId: uploaderId,
+      }),
+    ).toBe(false);
+
+    // Read token
+    const readToken = createImageToken({ action: "read", imageId: id, expiresAt });
+    expect(verifyImageToken({ token: readToken, expectedAction: "read", imageId: id })).toBe(true);
+
+    // Internal endpoint check
+    expect(isInternalEndpoint("http://rustfs:9000")).toBe(true);
+    expect(isInternalEndpoint("http://localhost:9002")).toBe(true);
+    expect(isInternalEndpoint("https://s3.eu-west-1.amazonaws.com")).toBe(false);
   });
 
   test("extracts owned attachment references and rejects unsafe references", () => {

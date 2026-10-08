@@ -5,7 +5,9 @@ import {
   authorizeImage,
   cleanupQuarantinedImages,
   completeImage,
+  getImageBinaryContent,
   getImageUrl,
+  uploadQuarantinedImageBinary,
 } from "../image-service";
 import { imageAuthorizeSchema } from "../schemas";
 import { jsonError } from "../http";
@@ -81,6 +83,47 @@ const cleanupImagesRoute = createRoute({
   responses: {
     200: { description: "Cleaned up images count" },
     401: { description: "Invalid authorization token" },
+  },
+});
+
+const uploadImageRoute = createRoute({
+  method: "put",
+  path: "/api/images/{id}/upload",
+  tags: ["Images"],
+  summary: "Upload image binary data",
+  request: {
+    params: z.object({ id: z.string() }),
+    query: z.object({ token: z.string().optional() }),
+  },
+  responses: {
+    200: { description: "Image upload completed" },
+    400: { description: "Invalid image upload" },
+    401: { description: "Unauthorized" },
+    403: { description: "Forbidden" },
+    404: { description: "Image not found" },
+    413: { description: "Payload too large" },
+  },
+});
+
+const getImageContentRoute = createRoute({
+  method: "get",
+  path: "/api/images/{id}/content",
+  tags: ["Images"],
+  summary: "Get image binary content",
+  request: {
+    params: z.object({ id: z.string() }),
+    query: z.object({
+      token: z.string().optional(),
+      download: z.string().optional(),
+      filename: z.string().optional(),
+    }),
+  },
+  responses: {
+    200: { description: "Image binary content" },
+    304: { description: "Not modified" },
+    400: { description: "Invalid image ID" },
+    401: { description: "Unauthorized" },
+    404: { description: "Image not found" },
   },
 });
 
@@ -161,6 +204,99 @@ imagesRouter.openapi(cleanupImagesRoute, async (c) => {
     return jsonError(c, 401, "CLEANUP_TOKEN_INVALID", "Cleanup authorization failed");
   }
   return c.json({ deleted: await cleanupQuarantinedImages() });
+});
+
+imagesRouter.openapi(uploadImageRoute, async (c) => {
+  const id = c.req.param("id");
+  if (!z.uuid().safeParse(id).success) {
+    return c.json(invalidImageIdError, 400);
+  }
+
+  const token = c.req.query("token");
+  const session = c.get("forumSession");
+  const uploaderId = session?.user?.id;
+
+  const contentType = c.req.header("content-type") || "application/octet-stream";
+  const bodyBuffer = await c.req.raw.arrayBuffer();
+  const body = new Uint8Array(bodyBuffer);
+
+  const result = await uploadQuarantinedImageBinary({
+    id,
+    body,
+    contentType,
+    uploaderId,
+    token,
+  });
+
+  if (result.kind === "not-found") {
+    return jsonError(c, 404, "IMAGE_NOT_FOUND", "Image was not found or expired");
+  }
+  if (result.kind === "unauthorized") {
+    return jsonError(c, 401, "UNAUTHORIZED", "Image upload token is invalid or expired");
+  }
+  if (result.kind === "forbidden") {
+    return jsonError(c, 403, "FORBIDDEN", "You are not authorized to upload to this image");
+  }
+  if (result.kind === "too-large") {
+    return jsonError(c, 413, "IMAGE_TOO_LARGE", "Image exceeds maximum allowed size");
+  }
+  if (result.kind === "size-mismatch") {
+    return jsonError(c, 400, "SIZE_MISMATCH", "Uploaded image size does not match authorization");
+  }
+  if (result.kind === "invalid-type") {
+    return jsonError(c, 400, "INVALID_IMAGE_TYPE", "Image content type is not allowed");
+  }
+
+  return c.json({ success: true }, 200);
+});
+
+imagesRouter.openapi(getImageContentRoute, async (c) => {
+  const id = c.req.param("id");
+  if (!z.uuid().safeParse(id).success) {
+    return c.json(invalidImageIdError, 400);
+  }
+
+  const token = c.req.query("token");
+  const session = c.get("forumSession");
+  const viewerId = session?.user?.id;
+  const viewerRole = session?.user?.role;
+
+  const result = await getImageBinaryContent({
+    id,
+    viewerId,
+    viewerRole,
+    token,
+  });
+
+  if (result.kind === "not-found") {
+    return jsonError(c, 404, "IMAGE_NOT_FOUND", "Image was not found");
+  }
+  if (result.kind === "unauthorized") {
+    return jsonError(c, 401, "UNAUTHORIZED", "Image access token is invalid or expired");
+  }
+
+  const etag = `"${result.id}"`;
+  if (c.req.header("if-none-match") === etag) {
+    return c.body(null, 304);
+  }
+
+  const download = c.req.query("download");
+  const filename = c.req.query("filename") || result.originalName;
+  const safeFilename = filename.replace(/[\\/\r\n"]/g, "").trim() || "image";
+  const disposition = download ? `attachment; filename="${safeFilename}"` : "inline";
+
+  return new Response(result.body, {
+    status: 200,
+    headers: {
+      "Content-Type": result.contentType,
+      "Content-Length": String(result.contentLength),
+      ETag: etag,
+      "Content-Disposition": disposition,
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control":
+        result.status === "ATTACHED" ? "public, max-age=31536000, immutable" : "private, no-cache",
+    },
+  });
 });
 
 export default imagesRouter;

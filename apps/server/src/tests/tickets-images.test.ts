@@ -3,7 +3,11 @@ import app from "../index";
 import { db, sql, headers, origin, signUp, cookieFrom, resetDatabase } from "./test-utils";
 import { createStaffCookie, createCategory } from "./ticket-fixtures";
 import sharp from "sharp";
-import { getImageStorage, setImageStorageForTests } from "../server/image-service";
+import {
+  createImageToken,
+  getImageStorage,
+  setImageStorageForTests,
+} from "../server/image-service";
 
 beforeEach(resetDatabase);
 describe("ticket discovery", () => {
@@ -261,5 +265,89 @@ describe("ticket discovery", () => {
     expect(emptyCleanupResponse.status).toBe(200);
     const emptyCleanupBody = (await emptyCleanupResponse.json()) as { deleted: number };
     expect(emptyCleanupBody).toEqual({ deleted: 0 });
+  });
+
+  test("handles server-mediated PUT upload and GET content endpoints with tokens", async () => {
+    const adminCookie = await createStaffCookie();
+    await createCategory(adminCookie, "network-tests");
+    const studentCookie = cookieFrom(await signUp("upload-token-test@junia.com"));
+    const png = await sharp({
+      create: {
+        width: 4,
+        height: 4,
+        channels: 4,
+        background: { r: 100, g: 150, b: 200, alpha: 1 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    const authRes = await app.request("/api/images/authorize", {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+      body: JSON.stringify({
+        fileName: "test.png",
+        contentType: "image/png",
+        size: png.byteLength,
+      }),
+    });
+    expect(authRes.status).toBe(201);
+    const { image: authImage } = (await authRes.json()) as { image: { id: string } };
+
+    // Test upload with invalid token
+    const invalidUpload = await app.request(
+      `/api/images/${authImage.id}/upload?token=upload.9999999999.invalid`,
+      {
+        method: "PUT",
+        headers: { "content-type": "image/png" },
+        body: png,
+      },
+    );
+    expect(invalidUpload.status).toBe(401);
+
+    // Test upload with valid token (no session cookie needed)
+    const dbResult = await db.execute(
+      sql`SELECT uploader_id FROM "image" WHERE id = ${authImage.id}`,
+    );
+    const uploaderId = (dbResult.rows[0] as { uploader_id: string }).uploader_id;
+    const uploadToken = createImageToken({
+      action: "upload",
+      imageId: authImage.id,
+      userId: uploaderId,
+      expiresAt: Date.now() + 60_000,
+    });
+    const validUpload = await app.request(
+      `/api/images/${authImage.id}/upload?token=${uploadToken}`,
+      {
+        method: "PUT",
+        headers: { "content-type": "image/png" },
+        body: png,
+      },
+    );
+    expect(validUpload.status).toBe(200);
+
+    // Complete the image
+    const completeRes = await app.request(`/api/images/${authImage.id}/complete`, {
+      method: "POST",
+      headers: { ...headers, cookie: studentCookie },
+    });
+    expect(completeRes.status).toBe(200);
+
+    // Read content with token
+    const readToken = createImageToken({
+      action: "read",
+      imageId: authImage.id,
+      expiresAt: Date.now() + 60_000,
+    });
+    const contentRes = await app.request(`/api/images/${authImage.id}/content?token=${readToken}`);
+    expect(contentRes.status).toBe(200);
+    expect(contentRes.headers.get("content-type")).toBe("image/png");
+    expect(contentRes.headers.get("etag")).toBe(`"${authImage.id}"`);
+
+    // Test 304 with matching ETag
+    const cachedRes = await app.request(`/api/images/${authImage.id}/content?token=${readToken}`, {
+      headers: { "if-none-match": `"${authImage.id}"` },
+    });
+    expect(cachedRes.status).toBe(304);
   });
 });

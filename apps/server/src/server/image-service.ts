@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   CreateBucketCommand,
   DeleteObjectCommand,
@@ -53,11 +54,65 @@ export interface ImageObjectStorage {
   delete(key: string): Promise<void>;
 }
 
-/* c8 ignore next -- exercised by the ignored RustFS adapter. */
-const formatPresignedUrlForClient = (url: string) =>
-  url.includes("http://rustfs:9000")
-    ? url.replace("http://rustfs:9000", "http://localhost:9000")
-    : url;
+export type ImageTokenAction = "upload" | "read";
+
+export function createImageToken(input: {
+  action: ImageTokenAction;
+  imageId: string;
+  userId?: string;
+  expiresAt: number;
+}): string {
+  const payload = `${input.action}:${input.imageId}:${input.userId ?? ""}:${input.expiresAt}`;
+  const hmac = createHmac("sha256", env.BETTER_AUTH_SECRET);
+  hmac.update(payload);
+  const signature = hmac.digest("hex");
+  return `${input.action}.${input.expiresAt}.${signature}`;
+}
+
+export function verifyImageToken(input: {
+  token: string;
+  expectedAction: ImageTokenAction;
+  imageId: string;
+  userId?: string;
+}): boolean {
+  try {
+    const parts = input.token.split(".");
+    if (parts.length !== 3) return false;
+    const action = parts[0];
+    const expiresAtStr = parts[1];
+    const signature = parts[2];
+    if (!action || !expiresAtStr || !signature) return false;
+    if (action !== input.expectedAction) return false;
+    const expiresAt = Number(expiresAtStr);
+    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) return false;
+
+    const payload = `${input.expectedAction}:${input.imageId}:${input.userId ?? ""}:${expiresAt}`;
+    const hmac = createHmac("sha256", env.BETTER_AUTH_SECRET);
+    hmac.update(payload);
+    const expectedSignature = hmac.digest("hex");
+
+    if (signature.length !== expectedSignature.length) return false;
+    return timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature));
+  } catch {
+    return false;
+  }
+}
+
+export function isInternalEndpoint(endpoint?: string): boolean {
+  if (!endpoint) return true;
+  try {
+    const url = new URL(endpoint);
+    return (
+      url.hostname === "localhost" ||
+      url.hostname === "127.0.0.1" ||
+      url.hostname === "rustfs" ||
+      url.hostname.endsWith(".internal") ||
+      url.protocol === "http:"
+    );
+  } catch {
+    return true;
+  }
+}
 
 /* c8 ignore start -- RustFS adapter requires an external object-storage service. */
 class S3ImageStorage implements ImageObjectStorage {
@@ -113,7 +168,16 @@ class S3ImageStorage implements ImageObjectStorage {
 
   async createUploadUrl(key: string, contentType: AllowedImageType, contentLength: number) {
     await this.ensureBucket();
-    const signedUrl = await getSignedUrl(
+    if (isInternalEndpoint(env.RUSTFS_ENDPOINT)) {
+      const imageId = key.replace(/^quarantine\//, "");
+      const token = createImageToken({
+        action: "upload",
+        imageId,
+        expiresAt: Date.now() + 15 * 60 * 1000,
+      });
+      return `${env.BETTER_AUTH_URL}/api/images/${imageId}/upload?token=${token}`;
+    }
+    return getSignedUrl(
       this.client,
       new PutObjectCommand({
         Bucket: this.bucket,
@@ -123,7 +187,6 @@ class S3ImageStorage implements ImageObjectStorage {
       }),
       { expiresIn: 15 * 60 },
     );
-    return formatPresignedUrlForClient(signedUrl);
   }
 
   async createDownloadUrl(key: string, downloadName?: string) {
@@ -131,6 +194,18 @@ class S3ImageStorage implements ImageObjectStorage {
       ?.replace(/[\\/\r\n]/g, "-")
       .replaceAll('"', "'")
       .trim();
+    if (isInternalEndpoint(env.RUSTFS_ENDPOINT)) {
+      const imageId = key.replace(/^quarantine\//, "");
+      const token = createImageToken({
+        action: "read",
+        imageId,
+        expiresAt: Date.now() + IMAGE_URL_TTL_SECONDS * 1000,
+      });
+      const downloadParam = safeDownloadName
+        ? `&download=1&filename=${encodeURIComponent(safeDownloadName)}`
+        : "";
+      return `${env.BETTER_AUTH_URL}/api/images/${imageId}/content?token=${token}${downloadParam}`;
+    }
     const commandParams: ConstructorParameters<typeof GetObjectCommand>[0] = {
       Bucket: this.bucket,
       Key: key,
@@ -138,10 +213,9 @@ class S3ImageStorage implements ImageObjectStorage {
     if (safeDownloadName) {
       commandParams.ResponseContentDisposition = `attachment; filename="${safeDownloadName}"`;
     }
-    const signedUrl = await getSignedUrl(this.client, new GetObjectCommand(commandParams), {
+    return getSignedUrl(this.client, new GetObjectCommand(commandParams), {
       expiresIn: IMAGE_URL_TTL_SECONDS,
     });
-    return formatPresignedUrlForClient(signedUrl);
   }
 
   async get(key: string): Promise<StoredObject> {
@@ -812,4 +886,116 @@ export async function cleanupQuarantinedImages(now = new Date()) {
     ),
   );
   return rows.length;
+}
+
+export async function uploadQuarantinedImageBinary(input: {
+  id: string;
+  body: Uint8Array;
+  contentType: string;
+  uploaderId?: string;
+  token?: string;
+}): Promise<
+  | { kind: "ok" }
+  | { kind: "not-found" }
+  | { kind: "unauthorized" }
+  | { kind: "forbidden" }
+  | { kind: "too-large" }
+  | { kind: "size-mismatch" }
+  | { kind: "invalid-type" }
+> {
+  if (!z.uuid().safeParse(input.id).success) return { kind: "not-found" };
+  const [record] = await db.select().from(image).where(eq(image.id, input.id));
+  if (!record || record.status !== "QUARANTINED" || record.expiresAt <= new Date()) {
+    return { kind: "not-found" };
+  }
+
+  if (input.token) {
+    const valid = verifyImageToken({
+      token: input.token,
+      expectedAction: "upload",
+      imageId: input.id,
+      userId: record.uploaderId,
+    });
+    if (!valid) return { kind: "unauthorized" };
+  } else if (input.uploaderId) {
+    if (input.uploaderId !== record.uploaderId) return { kind: "forbidden" };
+  } else {
+    return { kind: "unauthorized" };
+  }
+
+  if (input.body.byteLength > MAX_IMAGE_BYTES) return { kind: "too-large" };
+  if (input.body.byteLength !== record.size) return { kind: "size-mismatch" };
+  if (!isAllowedImageType(input.contentType)) return { kind: "invalid-type" };
+
+  const storage = getImageStorage();
+  await storage.put(record.objectKey, {
+    body: input.body,
+    contentType: input.contentType,
+    contentLength: input.body.byteLength,
+  });
+
+  return { kind: "ok" };
+}
+
+export async function getImageBinaryContent(input: {
+  id: string;
+  viewerId?: string;
+  viewerRole?: string;
+  token?: string;
+}): Promise<
+  | {
+      kind: "found";
+      body: Uint8Array;
+      contentType: string;
+      contentLength: number;
+      originalName: string;
+      status: string;
+      id: string;
+    }
+  | { kind: "not-found" }
+  | { kind: "unauthorized" }
+> {
+  if (!z.uuid().safeParse(input.id).success) return { kind: "not-found" };
+  const [record] = await db.select().from(image).where(eq(image.id, input.id));
+  if (!record) return { kind: "not-found" };
+
+  if (input.token) {
+    const valid = verifyImageToken({
+      token: input.token,
+      expectedAction: "read",
+      imageId: input.id,
+    });
+    if (!valid) return { kind: "unauthorized" };
+  } else if (input.viewerId && input.viewerRole) {
+    const canViewModerated = input.viewerRole === "ADMIN" || record.uploaderId === input.viewerId;
+    if (record.status === "ATTACHED") {
+      if (!record.isVisible) return { kind: "not-found" };
+      if (record.ticketId && !(await isTicketParentVisible(record.ticketId, canViewModerated))) {
+        return { kind: "not-found" };
+      }
+      if (record.commentId && !(await isCommentParentVisible(record.commentId, canViewModerated))) {
+        return { kind: "not-found" };
+      }
+    } else {
+      if (!canViewModerated) return { kind: "not-found" };
+    }
+  } else {
+    return { kind: "unauthorized" };
+  }
+
+  try {
+    const storage = getImageStorage();
+    const object = await storage.get(record.objectKey);
+    return {
+      kind: "found",
+      body: object.body,
+      contentType: record.mimeType,
+      contentLength: object.contentLength,
+      originalName: record.originalName,
+      status: record.status,
+      id: record.id,
+    };
+  } catch {
+    return { kind: "not-found" };
+  }
 }
