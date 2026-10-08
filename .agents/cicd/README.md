@@ -73,10 +73,10 @@ COPY packages ./packages
 COPY --from=build /app/apps/server/dist ./apps/server/dist
 ```
 
-### 2. Intermediate Cache Persistence (`mode=max`)
-Updated `deploy.yml` to use `cache-to: type=gha,mode=max`.
-- Persists all intermediate layers (`deps` stage) in the GitHub Actions cache.
-- Future code commits get immediate cache hits on `bun install` (**0.0s** instead of 25.9s).
+### 2. Cache Strategy Optimization (`mode=min` with runner layer inclusion)
+Initially tested `mode=max`, but benchmark telemetry revealed that GitHub Actions cache API spent **211s (Web)** and **87s (Server)** serializing intermediate multi-gigabyte build stages over GitHub's blob network.
+By using `mode=min`, BuildKit caches only target image stages. Because `COPY --from=deps /app /app` is in the target `runner` stage, the immutable 200MB dependency layer **is fully cached** without paying the multi-minute cache export overhead.
+Additionally, filtered `apps/web/Dockerfile` with `bun install --frozen-lockfile --filter web` to prevent installing server/native dependencies in the web builder.
 
 ### 3. Pipeline Parallelization ([.github/workflows/deploy.yml](file:///home/tom/Projects/c2i_forum/.github/workflows/deploy.yml))
 - Removed `needs: test` from `publish-server`, `publish-web`, and `sourcemap-upload`.
