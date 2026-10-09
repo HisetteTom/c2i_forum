@@ -4,6 +4,7 @@ import { createComment } from "../../ticket-discussion-service";
 import { commentCreateSchema } from "../../schemas";
 import { serializeComment } from "../../serializers";
 import { jsonError } from "../../http";
+import { sendDiscordWebhook } from "../../discord-service";
 import {
   handleImageResultError,
   invalidTicketIdError,
@@ -64,6 +65,16 @@ commentsCreateRouter.openapi(createCommentRoute, async (c) => {
   }
   if (result.kind === "failed") {
     return jsonError(c, 500, "COMMENT_CREATE_FAILED", "Comment could not be created");
+  }
+
+  if (result.comment.moderationStatus === "APPROVED") {
+    sendDiscordWebhook({
+      type: "comment",
+      ticketId,
+      ticketTitle: result.ticketTitle,
+      authorName: session.user.name,
+      body: result.comment.body,
+    }).catch(() => undefined);
   }
 
   return c.json(

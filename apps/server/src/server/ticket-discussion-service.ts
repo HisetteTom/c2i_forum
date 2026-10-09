@@ -193,6 +193,7 @@ export async function createComment(input: CreateCommentInput) {
     const [current] = await tx
       .select({
         id: ticket.id,
+        title: ticket.title,
         status: ticket.status,
         authorId: ticket.authorId,
         moderationStatus: ticket.moderationStatus,
@@ -262,7 +263,12 @@ export async function createComment(input: CreateCommentInput) {
         changedById: input.authorId,
       });
     }
-    return { kind: "created" as const, comment: created, status: nextStatus };
+    return {
+      kind: "created" as const,
+      comment: created,
+      status: nextStatus,
+      ticketTitle: current.title,
+    };
   });
 
   if (result.kind === "created" && pendingNotification) {

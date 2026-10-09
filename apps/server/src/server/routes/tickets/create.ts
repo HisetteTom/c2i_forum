@@ -4,6 +4,7 @@ import { categorySlugPattern, ticketCreateSchema } from "../../schemas";
 import { serializeTicket } from "../../serializers";
 import { createTicket } from "../../ticket-discussion-service";
 import { jsonError } from "../../http";
+import { sendDiscordWebhook } from "../../discord-service";
 
 export const createTicketRouter = new OpenAPIHono<{ Variables: AppVariables }>();
 
@@ -60,6 +61,17 @@ createTicketRouter.openapi(createTicketRoute, async (c) => {
   if (result.kind !== "created") {
     const [status, code, message] = errorMap[result.kind];
     return c.json({ error: { code, message } }, status);
+  }
+
+  if (result.ticket.moderationStatus === "APPROVED") {
+    sendDiscordWebhook({
+      type: "ticket",
+      ticketId: result.ticket.id,
+      title: result.ticket.title,
+      authorName: session.user.name,
+      categoryName: result.category.name,
+      body: result.ticket.body,
+    }).catch(() => undefined);
   }
 
   return c.json(

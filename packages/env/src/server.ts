@@ -16,6 +16,7 @@ export const env = createEnv({
     TRACEWAY_BACKEND_TOKEN: z.string().min(1).optional(),
     OTEL_SERVICE_NAME: z.string().min(1).default("c2i-forum-server"),
     METRICS_AUTH_TOKEN: z.string().min(16).optional(),
+    DISCORD_WEBHOOK_URL: z.url().optional(),
     NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   },
   runtimeEnv: process.env,
