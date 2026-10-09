@@ -32,6 +32,7 @@ services:
       TRACEWAY_URL: http://traceway:80
       TRACEWAY_BACKEND_TOKEN: ${TRACEWAY_BACKEND_TOKEN}
       METRICS_AUTH_TOKEN: ${METRICS_AUTH_TOKEN}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL}
     depends_on:
       postgres:
         condition: service_healthy
