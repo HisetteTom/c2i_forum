@@ -1,5 +1,15 @@
-# C2I Support Forum
+# C2I Support Forum — Club Informatique ISEN Junia
 
-The C2I Support Forum is the authenticated technical-support portal for JUNIA students and staff.
+> Official IT support and student helpdesk platform for JUNIA (ISEN, HEI, ISA) students and faculty in Lille, France.
 
-- [Sign in or register](/login)
+## Overview
+The C2I Support Forum (forum.c2i.club) is operated by the student association Club Informatique de l'ISEN (C2I). The platform provides ticket-based IT helpdesk support, hardware troubleshooting, campus network setup (Wi-Fi, Eduroam), academic software installation, and peer-to-peer technical assistance.
+
+## Public Navigation & Resources
+- [Sign In & Student Registration](/login): Access the ticket tracking dashboard using your institutional JUNIA email.
+- [About C2I & IT Helpdesk](/about): Discover the team, contact channels (Discord, Instagram @c2i.junia), and campus office location.
+- [Legal Notice, Hosting & GDPR Privacy Policy](/legal): Details on data protection, European hosting (Contabo), publisher disclosures, and rights.
+
+## Campus Contact & Office
+- **Location**: Salle A817 (Bâtiment IC2), Campus JUNIA, 41 Boulevard Vauban, 59000 Lille, France
+- **Audience**: JUNIA & ISEN Lille students, professors, and administrative staff
