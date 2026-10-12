@@ -209,6 +209,22 @@ export default function SignInForm({
               {t("auth.initializeRegistration")}
             </button>
           </div>
+
+          <div className="mt-4 flex items-center justify-center gap-3 text-[10px] text-muted-foreground/70 font-mono">
+            <a
+              href="/about"
+              className="hover:text-primary transition-colors underline-offset-4 hover:underline"
+            >
+              {t("nav.aboutUs")}
+            </a>
+            <span>•</span>
+            <a
+              href="/legal"
+              className="hover:text-primary transition-colors underline-offset-4 hover:underline"
+            >
+              {t("nav.legalNotice")}
+            </a>
+          </div>
         </AuthHudPanel>
       )}
     </AuthHudShell>

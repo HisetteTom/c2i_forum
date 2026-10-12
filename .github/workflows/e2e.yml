@@ -3,17 +3,17 @@ name: Browser E2E
 on:
   pull_request:
     paths-ignore:
-      - 'docs/**'
-      - 'README.md'
-      - '.scratch/**'
-      - '.agents/**'
+      - "docs/**"
+      - "README.md"
+      - ".scratch/**"
+      - ".agents/**"
   push:
     branches: [main]
     paths-ignore:
-      - 'docs/**'
-      - 'README.md'
-      - '.scratch/**'
-      - '.agents/**'
+      - "docs/**"
+      - "README.md"
+      - ".scratch/**"
+      - ".agents/**"
 
 permissions: {}
 
