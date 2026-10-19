@@ -5,12 +5,12 @@ export const Route = createFileRoute("/legal")({
   head: () => ({
     meta: [
       {
-        title: "Legal Notice & Privacy Policy — C2I Support Forum",
+        title: "Mentions Légales & RGPD — C2I Support Forum - Support Informatique JUNIA",
       },
       {
         name: "description",
         content:
-          "Legal disclosures, publisher information, and GDPR privacy policy for C2I Support Forum.",
+          "Mentions légales, hébergement en Union Européenne, et politique de confidentialité RGPD de la plateforme C2I Support Forum.",
       },
     ],
   }),

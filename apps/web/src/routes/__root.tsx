@@ -20,26 +20,26 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: () => ({
     meta: [
       {
-        title: "C2I Support Forum — Club Informatique ISEN Junia",
+        title: "C2I Support Forum - Support Informatique JUNIA",
       },
       {
         name: "description",
         content:
-          "Official technical support platform of C2I for ISEN and Junia students and staff.",
+          "Plateforme officielle de support technique et d'entraide informatique du C2I (Club Informatique ISEN) pour les étudiants et personnels de JUNIA à Lille.",
       },
       {
         name: "keywords",
         content:
-          "C2I, ISEN, Junia, support, forum, informatique, IT helpdesk, tickets, student tech support",
+          "c2i forum junia, c2i junia, forum c2i, support informatique junia, club informatique isen, isen lille, junia lille, salle A817, eduroam junia, wifi junia, helpdesk etudiant",
       },
       {
         property: "og:title",
-        content: "C2I Support Forum — Club Informatique ISEN Junia",
+        content: "C2I Support Forum - Support Informatique JUNIA",
       },
       {
         property: "og:description",
         content:
-          "Official technical support platform of C2I for ISEN and Junia students and staff.",
+          "Plateforme officielle de support technique et d'entraide informatique du C2I (Club Informatique ISEN) pour les étudiants et personnels de JUNIA à Lille.",
       },
     ],
     links: [

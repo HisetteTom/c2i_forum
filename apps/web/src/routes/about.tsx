@@ -5,12 +5,12 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       {
-        title: "About Us — C2I Support Forum",
+        title: "À propos — C2I Support Forum - Support Informatique JUNIA",
       },
       {
         name: "description",
         content:
-          "Discover C2I (Club Informatique de l'ISEN Junia) and the official student IT support platform.",
+          "Découvrez le C2I (Club Informatique de l'ISEN Junia), la permanence en salle A817 à Lille, et les services d'entraide informatique.",
       },
     ],
   }),

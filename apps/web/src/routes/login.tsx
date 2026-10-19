@@ -11,7 +11,12 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       {
-        title: "Login — C2I Support Forum",
+        title: "Connexion — C2I Support Forum - Support Informatique JUNIA",
+      },
+      {
+        name: "description",
+        content:
+          "Connectez-vous au forum d'assistance technique C2I avec votre compte étudiant JUNIA ou ISEN.",
       },
     ],
   }),

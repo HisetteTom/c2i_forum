@@ -248,17 +248,38 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
             </form.Subscribe>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-border/40 text-center flex flex-col items-center gap-1">
-            <span className="text-[10px] text-muted-foreground/60">
-              {t("auth.returningOperator")}
-            </span>
-            <button
-              type="button"
-              onClick={onSwitchToSignIn}
-              className="text-[11px] text-primary hover:underline cursor-pointer active:scale-95 transition-transform duration-100 font-bold"
+          <div className="mt-6 pt-4 border-t border-border/40 text-center flex flex-col items-center gap-2">
+            <div className="flex flex-col items-center gap-1">
+              <span className="text-[10px] text-muted-foreground/60">
+                {t("auth.returningOperator")}
+              </span>
+              <button
+                type="button"
+                onClick={onSwitchToSignIn}
+                className="text-[11px] text-primary hover:underline cursor-pointer active:scale-95 transition-transform duration-100 font-bold"
+              >
+                {t("auth.authorizeExisting")}
+              </button>
+            </div>
+
+            <nav
+              aria-label="Liens publics"
+              className="pt-2 flex items-center justify-center gap-3 text-[10px] text-muted-foreground/70 font-mono"
             >
-              {t("auth.authorizeExisting")}
-            </button>
+              <a
+                href="/about"
+                className="hover:text-primary transition-colors underline-offset-4 hover:underline"
+              >
+                {t("nav.aboutUs")}
+              </a>
+              <span>•</span>
+              <a
+                href="/legal"
+                className="hover:text-primary transition-colors underline-offset-4 hover:underline"
+              >
+                {t("nav.legalNotice")}
+              </a>
+            </nav>
           </div>
         </AuthHudPanel>
       )}
