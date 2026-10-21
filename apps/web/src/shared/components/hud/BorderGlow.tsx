@@ -137,7 +137,7 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
     const angleStart = 110;
     const angleEnd = 465;
     const angleMidpoint = angleStart + (angleEnd - angleStart) / 2;
-    const startedAt = performance.now();
+    let startedAt = 0;
     let animationFrame = 0;
 
     card.classList.add("sweep-active");
@@ -145,6 +145,7 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
     card.style.setProperty("--edge-proximity", "0");
 
     const animateSweep = (now: number) => {
+      if (startedAt === 0) startedAt = now;
       const elapsed = now - startedAt;
 
       if (elapsed <= 500) {
@@ -181,9 +182,12 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
       }
     };
 
-    animationFrame = requestAnimationFrame(animateSweep);
+    const timer = setTimeout(() => {
+      animationFrame = requestAnimationFrame(animateSweep);
+    }, 120);
 
     return () => {
+      clearTimeout(timer);
       cancelAnimationFrame(animationFrame);
       card.style.setProperty("--edge-proximity", "0");
       card.classList.remove("sweep-active");

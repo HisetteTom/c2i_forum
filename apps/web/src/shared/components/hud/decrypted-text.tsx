@@ -20,6 +20,11 @@ export function DecryptedText({
   const [displayText, setDisplayText] = useState(animateOnMount ? "" : text);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplayText(text);
+      return;
+    }
+
     let iteration = 0;
     const interval = setInterval(() => {
       setDisplayText(
