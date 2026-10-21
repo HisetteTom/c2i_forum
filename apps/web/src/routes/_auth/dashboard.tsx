@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
+import { DashboardSkeleton } from "@/features/dashboard/dashboard-skeleton";
 import { DashboardWorkspace } from "@/features/dashboard/dashboard-workspace";
 
 const dashboardSearchSchema = z.object({
@@ -8,6 +9,8 @@ const dashboardSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/_auth/dashboard")({
+  pendingComponent: DashboardSkeleton,
+  pendingMs: 150,
   validateSearch: (search) => dashboardSearchSchema.parse(search),
   head: () => ({
     meta: [

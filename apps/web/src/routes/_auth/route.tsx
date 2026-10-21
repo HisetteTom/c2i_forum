@@ -1,9 +1,12 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
+import { DashboardSkeleton } from "@/features/dashboard/dashboard-skeleton";
 import { sessionQueryOptions } from "@/lib/auth-client";
 import { queryClient } from "@/lib/query-client";
 
 export const Route = createFileRoute("/_auth")({
+  pendingComponent: DashboardSkeleton,
+  pendingMs: 150,
   component: AuthLayout,
   beforeLoad: async () => {
     const [session, dashboardApi] = await Promise.all([

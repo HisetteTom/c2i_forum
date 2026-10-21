@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 
+import { LoginSkeleton } from "@/features/auth/auth-skeleton";
 import SignInForm from "@/features/auth/sign-in-form";
 import Loader from "@/shared/components/hud/loader";
 
@@ -8,6 +9,8 @@ const loadSignUpForm = () => import("@/features/auth/sign-up-form");
 const SignUpForm = lazy(loadSignUpForm);
 
 export const Route = createFileRoute("/login")({
+  pendingComponent: LoginSkeleton,
+  pendingMs: 150,
   head: () => ({
     meta: [
       {

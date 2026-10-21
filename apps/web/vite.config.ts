@@ -1,3 +1,4 @@
+import type { Plugin } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { tracewayDebugIds } from "@tracewayapp/bundler-plugin/vite";
@@ -5,6 +6,28 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
 const serverUrl = process.env.VITE_SERVER_URL || "http://localhost:3000";
+
+const preloadFontsPlugin: Plugin = {
+  name: "preload-fonts",
+  transformIndexHtml(html, ctx) {
+    if (!ctx.bundle) return html;
+    const fontPreloads = Object.keys(ctx.bundle)
+      .filter(
+        (fileName) =>
+          (fileName.includes("inter-latin-wght-normal") ||
+            fileName.includes("jetbrains-mono-latin-wght-normal")) &&
+          fileName.endsWith(".woff2") &&
+          !fileName.includes("-ext-"),
+      )
+      .map(
+        (fileName) =>
+          `<link rel="preload" href="/${fileName}" as="font" type="font/woff2" crossorigin />`,
+      )
+      .join("\n    ");
+
+    return fontPreloads ? html.replace("</head>", `    ${fontPreloads}\n  </head>`) : html;
+  },
+};
 
 export default defineConfig({
   server: {
@@ -61,5 +84,6 @@ export default defineConfig({
     }),
     react(),
     tracewayDebugIds(),
+    preloadFontsPlugin,
   ],
 });
