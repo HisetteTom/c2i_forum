@@ -13,6 +13,12 @@ export const Route = createFileRoute("/legal")({
           "Mentions légales, hébergement en Union Européenne, et politique de confidentialité RGPD de la plateforme C2I Support Forum.",
       },
     ],
+    links: [
+      {
+        rel: "canonical",
+        href: "https://forum.c2i.club/legal",
+      },
+    ],
   }),
   component: LegalRoute,
 });

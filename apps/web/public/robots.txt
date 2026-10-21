@@ -1,9 +1,5 @@
 User-agent: *
 Allow: /
-Allow: /login
-Allow: /about
-Allow: /legal
-Disallow: /dashboard
 Disallow: /api/
 
 Sitemap: https://forum.c2i.club/sitemap.xml

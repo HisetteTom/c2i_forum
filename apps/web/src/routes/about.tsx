@@ -13,6 +13,12 @@ export const Route = createFileRoute("/about")({
           "Découvrez le C2I (Club Informatique de l'ISEN Junia), la permanence en salle A817 à Lille, et les services d'entraide informatique.",
       },
     ],
+    links: [
+      {
+        rel: "canonical",
+        href: "https://forum.c2i.club/about",
+      },
+    ],
   }),
   component: AboutRoute,
 });

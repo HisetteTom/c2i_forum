@@ -19,6 +19,12 @@ export const Route = createFileRoute("/login")({
           "Connectez-vous au forum d'assistance technique C2I avec votre compte étudiant JUNIA ou ISEN.",
       },
     ],
+    links: [
+      {
+        rel: "canonical",
+        href: "https://forum.c2i.club/login",
+      },
+    ],
   }),
   component: RouteComponent,
 });

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agenticresourcediscovery.org/schema/v1/ai-catalog.json",
+  "name": "C2I Support Forum",
+  "description": "Plateforme officielle de support technique et d'entraide informatique du C2I (Club Informatique ISEN) pour les étudiants et personnels de JUNIA à Lille.",
+  "url": "https://forum.c2i.club",
+  "version": "1.0.0",
+  "catalog": {
+    "apis": [
+      {
+        "name": "C2I Support Forum API",
+        "description": "REST API for C2I support ticketing, categories, and authentication.",
+        "url": "https://forum.c2i.club/doc"
+      }
+    ],
+    "documentation": [
+      {
+        "name": "About C2I Support",
+        "url": "https://forum.c2i.club/about"
+      },
+      {
+        "name": "Legal and Privacy Policy",
+        "url": "https://forum.c2i.club/legal"
+      }
+    ]
+  }
+}

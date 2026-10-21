@@ -1,6 +1,11 @@
 import { useEffect } from "react";
 import { Toaster } from "@c2i_forum/ui/components/sonner";
-import { HeadContent, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Outlet,
+  createRootRouteWithContext,
+  useRouterState,
+} from "@tanstack/react-router";
 
 import NotFoundPage from "@/features/information/not-found-page";
 import Header from "@/shared/components/layout/header";
@@ -42,17 +47,19 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
           "Plateforme officielle de support technique et d'entraide informatique du C2I (Club Informatique ISEN) pour les étudiants et personnels de JUNIA à Lille.",
       },
     ],
-    links: [
-      {
-        rel: "canonical",
-        href: "https://forum.c2i.club",
-      },
-    ],
   }),
 });
 
 function RootComponent() {
   const session = authClient.useSession();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  useEffect(() => {
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) {
+      canonical.href = `https://forum.c2i.club${pathname === "/" ? "" : pathname}`;
+    }
+  }, [pathname]);
 
   useEffect(() => {
     if (session.data?.user) {

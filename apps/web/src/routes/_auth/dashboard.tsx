@@ -15,6 +15,12 @@ export const Route = createFileRoute("/_auth/dashboard")({
         title: "Tickets Dashboard — C2I Forum",
       },
     ],
+    links: [
+      {
+        rel: "canonical",
+        href: "https://forum.c2i.club/dashboard",
+      },
+    ],
   }),
   component: DashboardWorkspace,
 });
