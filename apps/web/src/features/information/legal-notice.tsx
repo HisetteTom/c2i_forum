@@ -231,7 +231,7 @@ function RightsSection({ isFr }: { isFr: boolean }) {
   );
 }
 
-export function LegalNotice({ onBack }: { onBack: () => void }) {
+export function LegalNotice({ onBack, backLabel }: { onBack: () => void; backLabel?: string }) {
   const { language } = useI18n();
   const isFr = language === "fr";
 
@@ -251,7 +251,7 @@ export function LegalNotice({ onBack }: { onBack: () => void }) {
               : "C2I Publisher, Contabo host, full hosting in Europe, and GDPR"}
           </div>
         </div>
-        <HudBackButton onClick={onBack} />
+        <HudBackButton onClick={onBack} label={backLabel} />
       </div>
 
       {/* Main Content */}

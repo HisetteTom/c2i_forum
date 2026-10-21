@@ -2,7 +2,7 @@ import { useI18n } from "@/lib/i18n";
 import { HudTerminal, HudMessage, HudUser } from "@/shared/components/hud/hud-icons";
 import { HudBackButton } from "@/shared/components/hud/hud-back-button";
 
-export function AboutUs({ onBack }: { onBack: () => void }) {
+export function AboutUs({ onBack, backLabel }: { onBack: () => void; backLabel?: string }) {
   const { language } = useI18n();
   const isFr = language === "fr";
 
@@ -20,7 +20,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
               : "C2I Support Forum Overview & Contact Information"}
           </div>
         </div>
-        <HudBackButton onClick={onBack} />
+        <HudBackButton onClick={onBack} label={backLabel} />
       </div>
 
       {/* Main Content */}
