@@ -36,13 +36,17 @@ export default defineConfig({
           if (id.includes("node_modules/@phosphor-icons")) {
             return "vendor-icons";
           }
-          if (id.includes("node_modules/@base-ui")) {
+          if (
+            id.includes("node_modules/@tracewayapp") ||
+            id.includes("node_modules/rrweb") ||
+            id.includes("node_modules/fflate")
+          ) {
+            return "vendor-telemetry";
+          }
+          if (id.includes("node_modules/@base-ui") || id.includes("node_modules/@floating-ui")) {
             return "vendor-ui";
           }
-          if (
-            id.includes("node_modules/@tanstack/react-router") ||
-            id.includes("node_modules/@tanstack/react-query")
-          ) {
+          if (id.includes("node_modules/@tanstack")) {
             return "vendor-router";
           }
         },
