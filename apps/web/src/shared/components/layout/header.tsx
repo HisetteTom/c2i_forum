@@ -1,7 +1,7 @@
 import { Link, useLocation, useRouterState, useSearch } from "@tanstack/react-router";
 import { cn } from "@c2i_forum/ui/lib/utils";
 
-import type { AuthSessionData } from "@/lib/auth-client";
+import { authClient, type AuthSessionData } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
 import { C2ILogo } from "./c2i-logo";
 import { LanguageToggle } from "./language-toggle";
@@ -9,15 +9,20 @@ import { ModeToggle } from "./mode-toggle";
 import UserMenu from "./user-menu";
 
 export default function Header() {
-  const isPublic = useLocation().pathname === "/login";
+  const pathname = useLocation().pathname;
   const { t } = useI18n();
-  const session = useRouterState({
+  const sessionFromRoute = useRouterState({
     select: (state): AuthSessionData | undefined => {
       const authMatch = state.matches.find((match) => match.routeId === "/_auth");
       return (authMatch?.context as { session?: { data?: AuthSessionData } } | undefined)?.session
         ?.data;
     },
   });
+  const fallbackSession = authClient.useSession();
+  const session: AuthSessionData | undefined =
+    sessionFromRoute ?? (fallbackSession.data as AuthSessionData | undefined);
+
+  const isPublic = !session?.user || pathname === "/login";
   const search = useSearch({ strict: false }) as { nav?: string };
   const currentNav = search?.nav || "all-tickets";
 

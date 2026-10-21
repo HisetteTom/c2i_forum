@@ -236,9 +236,9 @@ export function LegalNotice({ onBack }: { onBack: () => void }) {
   const isFr = language === "fr";
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto bg-card/5 font-mono">
+    <div className="flex flex-col h-full bg-card/5 font-mono overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-card/10 p-2.5 sm:p-4 sticky top-0 backdrop-blur-md z-10 w-full">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-card/10 p-2.5 sm:p-4 shrink-0">
         <div className="truncate">
           <div className="text-xs font-bold text-foreground truncate flex items-center gap-2">
             <span>
@@ -255,12 +255,14 @@ export function LegalNotice({ onBack }: { onBack: () => void }) {
       </div>
 
       {/* Main Content */}
-      <div className="p-4 sm:p-6 space-y-6 max-w-4xl mx-auto w-full text-xs text-foreground leading-relaxed">
-        <PublisherAndHostSection isFr={isFr} />
-        <CollectedDataSection isFr={isFr} />
-        <CookiesMatrixSection isFr={isFr} />
-        <DataRetentionSection isFr={isFr} />
-        <RightsSection isFr={isFr} />
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">
+        <div className="space-y-6 max-w-4xl mx-auto w-full text-xs text-foreground leading-relaxed pb-8">
+          <PublisherAndHostSection isFr={isFr} />
+          <CollectedDataSection isFr={isFr} />
+          <CookiesMatrixSection isFr={isFr} />
+          <DataRetentionSection isFr={isFr} />
+          <RightsSection isFr={isFr} />
+        </div>
       </div>
     </div>
   );

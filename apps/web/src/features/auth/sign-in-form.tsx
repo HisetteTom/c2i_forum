@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { isJuniaEmail } from "@c2i_forum/auth/policy";
 
 import { authClient, clearSessionQuery } from "@/lib/auth-client";
@@ -215,19 +215,19 @@ export default function SignInForm({
               aria-label="Liens publics"
               className="pt-2 flex items-center justify-center gap-3 text-[10px] text-muted-foreground/70 font-mono"
             >
-              <a
-                href="/about"
+              <Link
+                to="/about"
                 className="hover:text-primary transition-colors underline-offset-4 hover:underline"
               >
                 {t("nav.aboutUs")}
-              </a>
+              </Link>
               <span>•</span>
-              <a
-                href="/legal"
+              <Link
+                to="/legal"
                 className="hover:text-primary transition-colors underline-offset-4 hover:underline"
               >
                 {t("nav.legalNotice")}
-              </a>
+              </Link>
             </nav>
           </div>
         </AuthHudPanel>

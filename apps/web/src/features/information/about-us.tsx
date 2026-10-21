@@ -7,7 +7,7 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
   const isFr = language === "fr";
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto bg-card/5 font-mono">
+    <div className="flex flex-col h-full bg-card/5 font-mono overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 border-b border-border bg-card/10 p-2.5 sm:p-4 shrink-0">
         <div className="truncate text-left">
@@ -23,9 +23,9 @@ export function AboutUs({ onBack }: { onBack: () => void }) {
         <HudBackButton onClick={onBack} />
       </div>
 
-      {/* Main Content (Centered Middle of Screen) */}
-      <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 text-center">
-        <div className="w-full max-w-3xl space-y-6 my-auto">
+      {/* Main Content */}
+      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center p-4 sm:p-8 text-center">
+        <div className="w-full max-w-3xl space-y-6 my-auto py-2">
           {/* Intro */}
           <div className="p-6 border border-border/70 bg-black/20 rounded flex flex-col gap-3 relative text-center">
             <div className="absolute -top-px -left-px w-2.5 h-2.5 border-t border-l border-primary pointer-events-none z-10" />

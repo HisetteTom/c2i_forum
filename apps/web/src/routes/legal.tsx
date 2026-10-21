@@ -25,9 +25,17 @@ export const Route = createFileRoute("/legal")({
 
 function LegalRoute() {
   const navigate = useNavigate();
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      navigate({ to: "/login" });
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <LegalNotice onBack={() => navigate({ to: "/login" })} />
+    <div className="h-full w-full bg-background text-foreground flex flex-col min-h-0">
+      <LegalNotice onBack={handleBack} />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { Button } from "@c2i_forum/ui/components/button";
 import { Input } from "@c2i_forum/ui/components/input";
 import { Label } from "@c2i_forum/ui/components/label";
 import { useForm } from "@tanstack/react-form";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import z from "zod";
 import { isJuniaEmail } from "@c2i_forum/auth/policy";
@@ -266,19 +266,19 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
               aria-label="Liens publics"
               className="pt-2 flex items-center justify-center gap-3 text-[10px] text-muted-foreground/70 font-mono"
             >
-              <a
-                href="/about"
+              <Link
+                to="/about"
                 className="hover:text-primary transition-colors underline-offset-4 hover:underline"
               >
                 {t("nav.aboutUs")}
-              </a>
+              </Link>
               <span>•</span>
-              <a
-                href="/legal"
+              <Link
+                to="/legal"
                 className="hover:text-primary transition-colors underline-offset-4 hover:underline"
               >
                 {t("nav.legalNotice")}
-              </a>
+              </Link>
             </nav>
           </div>
         </AuthHudPanel>

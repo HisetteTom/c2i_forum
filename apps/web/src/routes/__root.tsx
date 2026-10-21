@@ -53,6 +53,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 function RootComponent() {
   const session = authClient.useSession();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isInformationRoute = pathname === "/about" || pathname === "/legal";
+  const hideHeader = isInformationRoute && !session.data?.user;
 
   useEffect(() => {
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -85,12 +87,18 @@ function RootComponent() {
           disableTransitionOnChange
           storageKey="vite-ui-theme"
         >
-          <div className="grid grid-rows-[auto_1fr] h-svh">
-            <Header />
-            <main className="min-h-0 overflow-hidden">
+          {hideHeader ? (
+            <main className="h-svh w-full overflow-hidden bg-background">
               <Outlet />
             </main>
-          </div>
+          ) : (
+            <div className="grid grid-rows-[auto_1fr] h-svh">
+              <Header />
+              <main className="min-h-0 overflow-hidden">
+                <Outlet />
+              </main>
+            </div>
+          )}
           <HudCursor />
           <Toaster richColors />
         </ThemeProvider>
