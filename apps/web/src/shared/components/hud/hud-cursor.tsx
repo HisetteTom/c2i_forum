@@ -50,37 +50,33 @@ export function HudCursor() {
       );
     };
 
+    let lastWorking = false;
+
+    // Draw only when the pointer actually moved. The previous version ran a
+    // requestAnimationFrame loop forever (style writes every frame while idle).
+    const render = () => {
+      animFrameId.current = null;
+      const state = pos.current;
+      const el = overlayRef.current;
+      if (!el) return;
+
+      el.style.setProperty("--cursor-x", `${state.x}px`);
+      el.style.setProperty("--cursor-y", `${state.y}px`);
+
+      if (state.isWorking !== lastWorking) {
+        lastWorking = state.isWorking;
+        el.className = `win11-spinner-overlay-container ${state.isWorking ? "cursor-working" : ""}`;
+      }
+    };
+
     const handleMouseMove = (e: MouseEvent) => {
       pos.current.x = e.clientX;
       pos.current.y = e.clientY;
-
       pos.current.isWorking = detectWorkingState(e.target);
+      if (animFrameId.current === null) animFrameId.current = requestAnimationFrame(render);
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
-
-    let lastWorking = false;
-
-    const renderLoop = () => {
-      const state = pos.current;
-      const el = overlayRef.current;
-
-      if (el) {
-        el.style.setProperty("--cursor-x", `${state.x}px`);
-        el.style.setProperty("--cursor-y", `${state.y}px`);
-
-        if (state.isWorking !== lastWorking) {
-          lastWorking = state.isWorking;
-          el.className = `win11-spinner-overlay-container ${
-            state.isWorking ? "cursor-working" : ""
-          }`;
-        }
-      }
-
-      animFrameId.current = requestAnimationFrame(renderLoop);
-    };
-
-    animFrameId.current = requestAnimationFrame(renderLoop);
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);

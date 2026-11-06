@@ -1,5 +1,5 @@
 /* oxlint-disable react-doctor/jsx-no-comment-textnodes -- intentional visible HUD marker text */
-import { MarkdownViewer } from "@/shared/components/markdown/markdown-editor";
+import { MarkdownViewer } from "@/shared/components/markdown/lazy-markdown";
 import { useI18n } from "@/lib/i18n";
 import type { Language } from "@/lib/i18n-core";
 import { cn } from "@c2i_forum/ui/lib/utils";

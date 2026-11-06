@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { Toaster } from "@c2i_forum/ui/components/sonner";
 import {
   HeadContent,
   Outlet,
@@ -9,6 +8,7 @@ import {
 
 import NotFoundPage from "@/features/information/not-found-page";
 import Header from "@/shared/components/layout/header";
+import { DeferredToaster } from "@/shared/components/layout/deferred-toaster";
 import { HudCursor } from "@/shared/components/hud/hud-cursor";
 import { authClient } from "@/lib/auth-client";
 import { I18nProvider } from "@/lib/i18n";
@@ -100,7 +100,7 @@ function RootComponent() {
             </div>
           )}
           <HudCursor />
-          <Toaster richColors />
+          <DeferredToaster />
         </ThemeProvider>
       </I18nProvider>
     </>

@@ -1,4 +1,4 @@
-import { MarkdownEditor } from "@/shared/components/markdown/markdown-editor";
+import { MarkdownEditor } from "@/shared/components/markdown/lazy-markdown";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { uploadForumImage } from "@/features/dashboard/api";

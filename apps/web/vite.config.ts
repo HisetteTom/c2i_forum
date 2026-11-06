@@ -52,13 +52,16 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   build: {
-    sourcemap: true,
+    // "hidden": maps are generated (CI uploads them to Traceway) but not
+    // referenced from the JS; the Dockerfile strips them so they aren't public.
+    sourcemap: "hidden",
     rollupOptions: {
       output: {
+        // Only group libraries that EVERY page needs. Grouping icon / UI /
+        // form libraries here forced every icon, every base-ui component and
+        // TanStack Form into chunks preloaded by index.html, defeating the
+        // route-level code splitting.
         manualChunks(id) {
-          if (id.includes("node_modules/@phosphor-icons")) {
-            return "vendor-icons";
-          }
           if (
             id.includes("node_modules/@tracewayapp") ||
             id.includes("node_modules/rrweb") ||
@@ -66,10 +69,13 @@ export default defineConfig({
           ) {
             return "vendor-telemetry";
           }
-          if (id.includes("node_modules/@base-ui") || id.includes("node_modules/@floating-ui")) {
-            return "vendor-ui";
-          }
-          if (id.includes("node_modules/@tanstack")) {
+          if (
+            id.includes("node_modules/@tanstack/react-router") ||
+            id.includes("node_modules/@tanstack/router-core") ||
+            id.includes("node_modules/@tanstack/history") ||
+            id.includes("node_modules/@tanstack/query-core") ||
+            id.includes("node_modules/@tanstack/react-query")
+          ) {
             return "vendor-router";
           }
         },

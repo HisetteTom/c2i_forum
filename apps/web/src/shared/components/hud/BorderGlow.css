@@ -160,6 +160,11 @@
 }
 
 .border-glow-inner {
+  /* The card animates these (inherited) custom properties every frame. Re-declaring
+     them here stops the change from cascading, so the card's content (e.g. the
+     whole login form) isn't style-recalculated 60x/s during the sweep. */
+  --edge-proximity: 0;
+  --cursor-angle: 0deg;
   display: flex;
   flex-direction: column;
   position: relative;

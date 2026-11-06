@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { HudSend } from "@/shared/components/hud/hud-icons";
 import { HudBackButton } from "@/shared/components/hud/hud-back-button";
-import { MarkdownEditor } from "@/shared/components/markdown/markdown-editor";
+import { MarkdownEditor } from "@/shared/components/markdown/lazy-markdown";
 import type { ForumCategory } from "@/features/dashboard/api";
 import { env } from "@c2i_forum/env/web";
 import { emptyTicketDraft, readTicketDraft, uploadForumImage } from "@/features/dashboard/api";

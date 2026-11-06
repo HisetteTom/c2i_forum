@@ -1,4 +1,4 @@
-import { MarkdownEditor, MarkdownViewer } from "@/shared/components/markdown/markdown-editor";
+import { MarkdownEditor, MarkdownViewer } from "@/shared/components/markdown/lazy-markdown";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import { formatTicketDate, uploadForumImage } from "@/features/dashboard/api";
 import type { Ticket } from "./types";

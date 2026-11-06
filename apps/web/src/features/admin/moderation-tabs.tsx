@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import { cn } from "@c2i_forum/ui/lib/utils";
 import { useI18n } from "@/lib/i18n";
-import { MarkdownViewer } from "@/shared/components/markdown/markdown-editor";
+import { MarkdownViewer } from "@/shared/components/markdown/lazy-markdown";
 
 export type QueueItem = {
   id: string;
