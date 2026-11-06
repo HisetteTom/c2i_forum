@@ -237,13 +237,16 @@ app.doc("/doc", {
     description: "C2I Forum Interactive API Documentation",
   },
 });
-// Any successful ticket / moderation mutation may change list totals.
+// Ticket / moderation mutations may change list totals. Comment writes never
+// do (they don't touch ticket visibility, status or category), and they're the
+// most frequent write — clearing on them made the cache useless under load.
 app.use("/api/*", async (c, next) => {
   await next();
   if (
     c.req.method !== "GET" &&
     c.res.status < 400 &&
-    (c.req.path.startsWith("/api/tickets") || c.req.path.startsWith("/api/admin"))
+    (c.req.path.startsWith("/api/tickets") || c.req.path.startsWith("/api/admin")) &&
+    !c.req.path.includes("/comments")
   ) {
     clearTicketCountCache();
   }

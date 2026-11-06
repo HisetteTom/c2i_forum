@@ -2,7 +2,8 @@
 // (multi-user k6 load + capacity ramp + Postgres query stats + container CPU).
 //
 //   bun run benchmark/bench.ts <label> [--profile=growth] [--skip=lighthouse,api,capacity]
-//                                      [--runs=5] [--mode=standard|peak|quick] [--no-build] [--no-seed]
+//                                      [--runs=5] [--mode=standard|peak|campus|quick] [--no-build] [--no-seed]
+//                                      [--sessions=200]  (campus mode wants --sessions=1000)
 //
 // Output: benchmark/out/<label>/REPORT.md (+ raw JSON). Compare two runs with
 //   bun run benchmark/compare.ts <labelA> <labelB>
@@ -73,6 +74,23 @@ const psql = (sql: string) =>
       quiet: true,
     },
   );
+
+// CPU caps from docker-compose.bench.yml (100% = one bench-host core).
+const CPU_CAPS = new Map([
+  ["server", 1.0],
+  ["postgres", 0.8],
+  ["caddy", 0.3],
+  ["web", 0.2],
+  ["rustfs", 0.2],
+]);
+const statsTable = (stats: ContainerStats) => [
+  "| Container | CPU cap | CPU avg % | CPU p95 % | p95 % of cap | Mem max MiB |",
+  "|---|---:|---:|---:|---:|---:|",
+  ...Object.entries(stats).map(([k, v]) => {
+    const cap = CPU_CAPS.get(k);
+    return `| ${k} | ${cap ?? "-"} | ${v.cpuAvg.toFixed(0)} | ${v.cpuP95.toFixed(0)} | ${cap ? (v.cpuP95 / cap).toFixed(0) + "%" : "-"} | ${v.memMaxMiB.toFixed(0)} |`;
+  }),
+];
 
 // Sample per-container CPU/mem while a phase runs.
 function startStatsSampler() {
@@ -196,6 +214,7 @@ type BenchResult = {
     p95: number;
     maxVus: number;
     dropped: number;
+    containers: ContainerStats;
   };
   lighthouse?: { label: string; formFactor: string; perf: number; lcp: number }[];
 };
@@ -206,6 +225,15 @@ const dirty =
   "";
 result.commit = git + (dirty ? "+dirty" : "");
 
+// Results are only comparable on a quiet host: other jobs steal the pinned
+// cores and CFS throttling then inflates every latency.
+const { loadavg, cpus } = await import("node:os");
+const hostLoad = loadavg()[0]!;
+const hostBusy = hostLoad > cpus().length / 4;
+if (hostBusy)
+  console.warn(
+    `⚠️  host load ${hostLoad.toFixed(1)} on ${cpus().length} threads — results will be noisy`,
+  );
 console.log(`\n=== c2i bench "${label}" @ ${result.commit} | data=${profile} | load=${mode} ===\n`);
 
 if (!args.includes("--no-build")) {
@@ -217,7 +245,13 @@ await sh([...compose, "up", "-d", "--wait"], { quiet: true });
 
 if (!args.includes("--no-seed")) {
   console.log(`[3] seeding profile=${profile}...`);
-  await sh(["bun", "run", "benchmark/seed-bench.ts", `--profile=${profile}`, "--sessions=200"]);
+  await sh([
+    "bun",
+    "run",
+    "benchmark/seed-bench.ts",
+    `--profile=${profile}`,
+    `--sessions=${flag("sessions", "200")}`,
+  ]);
 }
 const counts = await psql(
   `select relname, n_live_tup from pg_stat_user_tables where relname in ('user','ticket','comment','notification') order by 1`,
@@ -243,6 +277,7 @@ report.push(
     .map(([k, v]) => `${v} ${k}`)
     .join(", ")}`,
   `- Stack: prod images (built server dist, nginx web) behind Caddy (prod site block), Postgres w/ prod postgresql.conf`,
+  `- Host load at start: ${hostLoad.toFixed(1)} (${cpus().length} threads)${hostBusy ? " — ⚠️ **busy host, do not compare these numbers**" : ""}`,
   `- CPU: forum containers pinned to cores 0-3, quota-capped (server 1.0, pg 0.8, caddy 0.3, web 0.2, rustfs 0.2) ≈ prod VPS throughput; load generators on cores ${LOADGEN_CPUS}`,
   "",
 );
@@ -290,12 +325,7 @@ if (!skip.has("api")) {
     "",
     "### Container usage during load",
     "",
-    "| Container | CPU avg % | CPU p95 % | Mem max MiB |",
-    "|---|---:|---:|---:|",
-    ...Object.entries(stats).map(
-      ([k, v]) =>
-        `| ${k} | ${v.cpuAvg.toFixed(0)} | ${v.cpuP95.toFixed(0)} | ${v.memMaxMiB.toFixed(0)} |`,
-    ),
+    ...statsTable(stats),
     "",
     "### Top Postgres statements (by total time during load)",
     "",
@@ -318,7 +348,9 @@ if (!skip.has("api")) {
 
 if (!skip.has("capacity")) {
   console.log("[6] k6 capacity ramp (dashboard visits/s until p95>1s or errors>5%)...");
+  const stopCapStats = startStatsSampler();
   const { summary } = await k6("tests/k6/bench-api.js", "capacity", "k6-capacity.json");
+  const capStats = await stopCapStats();
   const m = summary.metrics;
   const visits = m.iterations?.values.rate ?? 0;
   const maxVus = m.vus_max?.values.max ?? 0;
@@ -329,6 +361,7 @@ if (!skip.has("capacity")) {
     p95: dur["p(95)"],
     maxVus,
     dropped: m.dropped_iterations?.values.count ?? 0,
+    containers: capStats,
   };
   report.push(
     "## Backend — capacity ramp",
@@ -337,6 +370,10 @@ if (!skip.has("capacity")) {
     "",
     `- Sustained avg: **${visits.toFixed(1)} visits/s** (${m.http_reqs.values.rate.toFixed(0)} req/s), overall p95 ${dur["p(95)"]?.toFixed(0)} ms, dropped iterations ${result.capacity?.dropped ?? 0}`,
     `- Look at \`k6-capacity.log\` for the moment thresholds tripped (= the knee).`,
+    "",
+    "### Container usage during the ramp (who saturates first)",
+    "",
+    ...statsTable(capStats),
     "",
   );
 }

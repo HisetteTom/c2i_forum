@@ -86,6 +86,18 @@ const PROFILES = {
     streams: 190,
     writesPerMin: 60,
   },
+  // A whole campus online at once (exam results / outage). Needs
+  // `--sessions=1000` so each VU is a distinct user + IP.
+  campus: {
+    users: [
+      [200, "30s"],
+      [1000, "90s"],
+      [1000, "120s"],
+      [0, "15s"],
+    ],
+    streams: 600,
+    writesPerMin: 120,
+  },
 };
 
 function scenarios() {

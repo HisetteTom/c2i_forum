@@ -16,9 +16,17 @@ import { and, count, eq, not, type SQL } from "drizzle-orm";
 const PUBLIC_COUNT_TTL_MS = 5_000;
 const PUBLIC_COUNT_MAX_KEYS = 500;
 const publicCountCache = new Map<string, { value: number; expiresAt: number }>();
+// Single-flight: when a key expires under load, concurrent requests share one
+// query instead of all running the same count(*) at once.
+const inFlight = new Map<string, Promise<number>>();
+// Bumped on clear so an in-flight query started before a write can't
+// repopulate the cache with a pre-write total.
+let generation = 0;
 
 export function clearTicketCountCache() {
+  generation++;
   publicCountCache.clear();
+  inFlight.clear();
 }
 
 const isPublic = and(eq(ticket.isVisible, true), eq(ticket.moderationStatus, "APPROVED"))!;
@@ -30,18 +38,26 @@ async function runCount(conditions: (SQL | undefined)[], joinCategory: boolean) 
   return Number(row?.total ?? 0);
 }
 
-async function cachedPublicCount(
-  cacheKey: string,
-  filters: (SQL | undefined)[],
-  joinCategory: boolean,
-) {
-  const now = Date.now();
+function cachedPublicCount(cacheKey: string, filters: (SQL | undefined)[], joinCategory: boolean) {
   const hit = publicCountCache.get(cacheKey);
-  if (hit && hit.expiresAt > now) return hit.value;
-  const value = await runCount([isPublic, ...filters], joinCategory);
-  if (publicCountCache.size >= PUBLIC_COUNT_MAX_KEYS) publicCountCache.clear();
-  publicCountCache.set(cacheKey, { value, expiresAt: now + PUBLIC_COUNT_TTL_MS });
-  return value;
+  if (hit && hit.expiresAt > Date.now()) return Promise.resolve(hit.value);
+  const pending = inFlight.get(cacheKey);
+  if (pending) return pending;
+
+  const startedAt = generation;
+  const promise = runCount([isPublic, ...filters], joinCategory)
+    .then((value) => {
+      if (startedAt === generation) {
+        if (publicCountCache.size >= PUBLIC_COUNT_MAX_KEYS) publicCountCache.clear();
+        publicCountCache.set(cacheKey, { value, expiresAt: Date.now() + PUBLIC_COUNT_TTL_MS });
+      }
+      return value;
+    })
+    .finally(() => {
+      if (inFlight.get(cacheKey) === promise) inFlight.delete(cacheKey);
+    });
+  inFlight.set(cacheKey, promise);
+  return promise;
 }
 
 export async function countVisibleTickets(input: {

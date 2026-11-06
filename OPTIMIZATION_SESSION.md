@@ -72,3 +72,23 @@ Full diff: `benchmark/out/after-2026-11-06/COMPARE-baseline-2026-11-06.md`
 | 2026-11-06 | api | Feed count(*) DB time during load | 2097 ms | 260 ms |
 | 2026-11-06 | api | Capacity (avg visits/s before p95 > 1 s) | 48 | 65 |
 | 2026-11-06 | api | Read p95 | 8.1 ms | 8.1 ms (unchanged, already fast) |
+
+### 1000-user "campus" run (2026-11-06 evening) — ⚠️ not comparable
+
+`bun run bench --mode=campus --sessions=1000 --skip=lighthouse` (1000 concurrent
+users, 600 SSE tabs, 120 writes/min). Both runs happened while another job
+(stockfish/rookbot/rustc, host load ≈ 28 on 32 threads) was using the bench's
+pinned cores, so absolute numbers are inflated. What they still show:
+
+- Caddy (0.3-core cap) is the first container at 100% of its cap, then Postgres (0.8), then the server (1.0).
+  Caddy's 0.3 cap is a bench guess; on prod it is uncapped and shares 4 vCPU.
+- RAM at 1000 users: caddy ≈ 470–520 MiB (open SSE connections), server ≈ 250–290, postgres ≈ 310–330.
+- The public ticket-count cache was being cleared by every comment POST and had
+  no single-flight: 1203 count(*) calls in 4 min instead of ~50. Fixed (comments
+  no longer clear it; concurrent misses share one query), test in
+  `apps/server/src/tests/ticket-count-cache.test.ts`. After the fix the count
+  query left the top-10 statements.
+- `bench.ts` now records host load and flags busy runs, samples container CPU
+  during the capacity ramp, and shows CPU as % of each container's cap.
+
+Re-run on a quiet host before quoting any campus numbers.
