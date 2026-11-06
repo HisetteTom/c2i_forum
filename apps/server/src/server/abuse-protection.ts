@@ -13,6 +13,8 @@ export const ABUSE_RATE_POLICIES = {
   commentCreate: { limit: 20, windowMs: 5 * 60 * 1000, maxBodyBytes: ABUSE_BODY_LIMITS.json },
   imageAuthorize: { limit: 30, windowMs: 5 * 60 * 1000, maxBodyBytes: ABUSE_BODY_LIMITS.metadata },
   reportCreate: { limit: 10, windowMs: 5 * 60 * 1000, maxBodyBytes: ABUSE_BODY_LIMITS.metadata },
+  // Full-text search is the most expensive read; cap it per user.
+  ticketSearch: { limit: 30, windowMs: 60 * 1000, maxBodyBytes: 0 },
 } as const;
 
 export type AbuseRatePolicy = keyof typeof ABUSE_RATE_POLICIES;
@@ -64,22 +66,35 @@ export function abuseProtection(policyName: AbuseRatePolicy): MiddlewareHandler 
       }
     }
 
-    const key = `${policyName}:${getClientKey(c)}`;
-    const now = Date.now();
-    const current = rateLedger.get(key);
-    if (!current || now - current.startedAt >= policy.windowMs) {
-      rateLedger.set(key, { startedAt: now, count: 1 });
-      await next();
-      return;
-    }
-    if (current.count >= policy.limit) {
-      return rateLimitedResponse(c, policy.windowMs - (now - current.startedAt));
-    }
-
-    current.count += 1;
+    const retryAfter = consumeRate(policyName, c);
+    if (retryAfter !== null) return rateLimitedResponse(c, retryAfter);
     await next();
   };
 }
+
+/** Returns null if allowed, otherwise ms until the window resets. */
+function consumeRate(policyName: AbuseRatePolicy, c: Parameters<MiddlewareHandler>[0]) {
+  const policy = ABUSE_RATE_POLICIES[policyName];
+  const key = `${policyName}:${getClientKey(c)}`;
+  const now = Date.now();
+  const current = rateLedger.get(key);
+  if (!current || now - current.startedAt >= policy.windowMs) {
+    rateLedger.set(key, { startedAt: now, count: 1 });
+    return null;
+  }
+  if (current.count >= policy.limit) return policy.windowMs - (now - current.startedAt);
+  current.count += 1;
+  return null;
+}
+
+/** GET /api/tickets?search=… — must run after requireForumSession (per-user key). */
+export const ticketSearchRateLimit: MiddlewareHandler = async (c, next) => {
+  if (c.req.method === "GET" && c.req.query("search")?.trim()) {
+    const retryAfter = consumeRate("ticketSearch", c);
+    if (retryAfter !== null) return rateLimitedResponse(c, retryAfter);
+  }
+  await next();
+};
 
 export const RATE_LIMIT_PRUNE_INTERVAL_MS = 5 * 60 * 1000;
 export const RATE_LIMIT_MAX_WINDOW_MS = 15 * 60 * 1000;

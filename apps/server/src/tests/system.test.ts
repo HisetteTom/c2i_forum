@@ -22,7 +22,7 @@ describe("service endpoints", () => {
   test("returns structured 404 JSON for unmatched routes", async () => {
     const res = await app.request("/non-existent-endpoint");
     expect(res.status).toBe(404);
-    await expect(res.json()).resolves.toEqual({
+    await expect(res.json()).resolves.toMatchObject({
       error: {
         code: "ROUTE_NOT_FOUND",
         message: "Cannot GET /non-existent-endpoint",

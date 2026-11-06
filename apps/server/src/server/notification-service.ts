@@ -132,6 +132,10 @@ export async function clearNotifications(input: { recipientId: string; filter?: 
   return { deletedCount: deleted.length };
 }
 
+// Must stay well below the server idleTimeout (src/index.ts) and typical
+// proxy idle timeouts so the stream is never considered idle.
+export const NOTIFICATION_STREAM_PING_MS = 20_000;
+
 export async function createNotificationStream(
   recipientId: string,
   stream: {
@@ -196,7 +200,7 @@ export async function createNotificationStream(
       } catch {
         cleanup();
       }
-    }, 25000);
+    }, NOTIFICATION_STREAM_PING_MS);
 
     if (isClosed) return;
 

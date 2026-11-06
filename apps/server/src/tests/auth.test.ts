@@ -114,7 +114,7 @@ describe("authenticated forum entry", () => {
 
     expect(signOutResponse.status).toBe(200);
     expect(protectedResponse.status).toBe(401);
-    expect(unauthorized).toEqual({
+    expect(unauthorized).toMatchObject({
       error: {
         code: "UNAUTHORIZED",
         message: "Authentication required",

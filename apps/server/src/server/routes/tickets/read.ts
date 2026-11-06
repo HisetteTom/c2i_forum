@@ -4,7 +4,8 @@ import { db } from "@c2i_forum/db";
 import { ticket } from "@c2i_forum/db/schema/ticket";
 import { category } from "@c2i_forum/db/schema/category";
 import { user } from "@c2i_forum/db/schema/auth";
-import { and, count, desc, eq, lt, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, lt, ne, or, sql } from "drizzle-orm";
+import { countVisibleTickets } from "./list-count";
 import { ticketListQuerySchema } from "../../schemas";
 import { jsonError } from "../../http";
 import {
@@ -76,44 +77,48 @@ ticketReadRouter.openapi(getTicketsRoute, async (c) => {
   }
 
   const viewer = c.get("forumSession").user;
-  const conditions = [
+  const visibility =
     viewer.role === "ADMIN"
-      ? or(eq(ticket.isVisible, true), ne(ticket.moderationStatus, "APPROVED"))
+      ? or(eq(ticket.isVisible, true), ne(ticket.moderationStatus, "APPROVED"))!
       : or(
           and(eq(ticket.isVisible, true), eq(ticket.moderationStatus, "APPROVED")),
           eq(ticket.authorId, viewer.id),
-        ),
+        )!;
+  const filters = [
     parsed.data.status ? eq(ticket.status, parsed.data.status) : ne(ticket.status, "CLOSED"),
   ];
   if (parsed.data.mine) {
-    conditions.push(eq(ticket.authorId, c.get("forumSession").user.id));
+    filters.push(eq(ticket.authorId, viewer.id));
   }
   if (parsed.data.category) {
-    conditions.push(eq(category.slug, parsed.data.category));
+    filters.push(eq(category.slug, parsed.data.category));
   }
   if (parsed.data.search) {
-    conditions.push(
+    filters.push(
       sql`to_tsvector('simple', coalesce(${ticket.title}, '') || ' ' || coalesce(${ticket.body}, ''))
           @@ websearch_to_tsquery('simple', ${parsed.data.search})`,
     );
   }
+  const conditions = [visibility, ...filters];
 
   const limit = parsed.data.limit;
   const requestedPage = parsed.data.page;
   const initialOffset = (requestedPage - 1) * limit;
 
-  const countConditions = [...conditions];
-
-  const countQuery = parsed.data.category
-    ? db
-        .select({ total: count() })
-        .from(ticket)
-        .innerJoin(category, eq(ticket.categoryId, category.id))
-        .where(and(...countConditions))
-    : db
-        .select({ total: count() })
-        .from(ticket)
-        .where(and(...countConditions));
+  const countQuery = countVisibleTickets({
+    viewerId: viewer.id,
+    visibility,
+    filters,
+    filterKey: JSON.stringify([
+      parsed.data.status ?? null,
+      parsed.data.category ?? null,
+      parsed.data.search ?? null,
+    ]),
+    joinCategory: Boolean(parsed.data.category),
+    // Admins see everything (few users, exact counts); `mine` is already a
+    // cheap author-index count.
+    exact: viewer.role === "ADMIN" || parsed.data.mine,
+  });
 
   const rowsQueryConditions = [...conditions];
   if (cursor) {
@@ -137,9 +142,8 @@ ticketReadRouter.openapi(getTicketsRoute, async (c) => {
     .limit(limit + 1)
     .offset(cursor ? 0 : initialOffset);
 
-  const [[countRow], rows] = await Promise.all([countQuery, rowsQuery]);
+  const [totalCount, rows] = await Promise.all([countQuery, rowsQuery]);
 
-  const totalCount = Number(countRow?.total ?? 0);
   const totalPages = Math.ceil(totalCount / limit) || 1;
   const page = Math.min(Math.max(requestedPage, 1), totalPages);
 

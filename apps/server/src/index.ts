@@ -162,4 +162,8 @@ const handleSignal = (signal: string) => {
 process.on("SIGINT", () => handleSignal("SIGINT"));
 process.on("SIGTERM", () => handleSignal("SIGTERM"));
 
-export default app;
+// Bun reads server options from the default export. Its default idleTimeout
+// is 10s, which killed every SSE notification stream (ping is every 20s), so
+// every open tab reconnected — re-authenticating — every 10 seconds.
+export const SERVER_IDLE_TIMEOUT_SECONDS = 60;
+export default Object.assign(app, { idleTimeout: SERVER_IDLE_TIMEOUT_SECONDS });

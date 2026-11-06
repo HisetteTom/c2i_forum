@@ -102,12 +102,24 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 128,
   },
+  rateLimit: {
+    customRules: {
+      // Every page load calls get-session. Better Auth's default (100 req / 10s
+      // per IP) would start returning 429 to an entire campus sharing one NAT
+      // address at ~10 page loads/s. It's a cheap read (cookie cache), so give
+      // it real headroom; sign-in/sign-up keep Better Auth's strict defaults
+      // plus our own abuse-protection limits.
+      "/get-session": { window: 10, max: 1000 },
+    },
+  },
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
   advanced: {
     defaultCookieAttributes: {
       sameSite: env.NODE_ENV === "production" ? "none" : "lax",
-      secure: env.NODE_ENV === "production" || Boolean(env.BETTER_AUTH_URL?.startsWith("https://")),
+      // Always Secure: browsers accept Secure cookies on http://localhost, and
+      // every other deployment (dev via portless, prod) is HTTPS.
+      secure: true,
       httpOnly: true,
     },
   },

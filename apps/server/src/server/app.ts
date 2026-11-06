@@ -1,16 +1,14 @@
-import { auth } from "@c2i_forum/auth";
-import type { BetterAuthInstance } from "evlog/better-auth";
 import { env } from "@c2i_forum/env/server";
 import { initLogger } from "evlog";
-import { createAuthMiddleware } from "evlog/better-auth";
+import { identifyUser } from "evlog/better-auth";
 import { evlog } from "evlog/hono";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { swaggerUI } from "@hono/swagger-ui";
 import { cors } from "hono/cors";
-import { compress } from "hono/compress";
-import { requireForumSession, type AppVariables } from "./session";
+import { requireForumSession, resolveForumSession, type AppVariables } from "./session";
 import { cleanupQuarantinedImages } from "./image-service";
-import { abuseProtection } from "./abuse-protection";
+import { abuseProtection, ticketSearchRateLimit } from "./abuse-protection";
+import { requestIdMiddleware, securityHeaders } from "./hardening";
 import { initTelemetry, captureException, telemetryMiddleware } from "./telemetry";
 import { systemRouter } from "./routes/system";
 import { categoriesRouter } from "./routes/categories";
@@ -20,13 +18,10 @@ import { reportsRouter } from "./routes/reports";
 import { moderationRouter } from "./routes/moderation";
 import { reportResolutionRouter } from "./routes/report-resolution";
 import { ticketsRouter } from "./routes/tickets";
+import { clearTicketCountCache } from "./routes/tickets/list-count";
 
 initTelemetry();
 initLogger({ env: { service: "c2i_forum-server" } });
-const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
-  exclude: ["/api/auth/**"],
-  maskEmail: true,
-});
 export const app = new OpenAPIHono<{ Variables: AppVariables }>();
 
 app.onError((err, c) => {
@@ -49,11 +44,31 @@ app.notFound((c) => {
   );
 });
 
-app.use(compress());
+// No app-level compression: Caddy compresses (zstd/gzip) at the edge in prod.
+// Compressing here burned CPU on the single Bun thread and stopped Caddy from
+// using zstd.
+app.use(requestIdMiddleware);
+app.use(securityHeaders);
 app.use(telemetryMiddleware);
 app.use(evlog());
+// Resolve the session ONCE per request and share it with the logger and with
+// requireForumSession. Previously evlog's auth middleware and
+// requireForumSession each called auth.api.getSession, i.e. two session +
+// two user queries per API request.
 app.use("*", async (c, next) => {
-  await identifyUser(c.get("log"), c.req.raw.headers, c.req.path);
+  const log = c.get("log");
+  if (!c.req.path.startsWith("/api/auth/") && c.req.raw.headers.has("cookie")) {
+    const start = Date.now();
+    try {
+      const session = await resolveForumSession(c);
+      const identified = session
+        ? identifyUser(log, session as Parameters<typeof identifyUser>[1], { maskEmail: true })
+        : false;
+      log.set({ auth: { resolvedIn: Date.now() - start, identified } });
+    } catch {
+      log.set({ auth: { resolvedIn: Date.now() - start, identified: false, error: true } });
+    }
+  }
   await next();
 });
 app.use(
@@ -83,7 +98,7 @@ const swaggerOptions = {
   title: "C2I Forum API Docs",
   manuallySwaggerUIHtml: () => `
     <div id="swagger-ui"></div>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist/swagger-ui.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.32.14/swagger-ui.css" integrity="sha384-fgyWYkUAamzuI8mJFu/xpRP0JWCJRwkwUwsYDoOYVHUJ8NQE5cENn8ib3ppwFFSX" crossorigin="anonymous" />
     <style>
       body {
         margin: 0;
@@ -199,7 +214,7 @@ const swaggerOptions = {
         color: #cad3f5 !important;
       }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist/swagger-ui-bundle.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.32.14/swagger-ui-bundle.js" integrity="sha384-Dt83RhU85ZmX7werw9uTFCzmauXUoSyx3pdzTQMABtsnFmooJy4Vz9/ACh7n5m1A" crossorigin="anonymous"></script>
     <script>
       window.onload = () => {
         window.ui = SwaggerUIBundle({
@@ -222,6 +237,17 @@ app.doc("/doc", {
     description: "C2I Forum Interactive API Documentation",
   },
 });
+// Any successful ticket / moderation mutation may change list totals.
+app.use("/api/*", async (c, next) => {
+  await next();
+  if (
+    c.req.method !== "GET" &&
+    c.res.status < 400 &&
+    (c.req.path.startsWith("/api/tickets") || c.req.path.startsWith("/api/admin"))
+  ) {
+    clearTicketCountCache();
+  }
+});
 app.use("/api/images", requireForumSession);
 app.use("/api/images/*", async (c, next) => {
   const path = c.req.path;
@@ -237,6 +263,7 @@ app.use("/api/forum/*", requireForumSession);
 app.use("/api/notifications", requireForumSession);
 app.use("/api/notifications/*", requireForumSession);
 app.use("/api/tickets", requireForumSession);
+app.use("/api/tickets", ticketSearchRateLimit);
 app.use("/api/tickets/*", requireForumSession);
 app.use("/api/admin", requireForumSession);
 app.use("/api/admin/*", requireForumSession);

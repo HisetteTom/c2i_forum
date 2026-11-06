@@ -29,7 +29,7 @@ describe("local abuse protection", () => {
     const limited = await signUp("burst-limited@junia.com");
     expect(limited.status).toBe(429);
     expect(limited.headers.get("retry-after")).toEqual(expect.any(String));
-    await expect(limited.json()).resolves.toEqual({
+    await expect(limited.json()).resolves.toMatchObject({
       error: { code: "RATE_LIMITED", message: "Request rate limit reached" },
     });
   });
@@ -59,7 +59,7 @@ describe("local abuse protection", () => {
     });
 
     expect(response.status).toBe(413);
-    await expect(response.json()).resolves.toEqual({
+    await expect(response.json()).resolves.toMatchObject({
       error: { code: "REQUEST_TOO_LARGE", message: "Request body is too large" },
     });
     const rows = await db.query.ticket.findMany();
