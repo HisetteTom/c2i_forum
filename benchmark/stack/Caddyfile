@@ -3,6 +3,11 @@
 {
 	auto_https disable_redirects
 	admin off
+	# Bench-only: trust X-Forwarded-For from the local load generator so each
+	# simulated user has its own client IP (like real users behind prod Caddy).
+	servers {
+		trusted_proxies static private_ranges
+	}
 }
 
 localhost {

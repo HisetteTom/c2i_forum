@@ -154,14 +154,30 @@ export const options = {
   discardResponseBodies: false,
 };
 
+// Each session gets a stable synthetic client IP (bench Caddy trusts XFF from
+// private ranges), so per-IP limits behave like many real users, not one box.
+// (SharedArray hands out copies, so key by email, not object identity.)
+const ipByEmail = {};
+for (let i = 0; i < sessions.length; i++) {
+  ipByEmail[sessions[i].email] = `10.77.${Math.floor((i + 1) / 250)}.${((i + 1) % 250) + 1}`;
+}
+function ipFor(u) {
+  return ipByEmail[u.email];
+}
+
 function userFor(pool) {
   // Stable per-VU identity (a real user keeps their session).
   return pool[(exec.vu.idInTest - 1) % pool.length];
 }
 
-function get(path, name, cookie, kind = "read") {
+function get(path, name, u, kind = "read") {
   const res = http.get(`${BASE}${path}`, {
-    headers: { Cookie: cookie, Accept: "application/json", "Accept-Encoding": "gzip, zstd" },
+    headers: {
+      Cookie: u.cookie,
+      "X-Forwarded-For": ipFor(u),
+      Accept: "application/json",
+      "Accept-Encoding": "gzip, zstd",
+    },
     tags: { name, kind },
   });
   if (res.status === 429) rateLimited.add(1);
@@ -170,11 +186,11 @@ function get(path, name, cookie, kind = "read") {
 }
 
 export function setup() {
-  const s = sessions[0];
+  const s = students[0];
   const ids = [];
   for (let page = 1; page <= 10; page++) {
     const res = http.get(`${BASE}/api/tickets?limit=50&page=${page}`, {
-      headers: { Cookie: s.cookie },
+      headers: { Cookie: s.cookie, "X-Forwarded-For": "10.77.250.1" },
     });
     if (res.status !== 200) throw new Error(`setup: feed ${res.status} ${res.body}`);
     const body = res.json();
@@ -185,36 +201,36 @@ export function setup() {
   return { ids };
 }
 
-function loadDashboard(cookie) {
+function loadDashboard(u) {
   group("dashboard_load", () => {
-    get("/api/auth/get-session", "GET /api/auth/get-session", cookie);
-    get("/api/forum/categories", "GET /api/forum/categories", cookie);
-    get("/api/tickets?limit=20", "GET /api/tickets feed", cookie);
-    get("/api/notifications", "GET /api/notifications", cookie);
+    get("/api/auth/get-session", "GET /api/auth/get-session", u);
+    get("/api/forum/categories", "GET /api/forum/categories", u);
+    get("/api/tickets?limit=20", "GET /api/tickets feed", u);
+    get("/api/notifications", "GET /api/notifications", u);
   });
 }
 
 export function dashboardVisit(data) {
   const u = sessions[Math.floor(Math.random() * sessions.length)];
-  loadDashboard(u.cookie);
+  loadDashboard(u);
   const id = data.ids[Math.floor(Math.random() * data.ids.length)];
-  get(`/api/tickets/${id}`, "GET /api/tickets/:id", u.cookie);
+  get(`/api/tickets/${id}`, "GET /api/tickets/:id", u);
 }
 
 export function browsingUser(data) {
   const u = userFor(sessions);
-  loadDashboard(u.cookie);
+  loadDashboard(u);
   sleep(2 + Math.random() * 4);
 
   const r = Math.random();
   if (r < 0.25) {
     const q = SEARCH_TERMS[Math.floor(Math.random() * SEARCH_TERMS.length)];
-    get(`/api/tickets?limit=20&search=${q}`, "GET /api/tickets search", u.cookie);
+    get(`/api/tickets?limit=20&search=${q}`, "GET /api/tickets search", u);
   } else if (r < 0.45) {
     const c = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
-    get(`/api/tickets?limit=20&category=${c}`, "GET /api/tickets category", u.cookie);
+    get(`/api/tickets?limit=20&category=${c}`, "GET /api/tickets category", u);
   } else if (r < 0.6) {
-    get(`/api/tickets?limit=20&page=2`, "GET /api/tickets page2", u.cookie);
+    get(`/api/tickets?limit=20&page=2`, "GET /api/tickets page2", u);
   }
   sleep(1 + Math.random() * 3);
 
@@ -223,9 +239,9 @@ export function browsingUser(data) {
   for (let i = 0; i < n; i++) {
     const id = data.ids[Math.floor(Math.random() * data.ids.length)];
     group("ticket_open", () => {
-      get(`/api/tickets/${id}`, "GET /api/tickets/:id", u.cookie);
-      if (Math.random() < 0.3) {
-        get(`/api/tickets/${id}/status-history`, "GET /api/tickets/:id/status-history", u.cookie);
+      get(`/api/tickets/${id}`, "GET /api/tickets/:id", u);
+      if (u.role !== "STUDENT" && Math.random() < 0.5) {
+        get(`/api/tickets/${id}/status-history`, "GET /api/tickets/:id/status-history", u);
       }
     });
     sleep(3 + Math.random() * 5);
@@ -237,7 +253,11 @@ export function writer(data) {
   // Rotate through students so each stays well under 10 tickets / 20 comments per 5 min.
   const u = students[(exec.scenario.iterationInTest + 7) % students.length];
   writerIter++;
-  const headers = { Cookie: u.cookie, "Content-Type": "application/json" };
+  const headers = {
+    Cookie: u.cookie,
+    "X-Forwarded-For": ipFor(u),
+    "Content-Type": "application/json",
+  };
   if (exec.scenario.iterationInTest % 4 === 0) {
     const res = http.post(
       `${BASE}/api/tickets`,
@@ -266,7 +286,7 @@ export function notificationStream() {
   // Hold an SSE connection open like an idle dashboard tab, then reconnect.
   const u = userFor(sessions);
   const res = http.get(`${BASE}/api/notifications/stream`, {
-    headers: { Cookie: u.cookie, Accept: "text/event-stream" },
+    headers: { Cookie: u.cookie, "X-Forwarded-For": ipFor(u), Accept: "text/event-stream" },
     timeout: "25s",
     tags: { name: "SSE /api/notifications/stream", kind: "stream" },
     responseCallback: http.expectedStatuses(200, 0),

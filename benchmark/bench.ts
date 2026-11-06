@@ -63,6 +63,7 @@ const psql = (sql: string) =>
       "c2i_forum",
       "-X",
       "-A",
+      "-t",
       "-F",
       "\t",
       "-c",
