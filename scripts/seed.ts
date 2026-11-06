@@ -68,8 +68,11 @@ async function seed() {
     ),
   );
 
-  const adminEmail = "tom.hisette@student.junia.com";
-  const adminPassword = "p4shryfH";
+  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "tom.hisette@student.junia.com";
+  // Was a hard-coded password (shared with a real account). Use the env value,
+  // or generate one per seed run; it is printed at the end.
+  const adminPassword =
+    process.env.SEED_ADMIN_PASSWORD ?? `dev-${crypto.randomUUID().slice(0, 12)}`;
   const adminName = "Tom Hisette";
 
   console.log("\x1b[33m%s\x1b[0m", `[SEED] Creating admin account (${adminEmail})...`);

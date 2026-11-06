@@ -8,6 +8,17 @@ import * as dotenv from "dotenv";
 dotenv.config({ path: "apps/server/.env" });
 dotenv.config({ path: ".env" });
 
+// Credentials come from the environment (scripts/seed.ts prints them). Never
+// hard-code a real account password in the repo.
+function adminEmail() {
+  return process.env.SEED_ADMIN_EMAIL ?? "tom.hisette@student.junia.com";
+}
+function adminPassword() {
+  const password = process.env.SEED_ADMIN_PASSWORD;
+  if (!password) throw new Error("Set SEED_ADMIN_PASSWORD (the password used by scripts/seed.ts)");
+  return password;
+}
+
 const label = process.argv[2] ?? "run";
 const outDir = resolve("benchmark", "out", label);
 mkdirSync(outDir, { recursive: true });
@@ -115,7 +126,7 @@ console.log("Signing in to obtain session cookie...");
 const signIn = await fetch(`${apiOrigin}/api/auth/sign-in/email`, {
   method: "POST",
   headers: { "content-type": "application/json" },
-  body: JSON.stringify({ email: "tom.hisette@student.junia.com", password: "p4shryfH" }),
+  body: JSON.stringify({ email: adminEmail(), password: adminPassword() }),
 });
 if (!signIn.ok) throw new Error(`Sign-in failed: ${signIn.status}`);
 const setCookie = signIn.headers.getSetCookie?.() ?? [];
