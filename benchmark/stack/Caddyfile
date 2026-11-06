@@ -1,3 +1,6 @@
+# NOTE: upstreams get a SINGLE-IP X-Forwarded-For ({client_ip}), exactly like
+# prod (where Caddy is the edge). Better Auth rejects multi-hop XFF without
+# trustedProxies and would otherwise lump all clients in one rate-limit bucket.
 # Copy of the prod `forum.c2i.club` site block (2026-11-06), minus the
 # Traceway routes, served on https://localhost with Caddy's internal CA.
 {
@@ -7,6 +10,7 @@
 	# simulated user has its own client IP (like real users behind prod Caddy).
 	servers {
 		trusted_proxies static private_ranges
+		client_ip_headers X-Forwarded-For
 	}
 }
 
@@ -39,23 +43,33 @@ localhost {
 	}
 
 	handle /api/* {
-		reverse_proxy server:3000
+		reverse_proxy server:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 
 	handle /ui* {
-		reverse_proxy server:3000
+		reverse_proxy server:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 
 	handle /doc* {
-		reverse_proxy server:3000
+		reverse_proxy server:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 
 	handle /readyz {
-		reverse_proxy server:3000
+		reverse_proxy server:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 
 	handle /healthz {
-		reverse_proxy server:3000
+		reverse_proxy server:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 
 	handle {
