@@ -44,12 +44,12 @@ export const BENCH_ADMIN = "bench-admin@junia.com";
 
 faker.seed(42);
 
-const TOPICS: Record<string, string[]> = {
+const TOPICS = {
   wifi: ["wifi", "eduroam", "vpn", "network", "access point", "dns", "proxy"],
   software: ["ide", "license", "python", "docker", "matlab", "windows update", "office"],
   hardware: ["printer", "monitor", "keyboard", "projector", "lab pc", "hdmi", "laptop"],
   accounts: ["password", "mfa", "moodle", "email", "login", "permissions", "teams"],
-};
+} satisfies Record<string, string[]>;
 
 function chunk<T>(rows: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -138,7 +138,7 @@ async function main() {
 
   for (let i = 0; i < profile.tickets; i++) {
     const cat = faker.helpers.arrayElement(categories);
-    const words = TOPICS[cat.slug] ?? ["help"];
+    const words = TOPICS[cat.slug as keyof typeof TOPICS] ?? ["help"];
     const author = faker.helpers.arrayElement(students);
     const status = faker.helpers.weightedArrayElement([
       { value: statuses[0], weight: 35 },

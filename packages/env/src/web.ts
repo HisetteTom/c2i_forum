@@ -1,41 +1,37 @@
 // Client env for the web app.
 //
-// Deliberately dependency-free: this module is imported by the entry bundle,
-// and pulling in zod + @t3-oss/env-core here shipped ~340 KB of (uncompressed)
-// zod source to every page. Two variables don't need a schema library.
-type WebEnv = {
-  VITE_SERVER_URL: string;
-  VITE_TRACEWAY_CONNECTION_STRING: string | undefined;
-};
+// Uses zod/mini (tree-shakeable) instead of `zod` + @t3-oss/env-core: this
+// module is imported by the entry bundle, and the classic zod build shipped
+// ~340 KB of (uncompressed) source to every page.
+import * as z from "zod/mini";
 
-const raw =
-  (import.meta as ImportMeta & { env?: Record<string, string | boolean | undefined> }).env ?? {};
+const webEnvSchema = z.object({
+  VITE_SERVER_URL: z.url(),
+  VITE_TRACEWAY_CONNECTION_STRING: z.optional(z.string().check(z.minLength(1))),
+});
+export type WebEnv = z.infer<typeof webEnvSchema>;
 
+const viteEnv = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env;
+// `process` only exists in Node (tests, SSR); Vite statically replaces NODE_ENV.
+// oxlint-disable-next-line anti-slop/no-runtime-typeof
 const nodeEnv = typeof process === "undefined" ? undefined : process.env;
+
 const skipValidation =
   process.env.NODE_ENV === "test" ||
   nodeEnv?.SKIP_ENV_VALIDATION === "true" ||
   nodeEnv?.SKIP_ENV_VALIDATION === "1";
 
-function optionalString(value: unknown): string | undefined {
-  return typeof value === "string" && value !== "" ? value : undefined;
-}
+// Empty strings count as unset (same as the previous emptyStringAsUndefined).
+const raw = {
+  VITE_SERVER_URL: viteEnv?.VITE_SERVER_URL || undefined,
+  VITE_TRACEWAY_CONNECTION_STRING: viteEnv?.VITE_TRACEWAY_CONNECTION_STRING || undefined,
+};
 
 function readEnv(): WebEnv {
-  const serverUrl = optionalString(raw.VITE_SERVER_URL);
-  if (!skipValidation) {
-    let valid = false;
-    try {
-      valid = Boolean(serverUrl && new URL(serverUrl));
-    } catch {
-      valid = false;
-    }
-    if (!valid) throw new Error("❌ Invalid environment variables: VITE_SERVER_URL must be a URL");
-  }
-  return {
-    VITE_SERVER_URL: serverUrl as string,
-    VITE_TRACEWAY_CONNECTION_STRING: optionalString(raw.VITE_TRACEWAY_CONNECTION_STRING),
-  };
+  const parsed = webEnvSchema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  if (skipValidation) return { ...raw, VITE_SERVER_URL: raw.VITE_SERVER_URL ?? "" };
+  throw new Error(`❌ Invalid environment variables: ${z.prettifyError(parsed.error)}`);
 }
 
 export const env: Readonly<WebEnv> = Object.freeze(readEnv());

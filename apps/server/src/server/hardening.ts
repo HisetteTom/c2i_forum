@@ -1,4 +1,5 @@
 import type { MiddlewareHandler } from "hono";
+import { z } from "zod";
 
 // Security headers + request correlation IDs (spec: tests/security-headers-defense.test.ts).
 
@@ -23,6 +24,15 @@ export const securityHeaders: MiddlewareHandler = async (c, next) => {
 
 const CLIENT_REQUEST_ID = /^[\w.:-]{1,128}$/;
 
+// Our standard envelope: { error: { code, message, ...rest } }.
+const errorEnvelopeSchema = z.object({
+  error: z.looseObject({
+    code: z.string(),
+    message: z.string(),
+    requestId: z.optional(z.string()),
+  }),
+});
+
 /**
  * Echo (or mint) an `x-request-id` and stamp it into every JSON error
  * envelope `{ error: { code, message } }`, so a user-reported error can be
@@ -37,15 +47,14 @@ export const requestIdMiddleware: MiddlewareHandler = async (c, next) => {
   if (c.res.status < 400) return;
   if (!c.res.headers.get("content-type")?.includes("application/json")) return;
 
-  let body: unknown;
-  try {
-    body = await c.res.clone().json();
-  } catch {
-    return;
-  }
-  const error = (body as { error?: Record<string, unknown> } | null)?.error;
-  if (!error || typeof error !== "object" || "requestId" in error) return;
-  error.requestId = requestId;
+  const parsed = errorEnvelopeSchema.safeParse(
+    await c.res
+      .clone()
+      .json()
+      .catch(() => null),
+  );
+  if (!parsed.success || parsed.data.error.requestId) return;
+  const body = { ...parsed.data, error: { ...parsed.data.error, requestId } };
   const headers = new Headers(c.res.headers);
   headers.delete("content-length");
   c.res = new Response(JSON.stringify(body), { status: c.res.status, headers });

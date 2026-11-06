@@ -1,4 +1,5 @@
 import { env } from "@c2i_forum/env/web";
+import * as z from "zod/mini";
 import { queryOptions } from "@tanstack/react-query";
 import type { Language } from "@/lib/i18n-core";
 import type { Comment, StatusHistoryEntry, Ticket, TicketListResponse } from "./types";
@@ -352,22 +353,19 @@ type TicketDraft = {
 };
 export const emptyTicketDraft: TicketDraft = { title: "", body: "", categorySlug: "" };
 
-function parseTicketDraft(value: unknown): TicketDraft {
-  const record = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
-  const text = (field: unknown) => (typeof field === "string" ? field : "");
-  return {
-    title: text(record.title),
-    body: text(record.body),
-    categorySlug: text(record.categorySlug),
-  };
-}
+const ticketDraftSchema = z.object({
+  title: z.catch(z.string(), ""),
+  body: z.catch(z.string(), ""),
+  categorySlug: z.catch(z.string(), ""),
+});
 
 export function readTicketDraft(storageKey: string): TicketDraft {
   if (!("localStorage" in globalThis)) return { ...emptyTicketDraft };
   try {
     const rawDraft = localStorage.getItem(storageKey);
     if (!rawDraft) return { ...emptyTicketDraft };
-    return parseTicketDraft(JSON.parse(rawDraft));
+    const parsed = ticketDraftSchema.safeParse(JSON.parse(rawDraft));
+    return parsed.success ? parsed.data : { ...emptyTicketDraft };
   } catch {
     return { ...emptyTicketDraft };
   }

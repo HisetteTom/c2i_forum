@@ -171,7 +171,35 @@ function endpointTable(summary: { metrics: Record<string, Metric> }) {
 }
 
 const report: string[] = [];
-const result: Record<string, unknown> = { label, profile, mode, date: new Date().toISOString() };
+type ContainerStats = Record<string, { cpuAvg: number; cpuP95: number; memMaxMiB: number }>;
+type BenchResult = {
+  label: string;
+  profile: string;
+  mode: string;
+  date: string;
+  commit?: string;
+  dataset?: Record<string, number>;
+  api?: {
+    k6Exit: number;
+    rps: number;
+    failedPct: number;
+    rateLimited: number;
+    streamConnects: number;
+    streamDrops: number;
+    iterations: number;
+    endpoints: Record<string, Record<string, number>>;
+    containers: ContainerStats;
+  };
+  capacity?: {
+    visitsPerSec: number;
+    reqPerSec: number;
+    p95: number;
+    maxVus: number;
+    dropped: number;
+  };
+  lighthouse?: { label: string; formFactor: string; perf: number; lcp: number }[];
+};
+const result: BenchResult = { label, profile, mode, date: new Date().toISOString() };
 const git = (await sh(["git", "rev-parse", "--short", "HEAD"], { quiet: true })).trim();
 const dirty =
   (await sh(["git", "status", "--porcelain", "--untracked-files=no"], { quiet: true })).trim() !==
@@ -211,7 +239,7 @@ report.push(
   "",
   `- Date: ${result.date}`,
   `- Commit: \`${result.commit}\` (branch perf/optimization-session)`,
-  `- Data profile: **${profile}** — ${Object.entries(result.dataset as object)
+  `- Data profile: **${profile}** — ${Object.entries(result.dataset ?? {})
     .map(([k, v]) => `${v} ${k}`)
     .join(", ")}`,
   `- Stack: prod images (built server dist, nginx web) behind Caddy (prod site block), Postgres w/ prod postgresql.conf`,
@@ -307,7 +335,7 @@ if (!skip.has("capacity")) {
     "",
     `Open-model ramp 5 → 400 dashboard visits/s (5 requests each), aborted when p95 > 1s or errors > 5%.`,
     "",
-    `- Sustained avg: **${visits.toFixed(1)} visits/s** (${m.http_reqs.values.rate.toFixed(0)} req/s), overall p95 ${dur["p(95)"]?.toFixed(0)} ms, dropped iterations ${result.capacity && (result.capacity as { dropped: number }).dropped}`,
+    `- Sustained avg: **${visits.toFixed(1)} visits/s** (${m.http_reqs.values.rate.toFixed(0)} req/s), overall p95 ${dur["p(95)"]?.toFixed(0)} ms, dropped iterations ${result.capacity?.dropped ?? 0}`,
     `- Look at \`k6-capacity.log\` for the moment thresholds tripped (= the knee).`,
     "",
   );

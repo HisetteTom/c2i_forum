@@ -1,21 +1,18 @@
+import * as z from "zod/mini";
 import { createFileRoute } from "@tanstack/react-router";
 import { DashboardSkeleton } from "@/features/dashboard/dashboard-skeleton";
 import { DashboardWorkspace } from "@/features/dashboard/dashboard-workspace";
 
-type DashboardSearch = { nav?: string; ticketId?: string };
-
-// Plain validator: keeps zod out of the route tree that ships in the entry bundle.
-function parseDashboardSearch(search: Record<string, unknown>): DashboardSearch {
-  const result: DashboardSearch = {};
-  if (typeof search.nav === "string") result.nav = search.nav;
-  if (typeof search.ticketId === "string") result.ticketId = search.ticketId;
-  return result;
-}
+// zod/mini keeps the validator tree-shakeable (this route ships in the entry bundle).
+const dashboardSearchSchema = z.object({
+  nav: z.optional(z.string()),
+  ticketId: z.optional(z.string()),
+});
 
 export const Route = createFileRoute("/_auth/dashboard")({
   pendingComponent: DashboardSkeleton,
   pendingMs: 150,
-  validateSearch: parseDashboardSearch,
+  validateSearch: (search) => dashboardSearchSchema.parse(search),
   head: () => ({
     meta: [
       {
