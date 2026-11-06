@@ -73,7 +73,11 @@
     "loc:file": "bunx cloc apps/ --exclude-dir=node_modules,dist,build,.next,.expo,test,tests,__tests__ --not-match-f='\\.(test|spec)\\.' --timeout 0 --by-file",
     "loc:test": "bunx sloc apps/ --exclude \"node_modules|dist|build|\\.next|\\.expo\"",
     "loc:test:file": "bunx cloc apps/ --exclude-dir=node_modules,dist,build,.next,.expo --timeout 0 --by-file",
-    "prepare": "husky"
+    "prepare": "husky",
+    "bench": "sg docker -c \"bun run benchmark/bench.ts $*\" --",
+    "bench:compare": "bun run benchmark/compare.ts",
+    "bench:seed": "bun run benchmark/seed-bench.ts",
+    "bench:down": "docker compose -f benchmark/stack/docker-compose.bench.yml down"
   },
   "devDependencies": {
     "@c2i_forum/config": "workspace:*",

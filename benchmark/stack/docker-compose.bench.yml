@@ -1,0 +1,133 @@
+# Prod-like benchmark stack.
+#
+# Mirrors docker-compose.prod.yml + the prod Caddy site block (single origin,
+# /api -> server, everything else -> nginx web image, zstd/gzip, TLS) so we
+# measure the same artifacts prod runs: built server `dist`, nginx-served SPA.
+#
+# CPU calibration (2026-11-06): prod VPS = 4 vCPU AMD EPYC @2.0GHz shared with
+# other apps; single-core sha256 on prod ≈ 1/3 of this host (Ryzen 3950X).
+# All forum containers are pinned to cores 0-3 and quota-capped so their
+# combined throughput is roughly prod-sized. Load generators run on other cores
+# (see benchmark/bench.ts). Absolute numbers are still a lab estimate — use
+# them for before/after comparison, not as a prod SLA.
+#
+# Usage: bun run bench:stack:up   (see benchmark/README.md)
+name: c2i_bench
+
+x-pin: &pin
+  cpuset: "0-3"
+
+services:
+  caddy:
+    <<: *pin
+    image: caddy:2-alpine
+    cpus: 0.3
+    ports:
+      - "127.0.0.1:${BENCH_PORT:-8443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - bench_caddy_data:/data
+    depends_on:
+      server:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+  web:
+    <<: *pin
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_SERVER_URL: https://localhost:${BENCH_PORT:-8443}
+        VITE_TRACEWAY_CONNECTION_STRING: ""
+    image: c2i_bench-web:${BENCH_TAG:-local}
+    cpus: 0.2
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:80/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  server:
+    <<: *pin
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+    image: c2i_bench-server:${BENCH_TAG:-local}
+    cpus: 1.0
+    mem_limit: 1g
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://postgres:bench@postgres:5432/c2i_forum
+      BETTER_AUTH_SECRET: bench-only-secret-not-used-anywhere-else-0123456789
+      BETTER_AUTH_URL: https://localhost:${BENCH_PORT:-8443}
+      CORS_ORIGIN: https://localhost:${BENCH_PORT:-8443}
+      RUSTFS_ENDPOINT: http://rustfs:9000
+      RUSTFS_ACCESS_KEY: benchaccesskey
+      RUSTFS_SECRET_KEY: benchsecretkey123
+      RUSTFS_BUCKET: c2i-forum-images
+      METRICS_AUTH_TOKEN: bench-metrics-token-0123456789
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "fetch('http://localhost:3000/readyz').then((r)=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  postgres:
+    <<: *pin
+    image: postgres:18.4-alpine3.24
+    cpus: 0.8
+    mem_limit: 3g
+    shm_size: 512m
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    environment:
+      POSTGRES_DB: c2i_forum
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: bench
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      # Exposed on loopback only so the seeder/stat collector can reach it.
+      - "127.0.0.1:${BENCH_PG_PORT:-55432}:5432"
+    volumes:
+      - bench_pg:/var/lib/postgresql/data
+      - ../../docker/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ../../docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d c2i_forum"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  rustfs:
+    <<: *pin
+    image: rustfs/rustfs:latest
+    cpus: 0.2
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: benchaccesskey
+      RUSTFS_SECRET_KEY: benchsecretkey123
+    volumes:
+      - bench_rustfs:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  bench_pg:
+  bench_rustfs:
+  bench_caddy_data:

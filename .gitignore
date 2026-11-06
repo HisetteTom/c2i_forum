@@ -67,3 +67,8 @@ skills-lock.json
 .gstack/
 tools/oxlint/anti-slop/
 benchmark/out/
+
+# Benchmark local data (session cookies, raw runs)
+benchmark/.data/
+benchmark/out/*/lighthouse/
+benchmark/out/*/*.log

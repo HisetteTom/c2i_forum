@@ -1,0 +1,59 @@
+# Copy of the prod `forum.c2i.club` site block (2026-11-06), minus the
+# Traceway routes, served on https://localhost with Caddy's internal CA.
+{
+	auto_https disable_redirects
+	admin off
+}
+
+localhost {
+	tls internal
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	handle /sitemap.xml {
+		header Cache-Control "public, max-age=3600, must-revalidate"
+		reverse_proxy web:80
+	}
+
+	handle /robots.txt {
+		header Cache-Control "public, max-age=3600, must-revalidate"
+		reverse_proxy web:80
+	}
+
+	handle /llms.txt {
+		header Cache-Control "public, max-age=86400"
+		reverse_proxy web:80
+	}
+
+	handle /api/report* {
+		respond 204
+	}
+
+	handle /api/* {
+		reverse_proxy server:3000
+	}
+
+	handle /ui* {
+		reverse_proxy server:3000
+	}
+
+	handle /doc* {
+		reverse_proxy server:3000
+	}
+
+	handle /readyz {
+		reverse_proxy server:3000
+	}
+
+	handle /healthz {
+		reverse_proxy server:3000
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}
