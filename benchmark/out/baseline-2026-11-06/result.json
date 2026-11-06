@@ -1,0 +1,467 @@
+{
+  "label": "baseline-2026-11-06",
+  "profile": "growth",
+  "mode": "standard",
+  "date": "2026-11-06T10:44:20.562Z",
+  "commit": "bb23daa",
+  "dataset": {
+    "comment": 30971,
+    "notification": 26311,
+    "ticket": 5000,
+    "user": 2001
+  },
+  "api": {
+    "k6Exit": 0,
+    "rps": 37.10978056157963,
+    "failedPct": 0,
+    "rateLimited": 0,
+    "streamConnects": 1900,
+    "streamDrops": 1900,
+    "iterations": 2947,
+    "endpoints": {
+      "POST /api/tickets/:id/comments": {
+        "count": 57,
+        "avg": 22.15822271929824,
+        "med": 20.448449,
+        "p(90)": 42.1681182,
+        "p(95)": 45.5021772,
+        "p(99)": 51.26466751999998,
+        "max": 54.553076
+      },
+      "GET /api/tickets/:id/status-history": {
+        "avg": 3.7304610125,
+        "med": 3.330347,
+        "p(90)": 4.4894724,
+        "p(95)": 5.365832299999994,
+        "p(99)": 12.414852539999988,
+        "max": 13.947827,
+        "count": 80
+      },
+      "POST /api/tickets": {
+        "p(99)": 246.84167174000004,
+        "max": 288.223862,
+        "count": 19,
+        "avg": 39.80483568421053,
+        "med": 31.28152,
+        "p(90)": 45.539668199999994,
+        "p(95)": 81.3129106999995
+      },
+      "GET /api/tickets feed": {
+        "p(90)": 6.185348,
+        "p(95)": 7.1600839999999994,
+        "p(99)": 9.44192039999999,
+        "max": 36.663806,
+        "count": 1011,
+        "avg": 5.456495552917899,
+        "med": 5.311603
+      },
+      "GET /api/tickets category": {
+        "count": 189,
+        "avg": 5.931922619047616,
+        "med": 5.777881,
+        "p(90)": 6.869305200000001,
+        "p(95)": 7.7440258,
+        "p(99)": 11.68704948,
+        "max": 20.408323
+      },
+      "GET /api/notifications": {
+        "p(90)": 3.119094,
+        "p(95)": 3.6614554999999998,
+        "p(99)": 5.9216976,
+        "max": 110.082259,
+        "count": 1011,
+        "avg": 2.7874021364985144,
+        "med": 2.409457
+      },
+      "GET /api/forum/categories": {
+        "med": 1.644367,
+        "p(90)": 2.061271,
+        "p(95)": 2.6631705,
+        "p(99)": 4.2612187,
+        "max": 14.100124,
+        "count": 1011,
+        "avg": 1.7565886765578635
+      },
+      "GET /api/auth/get-session": {
+        "avg": 2.822522173095943,
+        "med": 2.313657,
+        "p(90)": 2.980733,
+        "p(95)": 3.5431375,
+        "p(99)": 9.962092899999975,
+        "max": 100.12175,
+        "count": 1011
+      },
+      "GET /api/tickets/:id": {
+        "p(95)": 9.499188799999994,
+        "p(99)": 18.94623823999988,
+        "max": 102.810755,
+        "count": 2013,
+        "avg": 7.0909526731247015,
+        "med": 6.59572,
+        "p(90)": 8.3844318
+      },
+      "GET /api/tickets search": {
+        "avg": 6.994633446886448,
+        "med": 6.592114,
+        "p(90)": 7.852071400000001,
+        "p(95)": 8.512370999999998,
+        "p(99)": 10.91579951999999,
+        "max": 101.702479,
+        "count": 273
+      },
+      "GET /api/tickets page2": {
+        "max": 108.993068,
+        "count": 156,
+        "avg": 7.5569341025641,
+        "med": 5.9079055,
+        "p(90)": 8.031595,
+        "p(95)": 9.8820205,
+        "p(99)": 55.97437269999945
+      }
+    },
+    "containers": {
+      "caddy": {
+        "cpuAvg": 2.3201709401709394,
+        "cpuP95": 6.38,
+        "memMaxMiB": 54.35
+      },
+      "server": {
+        "cpuAvg": 8.686752136752135,
+        "cpuP95": 15.74,
+        "memMaxMiB": 145.9
+      },
+      "web": {
+        "cpuAvg": 0.28341880341880343,
+        "cpuP95": 1.47,
+        "memMaxMiB": 10.1
+      },
+      "postgres": {
+        "cpuAvg": 6.55042735042735,
+        "cpuP95": 10.54,
+        "memMaxMiB": 166.4
+      },
+      "rustfs": {
+        "cpuAvg": 0.34256410256410247,
+        "cpuP95": 1.47,
+        "memMaxMiB": 49.29
+      }
+    }
+  },
+  "capacity": {
+    "visitsPerSec": 48.27018025180364,
+    "reqPerSec": 251.31900071695782,
+    "p95": 1067.6138812000002,
+    "maxVus": 570,
+    "dropped": 597
+  },
+  "lighthouse": [
+    {
+      "label": "home",
+      "path": "/",
+      "formFactor": "mobile",
+      "perf": 88,
+      "fcp": 2778.1222,
+      "lcp": 3303.1222,
+      "tbt": 0,
+      "cls": 0,
+      "si": 2778.1222,
+      "ttfb": 1,
+      "totalKB": 449.677734375,
+      "jsKB": 321.7421875,
+      "requests": 15,
+      "scores": [
+        88,
+        88,
+        88,
+        88,
+        88
+      ]
+    },
+    {
+      "label": "home",
+      "path": "/",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 542.8755,
+      "lcp": 642.8755,
+      "tbt": 0,
+      "cls": 0,
+      "si": 542.8755,
+      "ttfb": 1,
+      "totalKB": 449.677734375,
+      "jsKB": 321.7421875,
+      "requests": 15,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "label": "login",
+      "path": "/login",
+      "formFactor": "mobile",
+      "perf": 88,
+      "fcp": 2777.9445,
+      "lcp": 3302.9445,
+      "tbt": 0,
+      "cls": 0,
+      "si": 2777.9445,
+      "ttfb": 1,
+      "totalKB": 449.6220703125,
+      "jsKB": 321.7421875,
+      "requests": 14,
+      "scores": [
+        88,
+        88,
+        88,
+        88,
+        88
+      ]
+    },
+    {
+      "label": "login",
+      "path": "/login",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 544.2437,
+      "lcp": 644.2437,
+      "tbt": 0,
+      "cls": 0,
+      "si": 544.2437,
+      "ttfb": 1,
+      "totalKB": 449.6220703125,
+      "jsKB": 321.7421875,
+      "requests": 14,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "label": "about",
+      "path": "/about",
+      "formFactor": "mobile",
+      "perf": 88,
+      "fcp": 2776.802,
+      "lcp": 3301.802,
+      "tbt": 1,
+      "cls": 0,
+      "si": 2776.802,
+      "ttfb": 1,
+      "totalKB": 449.638671875,
+      "jsKB": 321.78125,
+      "requests": 15,
+      "scores": [
+        88,
+        88,
+        88,
+        88,
+        88
+      ]
+    },
+    {
+      "label": "about",
+      "path": "/about",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 542.967,
+      "lcp": 642.967,
+      "tbt": 0,
+      "cls": 0,
+      "si": 542.967,
+      "ttfb": 1,
+      "totalKB": 449.638671875,
+      "jsKB": 321.78125,
+      "requests": 15,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "label": "legal",
+      "path": "/legal",
+      "formFactor": "mobile",
+      "perf": 88,
+      "fcp": 2776.45,
+      "lcp": 3301.45,
+      "tbt": 2,
+      "cls": 0,
+      "si": 2776.45,
+      "ttfb": 1,
+      "totalKB": 451.548828125,
+      "jsKB": 323.69140625,
+      "requests": 15,
+      "scores": [
+        88,
+        88,
+        88,
+        88,
+        88
+      ]
+    },
+    {
+      "label": "legal",
+      "path": "/legal",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 542.13,
+      "lcp": 642.13,
+      "tbt": 0,
+      "cls": 0,
+      "si": 542.13,
+      "ttfb": 1,
+      "totalKB": 451.548828125,
+      "jsKB": 323.69140625,
+      "requests": 15,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "label": "dashboard (student)",
+      "path": "/dashboard",
+      "formFactor": "mobile",
+      "perf": 86,
+      "fcp": 2784.6576999999997,
+      "lcp": 3470.1576999999997,
+      "tbt": 118,
+      "cls": 0,
+      "si": 2784.6576999999997,
+      "ttfb": 1,
+      "totalKB": 465.9404296875,
+      "jsKB": 336.09765625,
+      "requests": 24,
+      "scores": [
+        86,
+        86,
+        86,
+        86,
+        86
+      ]
+    },
+    {
+      "label": "dashboard (student)",
+      "path": "/dashboard",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 572,
+      "lcp": 714,
+      "tbt": 0,
+      "cls": 0,
+      "si": 572,
+      "ttfb": 1,
+      "totalKB": 465.9609375,
+      "jsKB": 336.1240234375,
+      "requests": 24,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "label": "ticket detail (student)",
+      "path": "/dashboard?ticketId=42fc4710-94bc-473f-b2fe-a5c3fe9fd17b",
+      "formFactor": "mobile",
+      "perf": 78,
+      "fcp": 3326.1130000000003,
+      "lcp": 4381.8075,
+      "tbt": 65,
+      "cls": 0,
+      "si": 3326.1130000000003,
+      "ttfb": 1,
+      "totalKB": 646.732421875,
+      "jsKB": 516.7763671875,
+      "requests": 28,
+      "scores": [
+        78,
+        78,
+        78,
+        78,
+        78
+      ]
+    },
+    {
+      "label": "ticket detail (student)",
+      "path": "/dashboard?ticketId=42fc4710-94bc-473f-b2fe-a5c3fe9fd17b",
+      "formFactor": "desktop",
+      "perf": 99,
+      "fcp": 647.391,
+      "lcp": 809.391,
+      "tbt": 0,
+      "cls": 0,
+      "si": 647.391,
+      "ttfb": 1,
+      "totalKB": 646.755859375,
+      "jsKB": 516.7763671875,
+      "requests": 28,
+      "scores": [
+        99,
+        99,
+        99,
+        99,
+        99
+      ]
+    },
+    {
+      "label": "dashboard (admin)",
+      "path": "/dashboard",
+      "formFactor": "mobile",
+      "perf": 86,
+      "fcp": 2783.496,
+      "lcp": 3469.4928,
+      "tbt": 118,
+      "cls": 0,
+      "si": 2783.496,
+      "ttfb": 1,
+      "totalKB": 465.923828125,
+      "jsKB": 336.09765625,
+      "requests": 24,
+      "scores": [
+        86,
+        86,
+        86,
+        86,
+        86
+      ]
+    },
+    {
+      "label": "dashboard (admin)",
+      "path": "/dashboard",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 543.8315,
+      "lcp": 684.8315,
+      "tbt": 0,
+      "cls": 0,
+      "si": 543.8315,
+      "ttfb": 1,
+      "totalKB": 465.9228515625,
+      "jsKB": 336.09765625,
+      "requests": 24,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    }
+  ]
+}
