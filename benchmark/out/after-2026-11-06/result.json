@@ -1,0 +1,467 @@
+{
+  "label": "after-2026-11-06",
+  "profile": "growth",
+  "mode": "standard",
+  "date": "2026-11-06T11:43:38.254Z",
+  "commit": "5ff6d32",
+  "dataset": {
+    "comment": 30971,
+    "notification": 26311,
+    "ticket": 5000,
+    "user": 2001
+  },
+  "api": {
+    "k6Exit": 0,
+    "rps": 32.538450073463565,
+    "failedPct": 0,
+    "rateLimited": 0,
+    "streamConnects": 900,
+    "streamDrops": 0,
+    "iterations": 1935,
+    "endpoints": {
+      "POST /api/tickets": {
+        "p(95)": 40.44745109999933,
+        "p(99)": 266.03659182000007,
+        "max": 322.433877,
+        "count": 19,
+        "avg": 23.73712205263158,
+        "med": 7.002949,
+        "p(90)": 8.9004412
+      },
+      "GET /api/auth/get-session": {
+        "p(90)": 3.2935476,
+        "p(95)": 3.8461782499999995,
+        "p(99)": 5.755873299999997,
+        "max": 64.16064,
+        "count": 998,
+        "avg": 2.6765276563126252,
+        "med": 2.4814594999999997
+      },
+      "GET /api/tickets page2": {
+        "max": 11.982482,
+        "count": 164,
+        "avg": 6.395368469512191,
+        "med": 6.238310500000001,
+        "p(90)": 7.413540500000002,
+        "p(95)": 8.41712725,
+        "p(99)": 11.023754110000006
+      },
+      "POST /api/tickets/:id/comments": {
+        "p(95)": 17.34873279999999,
+        "p(99)": 64.90658235999999,
+        "max": 68.539593,
+        "count": 57,
+        "avg": 10.510510719298246,
+        "med": 7.651059,
+        "p(90)": 13.2785844
+      },
+      "GET /api/tickets search": {
+        "avg": 7.4452995625000025,
+        "med": 7.1356895,
+        "p(90)": 9.180154100000001,
+        "p(95)": 10.350115699999998,
+        "p(99)": 18.630374660000058,
+        "max": 36.82117,
+        "count": 224
+      },
+      "GET /api/notifications": {
+        "p(99)": 6.935104849999986,
+        "max": 79.51449,
+        "count": 998,
+        "avg": 2.4289132024048055,
+        "med": 2.1716705000000003,
+        "p(90)": 3.0168153000000015,
+        "p(95)": 3.921901249999999
+      },
+      "GET /api/tickets/:id/status-history": {
+        "avg": 3.2675602205882357,
+        "med": 3.0442964999999997,
+        "p(90)": 4.022958000000001,
+        "p(95)": 5.7696609,
+        "p(99)": 7.563129279999999,
+        "max": 7.970232,
+        "count": 68
+      },
+      "GET /api/tickets category": {
+        "p(90)": 7.6373555,
+        "p(95)": 8.49956375,
+        "p(99)": 10.420824250000013,
+        "max": 13.610048,
+        "count": 186,
+        "avg": 6.419822311827959,
+        "med": 6.335666
+      },
+      "GET /api/tickets/:id": {
+        "p(90)": 8.0759726,
+        "p(95)": 9.0129994,
+        "p(99)": 11.402109440000002,
+        "max": 57.796213,
+        "count": 2030,
+        "avg": 6.462799203448287,
+        "med": 6.264003000000001
+      },
+      "GET /api/tickets feed": {
+        "count": 998,
+        "avg": 5.5366580541082095,
+        "med": 5.308037000000001,
+        "p(90)": 6.724788900000001,
+        "p(95)": 7.518104999999999,
+        "p(99)": 10.905601289999991,
+        "max": 27.808657
+      },
+      "GET /api/forum/categories": {
+        "p(90)": 1.7673501000000003,
+        "p(95)": 2.179967749999999,
+        "p(99)": 4.154828199999995,
+        "max": 16.972847,
+        "count": 998,
+        "avg": 1.4371073366733467,
+        "med": 1.3496355
+      }
+    },
+    "containers": {
+      "caddy": {
+        "cpuAvg": 2.853675213675212,
+        "cpuP95": 4.82,
+        "memMaxMiB": 63.11
+      },
+      "web": {
+        "cpuAvg": 0.30427350427350436,
+        "cpuP95": 1.66,
+        "memMaxMiB": 5.215
+      },
+      "server": {
+        "cpuAvg": 8.271367521367523,
+        "cpuP95": 14.96,
+        "memMaxMiB": 121.6
+      },
+      "postgres": {
+        "cpuAvg": 5.54794871794872,
+        "cpuP95": 9.84,
+        "memMaxMiB": 234.4
+      },
+      "rustfs": {
+        "cpuAvg": 0.3735897435897441,
+        "cpuP95": 1.75,
+        "memMaxMiB": 50.37
+      }
+    }
+  },
+  "capacity": {
+    "visitsPerSec": 65.068668731787,
+    "reqPerSec": 336.4067281759961,
+    "p95": 1007.460118,
+    "maxVus": 790,
+    "dropped": 1395
+  },
+  "lighthouse": [
+    {
+      "label": "home",
+      "path": "/",
+      "formFactor": "mobile",
+      "perf": 94,
+      "fcp": 2180.279,
+      "lcp": 2705.279,
+      "tbt": 0,
+      "cls": 0,
+      "si": 2180.279,
+      "ttfb": 1,
+      "totalKB": 335.3330078125,
+      "jsKB": 206.9375,
+      "requests": 25,
+      "scores": [
+        95,
+        94,
+        94,
+        94,
+        94
+      ]
+    },
+    {
+      "label": "home",
+      "path": "/",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 465.127,
+      "lcp": 565.127,
+      "tbt": 0,
+      "cls": 0,
+      "si": 465.127,
+      "ttfb": 1,
+      "totalKB": 335.546875,
+      "jsKB": 206.9375,
+      "requests": 26,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "label": "login",
+      "path": "/login",
+      "formFactor": "mobile",
+      "perf": 94,
+      "fcp": 2182.839,
+      "lcp": 2707.839,
+      "tbt": 0,
+      "cls": 0,
+      "si": 2182.839,
+      "ttfb": 1,
+      "totalKB": 335.2412109375,
+      "jsKB": 206.9375,
+      "requests": 24,
+      "scores": [
+        94,
+        94,
+        94,
+        94,
+        94
+      ]
+    },
+    {
+      "label": "login",
+      "path": "/login",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 467.374,
+      "lcp": 567.374,
+      "tbt": 0,
+      "cls": 0,
+      "si": 467.374,
+      "ttfb": 1,
+      "totalKB": 335.2412109375,
+      "jsKB": 206.9375,
+      "requests": 24,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "label": "about",
+      "path": "/about",
+      "formFactor": "mobile",
+      "perf": 95,
+      "fcp": 2109.1681,
+      "lcp": 2599.1681,
+      "tbt": 0,
+      "cls": 0,
+      "si": 2109.1681,
+      "ttfb": 1,
+      "totalKB": 335.0888671875,
+      "jsKB": 206.78515625,
+      "requests": 25,
+      "scores": [
+        94,
+        94,
+        95,
+        95,
+        95
+      ]
+    },
+    {
+      "label": "about",
+      "path": "/about",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 449.29740000000004,
+      "lcp": 537.293,
+      "tbt": 0,
+      "cls": 0,
+      "si": 449.29740000000004,
+      "ttfb": 1,
+      "totalKB": 335.0888671875,
+      "jsKB": 206.78515625,
+      "requests": 25,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "label": "legal",
+      "path": "/legal",
+      "formFactor": "mobile",
+      "perf": 95,
+      "fcp": 2102.243,
+      "lcp": 2589.243,
+      "tbt": 0,
+      "cls": 0,
+      "si": 2102.243,
+      "ttfb": 1,
+      "totalKB": 336.984375,
+      "jsKB": 208.7021484375,
+      "requests": 25,
+      "scores": [
+        96,
+        95,
+        95,
+        95,
+        95
+      ]
+    },
+    {
+      "label": "legal",
+      "path": "/legal",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 468.33299999999997,
+      "lcp": 566.037,
+      "tbt": 0,
+      "cls": 0,
+      "si": 468.33299999999997,
+      "ttfb": 1,
+      "totalKB": 336.9833984375,
+      "jsKB": 208.6796875,
+      "requests": 25,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "label": "dashboard (student)",
+      "path": "/dashboard",
+      "formFactor": "mobile",
+      "perf": 90,
+      "fcp": 2335.068,
+      "lcp": 3160.068,
+      "tbt": 95,
+      "cls": 0,
+      "si": 2335.068,
+      "ttfb": 1,
+      "totalKB": 398.69140625,
+      "jsKB": 267.861328125,
+      "requests": 36,
+      "scores": [
+        92,
+        90,
+        91,
+        90,
+        90
+      ]
+    },
+    {
+      "label": "dashboard (student)",
+      "path": "/dashboard",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 484.327,
+      "lcp": 642.327,
+      "tbt": 0,
+      "cls": 0,
+      "si": 484.327,
+      "ttfb": 1,
+      "totalKB": 398.6923828125,
+      "jsKB": 267.90625,
+      "requests": 36,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "label": "ticket detail (student)",
+      "path": "/dashboard?ticketId=a23e8b42-c318-4148-bd1e-455bcb211717",
+      "formFactor": "mobile",
+      "perf": 92,
+      "fcp": 2246.372,
+      "lcp": 2989.872,
+      "tbt": 35,
+      "cls": 0,
+      "si": 2246.372,
+      "ttfb": 1,
+      "totalKB": 406.44140625,
+      "jsKB": 275.412109375,
+      "requests": 40,
+      "scores": [
+        92,
+        92,
+        92,
+        90,
+        90
+      ]
+    },
+    {
+      "label": "ticket detail (student)",
+      "path": "/dashboard?ticketId=a23e8b42-c318-4148-bd1e-455bcb211717",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 498.84899999999993,
+      "lcp": 621,
+      "tbt": 0,
+      "cls": 0,
+      "si": 500.8438542729695,
+      "ttfb": 1,
+      "totalKB": 406.4423828125,
+      "jsKB": 275.412109375,
+      "requests": 40,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "label": "dashboard (admin)",
+      "path": "/dashboard",
+      "formFactor": "mobile",
+      "perf": 90,
+      "fcp": 2335.419,
+      "lcp": 3163.377,
+      "tbt": 94,
+      "cls": 0,
+      "si": 2335.419,
+      "ttfb": 1,
+      "totalKB": 398.6494140625,
+      "jsKB": 267.91796875,
+      "requests": 36,
+      "scores": [
+        90,
+        90,
+        90,
+        90,
+        90
+      ]
+    },
+    {
+      "label": "dashboard (admin)",
+      "path": "/dashboard",
+      "formFactor": "desktop",
+      "perf": 100,
+      "fcp": 483.98299999999995,
+      "lcp": 640.983,
+      "tbt": 0,
+      "cls": 0,
+      "si": 483.98299999999995,
+      "ttfb": 1,
+      "totalKB": 398.6484375,
+      "jsKB": 267.91796875,
+      "requests": 36,
+      "scores": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    }
+  ]
+}

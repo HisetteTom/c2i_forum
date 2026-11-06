@@ -44,6 +44,13 @@ Full report: `benchmark/out/baseline-2026-11-06/REPORT.md`. Re-run with `bun run
 5. Better Auth limits `get-session` to 100 per 10 s per IP. Campus NAT is a risk.
 6. Prod host: Traceway ClickHouse uses about 40% of a core all the time. This is outside the app.
 
+## Before deploying this branch (after the freeze)
+
+1. GitHub repo settings: add `secrets.TRACEWAY_SOURCEMAP_TOKEN` (a NEW token) and `vars.VITE_TRACEWAY_CONNECTION_STRING`. Revoke the old token, which is in git history.
+2. Rotate the admin password that was hard-coded (`scripts/seed.ts`), if it was ever real.
+3. Traceway: compose now caps it (1 CPU / 2 GB) and applies the new `tuning.xml`. `docker compose up -d traceway` restarts it. Then re-measure ClickHouse CPU on prod. The saving couldn't be reproduced on an empty local instance.
+4. Optional host change: `docker/traceway/otel-agent-network-overlay.yaml`.
+
 ## Housekeeping (after the freeze, needs `main`)
 
 - Traceway token committed in `.github/workflows/deploy.yml`.
@@ -52,6 +59,16 @@ Full report: `benchmark/out/baseline-2026-11-06/REPORT.md`. Re-run with `bun run
 
 ## Log
 
+Full diff: `benchmark/out/after-2026-11-06/COMPARE-baseline-2026-11-06.md`
+
 | Date | Area | Change | Before | After |
 |------|------|--------|--------|-------|
-|      |      |        |        |       |
+| 2026-11-06 | web | Preloaded entry JS+CSS (gzip) | 300 kB | 197 kB |
+| 2026-11-06 | web | Lighthouse mobile: home/login/about/legal | 88 | 94–95 |
+| 2026-11-06 | web | Lighthouse mobile: dashboard | 86 | 90 |
+| 2026-11-06 | web | Lighthouse mobile: ticket detail (LCP) | 78 (4.38 s) | 92 (2.99 s) |
+| 2026-11-06 | api | SSE streams dropped by server | 1900/1900 | 0/900 |
+| 2026-11-06 | api | POST ticket / comment p95 | 81 / 45 ms | 40 / 17 ms |
+| 2026-11-06 | api | Feed count(*) DB time during load | 2097 ms | 260 ms |
+| 2026-11-06 | api | Capacity (avg visits/s before p95 > 1 s) | 48 | 65 |
+| 2026-11-06 | api | Read p95 | 8.1 ms | 8.1 ms (unchanged, already fast) |
