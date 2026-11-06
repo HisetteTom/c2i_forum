@@ -1,0 +1,24 @@
+# Overlay for the host's traceway-otel-agent (NOT deployed by this repo).
+#
+# Measured on prod 2026-11-06: 73% of all metric rows (16k of 22k/hour, 668
+# series) were per-interface network counters, mostly Docker veth/bridge
+# interfaces that come and go with containers. Each point is also rolled up
+# into the 1m/1h/1d tables, so this is most of ClickHouse's write load.
+#
+# Apply on the VPS (as root):
+#   cp otel-agent-network-overlay.yaml /etc/traceway-otel-agent/network-overlay.yaml
+#   systemctl edit traceway-otel-agent   # append  --config=/etc/traceway-otel-agent/network-overlay.yaml  to ExecStart
+#   systemctl restart traceway-otel-agent
+# The collector merges --config files recursively. Re-running the Traceway
+# install.sh rewrites the unit, so re-apply after upgrades.
+receivers:
+  hostmetrics:
+    scrapers:
+      network:
+        exclude:
+          interfaces: ["lo", "veth.*", "br-.*", "docker.*", "tailscale.*"]
+          match_type: regexp
+      filesystem:
+        exclude_fs_types:
+          fs_types: ["overlay", "tmpfs", "squashfs", "nsfs", "proc", "sysfs", "cgroup2", "devtmpfs"]
+          match_type: strict

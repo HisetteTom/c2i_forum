@@ -86,10 +86,11 @@ jobs:
       - name: Build Web & Upload Source Maps to Traceway
         env:
           VITE_SERVER_URL: "https://forum.c2i.club"
-          VITE_TRACEWAY_CONNECTION_STRING: "eedd93af254e4555bc736ff8fa04f545@https://forum.c2i.club/api/report"
+          VITE_TRACEWAY_CONNECTION_STRING: ${{ vars.VITE_TRACEWAY_CONNECTION_STRING }}
+          TRACEWAY_SOURCEMAP_TOKEN: ${{ secrets.TRACEWAY_SOURCEMAP_TOKEN }}
         run: |
           bun run --cwd apps/web build
-          bunx @tracewayapp/sourcemap-upload --url https://forum.c2i.club --token 7c74859e6fccb3b3a9b49bce53fde9a1 --directory apps/web/dist
+          bunx @tracewayapp/sourcemap-upload --url https://forum.c2i.club --token "$TRACEWAY_SOURCEMAP_TOKEN" --directory apps/web/dist
 
   publish-server:
     name: Publish Server Image
@@ -184,7 +185,7 @@ jobs:
           push: true
           build-args: |
             VITE_SERVER_URL=https://forum.c2i.club
-            VITE_TRACEWAY_CONNECTION_STRING=eedd93af254e4555bc736ff8fa04f545@https://forum.c2i.club/api/report
+            VITE_TRACEWAY_CONNECTION_STRING=${{ vars.VITE_TRACEWAY_CONNECTION_STRING }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

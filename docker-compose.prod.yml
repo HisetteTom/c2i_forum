@@ -97,8 +97,14 @@ services:
       - internal
 
   traceway:
-    image: ghcr.io/tracewayapp/traceway:latest
+    # Pinned to the digest prod has run since 2026-09-28 so a `compose pull`
+    # never silently upgrades the observability stack.
+    image: ghcr.io/tracewayapp/traceway@sha256:81069e85592bb27e091903dc31abb03385dadb63f12f2e6cdf6b3bd7f3fcead9
     restart: unless-stopped
+    # Shared VPS: cap Traceway (ClickHouse + its Postgres + backend) so it can
+    # never starve the forum or the other apps on the host.
+    cpus: 1.0
+    mem_limit: 2g
     environment:
       JWT_SECRET: ${TRACEWAY_JWT_SECRET}
     ports:

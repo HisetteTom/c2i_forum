@@ -28,7 +28,9 @@ ARG VITE_SERVER_URL=https://forum.c2i.club
 ENV VITE_SERVER_URL=${VITE_SERVER_URL}
 ARG VITE_TRACEWAY_CONNECTION_STRING=""
 ENV VITE_TRACEWAY_CONNECTION_STRING=${VITE_TRACEWAY_CONNECTION_STRING}
-RUN bun run --cwd apps/web build
+# Source maps are uploaded to Traceway by CI; never serve them publicly
+# (they were downloadable from forum.c2i.club, exposing the full source).
+RUN bun run --cwd apps/web build && find apps/web/dist -name "*.map" -delete
 
 FROM nginx:${NGINX_VERSION} AS runner
 COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
