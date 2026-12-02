@@ -216,7 +216,10 @@ async function main() {
   const signIn = await fetch(`${apiOrigin}/api/auth/sign-in/email`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: "tom.hisette@student.junia.com", password: "p4shryfH" }),
+    body: JSON.stringify({
+      email: process.env.SEED_ADMIN_EMAIL || "admin@junia.com",
+      password: process.env.SEED_ADMIN_PASSWORD || "password123",
+    }),
   });
   if (!signIn.ok) throw new Error(`Sign-in failed with status ${signIn.status}`);
   const setCookie = signIn.headers.getSetCookie?.() ?? [];

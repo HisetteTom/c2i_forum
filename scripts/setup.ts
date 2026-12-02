@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { copyFileSync, existsSync, writeFileSync } from "node:fs";
 import { spawn } from "bun";
 import * as dotenv from "dotenv";
@@ -26,7 +27,7 @@ process.env.DATABASE_URL = dbUrl;
 // 3. Ensure apps/server/.env exists and has required keys
 if (!existsSync("apps/server/.env")) {
   const serverEnvContent = [
-    `BETTER_AUTH_SECRET=${process.env.BETTER_AUTH_SECRET || "QTQ6d9s0apzmhDXWaPHBRqyu1MgEoJPN"}`,
+    `BETTER_AUTH_SECRET=${process.env.BETTER_AUTH_SECRET || randomBytes(24).toString("hex")}`,
     `BETTER_AUTH_URL=${process.env.BETTER_AUTH_URL || "https://api.c2i-forum.localhost"}`,
     `CORS_ORIGIN=${process.env.CORS_ORIGIN || "https://c2i-forum.localhost"}`,
     ``,

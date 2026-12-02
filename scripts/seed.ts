@@ -68,9 +68,9 @@ async function seed() {
     ),
   );
 
-  const adminEmail = "tom.hisette@student.junia.com";
-  const adminPassword = "p4shryfH";
-  const adminName = "Tom Hisette";
+  const adminEmail = process.env.SEED_ADMIN_EMAIL || "admin@junia.com";
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "password123";
+  const adminName = "Admin User";
 
   console.log("\x1b[33m%s\x1b[0m", `[SEED] Creating admin account (${adminEmail})...`);
 
